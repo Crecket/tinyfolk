@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>claude-mates</title>
+<style>
+  body { font: 14px system-ui, sans-serif; background: #1b1b1f; color: #ddd; margin: 20px; }
+  #status { font-size: 12px; color: #888; margin-bottom: 16px; }
+  .mate { display: inline-block; vertical-align: top; margin: 6px; padding: 8px 12px; border-radius: 8px; background: #2a2a30; border-left: 6px solid; }
+  .new { animation: pop .4s; }
+  .mate .face { font-size: 22px; }
+  .mate .name { font-weight: 600; }
+  .mate .info { font-size: 12px; color: #999; }
+  .kids { margin-left: 24px; }
+  .alert { outline: 2px solid #f5a623; }
+  .done { opacity: .4; }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+</style>
+</head>
+<body>
+<div id="status">connecting…</div>
+<div id="root"></div>
+<script>
+const FACE = { working: '🔨', sleepy: '💤', alert: '❗', done: '👋' };
+const mates = new Map();
+const seen = new Set();
+
+function card(m) {
+  const tool = m.tool ? ` · ${m.tool}` : '';
+  const type = m.type ? ` · ${m.type}` : '';
+  const fresh = !seen.has(m.id); seen.add(m.id);
+  return `<div class="mate ${m.state}${fresh ? ' new' : ''}" style="border-color:hsl(${m.hue} 60% 55%)">
+    <span class="face">${FACE[m.state] || '•'}</span> <span class="name">${esc(m.name)}</span>
+    <div class="info">${esc(m.state + tool + type)}${m.project && !m.parent ? ' · ' + esc(m.project) : ''}</div></div>`;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function render() {
+  const all = [...mates.values()].sort((a, b) => a.born - b.born);
+  const roots = all.filter((m) => !m.parent || !mates.has(m.parent));
+  document.getElementById('root').innerHTML = roots.map((r) =>
+    `<div>${card(r)}<div class="kids">${all.filter((k) => k.parent === r.id).map(card).join('')}</div></div>`
+  ).join('') || '<p>No agents yet. Start a Claude Code session with the hooks installed.</p>';
+}
+
+function connect() {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  const status = document.getElementById('status');
+  ws.onopen = () => { status.textContent = 'connected'; };
+  ws.onclose = () => { status.textContent = 'disconnected, retrying…'; setTimeout(connect, 2000); };
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'snapshot') { mates.clear(); msg.mates.forEach((m) => mates.set(m.id, m)); }
+    if (msg.type === 'mate') mates.set(msg.mate.id, msg.mate);
+    if (msg.type === 'remove') mates.delete(msg.id);
+    render();
+  };
+}
+render();
+connect();
+</script>
+</body>
+</html>
