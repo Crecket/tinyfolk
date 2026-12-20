@@ -1,0 +1,8 @@
+{
+  "name": "Medieval",
+  "roles": { "main": "lord", "sub": "squire" },
+  "names": ["Aldric", "Bryn", "Cedric", "Elspeth", "Godric", "Hild", "Isolde", "Jory", "Leofric", "Maud", "Osric", "Rowena", "Tamsin", "Wulf", "Ysolde", "Edmund"],
+  "states": { "working": "⚒️", "done": "🍺" },
+  "tools": { "Read": "📜 reading scrolls", "Write": "🪶 scribing", "Edit": "🪶 amending", "Bash": "🔥 forging", "Grep": "🔍 searching the archives", "Glob": "🗺️ charting", "WebFetch": "🕊️ sending a pigeon", "WebSearch": "🐎 asking the realm", "Agent": "📯 summoning", "Task": "📯 summoning", "compacting": "🧹 sweeping the hall", "default": "⚔️ questing" },
+  "colors": { "bg": "#231a12", "card": "#3a2b1d", "text": "#f0e2c4", "muted": "#b39d7a" }
+}

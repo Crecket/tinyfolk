@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+// One-time setup for claude-mates: Claude Code hooks, theme, browser extension copy.
+//   node setup.js              ask each step (Enter accepts the default)
+//   node setup.js --yes        accept every default
+//   node setup.js --uninstall  remove the hooks again
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import readline from 'node:readline/promises';
+
+const DIR = path.dirname(new URL(import.meta.url).pathname);
+const HOOK = path.join(DIR, 'hook.sh');
+const SETTINGS = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'settings.json');
+const EVENTS = ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PermissionRequest', 'Notification', 'Stop', 'SubagentStart', 'SubagentStop', 'PreCompact'];
+const TOOL_EVENTS = ['PreToolUse', 'PostToolUse', 'PermissionRequest'];
+const args = process.argv.slice(2);
+const yes = args.includes('--yes');
+
+if (Number(process.versions.node.split('.')[0]) < 20) {
+  console.log(`claude-mates needs Node.js 20 or newer (found ${process.version}).`);
+  process.exit(1);
+}
+
+const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+async function ask(question, fallback) {
+  if (yes) return fallback;
+  const answer = (await rl.question(`${question} `)).trim();
+  return answer || fallback;
+}
+const yesNo = async (question) => /^y/i.test(await ask(`${question} [Y/n]`, 'y'));
+
+// ---------- settings.json ----------
+
+function loadSettings() {
+  if (!fs.existsSync(SETTINGS)) return {};
+  try { return JSON.parse(fs.readFileSync(SETTINGS, 'utf8')); }
+  catch (err) {
+    console.log(`${SETTINGS} is not valid JSON (${err.message}). Fix it first; setup will not overwrite it.`);
+    process.exit(1);
+  }
+}
+
+function saveSettings(settings) {
+  fs.mkdirSync(path.dirname(SETTINGS), { recursive: true });
+  const backup = `${SETTINGS}.mates-backup`;
+  if (fs.existsSync(SETTINGS) && !fs.existsSync(backup)) fs.copyFileSync(SETTINGS, backup);
+  const tmp = `${SETTINGS}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(settings, null, 2) + '\n');
+  fs.renameSync(tmp, SETTINGS);
+}
+
+const ours = (entry) => (entry?.hooks || []).some((h) => h.command === HOOK || (h.command?.includes('claude-mates') && h.command?.endsWith('hook.sh')));
+
+function installHooks() {
+  const settings = loadSettings();
+  settings.hooks ||= {};
+  let added = 0;
+  for (const event of EVENTS) {
+    const list = settings.hooks[event] ||= [];
+    if (list.some(ours)) continue;
+    const hook = { type: 'command', command: HOOK, timeout: 2 };
+    list.push(TOOL_EVENTS.includes(event) ? { matcher: '*', hooks: [hook] } : { hooks: [hook] });
+    added++;
+  }
+  if (added) saveSettings(settings);
+  console.log(added ? `  Added hooks for ${added} events to ${SETTINGS}` : '  Hooks already installed.');
+}
+
+function uninstallHooks() {
+  const settings = loadSettings();
+  let removed = 0;
+  for (const [event, list] of Object.entries(settings.hooks || {})) {
+    const kept = list.filter((e) => !ours(e));
+    removed += list.length - kept.length;
+    if (kept.length) settings.hooks[event] = kept; else delete settings.hooks[event];
+  }
+  if (removed) saveSettings(settings);
+  console.log(removed ? `Removed claude-mates hooks from ${SETTINGS}` : 'No claude-mates hooks found.');
+}
+
+// ---------- helpers ----------
+
+// /mnt/d/Claude/x -> D:\Claude\x, so Windows users get a path they can paste.
+const winPath = (p) => p.replace(/^\/mnt\/([a-z])\//, (_, d) => `${d.toUpperCase()}:\\`).replaceAll('/', '\\');
+
+function themes() {
+  return fs.readdirSync(path.join(DIR, 'themes')).filter((f) => f.endsWith('.json')).map((f) => {
+    const id = f.slice(0, -5);
+    try { return { id, name: JSON.parse(fs.readFileSync(path.join(DIR, 'themes', f), 'utf8')).name || id }; }
+    catch { return { id, name: id }; }
+  });
+}
+
+// ---------- main ----------
+
+if (args.includes('--uninstall')) {
+  uninstallHooks();
+  rl.close();
+  process.exit(0);
+}
+
+console.log('claude-mates setup\n');
+
+// 1. Hooks
+if (await yesNo(`1. Show mates for all your Claude Code sessions? (adds hooks to ${SETTINGS})`)) installHooks();
+else console.log('  Skipped. Run setup again any time.');
+
+// 2. Theme
+const list = themes();
+const current = (() => { try { return fs.readFileSync(path.join(DIR, '.theme'), 'utf8').trim(); } catch { return 'office'; } })();
+console.log('\n2. Theme:');
+list.forEach((t, i) => console.log(`   ${i + 1}. ${t.name}${t.id === current ? ' (current)' : ''}`));
+const pick = await ask(`   Pick a number [${list.findIndex((t) => t.id === current) + 1 || 1}]:`, '');
+const chosen = list[Number(pick) - 1] || list.find((t) => t.id === current) || list[0];
+fs.writeFileSync(path.join(DIR, '.theme'), chosen.id);
+console.log(`  Theme: ${chosen.name} (switch any time on the page or in the extension)`);
+
+// 3. Browser extension: browsers on Windows load unpacked extensions more reliably from a Windows drive.
+let extDir = path.join(DIR, 'extension');
+const onWsl = fs.existsSync('/mnt/c/Windows');
+if (onWsl) {
+  const drive = fs.existsSync('/mnt/d') ? '/mnt/d' : '/mnt/c';
+  const target = path.join(drive, 'Claude', 'claude-mates', 'extension');
+  if (await yesNo(`\n3. Copy the browser extension to ${winPath(target)} so Windows browsers can load it?`)) {
+    fs.rmSync(target, { recursive: true, force: true });
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.cpSync(path.join(DIR, 'extension'), target, { recursive: true });
+    extDir = target;
+    console.log('  Copied. Run setup again after changing the extension.');
+  }
+}
+
+rl.close();
+
+const shownExt = onWsl ? winPath(extDir) : extDir;
+console.log(`
+Done. Next:
+  Start the server:   npm start
+  Open:               http://localhost:${process.env.MATES_PORT || 4747}
+  Chrome extension:   chrome://extensions > Developer mode > Load unpacked > ${shownExt}
+  Firefox extension:  about:debugging#/runtime/this-firefox > Load Temporary Add-on > ${path.join(shownExt, 'manifest.json').replaceAll(onWsl ? '/' : '\\', onWsl ? '\\' : '/')}
+New Claude Code sessions will show up as mates.`);

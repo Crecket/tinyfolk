@@ -18,7 +18,35 @@ const gone = new Set();    // agent ids already removed; late events for them ar
 const clients = new Set(); // WebSocket sockets
 
 const hash = (s) => crypto.createHash('sha1').update(String(s)).digest().readUInt32BE(0);
-const fallbackName = (id) => NAMES[hash(id) % NAMES.length];
+// ---------- themes: names, emoji, role titles and colours, from themes/*.json ----------
+
+const THEMES = Object.fromEntries(fs.readdirSync(path.join(DIR, 'themes')).filter((f) => f.endsWith('.json')).flatMap((f) => {
+  try { return [[f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(DIR, 'themes', f), 'utf8'))]]; }
+  catch (err) { console.error(`skipping theme ${f}: ${err.message}`); return []; }
+}));
+const THEME_FILE = path.join(DIR, '.theme');
+let themeId = [readTheme(), process.env.MATES_THEME, 'office'].find((t) => t && THEMES[t]) || Object.keys(THEMES)[0];
+
+function readTheme() { try { return fs.readFileSync(THEME_FILE, 'utf8').trim(); } catch { return null; } }
+const theme = () => ({ id: themeId, ...THEMES[themeId] });
+
+// An explicit [Name] tag wins; otherwise the theme's name list, picked by a stable hash of the id.
+function nameFor(m) {
+  if (m.tag) return m.tag;
+  const list = THEMES[themeId]?.names?.length ? THEMES[themeId].names : NAMES;
+  return list[hash(m.id) % list.length];
+}
+
+function setTheme(id) {
+  if (!THEMES[id]) return false;
+  themeId = id;
+  fs.writeFile(THEME_FILE, id, () => {});
+  for (const m of mates.values()) m.name = nameFor(m);
+  broadcast(snapshot());
+  return true;
+}
+
+const snapshot = () => ({ type: 'snapshot', theme: theme(), mates: [...mates.values()] });
 const TAG = /^\s*\[([^\]\n]{1,24})\]/;
 
 // ---------- state ----------
@@ -26,8 +54,8 @@ const TAG = /^\s*\[([^\]\n]{1,24})\]/;
 function ensure(id, init = {}) {
   let m = mates.get(id);
   if (!m) {
-    m = { id, parent: null, name: null, type: null, project: null, state: 'sleepy', tool: null, hue: hash(id) % 360, born: Date.now(), last: Date.now(), ...init };
-    if (!m.name) m.name = fallbackName(id);
+    m = { id, parent: null, tag: null, name: null, type: null, project: null, state: 'sleepy', tool: null, hue: hash(id) % 360, born: Date.now(), last: Date.now(), ...init };
+    m.name = nameFor(m);
     mates.set(id, m);
   }
   return m;
@@ -101,7 +129,7 @@ function handle(e) {
         const p = i >= 0 ? list.splice(i, 1)[0] : null;
         const kid = mates.get(e.tool_response?.agentId);
         const name = p?.name || tagName(e.tool_input?.description) || tagName(e.tool_input?.prompt);
-        if (kid && name && kid.name !== name) set(kid, { name });
+        if (kid && name && kid.name !== name) set(kid, { tag: name, name });
       }
       set(actor, { state: 'working', tool: null });
       break;
@@ -121,7 +149,7 @@ function handle(e) {
       // First guess: the oldest pending Agent call of the same type. Wrong when subagents start in parallel.
       const list = pending.get(sid) || [];
       const guess = list.find((p) => !p.claimed && (!p.type || p.type === e.agent_type)) || list.find((p) => !p.claimed);
-      if (guess) { guess.claimed = true; if (guess.name) actor.name = guess.name; }
+      if (guess) { guess.claimed = true; if (guess.name) { actor.tag = guess.name; actor.name = guess.name; } }
       set(actor, { state: 'working', tool: null, type: e.agent_type || guess?.type || null });
       // Better: the meta file says exactly which Agent call this is.
       readMeta(e.transcript_path, e.agent_id).then((meta) => {
@@ -129,7 +157,7 @@ function handle(e) {
         const exact = list.find((p) => p.toolUseId === meta.toolUseId);
         if (exact && guess && exact !== guess) { guess.claimed = false; exact.claimed = true; }
         const name = tagName(meta.description) || exact?.name;
-        if (name && actor.name !== name) set(actor, { name });
+        if (name && actor.name !== name) set(actor, { tag: name, name });
       });
       break;
     }
@@ -215,6 +243,22 @@ const server = http.createServer((req, res) => {
     fs.createReadStream(path.join(DIR, 'index.html')).pipe(res);
     return;
   }
+  if (req.method === 'GET' && req.url === '/themes') {
+    const list = Object.entries(THEMES).map(([id, t]) => ({ id, name: t.name || id }));
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ current: themeId, themes: list }));
+    return;
+  }
+  if (req.method === 'POST' && req.url === '/theme') {
+    if (!allowedOrigin(req.headers.origin)) { res.writeHead(403).end(); return; }
+    let body = '';
+    req.on('data', (c) => { body += c; if (body.length > 1e4) req.destroy(); });
+    req.on('end', () => {
+      let id = null;
+      try { id = JSON.parse(body).id; } catch {}
+      res.writeHead(setTheme(id) ? 204 : 400).end();
+    });
+    return;
+  }
   if (req.method === 'GET' && req.url === '/state') {
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([...mates.values()]));
     return;
@@ -228,7 +272,7 @@ server.on('upgrade', (req, socket) => {
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
   clients.add(socket);
-  socket.write(frame(JSON.stringify({ v: 1, type: 'snapshot', mates: [...mates.values()] })));
+  socket.write(frame(JSON.stringify({ v: 1, ...snapshot() })));
   // Clients never send data; any close frame (opcode 8) ends the connection.
   socket.on('data', (d) => { if ((d[0] & 0x0f) === 8) socket.end(); });
   const drop = () => clients.delete(socket);
@@ -244,10 +288,10 @@ server.on('error', (err) => {
   // Port taken: either claude-mates is already running (fine) or something else is.
   http.get({ host: HOST, port: PORT, path: '/state', timeout: 1000 }, (res) => {
     if (res.statusCode === 200) console.log(`claude-mates is already running on http://localhost:${PORT}`);
-    else console.log(`Port ${PORT} is used by another program. Start with MATES_PORT=<port> ./start.sh`);
+    else console.log(`Port ${PORT} is used by another program. Start with MATES_PORT=<port> npm start`);
     process.exit(res.statusCode === 200 ? 0 : 1);
   }).on('error', () => {
-    console.log(`Port ${PORT} is used by another program. Start with MATES_PORT=<port> ./start.sh`);
+    console.log(`Port ${PORT} is used by another program. Start with MATES_PORT=<port> npm start`);
     process.exit(1);
   });
 });

@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 
 chrome.runtime.sendMessage({ type: 'status' }, (s) => {
-  $('status').textContent = s?.connected ? `Connected · ${s.count} mate${s.count === 1 ? '' : 's'}` : 'Server not running (./start.sh)';
+  $('status').textContent = s?.connected ? `Connected · ${s.count} mate${s.count === 1 ? '' : 's'}` : 'Server not running (npm start)';
 });
 
 chrome.tabs.query({ active: true, currentWindow: true }, async ([tab]) => {
@@ -19,3 +19,13 @@ chrome.tabs.query({ active: true, currentWindow: true }, async ([tab]) => {
     chrome.storage.local.set({ hiddenSites: next });
   };
 });
+
+// Themes live on the server, so every page and browser shows the same one.
+const SERVER = 'http://127.0.0.1:4747';
+fetch(`${SERVER}/themes`).then((r) => r.json()).then(({ current, themes }) => {
+  const sel = $('theme');
+  for (const t of themes) sel.add(new Option(t.name, t.id));
+  sel.value = current;
+  sel.disabled = false;
+  sel.onchange = () => fetch(`${SERVER}/theme`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: sel.value }) });
+}).catch(() => {});

@@ -1,0 +1,8 @@
+{
+  "name": "Office",
+  "roles": { "main": "manager", "sub": "intern" },
+  "names": ["Pam", "Stan", "Gwen", "Doug", "Rita", "Marv", "Tina", "Hank", "Joyce", "Phil", "Nadia", "Barry", "Lou", "Edna", "Kev", "Sally"],
+  "states": { "working": "💻", "done": "☕" },
+  "tools": { "Read": "📄 reading", "Write": "📝 typing up", "Edit": "✏️ editing", "Bash": "🖨️ running", "Grep": "🗂️ filing", "Glob": "🗂️ filing", "WebFetch": "🌐 browsing", "WebSearch": "🌐 googling", "Agent": "📞 delegating", "Task": "📞 delegating", "compacting": "🗑️ tidying desk", "default": "💼 busy" },
+  "colors": { "bg": "#1f2328", "card": "#2d333b", "text": "#e6edf3", "muted": "#9aa4ae" }
+}

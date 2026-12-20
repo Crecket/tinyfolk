@@ -3,3 +3,4 @@ events.log
 .env
 .claude/preview/
 .claude/settings.local.json
+.theme
