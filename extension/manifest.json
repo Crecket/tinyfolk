@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "claude-mates",
+  "version": "0.1.0",
+  "description": "Shows your Claude Code agents as little mates on every page.",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["http://127.0.0.1:4747/*", "http://localhost:4747/*"],
+  "background": { "service_worker": "background.js", "scripts": ["background.js"] },
+  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_idle" }],
+  "action": { "default_title": "claude-mates", "default_popup": "popup.html" },
+  "browser_specific_settings": { "gecko": { "id": "claude-mates@local", "strict_min_version": "121.0" } }
+}

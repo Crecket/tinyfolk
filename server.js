@@ -236,7 +236,7 @@ server.on('upgrade', (req, socket) => {
   socket.on('error', drop);
 });
 
-// Keep connections alive (and extension service workers awake) with a ping every 20 s.
-setInterval(() => { for (const s of clients) s.write(Buffer.from([0x89, 0])); }, 20e3);
+// A text heartbeat every 20 s keeps connections alive; Chrome only keeps an extension's background awake for real messages.
+setInterval(() => broadcast({ type: 'ping' }), 20e3);
 
 server.listen(PORT, HOST, () => console.log(`claude-mates on http://localhost:${PORT}`));

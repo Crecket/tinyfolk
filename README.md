@@ -49,3 +49,18 @@ A subagent is named from a `[Name]` tag at the start of its Agent call's descrip
 - `hook.sh`: the hook command, a single `curl`.
 - `index.html`: the page.
 - `events.log`: every raw event received, shortened, for checking what Claude sends. It contains prompt text and tool inputs, stays local and is ignored by git. Delete it whenever you like.
+
+## Browser extension
+
+Shows the mates in the bottom-right corner of every page, for Chrome and Firefox. The toolbar popup has an on/off switch and a "Hide on this site" toggle. The strip hides itself when the server is off or no agents are running.
+
+Chrome on Windows may refuse to load an unpacked extension from a WSL path, so copy it to a Windows folder first:
+
+```bash
+mkdir -p /mnt/d/Claude/claude-mates && rm -rf /mnt/d/Claude/claude-mates/extension && cp -r extension /mnt/d/Claude/claude-mates/
+```
+
+- **Chrome:** open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the copied `extension` folder. After changing the code, copy again and press the reload icon on the extension.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on" and pick `manifest.json` in that folder. Firefox removes temporary add-ons when it restarts.
+
+Chrome will warn that the extension can "read and change all your data on all websites". It needs that to draw on every page; it never reads the pages.
