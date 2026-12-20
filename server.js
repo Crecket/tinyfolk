@@ -239,4 +239,17 @@ server.on('upgrade', (req, socket) => {
 // A text heartbeat every 20 s keeps connections alive; Chrome only keeps an extension's background awake for real messages.
 setInterval(() => broadcast({ type: 'ping' }), 20e3);
 
+server.on('error', (err) => {
+  if (err.code !== 'EADDRINUSE') throw err;
+  // Port taken: either claude-mates is already running (fine) or something else is.
+  http.get({ host: HOST, port: PORT, path: '/state', timeout: 1000 }, (res) => {
+    if (res.statusCode === 200) console.log(`claude-mates is already running on http://localhost:${PORT}`);
+    else console.log(`Port ${PORT} is used by another program. Start with MATES_PORT=<port> ./start.sh`);
+    process.exit(res.statusCode === 200 ? 0 : 1);
+  }).on('error', () => {
+    console.log(`Port ${PORT} is used by another program. Start with MATES_PORT=<port> ./start.sh`);
+    process.exit(1);
+  });
+});
+
 server.listen(PORT, HOST, () => console.log(`claude-mates on http://localhost:${PORT}`));
