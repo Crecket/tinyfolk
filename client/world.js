@@ -13,7 +13,7 @@
   };
   const PLAIN = { outside: '#4f7d3a', corridor: '#b49a6a', wall: '#8b8f99', door: '#9a6b3f', floor: '#b9875a' }; // until art loads
   const WORLD = { cell: [10, 8], outside: 'grass', corridor: 'path', wall: 'wall-stone', door: 'door', floor: 'floor-wood' };
-  const BUBBLE = { ms: 3500, fade: 600, bg: '#fff7e6', text: '#1d1724', border: '#1d1724', max: 34 };
+  const BUBBLE = { ms: 6000, fade: 900, bg: '#fff7e6', text: '#1d1724', border: '#1d1724', max: 34 };
   const HOVER = { linger: 3000 };
   const WALK_SPEED = 3; // tiles a second, varied per mate
   const MAX_WALK_MS = 7000; // long walks speed up

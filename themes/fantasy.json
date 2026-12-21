@@ -22,7 +22,7 @@
     "cell": [12, 9], "outside": "grass", "corridor": "path", "wall": "wall-stone", "door": "door", "floor": "floor-wood",
     "palette": { "O": "#1d1724", "u": "#b9875a", "w": "#9a6b3f", "v": "#74502e", "q": "#a9adb6", "s": "#8b8f99", "t": "#6b6f79", "g": "#4f7d3a", "h": "#3f6a2e", "l": "#7fb04f", "d": "#b49a6a", "e": "#957d52", "r": "#d0452f", "f": "#ff7a2a", "y": "#f0b030", "p": "#e9dfc4", "k": "#3a3640", "m": "#c3cad6", "b": "#4a6fa5", "n": "#6e4a8a", "c": "#c9a46a", "x": "#4e3420", "a": "#8e2a26", "W": "#fff4d0", "z": "#2c3f66", "j": "#7fb6d9", "G": "#2f5d45", "F": "#1f4234", "i": "#a07d45", "S": "#dcc48e", "B": "#8a4a3a", "N": "#5e3328", "D": "#4b4d57", "E": "#383943", "Q": "#c4b48e", "T": "#b8643f", "Y": "#93492c", "A": "#b07a22", "U": "#d6ad74" }
   },
-  "bubble": { "ms": 3500, "fade": 600, "bg": "#fff7e6", "text": "#1d1724", "border": "#1d1724" },
+  "bubble": { "ms": 6000, "fade": 900, "bg": "#fff7e6", "text": "#1d1724", "border": "#1d1724" },
   "hover": { "linger": 3000 },
   "crowd": { "capacity": 4, "overflow": "shrink", "compact": 8, "mini": 20 },
   "stations": {

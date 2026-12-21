@@ -38,7 +38,7 @@ Everything is optional; every lookup falls back to a default.
 | `showTool` | `true` adds the raw tool name to the activity line (the Debug theme uses it). |
 | `crowd` | How stations cope with many workers; see below. A station can have its own `crowd`, which overrides the theme-wide one key by key. |
 | `world` | Draws the scene as a world of rooms the mates walk between, in place of station boxes. Needs `"renderer": "sprites"`. See "The world" below. |
-| `bubble` | Speech bubbles in the world: `ms` (how long a new activity shows, 3500), `fade` (600), `bg`, `text`, `border` colours, `max` characters (34). |
+| `bubble` | Speech bubbles in the world: `ms` (how long a new activity shows, 6000), `fade` (900), `bg`, `text`, `border` colours, `max` characters (34). |
 | `hover` | `linger`: ms a hovered worker stays frozen with its card after the mouse leaves (3000). |
 
 ## Crowds: many workers at one station
