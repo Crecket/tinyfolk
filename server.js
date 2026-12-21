@@ -162,7 +162,7 @@ const TAG = /^\s*\[([^\]\n]{1,24})\]/;
 function ensure(id, init = {}) {
   let m = mates.get(id);
   if (!m) {
-    m = { id, parent: null, role: init.parent ? 'sub' : 'main', tag: null, name: null, title: null, type: null, background: false, project: null, state: 'sleepy', ...IDLE, hue: hash(id) % 360, born: Date.now(), last: Date.now(), ...init };
+    m = { id, parent: null, role: init.parent ? 'sub' : 'main', tag: null, name: null, title: null, type: null, background: false, project: null, cwd: null, host: null, state: 'sleepy', ...IDLE, hue: hash(id) % 360, born: Date.now(), last: Date.now(), ...init };
     m.name = nameFor(m);
     mates.set(id, m);
   }
@@ -233,6 +233,9 @@ function handle(e) {
   hooked.add(sid);
   if (e.agent_id) hooked.add(e.agent_id);
   if (typeof e.session_title === 'string' && e.session_title && main.title !== e.session_title) main.title = e.session_title;
+  // The folder the session runs in, for the resume command on the page. The session scan has the folder the session
+  // started in, which is what `claude --resume` needs, so it wins; this is only the first guess.
+  if (!main.cwd && typeof e.cwd === 'string' && path.isAbsolute(e.cwd)) main.cwd = e.cwd;
   if (isNew && ev !== 'SubagentStart') readMeta(e.transcript_path, e.agent_id).then((meta) => applyMeta(actor, meta));
 
   switch (ev) {
@@ -346,6 +349,7 @@ function applySession(s) {
   const project = path.basename(s.cwd);
   const main = ensure(s.sessionId, { project });
   if (s.title) update(main, { title: s.title });
+  update(main, { cwd: s.cwd, ...(s.host ? { host: s.host } : {}) });
   if (!hooked.has(main.id)) {
     const doing = s.lastTool ? describe({ ...s.lastTool, cwd: s.cwd }) : IDLE;
     update(main, { state: STATUS[s.status] || 'sleepy', ...(s.status === 'busy' ? doing : IDLE) });

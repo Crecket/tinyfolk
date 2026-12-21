@@ -53,6 +53,16 @@
   #sprites { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 5; }
   @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
 
+  .mate[data-open] { cursor: pointer; }
+
+  /* how to get to a worker's session */
+  #open { position: fixed; right: 20px; top: 50px; z-index: 10; width: 420px; max-width: calc(100vw - 40px); background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: 10px 12px; font-size: 12px; }
+  #open h4 { margin: 0 0 6px; font-size: 13px; }
+  #open p { margin: 0 0 6px; color: var(--muted); }
+  #open code { display: block; background: var(--bg); padding: 6px 8px; border-radius: 4px; word-break: break-all; user-select: all; margin-bottom: 6px; }
+  #open button { background: var(--bg); color: var(--text); border: 1px solid var(--muted); border-radius: 4px; padding: 2px 8px; font: inherit; cursor: pointer; }
+  #open .close { float: right; }
+
   /* list */
   #list .mate { display: inline-block; vertical-align: top; margin: 4px; }
   #list .kids { margin-left: 24px; }
@@ -69,6 +79,7 @@
 <div id="scene"></div>
 <div id="list"></div>
 </div>
+<div id="open" hidden></div>
 <canvas id="sprites"></canvas>
 <script src="/look.js"></script>
 <script src="/sprites/sprite.js"></script>
@@ -95,10 +106,10 @@ function card(m, size = 'full', inList = false) {
   const color = `border-color:hsl(${m.hue} 60% 55%)`;
   const tip = esc([m.name, m.title && `"${m.title}"`, sub, L.doing(theme, m)].filter(Boolean).join(' · '));
   const face = faceOf(m, size);
-  if (size === 'compact') return `<div class="${cls}" style="${color}" title="${tip}">${face} <span class="name">${esc(m.name)}</span> <span class="info">${esc(L.doing(theme, m))}</span></div>`;
-  if (size === 'mini') return `<div class="${cls}" style="${color}" title="${tip}">${face} <span class="name">${esc(m.name)}</span></div>`;
-  if (size === 'dot') return `<div class="${cls}" style="${color}" title="${tip}">${face}</div>`;
-  return `<div class="${cls}" style="${color}" title="${tip}">
+  if (size === 'compact') return `<div class="${cls}" style="${color}" title="${tip}" data-open="${esc(m.id)}">${face} <span class="name">${esc(m.name)}</span> <span class="info">${esc(L.doing(theme, m))}</span></div>`;
+  if (size === 'mini') return `<div class="${cls}" style="${color}" title="${tip}" data-open="${esc(m.id)}">${face} <span class="name">${esc(m.name)}</span></div>`;
+  if (size === 'dot') return `<div class="${cls}" style="${color}" title="${tip}" data-open="${esc(m.id)}">${face}</div>`;
+  return `<div class="${cls}" style="${color}" title="${tip}" data-open="${esc(m.id)}">
     ${face} <span class="name">${esc(m.name)}</span>
     ${inList && m.title ? `<div class="session">${esc(m.title)}</div>` : ''}<div class="title">${esc(sub)}</div>
     <div class="info" title="${esc(L.doing(theme, m))}">${esc(L.doing(theme, m))}</div></div>`;
@@ -197,6 +208,37 @@ document.getElementById('scene').addEventListener('click', (e) => {
   else return;
   render();
 });
+
+// Clicking a worker shows how to get to its session: a subagent's is its parent's.
+function showOpen(id) {
+  const m = mates.get(id);
+  const box = document.getElementById('open');
+  const s = m && L.session(m, (x) => mates.get(x));
+  if (!s) { box.hidden = true; return; }
+  const where = s.host === 'desktop' ? 'It runs in the Claude Desktop app: find it there by its title. To open it in a terminal instead, run this in WSL (it is still running in the app, so this may start a second copy):'
+    : s.host === 'terminal' ? 'It runs in a terminal. To open it in another one, run:'
+    : 'To open it in a terminal, run:';
+  box.innerHTML = `<button class="close" title="Close">x</button>
+    <h4>${esc(s.title || m.name)}</h4>
+    ${s.viaParent ? `<p>${esc(m.name)} is a subagent; this is the session that started it.</p>` : ''}
+    <p>${esc(where)}</p>
+    <code>${esc(s.command)}</code>
+    <button class="copy">Copy</button> <span class="copied"></span>`;
+  box.querySelector('.close').onclick = () => { box.hidden = true; };
+  box.querySelector('.copy').onclick = () => copy(s.command, box.querySelector('.copied'));
+  box.hidden = false;
+}
+
+async function copy(text, note) {
+  try { await navigator.clipboard.writeText(text); note.textContent = 'Copied'; }
+  catch { note.textContent = 'Copy failed: select the command and copy it'; }
+}
+
+document.getElementById('view').addEventListener('click', (e) => {
+  const el = e.target.closest?.('[data-open]');
+  if (el) showOpen(el.dataset.open);
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('open').hidden = true; });
 
 function renderList(all) {
   const roots = all.filter((m) => !m.parent || !mates.has(m.parent));

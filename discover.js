@@ -115,6 +115,8 @@ export async function discover() {
       sessionId: s.sessionId,
       cwd: s.cwd,
       title: typeof s.name === 'string' ? s.name : null,
+      // Seen: entrypoint "claude-desktop" for sessions the desktop app started; other values are taken as a terminal.
+      host: s.entrypoint === 'claude-desktop' ? 'desktop' : typeof s.entrypoint === 'string' ? 'terminal' : null,
       status: s.status || null, // seen: busy, idle, waiting
       statusAt: Number(s.statusUpdatedAt || s.updatedAt) || 0,
       lastTool: s.status === 'busy' ? await lastToolUse(`${sessionDir}.jsonl`) : null,
