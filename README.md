@@ -1,6 +1,6 @@
 # claude-mates
 
-Little live mates for your Claude Code agents and subagents, in a web page and on every website through a browser extension. This is an early version: plain boxes and emoji, to get the data and one theme right before any art.
+Little live mates for your Claude Code agents and subagents, in a web page and on every website through a browser extension. This is an early version, with two themes: Fantasy (pixel characters) and Debug (plain boxes with exact names).
 
 ## Setup
 
@@ -89,9 +89,23 @@ A theme file in `themes/` sets, all optional:
 - `kinds`: an emoji per file kind, shown next to the file name.
 - `colors`: `bg`, `card`, `station`, `text`, `muted`, `accent`.
 
-There is one theme for now, Fantasy. To make another, copy `themes/fantasy.json`, change it, and pick it on the page or in the extension popup.
+There are two themes for now, Fantasy and Debug. To make another, follow the `new-theme` skill, or copy `themes/fantasy.json`, change it, and pick it on the page or in the extension popup.
 
 The page has two views: **Scene** puts workers at their stations, **List** shows them as a tree under their main agent.
+
+## Settings
+
+Settings live in `mates.settings.json` in this folder (not committed; set `MATES_SETTINGS` to keep it elsewhere). The page changes it for you, and you can edit it by hand while the server runs. A broken file is ignored and the last good settings stay.
+
+```json
+{
+  "theme": "fantasy",
+  "layout": "together",
+  "projects": { "/home/me/Projects/gta7": { "name": "gta7", "color": "#d4a64a", "theme": "debug", "hidden": false } }
+}
+```
+
+Projects are keyed by their full folder path. Each can have its own name, colour, theme, and be hidden. An older `.theme` file is read once and moved into the settings.
 
 ## Naming subagents
 
