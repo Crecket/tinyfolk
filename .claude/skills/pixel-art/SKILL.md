@@ -14,7 +14,7 @@ Draw everything yourself. Use reference pictures only for proportions and mood, 
 - `sprites/parts/<layer>/<id>.json`: one part. Layers, back to front: `back` (capes, quivers), `body`, `hair`, `head` (helmets, hats, hoods), `face` (glasses, masks), `prop` (held tools).
 - `sprites/parts/index.json`: lists every part id per layer. Add a new part here too; `node sprites/check.js` tells you when the list and the files differ.
 - `sprites/palettes.json`: colour ramps the renderer picks from per worker (skin, hair, cloth, accent), plus fixed colours (outline, eyes, metal).
-- `sprites/sprite.js`: the renderer, shared by the page and the extension. You should not need to change it to add art.
+- `extension/sprite.js` (served at `/sprites/sprite.js`): the renderer, shared by the page and the extension. You should not need to change it to add art.
 - `sprites/preview.html`: shows every part on several random workers, in every state. Use it to check your work.
 
 Which parts a class wears is theme data, not art: a theme class lists `"sprite": { "parts": ["head/helmet", "back/cape"], "colors": { "C": "#7a8aa0" } }`. Parts not listed are left out, except hair: a worker gets a hair style picked by its id unless the class lists one or a listed part hides hair. Slots not given a colour are picked per worker from `palettes.json`; a theme colour for `C` also gives `c` a darker shade unless `c` is set too.

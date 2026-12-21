@@ -633,6 +633,12 @@ const server = http.createServer((req, res) => {
     fs.createReadStream(path.join(DIR, 'extension', 'look.js')).pipe(res);
     return;
   }
+  // The renderer lives in extension/ because content scripts can only run files from the extension itself.
+  if (req.method === 'GET' && req.url.split('?')[0] === '/sprites/sprite.js') {
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+    fs.createReadStream(path.join(DIR, 'extension', 'sprite.js')).pipe(res);
+    return;
+  }
   if (req.method === 'GET' && req.url.startsWith('/sprites/')) { serveStatic('/sprites/', path.join(DIR, 'sprites'), req.url, res); return; }
   if (req.method === 'GET' && req.url.startsWith('/client/')) { serveStatic('/client/', path.join(DIR, 'client'), req.url, res); return; }
   if (req.method === 'GET' && req.url === '/themes') {

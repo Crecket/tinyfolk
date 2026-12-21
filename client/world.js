@@ -1,5 +1,5 @@
 // The world view: rooms on a grid that pixel mates walk between, with speech bubbles and a hover card.
-// Plain script that sets globalThis.MatesWorld. Needs MatesSprite (sprites/sprite.js) and MatesLook (look.js).
+// Plain script that sets globalThis.MatesWorld. Needs MatesSprite (extension/sprite.js, served at /sprites/sprite.js) and MatesLook (look.js).
 // One world draws into one container for any list of workers, so a page can show several (one per project).
 // Theme fields: .claude/skills/new-theme/SKILL.md. Tile and furniture format: .claude/skills/pixel-art/SKILL.md.
 (function () {
