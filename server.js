@@ -462,20 +462,21 @@ function allowedOrigin(origin) {
 
 // ---------- HTTP ----------
 
-// Read-only files under sprites/ for the page. Anything that is not a plain path inside that folder is a 404.
-const SPRITES = path.join(DIR, 'sprites');
-const SPRITE_TYPES = { json: 'application/json', js: 'text/javascript; charset=utf-8', png: 'image/png' };
-function serveSprite(url, res) {
-  const rel = url.slice('/sprites/'.length).split('?')[0];
-  const type = SPRITE_TYPES[path.extname(rel).slice(1).toLowerCase()];
+// Read-only files under sprites/ and client/ for the page. Anything that is not a plain path inside the folder is a 404.
+const STATIC_TYPES = { json: 'application/json', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', png: 'image/png' };
+function serveStatic(prefix, root, url, res) {
+  const rel = url.slice(prefix.length).split('?')[0];
+  const type = STATIC_TYPES[path.extname(rel).slice(1).toLowerCase()];
   // Only plain names: no encoded characters, no '..', no empty or hidden parts, no backslashes.
   const parts = rel.split('/');
   const plain = /^[\w./-]+$/.test(rel) && parts.every((p) => p && !p.startsWith('.'));
-  const file = path.join(SPRITES, rel);
-  if (!type || !plain || !file.startsWith(SPRITES + path.sep)) { res.writeHead(404).end(); return; }
-  // realpath as well, so a link inside sprites/ cannot point outside it.
+  const file = path.join(root, rel);
+  if (!type || !plain || !file.startsWith(root + path.sep)) { res.writeHead(404).end(); return; }
+  // realpath as well, so a link inside the folder cannot point outside it.
   fs.realpath(file, (err, real) => {
-    if (err || !real.startsWith(fs.realpathSync(SPRITES) + path.sep)) { res.writeHead(404).end(); return; }
+    let top = null;
+    try { top = fs.realpathSync(root); } catch {}
+    if (err || !top || !real.startsWith(top + path.sep)) { res.writeHead(404).end(); return; }
     fs.stat(real, (err2, st) => {
       if (err2 || !st.isFile()) { res.writeHead(404).end(); return; }
       res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
@@ -508,7 +509,8 @@ const server = http.createServer((req, res) => {
     fs.createReadStream(path.join(DIR, 'extension', 'look.js')).pipe(res);
     return;
   }
-  if (req.method === 'GET' && req.url.startsWith('/sprites/')) { serveSprite(req.url, res); return; }
+  if (req.method === 'GET' && req.url.startsWith('/sprites/')) { serveStatic('/sprites/', path.join(DIR, 'sprites'), req.url, res); return; }
+  if (req.method === 'GET' && req.url.startsWith('/client/')) { serveStatic('/client/', path.join(DIR, 'client'), req.url, res); return; }
   if (req.method === 'GET' && req.url === '/themes') {
     const list = Object.entries(THEMES).map(([id, t]) => ({ id, name: t.name || id }));
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ current: themeId, themes: list }));
