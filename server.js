@@ -82,19 +82,20 @@ const theme = () => ({ id: themeId, ...THEMES[themeId] });
 
 // An explicit [Name] tag wins. Otherwise a name from the theme's list that no other worker has: the worker's
 // current name if it is still free, else the one at a stable hash of the id, else the next free one after it.
-// Once the list runs out, names repeat.
+// Once the list runs out, the least used names repeat.
 function nameFor(m, keep = m.name) {
   if (m.tag) return m.tag;
   const list = THEMES[themeId]?.names?.length ? THEMES[themeId].names : NAMES;
-  const taken = new Set();
-  for (const o of mates.values()) if (o !== m && o.name) taken.add(o.name);
-  if (keep && list.includes(keep) && !taken.has(keep)) return keep;
+  const uses = new Map();
+  for (const o of mates.values()) if (o !== m && o.name) uses.set(o.name, (uses.get(o.name) || 0) + 1);
+  if (keep && list.includes(keep) && !uses.has(keep)) return keep;
   const start = hash(m.id) % list.length;
+  let best = list[start];
   for (let i = 0; i < list.length; i++) {
     const name = list[(start + i) % list.length];
-    if (!taken.has(name)) return name;
+    if ((uses.get(name) || 0) < (uses.get(best) || 0)) best = name;
   }
-  return list[start];
+  return best;
 }
 
 // After a theme or config change: oldest workers pick first, and each keeps its name if the list still has it.
