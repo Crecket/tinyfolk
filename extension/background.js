@@ -38,7 +38,18 @@ chrome.runtime.onConnect.addListener((port) => {
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
-  if (msg?.type === 'status') { connect(); reply({ connected, count: mates.size }); }
+  if (msg?.type === 'status') { connect(); reply({ connected, theme, mates: [...mates.values()] }); }
+});
+
+// The keyboard shortcut adds or removes the current site, like the popup's switch.
+chrome.commands.onCommand.addListener(async (name, tab) => {
+  if (name !== 'toggle-site') return;
+  tab ||= (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+  let site = '';
+  try { const u = new URL(tab.url); if (u.protocol.startsWith('http')) site = u.hostname; } catch {}
+  if (!site) return;
+  const { sites } = await chrome.storage.local.get({ sites: [] });
+  chrome.storage.local.set({ sites: sites.includes(site) ? sites.filter((h) => h !== site) : [...sites, site] });
 });
 
 connect();

@@ -3,16 +3,97 @@
 <head>
 <meta charset="utf-8">
 <style>
-  body { font: 13px system-ui, sans-serif; width: 220px; margin: 12px; }
-  label { display: block; margin: 8px 0; }
-  #status { color: #777; font-size: 12px; }
+  :root { --bg: #17151c; --card: #221f29; --text: #ece4cf; --muted: #a8a089; --accent: #d4a64a; }
+  * { box-sizing: border-box; }
+  body { font: 13px system-ui, sans-serif; width: 300px; margin: 0; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  header img { width: 22px; height: 22px; image-rendering: pixelated; }
+  header b { font-size: 14px; flex: 1; }
+  .status { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #777; }
+  .dot.on { background: #5fbf6a; box-shadow: 0 0 6px #5fbf6a; }
+  section { padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  section:last-child { border-bottom: 0; }
+  h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+  .site { background: var(--card); border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+  .site .name { flex: 1; min-width: 0; }
+  .site .host { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .site .sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .switch { position: relative; width: 36px; height: 20px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: #4a4652; border-radius: 10px; cursor: pointer; transition: background .15s; }
+  .switch span::after { content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: transform .15s; }
+  .switch input:checked + span { background: var(--accent); }
+  .switch input:checked + span::after { transform: translateX(16px); }
+  .switch input:disabled + span { opacity: .4; cursor: default; }
+  .mates { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .mates li { display: flex; gap: 6px; align-items: baseline; background: var(--card); border-radius: 8px; padding: 5px 8px; border-left: 3px solid; }
+  .mates li.alert { outline: 1px solid #f5a623; }
+  .mates .who { font-weight: 600; white-space: nowrap; }
+  .mates .what { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty { color: var(--muted); font-size: 12px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
+  select { background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 4px 6px; font: inherit; }
+  .seg { display: inline-flex; background: var(--card); border-radius: 6px; padding: 2px; }
+  .seg button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; padding: 3px 9px; border-radius: 4px; cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #1b1710; font-weight: 600; }
+  .corners { display: grid; grid-template-columns: 14px 14px; gap: 3px; background: var(--card); padding: 4px; border-radius: 6px; }
+  .corners button { width: 14px; height: 10px; border: 0; border-radius: 2px; background: #4a4652; cursor: pointer; padding: 0; }
+  .corners button.on { background: var(--accent); }
+  .sites { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+  .sites li { background: var(--card); border-radius: 10px; padding: 2px 4px 2px 8px; font-size: 12px; display: flex; align-items: center; gap: 2px; }
+  .sites button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 13px; line-height: 1; padding: 0 3px; }
+  .sites button:hover { color: var(--text); }
+  footer { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; color: var(--muted); font-size: 11px; }
+  footer button { background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  footer button:hover { border-color: var(--accent); }
+  kbd { font: 11px ui-monospace, monospace; background: var(--card); border-radius: 3px; padding: 1px 4px; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<div id="status">…</div>
-<label><input type="checkbox" id="enabled"> Show mates</label>
-<label>Theme <select id="theme" disabled></select></label>
-<label><input type="checkbox" id="hide"> Hide on <b id="site">this site</b></label>
+<header>
+  <img src="icons/icon-32.png" alt="">
+  <b>claude-mates</b>
+  <div class="status"><span id="dot" class="dot"></span><span id="status">Connecting</span></div>
+</header>
+
+<section>
+  <div class="site">
+    <div class="name">
+      <div class="host" id="host">this page</div>
+      <div class="sub" id="siteSub">Mates are off here</div>
+    </div>
+    <label class="switch"><input type="checkbox" id="siteOn"><span></span></label>
+  </div>
+</section>
+
+<section>
+  <h2>Now</h2>
+  <ul class="mates" id="mates"></ul>
+  <div class="empty" id="noMates">No sessions running.</div>
+  <div class="empty" id="noServer" hidden>The server is not running. Start it with <kbd>npm start</kbd> in the claude-mates folder.</div>
+</section>
+
+<section>
+  <h2>Look</h2>
+  <div class="row"><span>Theme</span><select id="theme" disabled></select></div>
+  <div class="row"><span>Size</span><div class="seg" id="size"><button data-v="s">S</button><button data-v="m">M</button><button data-v="l">L</button></div></div>
+  <div class="row"><span>Corner</span><div class="corners" id="corner"><button data-v="tl" title="Top left"></button><button data-v="tr" title="Top right"></button><button data-v="bl" title="Bottom left"></button><button data-v="br" title="Bottom right"></button></div></div>
+  <div class="row"><span>Show on chosen sites</span><label class="switch"><input type="checkbox" id="enabled"><span></span></label></div>
+</section>
+
+<section id="sitesBox" hidden>
+  <h2>Sites with mates</h2>
+  <ul class="sites" id="sites"></ul>
+</section>
+
+<footer>
+  <span id="shortcut"></span>
+  <button id="open">Open page</button>
+</footer>
+
+<script src="look.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

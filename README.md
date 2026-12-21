@@ -1,6 +1,6 @@
 # claude-mates
 
-Little live mates for your Claude Code agents and subagents, in a web page and on every website through a browser extension. This is an early version, with two themes: Fantasy, a small pixel world where workers walk between rooms and show what they do in speech bubbles (hover to pause one and read its card, click for the command that resumes its session), and Debug, plain boxes with exact names. Projects get their own colour, and the page can show them together, side by side (each in its own theme) or one at a time.
+Little live mates for your Claude Code agents and subagents, in a web page and, through a browser extension, on the websites you pick. This is an early version, with two themes: Fantasy, a small pixel world where workers walk between rooms and show what they do in speech bubbles (hover to pause one and read its card, click for the command that resumes its session), and Debug, plain boxes with exact names. Projects get their own colour, and the page can show them together, side by side (each in its own theme) or one at a time.
 
 ## Setup
 
@@ -29,12 +29,12 @@ The hook posts each event to the server with a 1 second timeout and always exits
 
 ## Browser extension
 
-Shows the mates in the bottom-right corner of every page, for Chrome and Firefox. The toolbar popup has an on/off switch, the theme picker and a "Hide on this site" toggle. The strip hides itself when the server is off or no agents are running.
+Shows the mates in a corner of the websites you pick, for Chrome and Firefox. Nothing shows on a site until you turn it on there: open the toolbar popup and flip the switch next to the site name, or press Alt+Shift+M on the page (change the key at `chrome://extensions/shortcuts`). The popup also lists who is working right now, and sets the theme, size and corner. The strip hides itself when the server is off or no agents are running.
 
 - **Chrome:** open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the `extension` folder in this project (from Windows on WSL: `\\wsl.localhost\Ubuntu\home\<you>\...\claude-mates\extension`; setup prints the exact path). After changing the code, press the reload icon on the extension.
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on" and pick `extension/manifest.json`. Firefox removes temporary add-ons when it restarts.
 
-Chrome will warn that the extension can "read and change all your data on all websites". It needs that to draw on every page; it never reads the pages.
+Chrome will warn that the extension can "read and change all your data on all websites". It needs that to draw on the sites you turn on; it never reads the pages.
 
 ## How it fits together
 
@@ -121,7 +121,7 @@ A subagent is named from a `[Name]` tag at the start of its Agent call's descrip
 - `server.js`: receives hook events, keeps state, pushes it to pages over WebSocket. No dependencies.
 - `hook.sh`: the hook command, a single `curl`. It stays a shell script because Claude runs it on every tool call, and starting Node each time would add about 50 ms.
 - `index.html`: the page.
-- `extension/`: the Chrome/Firefox extension.
+- `extension/`: the Chrome/Firefox extension. `node scripts/icons.js` redraws its icons.
 - `meta.json`: how hook events become worker metadata.
 - `themes/`: one JSON file per theme.
 - `extension/look.js`: turns metadata and a theme into what to show; used by both the page and the extension.

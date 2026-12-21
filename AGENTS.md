@@ -4,7 +4,7 @@ The one file with rules for this project, for people and agents. `CLAUDE.md` onl
 
 ## The project
 
-Little live characters for Claude Code agents and subagents, shown on a local web page and, through a browser extension, on every website.
+Little live characters for Claude Code agents and subagents, shown on a local web page and, through a browser extension, on the websites the user turns on.
 
 - Claude Code hooks run `hook.sh`, which posts each event to `server.js` on `127.0.0.1:4747`. The server keeps every worker's state and pushes it to the page and the extension over WebSocket.
 - `meta.json` turns events into neutral worker metadata: activity, target file and kind, detail. It knows nothing about looks.
@@ -12,7 +12,7 @@ Little live characters for Claude Code agents and subagents, shown on a local we
 - `extension/` is loaded by browsers straight from this folder. `setup.js` installs the hooks into `~/.claude/settings.json`.
 - No dependencies: Node 20 or newer, no `npm install`. Keep it that way unless the owner agrees to a package.
 - Open work is tracked as GitHub issues on Crecket/claude-mates.
-- Focus for now is the web page. Issues labelled `on hold` (the extension, the terminal client, more themes) wait until the owner picks them up; the extension only gets fixes that keep it working.
+- Issues labelled `on hold` wait until the owner picks them up.
 
 ## Commands
 

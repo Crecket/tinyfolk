@@ -7,16 +7,24 @@
   const mates = new Map();
   const seen = new Set();
   const site = location.hostname;
-  let settings = { enabled: true, hiddenSites: [] };
+  // Sites are opt in: nothing shows unless this host is in `sites`.
+  const DEFAULTS = { enabled: true, sites: [], corner: 'br', size: 'm' };
+  const SIZES = { s: 11, m: 12, l: 14 };
+  let settings = { ...DEFAULTS };
   let connected = false;
 
   const host = document.createElement('div');
-  host.style.cssText = 'all: initial; position: fixed; right: 12px; bottom: 12px; z-index: 2147483647; pointer-events: none;';
+  function place() {
+    const [v, h] = settings.corner;
+    host.style.cssText = `all: initial; position: fixed; ${v === 't' ? 'top' : 'bottom'}: 12px; ${h === 'l' ? 'left' : 'right'}: 12px; z-index: 2147483647; pointer-events: none;`;
+    wrap.style.alignItems = h === 'l' ? 'flex-start' : 'flex-end';
+    wrap.style.fontSize = `${SIZES[settings.size] || SIZES.m}px`;
+  }
   const root = host.attachShadow({ mode: 'open' });
   root.innerHTML = `<style>
-    .wrap { font: 12px system-ui, sans-serif; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .wrap { font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .mate { background: var(--card, #1b1b1f); color: var(--text, #eee); opacity: .93; border-radius: 12px; padding: 3px 9px 3px 6px; border-left: 4px solid; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
-    .kid { margin-right: 14px; font-size: 11px; }
+    .kid { margin: 0 14px; font-size: .9em; }
     .alert { outline: 2px solid #f5a623; }
     .mate.done { opacity: .45; }
     .tool { color: var(--muted, #999); }
@@ -34,8 +42,9 @@
   }
 
   function render() {
-    const visible = settings.enabled && !settings.hiddenSites.includes(site) && connected && mates.size > 0;
+    const visible = settings.enabled && settings.sites.includes(site) && connected && mates.size > 0;
     if (!visible) { host.remove(); return; }
+    place();
     if (!host.isConnected) document.documentElement.appendChild(host);
     const all = [...mates.values()].sort((a, b) => a.born - b.born);
     const roots = all.filter((m) => !m.parent || !mates.has(m.parent));
@@ -58,10 +67,9 @@
     port.onDisconnect.addListener(() => setTimeout(listen, 1000));
   }
 
-  chrome.storage.local.get({ enabled: true, hiddenSites: [] }, (s) => { settings = s; render(); listen(); });
+  chrome.storage.local.get(DEFAULTS, (s) => { settings = s; render(); listen(); });
   chrome.storage.onChanged.addListener((changes) => {
-    if (changes.enabled) settings.enabled = changes.enabled.newValue;
-    if (changes.hiddenSites) settings.hiddenSites = changes.hiddenSites.newValue || [];
+    for (const k of Object.keys(DEFAULTS)) if (changes[k]) settings[k] = changes[k].newValue ?? DEFAULTS[k];
     render();
   });
 })();
