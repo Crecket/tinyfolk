@@ -70,6 +70,9 @@
 
     const mateW = () => 16 * scale;
     const mateH = () => 16 * scale;
+    // Pixels per art pixel for one mate: a session may be bigger than its helpers (the theme's `roles`), rounded to
+    // whole pixels so the art stays crisp (3 against 2 at the small size).
+    const scaleOf = (m) => Math.max(1, Math.round(scale * (m ? L().role(theme, m).size : 1)));
 
     // ---------- reading the page: top edges become platforms ----------
 
@@ -217,7 +220,8 @@
       if (parent && parent.plat && shown.includes(m.parent)) {
         const kids = shown.filter((id) => mates.get(id)?.parent === m.parent);
         const i = kids.indexOf(m.id) + 1;
-        return { plat: parent.plat, x: parent.x + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * mateW() * 1.2, rest: null, follow: true };
+        const room = (scaleOf(mates.get(m.parent)) - scale) * 8; // keeps helpers clear of a bigger parent
+        return { plat: parent.plat, x: parent.x + (i % 2 ? -1 : 1) * (Math.ceil(i / 2) * mateW() * 1.2 + room), rest: null, follow: true };
       }
       return null;
     }
@@ -295,7 +299,7 @@
         }
       } else w.offSince = 0;
       if (w.mode === 'walk' && w.target != null) {
-        const speed = 22 * scale * (m.state === 'sleepy' ? 0.6 : 1) * w.pace;
+        const speed = 22 * scaleOf(m) * (m.state === 'sleepy' ? 0.6 : 1) * w.pace;
         const d = w.target - w.off;
         w.facing = d < 0 ? 'left' : 'right';
         w.off += Math.sign(d) * Math.min(Math.abs(d), speed * dt);
@@ -349,15 +353,18 @@
 
     // The box a mate covers on screen, for hover and clicks.
     function boxOf(w) {
-      if (w.mode === 'hang' && w.under) return { x: w.x - halfW(), y: bottomOf(w.plat) - 2 * scale, w: mateW(), h: mateH() };
-      return { x: w.x - halfW(), y: w.y - mateH(), w: mateW(), h: mateH() };
+      const s = scaleOf(mates.get(w.id)), size = 16 * s;
+      if (w.mode === 'hang' && w.under) return { x: w.x - size / 2, y: bottomOf(w.plat) - 2 * s, w: size, h: size };
+      return { x: w.x - size / 2, y: w.y - size, w: size, h: size };
     }
 
     function drawMate(w, m, now) {
-      const s = scale;
+      const s = scaleOf(m);
+      const role = L().role(theme, m);
       const state = spriteState(w, m, hovered === w.id);
       const ms = now + (S().hash(m.id) % 1000);
       const opts = { state, frame: S().frameAt(state, ms), facing: w.facing, scale: s, prop: state === 'work' ? L().sprite(theme, m).prop : null };
+      if (role.glow && !(w.mode === 'hang' && w.under)) drawGlow(role.glow, w.x, w.y - 8 * s, 16 * s);
       if (hovered === w.id) {
         ctx.fillStyle = 'rgba(255,255,255,.35)';
         ctx.beginPath(); ctx.ellipse(w.x, w.y, 8 * s, 2.5 * s, 0, 0, Math.PI * 2); ctx.fill();
@@ -379,6 +386,36 @@
       if (state === 'sleep') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: s, x, y });
     }
 
+    // A faint round glow behind a mate, in its project's colour.
+    function drawGlow(color, cx, cy, r) {
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, color + '8c');
+      g.addColorStop(0.5, color + '44');
+      g.addColorStop(1, color + '00');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Name banners under mates whose role always shows one (sessions in Fantasy). Returns their boxes for the bubbles.
+    function drawBanners() {
+      const placed = [];
+      ctx.font = '600 11px system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      for (const id of shown) {
+        const w = walkers.get(id), m = mates.get(id);
+        if (!w || !m || w.gone || hovered === id || w.mode === 'hang' || !L().role(theme, m).banner) continue;
+        const stripe = m.color ? 4 : 0;
+        const tw = Math.round(ctx.measureText(m.name).width + 10 + stripe);
+        const below = w.y + 20 <= innerHeight; // at the bottom of the window the banner goes over the head
+        const y = below ? w.y + 3 : w.y - 16 * scaleOf(m) - 19;
+        const tag = { id, x: Math.round(clamp(w.x - tw / 2, 2, innerWidth - tw - 2)), y: Math.round(Math.max(2, y)), w: tw, h: 15 };
+        placed.push(tag);
+        ctx.fillStyle = 'rgba(20,16,12,.82)'; roundRect(tag.x, tag.y, tag.w, tag.h, 3); ctx.fill();
+        if (stripe) { ctx.fillStyle = m.color; ctx.fillRect(tag.x, tag.y, stripe, tag.h); }
+        ctx.fillStyle = '#f3ead2'; ctx.fillText(m.name, tag.x + stripe + (tag.w - stripe) / 2, tag.y + tag.h / 2 + 1);
+      }
+      return placed;
+    }
+
     function roundRect(x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -388,7 +425,7 @@
     const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
     // Bubbles over the heads, as on the page: what a working mate just started, and "needs you" until handled.
-    function drawBubbles(now) {
+    function drawBubbles(now, placed = []) {
       const list = [];
       for (const id of shown) {
         const w = walkers.get(id), m = mates.get(id);
@@ -399,13 +436,14 @@
         list.push({ w, m, alert, age, alpha: alert ? 1 : clamp((BUBBLE.ms + BUBBLE.fade - age) / BUBBLE.fade, 0, 1) });
       }
       list.sort((p, q) => (q.alert - p.alert) || (p.age - q.age));
-      const placed = [];
       ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
       for (const it of list) {
         let text = L().doing(theme, it.m);
         if (text.length > BUBBLE.max) text = text.slice(0, BUBBLE.max - 1) + '…';
         ctx.font = '12px system-ui, sans-serif';
-        const hx = it.w.x, hy = it.w.y - mateH() - (it.alert ? 6 * scale : 2);
+        const s = scaleOf(it.m);
+        const own = placed.find((p) => p.id === it.w.id && p.y < it.w.y); // its banner over its head: the bubble goes above it
+        const hx = it.w.x, hy = own ? own.y + 4 : it.w.y - 16 * s - (it.alert ? 6 * s : 2);
         const fit = (q) => ({ ...q, x: clamp(q.x, 2, innerWidth - q.w - 2), y: Math.max(2, q.y) });
         let w = ctx.measureText(text).width + 12, h = 20;
         let r = fit({ x: hx - w / 2, y: hy - h - 6, w, h });
@@ -502,7 +540,7 @@
       ctx.clearRect(0, 0, innerWidth, innerHeight);
       const order = shown.map((id) => [walkers.get(id), mates.get(id)]).filter(([w, m]) => w && m && !w.gone).sort((a, b) => a[0].y - b[0].y);
       for (const [w, m] of order) drawMate(w, m, now);
-      drawBubbles(now);
+      drawBubbles(now, drawBanners());
       drawCounter();
       showCard(now);
     }
