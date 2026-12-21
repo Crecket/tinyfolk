@@ -2,30 +2,47 @@
 
 Little live mates for your Claude Code agents and subagents, in a web page and, through a browser extension, on the websites you pick. This is an early version, with two themes: Fantasy, a small pixel world where workers walk between rooms and show what they do in speech bubbles (hover to pause one and read its card), and Debug, plain boxes with exact names. Projects get their own colour, and the page can show them together, side by side (each in its own theme) or one at a time.
 
-## Setup
+## Install
 
 Needs Node.js 20 or newer. No `npm install`.
+
+### As a Claude Code plugin (easiest)
+
+Inside Claude Code, run:
+
+```text
+/plugin install claude-mates --marketplace Crecket/claude-mates
+```
+
+That is all. The next session starts the server in the background and shows the page link, http://localhost:4747. When a session starts and the server is not running, the plugin starts it again; after a plugin update it replaces the old server with the new one. Your theme and project settings are kept in Claude Code's plugin data folder, so updates keep them. The plugin also adds the naming skill, `claude-mates:mates-naming`.
+
+Plugins from this marketplace do not update by themselves: turn on auto-update for it under `/plugin` > Marketplaces, or run `claude plugin update claude-mates@claude-mates`.
+
+The hooks use `curl`, which comes with Linux, macOS and Windows 10 or newer. On Windows they need Git Bash, which Claude Code uses for hooks when it is installed.
+
+### From a copy of the repo
 
 ```bash
 node setup.js
 ```
 
-It asks up to two things, and Enter accepts each default:
+It asks up to three things, and Enter accepts each default:
 
 1. Add the hooks to `~/.claude/settings.json`, so every Claude Code session shows up. Your other settings and hooks are kept, and the original file is backed up once as `settings.json.mates-backup`.
 2. Pick a theme, when there is more than one.
+3. Link the naming skill into your Claude skills.
 
-`node setup.js --yes` accepts every default. `node setup.js --uninstall` removes the hooks.
+`node setup.js --yes` accepts every default. `node setup.js --uninstall` removes the hooks. Use the plugin or these hooks, not both: with both, every event arrives twice. Setup skips the hooks when it finds the plugin installed.
 
-## Run
+Then start the server yourself:
 
 ```bash
 npm start
 ```
 
-Open http://localhost:4747. Set `MATES_PORT` to use another port. If the server is already running, `npm start` says so and exits.
+Open http://localhost:4747. Set `MATES_PORT` to use another port (the plugin hooks read it too). If the server is already running, `npm start` says so and exits.
 
-The hook posts each event to the server with a 1 second timeout and always exits cleanly, so Claude is never slowed or blocked when the server is off.
+Either way, each event is posted to the server with a 1 second timeout and the hook always exits cleanly, so Claude is never slowed or blocked when the server is off.
 
 ## Browser extension
 
@@ -95,7 +112,7 @@ The page has two views: **Scene** puts workers at their stations, **List** shows
 
 ## Settings
 
-Settings live in `mates.settings.json` in this folder (not committed; set `MATES_SETTINGS` to keep it elsewhere). The page changes it for you, and you can edit it by hand while the server runs. A broken file is ignored and the last good settings stay.
+Settings live in `mates.settings.json` in this folder, or in the plugin data folder when the plugin started the server (not committed; set `MATES_SETTINGS` to keep it elsewhere). The page changes it for you, and you can edit it by hand while the server runs. A broken file is ignored and the last good settings stay.
 
 ```json
 {
