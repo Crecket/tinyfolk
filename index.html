@@ -73,6 +73,26 @@
   .world-info p { margin: 0 0 4px; color: var(--text); }
   .world-info ul { margin: 0; padding-left: 16px; }
 
+  .world-card .swatch, .ptag { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+  /* projects: split panels, list headings, settings */
+  .ptag { background: var(--pc); }
+  #split { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); grid-auto-rows: 1fr; height: calc(100vh - 92px); min-height: 240px; }
+  .panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--station); border-radius: 10px; border-top: 4px solid var(--pc); overflow: hidden; }
+  .panel h2, #list h2 { margin: 0; padding: 4px 10px; font-size: 13px; font-weight: 600; }
+  .panel h2 small, #list h2 small { color: var(--muted); font-weight: 400; }
+  .panel .pworld { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  .panel .pboxes { flex: 1; overflow: auto; padding: 6px; }
+  .panel .pboxes .mate { display: inline-block; vertical-align: top; margin: 3px; }
+  #list h2 { padding-left: 4px; margin-top: 10px; }
+  #settings { position: fixed; right: 20px; top: 50px; z-index: 11; max-width: calc(100vw - 40px); background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: 10px 12px; font-size: 12px; }
+  #settings h4 { margin: 0 0 6px; font-size: 13px; }
+  #settings p { margin: 0 0 6px; color: var(--muted); }
+  #settings th { text-align: left; font-weight: 400; color: var(--muted); }
+  #settings input, #settings select, #settings button { background: var(--bg); color: var(--text); border: 1px solid var(--muted); border-radius: 4px; font: inherit; }
+  #settings input[type=color] { width: 30px; height: 20px; padding: 0; }
+  #settings .close { float: right; cursor: pointer; }
+
   /* list */
   #list .mate { display: inline-block; vertical-align: top; margin: 4px; }
   #list .kids { margin-left: 24px; }
@@ -83,6 +103,9 @@
   <span id="status">connecting…</span>
   <span><button id="v-scene">Scene</button> <button id="v-list">List</button></span>
   <label>Theme <select id="theme"></select></label>
+  <label>Layout <select id="layout"><option value="together">Together</option><option value="split">Split</option><option value="focus">Focus</option></select></label>
+  <select id="focus" title="Project to show" hidden></select>
+  <button id="s-open" title="Project names, colours and themes">Projects</button>
   <span title="Zoom"><button id="z-out" title="Zoom out">-</button> <button id="z-fit" title="Fit the scene in the window">Fit</button> <button id="z-in" title="Zoom in">+</button> <span id="z-val"></span></span>
 </header>
 <div id="view">
@@ -90,7 +113,9 @@
 <div id="list"></div>
 </div>
 <div id="world" hidden></div>
+<div id="split" hidden></div>
 <div id="open" hidden></div>
+<div id="settings" hidden></div>
 <canvas id="sprites"></canvas>
 <script src="/look.js"></script>
 <script src="/sprites/sprite.js"></script>
@@ -110,26 +135,27 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 // size: full (default), compact (one line), mini (face and name) or dot (face only). Smaller sizes keep the rest in the tooltip.
 // inList adds the session's title (main agents) to the card; the scene keeps it in the tooltip.
-function card(m, size = 'full', inList = false) {
+// t is the theme to show it in: a split panel can have its own. The left edge is the project's colour.
+function card(m, size = 'full', inList = false, t = theme) {
   const fresh = !seen.has(m.id); seen.add(m.id);
   const parent = m.parent && mates.get(m.parent);
-  const sub = [L.title(theme, m), parent && `of ${parent.name}`, m.background && 'background', m.role === 'main' && m.project].filter(Boolean).join(' · ');
+  const sub = [L.title(t, m), parent && `of ${parent.name}`, m.background && 'background', m.role === 'main' && m.project].filter(Boolean).join(' · ');
   const cls = `mate ${m.state}${fresh ? ' new' : ''}${size !== 'full' ? ' ' + size : ''}${m.background ? ' bg' : ''}`;
-  const color = `border-color:hsl(${m.hue} 60% 55%)`;
-  const tip = esc([m.name, m.title && `"${m.title}"`, sub, L.doing(theme, m)].filter(Boolean).join(' · '));
-  const face = faceOf(m, size);
-  if (size === 'compact') return `<div class="${cls}" style="${color}" title="${tip}" data-open="${esc(m.id)}">${face} <span class="name">${esc(m.name)}</span> <span class="info">${esc(L.doing(theme, m))}</span></div>`;
+  const color = `border-color:${esc(m.color || `hsl(${m.hue} 60% 55%)`)}`;
+  const tip = esc([m.name, m.title && `"${m.title}"`, sub, m.role !== 'main' && m.project, L.doing(t, m)].filter(Boolean).join(' · '));
+  const face = faceOf(m, size, t);
+  if (size === 'compact') return `<div class="${cls}" style="${color}" title="${tip}" data-open="${esc(m.id)}">${face} <span class="name">${esc(m.name)}</span> <span class="info">${esc(L.doing(t, m))}</span></div>`;
   if (size === 'mini') return `<div class="${cls}" style="${color}" title="${tip}" data-open="${esc(m.id)}">${face} <span class="name">${esc(m.name)}</span></div>`;
   if (size === 'dot') return `<div class="${cls}" style="${color}" title="${tip}" data-open="${esc(m.id)}">${face}</div>`;
   return `<div class="${cls}" style="${color}" title="${tip}" data-open="${esc(m.id)}">
     ${face} <span class="name">${esc(m.name)}</span>
     ${inList && m.title ? `<div class="session">${esc(m.title)}</div>` : ''}<div class="title">${esc(sub)}</div>
-    <div class="info" title="${esc(L.doing(theme, m))}">${esc(L.doing(theme, m))}</div></div>`;
+    <div class="info" title="${esc(L.doing(t, m))}">${esc(L.doing(t, m))}</div></div>`;
 }
 
 // The emoji face, or with the sprite renderer an empty slot the sprite layer draws into.
-function faceOf(m, size) {
-  if (!usingSprites()) return `<span class="face">${L.face(theme, m)}</span>`;
+function faceOf(m, size, t = theme) {
+  if (t !== theme || !usingSprites()) return `<span class="face">${L.face(t, m)}</span>`;
   const px = MatesSprite.SIZE * SPRITE_SCALE[size];
   const room = MatesSprite.PAD * SPRITE_SCALE[size]; // props and hats stick out past the 16x16 body
   return `<span class="slot" data-mate="${esc(m.id)}" data-scale="${SPRITE_SCALE[size]}" style="width:${px}px;height:${px}px;margin:${room / 2}px ${room}px 0 0"></span>`;
@@ -252,31 +278,171 @@ document.getElementById('view').addEventListener('click', (e) => {
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('open').hidden = true; });
 
-function renderList(all) {
-  const roots = all.filter((m) => !m.parent || !mates.has(m.parent));
-  document.getElementById('list').innerHTML = roots.map((r) =>
+function tree(all) {
+  const roots = all.filter((m) => !m.parent || !all.some((p) => p.id === m.parent));
+  return roots.map((r) =>
     `<div>${card(r, 'full', true)}<div class="kids">${all.filter((k) => k.parent === r.id).map((k) => card(k, 'full', true)).join('')}</div></div>`
-  ).join('') || '<p>No agents yet. Start a Claude Code session with the hooks installed.</p>';
+  ).join('');
 }
+
+// The list, with a heading per project when there is more than one.
+function renderList(all, projs) {
+  const groups = projs.filter((p) => all.some((m) => projectOf(m) === p.id));
+  const html = groups.length < 2 ? tree(all)
+    : groups.map((p) => `<h2 style="--pc:${esc(p.color)}"><span class="ptag"></span>${esc(p.name)}</h2>${tree(all.filter((m) => projectOf(m) === p.id))}`).join('');
+  document.getElementById('list').innerHTML = html || '<p>No agents yet. Start a Claude Code session with the hooks installed.</p>';
+}
+
+// ---------- projects: a project is the folder a session runs in. Settings come from the server (mates.settings.json). ----------
+
+let pageTheme = {}; // the theme picked in the header; theme is the one the single view shows (a focused project's own)
+let themes = {};
+let settings = { layout: 'together', projects: {} };
+let focusId = localStorage.getItem('mates-focus') || '';
+const LAYOUTS = ['together', 'split', 'focus'];
+const layoutNow = () => (LAYOUTS.includes(settings.layout) ? settings.layout : 'together');
+const projectOf = (m) => m.projectId || '';
+const folderName = (id) => id.split(/[\\/]/).filter(Boolean).pop() || id || 'no folder';
+const themeFor = (id) => themes[settings.projects?.[id]?.theme] || pageTheme;
+
+// Every project that has workers or settings: { id, name, color, theme, hidden }, in order of the first worker.
+function projectList(all) {
+  const out = new Map();
+  const own = (id) => settings.projects?.[id] || {};
+  for (const m of all) {
+    const id = projectOf(m);
+    if (!out.has(id)) out.set(id, { id, name: m.project || folderName(id), color: m.color || '#888888' });
+  }
+  for (const id of Object.keys(settings.projects || {})) if (!out.has(id)) out.set(id, { id, name: own(id).name || folderName(id), color: own(id).color || '#888888' });
+  return [...out.values()].map((p) => ({ ...p, theme: own(p.id).theme || '', hidden: own(p.id).hidden === true }));
+}
+
+function saveSettings(change) {
+  fetch('/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change) })
+    .catch((err) => console.error('could not save settings', err));
+}
+
+// The header's layout and focus pickers.
+function renderControls(projs, lay) {
+  document.getElementById('layout').value = lay;
+  const sel = document.getElementById('focus');
+  sel.hidden = lay !== 'focus';
+  const html = projs.filter((p) => !p.hidden).map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
+  sel.value = focusId;
+}
+document.getElementById('layout').onchange = (e) => { settings = { ...settings, layout: e.target.value }; saveSettings({ layout: e.target.value }); render(); };
+document.getElementById('focus').onchange = (e) => { focusId = e.target.value; localStorage.setItem('mates-focus', focusId); render(); };
+
+// The settings panel: name, colour, theme and hidden per project. Rebuilt only when something in it changed,
+// and not while the user is typing in it.
+let settingsKey = '';
+function renderSettings(projs, force = false) {
+  const box = document.getElementById('settings');
+  if (box.hidden) return;
+  const list = projs.filter((p) => p.id);
+  const key = JSON.stringify([list, Object.keys(themes)]);
+  if (!force && (key === settingsKey || box.contains(document.activeElement))) return;
+  settingsKey = key;
+  const themeOpts = (cur) => `<option value="">page theme</option>` + Object.values(themes)
+    .map((t) => `<option value="${esc(t.id)}"${t.id === cur ? ' selected' : ''}>${esc(t.name || t.id)}</option>`).join('');
+  box.innerHTML = `<button class="close" title="Close">x</button><h4>Projects</h4>
+    <p>A project is the folder a session runs in. Changes save to mates.settings.json.</p>
+    ${list.length ? `<table><tr><th>Colour</th><th>Name</th><th>Theme</th><th>Hide</th></tr>${list.map((p) => `
+      <tr data-p="${esc(p.id)}" title="${esc(p.id)}">
+        <td><input type="color" data-k="color" value="${esc(p.color)}"></td>
+        <td><input data-k="name" value="${esc(settings.projects?.[p.id]?.name || '')}" placeholder="${esc(folderName(p.id))}"></td>
+        <td><select data-k="theme">${themeOpts(p.theme)}</select></td>
+        <td><input type="checkbox" data-k="hidden"${p.hidden ? ' checked' : ''}></td>
+      </tr>`).join('')}</table>` : '<p>No projects yet.</p>'}`;
+  box.querySelector('.close').onclick = () => { box.hidden = true; };
+}
+document.getElementById('settings').addEventListener('change', (e) => {
+  const row = e.target.closest('[data-p]');
+  const k = e.target.dataset.k;
+  if (!row || !k) return;
+  const value = k === 'hidden' ? e.target.checked : e.target.value; // an empty name or theme clears it
+  saveSettings({ projects: { [row.dataset.p]: { [k]: value } } });
+});
+document.getElementById('s-open').onclick = () => {
+  const box = document.getElementById('settings');
+  box.hidden = !box.hidden;
+  renderSettings(projectList([...mates.values()]), true);
+};
+
+// Split: one panel per project, each in its own theme. A theme with a world gets a world, the rest a list of cards.
+const panels = new Map(); // project id -> { el, world }
+function renderSplit(projs, visible) {
+  const box = document.getElementById('split');
+  const ids = new Set(projs.map((p) => p.id));
+  for (const [id, pan] of panels) if (!ids.has(id)) { if (pan.world) pan.world.destroy(); pan.el.remove(); panels.delete(id); }
+  if (!projs.length) { box.innerHTML = '<p>No agents yet. Start a Claude Code session with the hooks installed.</p>'; return; }
+  box.querySelector(':scope > p')?.remove();
+  for (const p of projs) {
+    let pan = panels.get(p.id);
+    if (!pan) {
+      const el = document.createElement('div');
+      el.className = 'panel';
+      el.innerHTML = '<h2></h2><div class="pworld"></div><div class="pboxes"></div>';
+      pan = { el, world: null };
+      panels.set(p.id, pan);
+    }
+    box.append(pan.el); // keeps the panels in project order
+    const t = themeFor(p.id);
+    const here = visible.filter((m) => projectOf(m) === p.id);
+    pan.el.style.setProperty('--pc', p.color);
+    const head = `<span class="ptag"></span>${esc(p.name)} <small>${esc(t.name || t.id || '')} · ${here.length}</small>`;
+    const h2 = pan.el.querySelector('h2');
+    if (h2.innerHTML !== head) h2.innerHTML = head;
+    const asWorld = spritesReady && !!globalThis.MatesWorld && L.scene(t).world;
+    pan.el.querySelector('.pworld').hidden = !asWorld;
+    pan.el.querySelector('.pboxes').hidden = asWorld;
+    if (asWorld) {
+      pan.world ||= MatesWorld.create(pan.el.querySelector('.pworld'), { zoom: 'fit', onOpen: showOpen, byId: (id) => mates.get(id) });
+      pan.world.update(here, t, meta);
+    } else {
+      pan.el.querySelector('.pboxes').innerHTML = here.map((m) => card(m, 'full', true, t)).join('') || '<p>Nobody here.</p>';
+    }
+  }
+}
+document.getElementById('split').addEventListener('click', (e) => {
+  const el = e.target.closest?.('[data-open]');
+  if (el) showOpen(el.dataset.open);
+});
 
 // Themes with a `world` draw the scene as rooms the mates walk between (client/world.js); the rest as station boxes.
 let world = null;
-const usingWorld = () => view === 'scene' && usingSprites() && !!globalThis.MatesWorld && L.scene(theme).world;
+const usingWorld = () => view === 'scene' && layoutNow() !== 'split' && usingSprites() && !!globalThis.MatesWorld && L.scene(theme).world;
+const splitWorlds = () => [...panels.values()].map((p) => p.world).filter((w) => w && view === 'scene' && layoutNow() === 'split');
 
 function render() {
   const all = [...mates.values()].sort((a, b) => a.born - b.born);
+  const projs = projectList(all);
+  const shown = projs.filter((p) => !p.hidden);
+  const lay = layoutNow();
+  let visible = all.filter((m) => shown.some((p) => p.id === projectOf(m)));
+  if (lay === 'focus') {
+    if (!shown.some((p) => p.id === focusId)) focusId = shown[0]?.id || '';
+    visible = visible.filter((m) => projectOf(m) === focusId);
+  }
+  showTheme(lay === 'focus' ? themeFor(focusId) : pageTheme);
+  renderControls(projs, lay);
+  renderSettings(projs);
+  const split = view === 'scene' && lay === 'split';
   const inWorld = usingWorld();
-  document.getElementById('scene').hidden = view !== 'scene' || inWorld;
+  document.getElementById('scene').hidden = view !== 'scene' || inWorld || split;
   document.getElementById('world').hidden = !inWorld;
+  document.getElementById('split').hidden = !split;
   document.getElementById('list').hidden = view !== 'list';
   document.getElementById('v-scene').classList.toggle('on', view === 'scene');
   document.getElementById('v-list').classList.toggle('on', view === 'list');
-  if (inWorld) renderWorld(all);
-  else if (view === 'scene') renderScene(all); else renderList(all);
+  if (split) renderSplit(shown, visible);
+  else if (inWorld) renderWorld(visible, lay === 'together' && new Set(visible.map(projectOf)).size > 1);
+  else if (view === 'scene') renderScene(visible); else renderList(visible, projs);
   applyZoom();
 }
 
-function renderWorld(all) {
+function renderWorld(all, marks) {
   if (!world) {
     world = MatesWorld.create(document.getElementById('world'), {
       zoom: localStorage.getItem('mates-world-zoom') || 'fit',
@@ -285,7 +451,7 @@ function renderWorld(all) {
       byId: (id) => mates.get(id),
     });
   }
-  world.update(all, theme, meta);
+  world.update(all, theme, meta, { marks });
 }
 
 // Zoom: a number, or "fit", which shrinks the view until it fits the window (never below MIN_ZOOM, never above 100%).
@@ -302,6 +468,7 @@ function showZoom() {
 function applyZoom() {
   const el = document.getElementById('view');
   if (usingWorld()) { el.style.zoom = 1; showZoom(); return 1; }
+  if (view === 'scene' && layoutNow() === 'split') { el.style.zoom = 1; document.getElementById('z-val').textContent = ''; return 1; }
   let z = zoom === 'fit' ? 1 : zoom;
   el.style.zoom = z;
   if (zoom === 'fit') {
@@ -321,10 +488,17 @@ function setZoom(z) {
   localStorage.setItem('mates-zoom', zoom);
   applyZoom();
 }
+// In split view the buttons zoom every world panel at once.
+function zoomButton(worldZoom, boxZoom) {
+  const ws = splitWorlds();
+  if (ws.length) ws.forEach(worldZoom);
+  else if (usingWorld()) worldZoom(world);
+  else boxZoom();
+}
 const current = () => Number(document.getElementById('view').style.zoom) || 1;
-document.getElementById('z-in').onclick = () => (usingWorld() ? world.zoomBy(1.25) : setZoom(current() + STEP));
-document.getElementById('z-out').onclick = () => (usingWorld() ? world.zoomBy(0.8) : setZoom(current() - STEP));
-document.getElementById('z-fit').onclick = () => (usingWorld() ? world.setZoom('fit') : setZoom('fit'));
+document.getElementById('z-in').onclick = () => zoomButton((w) => w.zoomBy(1.25), () => setZoom(current() + STEP));
+document.getElementById('z-out').onclick = () => zoomButton((w) => w.zoomBy(0.8), () => setZoom(current() - STEP));
+document.getElementById('z-fit').onclick = () => zoomButton((w) => w.setZoom('fit'), () => setZoom('fit'));
 addEventListener('resize', () => { if (zoom === 'fit') applyZoom(); });
 
 for (const v of ['scene', 'list']) {
@@ -336,11 +510,12 @@ for (const v of ['scene', 'list']) {
   };
 }
 
-function applyTheme(t) {
+// The theme the single view shows: the page theme, or in focus layout the focused project's own.
+function showTheme(t) {
+  if (t === theme) return;
   theme = t || {};
   looks.clear();
   for (const [k, v] of Object.entries(theme.colors || {})) document.documentElement.style.setProperty(`--${k}`, v);
-  document.getElementById('theme').value = theme.id;
 }
 
 async function loadThemes() {
@@ -358,12 +533,20 @@ function connect() {
   ws.onclose = () => { status.textContent = 'disconnected, retrying…'; setTimeout(connect, 2000); };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
-    if (msg.type === 'snapshot') { mates.clear(); msg.mates.forEach((m) => { mates.set(m.id, m); known.add(m.id); }); meta = msg.meta || {}; applyTheme(msg.theme); }
+    if (msg.type === 'snapshot') {
+      mates.clear(); msg.mates.forEach((m) => { mates.set(m.id, m); known.add(m.id); });
+      meta = msg.meta || {};
+      pageTheme = msg.theme || {};
+      themes = msg.themes || {};
+      settings = { layout: 'together', projects: {}, ...msg.settings };
+      document.getElementById('theme').value = pageTheme.id;
+    }
     if (msg.type === 'mate') mates.set(msg.mate.id, msg.mate);
     if (msg.type === 'remove') { mates.delete(msg.id); lastStation.delete(msg.id); movedAt.delete(msg.id); }
     render();
   };
 }
+
 // ---------- sprites: one canvas over the page draws every mate at its slot, and walks it there when it moves ----------
 
 const SPRITE_SCALE = { full: 3, compact: 2, mini: 2, dot: 2 };

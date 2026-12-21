@@ -205,11 +205,14 @@
     let scale = 1, panX = 0, panY = 0;
     let hovered = null, lingering = null, openRoom = null, signs = [];
     let drag = null, alive = true;
+    let marks = false; // project flags on mates, for a world that holds more than one project
 
     const byId = (id) => workers.find((m) => m.id === id) || (opts.byId && opts.byId(id)) || null;
 
-    function update(list, t, m) {
+    // extra: { marks } shows each mate's project colour as a small flag and on its name tag.
+    function update(list, t, m, extra = {}) {
       workers = list || [];
+      marks = !!extra.marks;
       meta = m || {};
       if (t !== theme) {
         theme = t || {};
@@ -423,8 +426,18 @@
         if (state === 'sleep') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: 1, x, y });
       }
       if (sinceSpawn < SPAWN_MS) S().overlay(ctx, 'spawn', { frame: spawnFrame, scale: 1, x, y });
+      if (marks && m.color && spawnFrame >= 2) drawFlag(ctx, m.color, x + T - 3, y - 2);
       ctx.globalAlpha = 1;
       w.box = { x, y: y - 2, w: T, h: T + 3, walking };
+    }
+
+    // A small pennant on a pole over the mate's shoulder, in its project's colour.
+    function drawFlag(ctx, color, x, y) {
+      ctx.fillStyle = '#1d1724';
+      ctx.fillRect(x, y, 1, 8);
+      ctx.fillRect(x + 1, y, 6, 5);
+      ctx.fillStyle = color;
+      ctx.fillRect(x + 1, y + 1, 5, 3);
     }
 
     const looks = new Map();
@@ -519,6 +532,7 @@
         const [sx, sy] = toScreen(w.x, w.y);
         const tw = ctx.measureText(m.name).width + 8;
         ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(sx - tw / 2, sy + 3, tw, 14);
+        if (marks && m.color) { ctx.fillStyle = m.color; ctx.fillRect(sx - tw / 2, sy + 3, 3, 14); }
         ctx.fillStyle = '#f3ead2'; ctx.fillText(m.name, sx, sy + 10);
       }
     }
@@ -535,7 +549,7 @@
       const lines = [
         `<b>${esc(m.name)}</b> <span>${esc(L().title(theme, m))}</span>`,
         m.title ? `<i>${esc(m.title)}</i>` : '',
-        [parent && `of ${parent.name}`, m.background && 'background', m.project].filter(Boolean).map(esc).join(' · '),
+        [parent && `of ${esc(parent.name)}`, m.background && 'background', m.project && `<i class="swatch" style="background:${esc(m.color || '#888')}"></i>${esc(m.project)}`].filter(Boolean).join(' · '),
         esc(L().doing(theme, m)),
         `<span>for ${since(now - (w.since || now))} · click for the resume command</span>`,
       ].filter(Boolean);

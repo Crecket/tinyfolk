@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Sends fake hook events for a crowd of workers, to test how a scene copes with many agents and subagents.
-// Usage: node scripts/demo.js [workers] [--port 4802] [--mains N] [--seed N] [--live SECONDS] [--end]
+// Usage: node scripts/demo.js [workers] [--port 4802] [--mains N] [--seed N] [--project NAME] [--live SECONDS] [--end]
 //   workers  how many workers in all, main agents included (default 20)
 //   --port   server port (default MATES_PORT, then 4747, the same as hook.sh)
 //   --mains  how many main agents; the rest are their subagents (default about one per 8 workers)
 //   --seed   same seed, same crowd (default 1)
+//   --project  folder name of the fake project (default project); runs with different names make different projects
 //   --live   keep changing what workers do, every second, for this many seconds
 //   --end    end every demo session instead, which removes the demo workers
 // Events go straight to /event, as hook.sh would send them. Ids start with "demo-", so they never mix with real sessions.
@@ -19,7 +20,9 @@ const port = Number(flag('port', process.env.MATES_PORT || 4747));
 const mainCount = Math.min(total, Math.max(1, Number(flag('mains', 0)) || Math.round(total / 8)));
 const live = Number(flag('live', 0));
 const url = `http://127.0.0.1:${port}/event`;
-const cwd = '/home/demo/project';
+const project = String(flag('project', 'project')).replace(/[^\w.-]/g, '') || 'project';
+const cwd = `/home/demo/${project}`;
+const prefix = project === 'project' ? 'demo' : `demo-${project}`; // so runs for several projects never share ids
 
 // Small seeded random generator (mulberry32), so a seed always gives the same crowd.
 let seed = Number(flag('seed', 1)) >>> 0;
@@ -57,8 +60,8 @@ const tools = [
 const types = ['Explore', 'Explore', 'general-purpose', 'general-purpose', 'Plan', 'code-reviewer'];
 
 // Workers: mains first, then subagents spread over the mains.
-const mains = Array.from({ length: mainCount }, (_, i) => ({ id: `demo-main-${i + 1}`, main: true }));
-const subs = Array.from({ length: total - mainCount }, (_, i) => ({ id: `demo-agent-${i + 1}`, parent: mains[i % mainCount].id, type: pick(types) }));
+const mains = Array.from({ length: mainCount }, (_, i) => ({ id: `${prefix}-main-${i + 1}`, main: true }));
+const subs = Array.from({ length: total - mainCount }, (_, i) => ({ id: `${prefix}-agent-${i + 1}`, parent: mains[i % mainCount].id, type: pick(types) }));
 
 async function send(e) {
   const event = { cwd, ...e };
