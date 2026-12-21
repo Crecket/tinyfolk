@@ -4,6 +4,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { discover } from './discover.js';
 
 const PORT = Number(process.env.MATES_PORT || 4747);
 const HOST = '127.0.0.1';
@@ -15,6 +16,9 @@ const NAMES = ['Pip', 'Wren', 'Moss', 'Bean', 'Fig', 'Juno', 'Kiwi', 'Nori', 'Ol
 const mates = new Map();   // id -> mate
 const pending = new Map(); // session_id -> [{ toolUseId, name, type }] Agent tool calls waiting for their subagent
 const gone = new Set();    // agent ids already removed; late events for them are ignored
+const hooked = new Set();  // mate ids that got a hook event: hooks win over the session scan for these
+const ended = new Set();   // session ids that sent SessionEnd; the scan ignores them until they send events again
+let scannedLive = new Set(); // session and subagent ids the last scan saw running; they never time out
 const clients = new Set(); // WebSocket sockets
 
 const hash = (s) => crypto.createHash('sha1').update(String(s)).digest().readUInt32BE(0);
@@ -136,7 +140,7 @@ const TAG = /^\s*\[([^\]\n]{1,24})\]/;
 function ensure(id, init = {}) {
   let m = mates.get(id);
   if (!m) {
-    m = { id, parent: null, role: init.parent ? 'sub' : 'main', tag: null, name: null, type: null, project: null, state: 'sleepy', ...IDLE, hue: hash(id) % 360, born: Date.now(), last: Date.now(), ...init };
+    m = { id, parent: null, role: init.parent ? 'sub' : 'main', tag: null, name: null, title: null, type: null, background: false, project: null, state: 'sleepy', ...IDLE, hue: hash(id) % 360, born: Date.now(), last: Date.now(), ...init };
     m.name = nameFor(m);
     mates.set(id, m);
   }
@@ -153,13 +157,29 @@ function remove(id, delay = 4000) {
   setTimeout(() => {
     const m = mates.get(id);
     if (!m || m.state !== 'done' || Date.now() - m.last < delay - 100) return;
-    mates.delete(id);
+    forget(id);
     if (m.parent) gone.add(id);
-    broadcast({ type: 'remove', id });
   }, delay);
 }
 
+function forget(id) {
+  mates.delete(id);
+  hooked.delete(id);
+  broadcast({ type: 'remove', id });
+}
+
 const tagName = (text) => { const t = TAG.exec(text || ''); return t ? t[1].trim() : null; };
+
+// Name, type and background flag from a subagent's meta file (see readMeta), when they add something.
+function applyMeta(m, meta, fallbackName = null) {
+  if (!meta || !mates.has(m.id)) return;
+  const patch = {};
+  const name = tagName(meta.description) || fallbackName;
+  if (name && m.name !== name) Object.assign(patch, { tag: name, name });
+  if (!m.type && meta.agentType) patch.type = meta.agentType;
+  if (meta.requestShape === 'background' && !m.background) patch.background = true;
+  if (Object.keys(patch).length) set(m, patch);
+}
 
 // Claude Code writes <session>/subagents/agent-<id>.meta.json with the Agent call's description and tool_use_id.
 // Undocumented, so it is only a better first guess; PostToolUse(Agent) confirms the name later.
@@ -182,9 +202,16 @@ function handle(e) {
   if (!ev || !sid) return;
   const project = e.cwd ? path.basename(e.cwd) : null;
   if (e.agent_id && gone.has(e.agent_id)) return;
+  ended.delete(sid);
   const main = ensure(sid, { project });
-  // Events fired inside a subagent carry agent_id.
+  // Events fired inside a subagent carry agent_id. SubagentStart has not been seen firing in real runs, so the
+  // first event of a subagent may be a tool call: read its meta file then to get its name.
+  const isNew = e.agent_id && !mates.has(e.agent_id);
   const actor = e.agent_id ? ensure(e.agent_id, { parent: sid, type: e.agent_type || null, project }) : main;
+  hooked.add(sid);
+  if (e.agent_id) hooked.add(e.agent_id);
+  if (typeof e.session_title === 'string' && e.session_title && main.title !== e.session_title) main.title = e.session_title;
+  if (isNew && ev !== 'SubagentStart') readMeta(e.transcript_path, e.agent_id).then((meta) => applyMeta(actor, meta));
 
   switch (ev) {
     case 'SessionStart':
@@ -239,8 +266,7 @@ function handle(e) {
         if (!meta || !mates.has(actor.id)) return;
         const exact = list.find((p) => p.toolUseId === meta.toolUseId);
         if (exact && guess && exact !== guess) { guess.claimed = false; exact.claimed = true; }
-        const name = tagName(meta.description) || exact?.name;
-        if (name && actor.name !== name) set(actor, { tag: name, name });
+        applyMeta(actor, meta, exact?.name);
       });
       break;
     }
@@ -252,6 +278,7 @@ function handle(e) {
       set(main, { state: 'sleepy' });
       break;
     case 'SessionEnd':
+      ended.add(sid);
       for (const m of mates.values()) {
         if (m.id === sid || m.parent === sid) { set(m, { state: 'done' }); remove(m.id); }
       }
@@ -266,10 +293,76 @@ setInterval(() => {
   for (const m of mates.values()) {
     const quiet = now - m.last;
     if (m.state === 'done') continue;
-    if (quiet > 30 * 60e3) { mates.delete(m.id); broadcast({ type: 'remove', id: m.id }); }
+    if (quiet > 30 * 60e3 && !scannedLive.has(m.id)) forget(m.id);
     else if (m.state === 'working' && quiet > 10 * 60e3) set(m, { state: 'sleepy' });
   }
 }, 15e3);
+
+// ---------- session scan: fills gaps hooks leave, such as after a server restart ----------
+
+const SCAN_MS = 20e3;
+const STATUS = { busy: 'working', waiting: 'alert', idle: 'sleepy' };
+
+// Set only the fields that changed, so an unchanged scan sends nothing.
+function update(m, patch) {
+  const changed = Object.fromEntries(Object.entries(patch).filter(([k, v]) => JSON.stringify(m[k]) !== JSON.stringify(v)));
+  if (Object.keys(changed).length) set(m, changed);
+}
+
+function retire(m) {
+  if (m.state === 'done') return;
+  set(m, { state: 'done' });
+  remove(m.id);
+}
+
+function applySession(s) {
+  const project = path.basename(s.cwd);
+  const main = ensure(s.sessionId, { project });
+  if (s.title) update(main, { title: s.title });
+  if (!hooked.has(main.id)) {
+    const doing = s.lastTool ? describe({ ...s.lastTool, cwd: s.cwd }) : IDLE;
+    update(main, { state: STATUS[s.status] || 'sleepy', ...(s.status === 'busy' ? doing : IDLE) });
+  }
+  const running = new Set();
+  for (const a of s.subagents) {
+    if (gone.has(a.agentId)) continue;
+    running.add(a.agentId);
+    const kid = ensure(a.agentId, { parent: s.sessionId, type: a.type, project });
+    if (a.background) update(kid, { background: true });
+    if (hooked.has(kid.id)) continue;
+    const name = tagName(a.description);
+    update(kid, { state: 'working', ...(a.lastTool ? describe({ ...a.lastTool, cwd: s.cwd }) : IDLE), ...(name ? { tag: name, name } : {}) });
+  }
+  // A subagent only the scan knew about has finished once the scan stops listing it. Hooks handle the rest.
+  for (const m of mates.values()) {
+    if (m.parent === s.sessionId && !running.has(m.id) && !hooked.has(m.id)) retire(m);
+  }
+  return running;
+}
+
+let scanning = false;
+async function rescan() {
+  if (scanning) return;
+  scanning = true;
+  try {
+    const { live, dead } = await discover();
+    const seen = new Set();
+    for (const s of live) {
+      if (ended.has(s.sessionId)) continue;
+      seen.add(s.sessionId);
+      for (const id of applySession(s)) seen.add(id);
+    }
+    scannedLive = seen;
+    // Sessions whose process is gone without a SessionEnd (closed window, crash): their mates leave.
+    for (const m of mates.values()) {
+      if (dead.has(m.id) || dead.has(m.parent)) retire(m);
+    }
+  } catch (err) {
+    console.error(`session scan failed: ${err.message}`);
+  } finally {
+    scanning = false;
+  }
+}
 
 // ---------- raw event log (local only, for checking what Claude sends) ----------
 
@@ -387,5 +480,7 @@ server.on('error', (err) => {
 loadConfig();
 server.listen(PORT, HOST, () => {
   watchConfig();
+  rescan();
+  setInterval(rescan, SCAN_MS);
   console.log(`claude-mates on http://localhost:${PORT}`);
 });
