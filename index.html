@@ -429,6 +429,10 @@ function renderSplit(projs, visible) {
   for (const [id, pan] of panels) if (!ids.has(id)) { if (pan.world) pan.world.destroy(); pan.el.remove(); panels.delete(id); }
   if (!projs.length) { box.innerHTML = '<p>No agents yet. Start a Claude Code session with the hooks installed.</p>'; return; }
   box.querySelector(':scope > p')?.remove();
+  // One or two projects side by side; more become a grid, so each world stays big (3-4: 2 columns, 5-9: 3).
+  const cols = projs.length <= 2 ? projs.length : Math.ceil(Math.sqrt(projs.length));
+  box.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+  box.style.gridTemplateRows = `repeat(${Math.ceil(projs.length / cols)}, minmax(0, 1fr))`;
   for (const p of projs) {
     let pan = panels.get(p.id);
     if (!pan) {
