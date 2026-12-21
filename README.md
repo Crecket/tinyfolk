@@ -95,13 +95,14 @@ The page has two views: **Scene** puts workers at their stations, **List** shows
 
 ## Naming subagents
 
-A subagent is named from a `[Name]` tag at the start of its Agent call's description, for example `[Pip] review auth`. Without a tag it gets a name from the theme's list, picked by its id, so it keeps the same name. To have your agents name their subagents, add this line to your CLAUDE.md or AGENTS.md:
+A subagent is named from a `[Name]` tag at the start of its Agent call's description, for example `[Pip] review auth`. Without a tag it gets a name from the theme's list, picked by its id, so it keeps the same name. To have your agents name their subagents, let `node setup.js` link the `mates-naming` skill into your Claude skills, or add this line to your CLAUDE.md or AGENTS.md:
 
 > When spawning a subagent, start its description with a short name in brackets, e.g. `[Pip] review auth`.
 
 ## Files
 
 - `setup.js`: the one setup script.
+- `.claude/skills/`: `mates-naming` (for agents in any project), `pixel-art` and `new-theme` (for working on this project).
 - `AGENTS.md`: how we work on the project, for people and agents.
 - `server.js`: receives hook events, keeps state, pushes it to pages over WebSocket. No dependencies.
 - `hook.sh`: the hook command, a single `curl`. It stays a shell script because Claude runs it on every tool call, and starting Node each time would add about 50 ms.

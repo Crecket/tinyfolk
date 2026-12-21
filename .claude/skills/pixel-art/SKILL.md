@@ -1,0 +1,86 @@
+---
+name: pixel-art
+description: Create or change claude-mates pixel characters, parts and tool props. Use when asked to draw a new character class, hair style, hat, accessory, prop or animation frame, or to fix how a sprite looks.
+---
+
+# Pixel art for claude-mates
+
+Mates are tiny chibi characters drawn from text grids. A character is not one picture: the renderer stacks parts (body, hair, headgear, extras, a held prop) and fills colour slots per worker, so every mate looks a little different while staying recognisable as its class. You draw parts; the code composes them.
+
+Draw everything yourself. Use reference pictures only for proportions and mood, never trace or copy someone else's sprites.
+
+## Files
+
+- `sprites/parts/<layer>/<id>.json`: one part. Layers, back to front: `back` (capes, quivers), `body`, `hair`, `head` (helmets, hats, hoods), `face` (glasses, masks), `prop` (held tools).
+- `sprites/palettes.json`: colour ramps the renderer picks from per worker (skin, hair, cloth, accent), plus fixed colours (outline, eyes, metal).
+- `sprites/sprite.js`: the renderer, shared by the page and the extension. You should not need to change it to add art.
+- `sprites/preview.html`: shows every part on several random workers, in every state. Use it to check your work.
+
+Which parts a class wears is theme data, not art: a theme class lists `"sprite": { "parts": ["head/helmet", "back/cape"], "colors": { "C": "#7a8aa0" } }`. Parts not listed are left out; slots not given a colour are picked per worker from `palettes.json`.
+
+## Part format
+
+```json
+{
+  "size": [16, 16],
+  "frames": {
+    "default": [[
+      "................",
+      ".....OOOOOO.....",
+      "....OHHHHHHO...."
+    ]],
+    "walk": [[...], [...], [...], [...]]
+  }
+}
+```
+
+- Every row of every frame has exactly `size[0]` characters, and every frame has `size[1]` rows. Bodies and wearables are 16x16. Props are 8x8.
+- Each state is a list of frames. A part that does not have a state uses `default`. Draw the character facing right; the renderer mirrors it for left.
+- The body also says where the other layers sit in each frame: `"anchors": { "idle": [{ "head": [0, 0], "hand": [11, 9] }, { "head": [0, 1], "hand": [11, 10] }] }`. `head` is an offset added to `hair`, `head` and `face` parts (so a 1 px bob moves the hat too). `hand` is the pixel where a prop's grip sits. A prop marks its grip with `"grip": [x, y]`.
+
+## Colour slots
+
+| Char | Slot | Filled from |
+|---|---|---|
+| `.` | transparent | |
+| `O` | outline | fixed, near black |
+| `S` `s` | skin, skin shade | skin ramp |
+| `H` `h` | hair, hair shade | hair ramp |
+| `C` `c` | cloth, cloth shade | cloth ramp or the class colour |
+| `A` `a` | accent, accent shade | accent ramp |
+| `M` `m` | metal, metal shade | fixed |
+| `E` | eyes | fixed |
+| `W` | highlight | fixed, near white |
+
+Use only these characters. Never put a real colour in a part file; that is what slots are for.
+
+## States and frames
+
+| State | Frames | What it shows |
+|---|---|---|
+| `idle` | 2 | standing, 1 px bob |
+| `walk` | 4 | legs alternate, slight bob |
+| `work` | 2 | arm swings the held prop |
+| `sleep` | 2 | eyes closed, sitting or slumped, slow breathing |
+| `alert` | 2 | small hop, arms up |
+| `done` | 2 | cheer |
+
+The renderer draws the overlays itself: the `!` bubble, floating `z`, the spawn puff and the name label. Do not draw them into parts.
+
+## What makes a good mate
+
+- **Readable at 1x.** Look at it at its real 16x16 size, not only zoomed in. If you cannot tell the class at 1x, the silhouette needs work.
+- **Chibi proportions.** The head is about half the height (rows 1 to 8), body and legs the rest. Eyes are 1 or 2 pixels.
+- **The silhouette carries the class.** Headgear and one big shape (cape, bow, staff, hood) tell classes apart, not small details.
+- **One outline**, 1 px, `O`, around the outside. No anti-aliasing, no stray single pixels, no gradients beyond the two-tone slots.
+- **Light from the top left.** Shade slots (`s`, `h`, `c`, `a`, `m`) go on the bottom and right.
+- **Small changes between frames.** Move 1 or 2 pixels per frame; keep the head shape identical so it does not wobble.
+- **Parts fit every body frame.** A hat must sit right on all frames once the `head` offset is applied; check `walk` and `sleep` especially.
+- **Works on light and dark backgrounds** and with every ramp in `palettes.json`, including the palest skin and darkest hair.
+
+## Checking your work
+
+1. Open `sprites/preview.html` through a throwaway server, or take a picture of it with the headless Chromium (see `AGENTS.md`, Commands). Look at 1x and at 4x.
+2. Look at several random workers per class and every state.
+3. Run the format check if there is one (`node sprites/check.js`): equal row lengths, known slot characters, required states present.
+4. Say in your report which states you looked at and at which size.

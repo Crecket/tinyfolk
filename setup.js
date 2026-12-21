@@ -2,7 +2,7 @@
 // One-time setup for claude-mates: Claude Code hooks and theme.
 //   node setup.js              ask each step (Enter accepts the default)
 //   node setup.js --yes        accept every default
-//   node setup.js --uninstall  remove the hooks again
+//   node setup.js --uninstall  remove the hooks and the skill link again
 //   node setup.js --print-hooks  print a settings block with the hooks, for claude --settings <file>
 import fs from 'node:fs';
 import os from 'node:os';
@@ -11,7 +11,11 @@ import readline from 'node:readline/promises';
 
 const DIR = path.dirname(new URL(import.meta.url).pathname);
 const HOOK = path.join(DIR, 'hook.sh');
-const SETTINGS = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'settings.json');
+const CONFIG = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+const SETTINGS = path.join(CONFIG, 'settings.json');
+// The naming skill is linked (not copied) into the user's skills, so every project can use it.
+const SKILL = path.join(DIR, '.claude', 'skills', 'mates-naming');
+const SKILL_LINK = path.join(CONFIG, 'skills', 'mates-naming');
 const EVENTS = ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PermissionRequest', 'Notification', 'Stop', 'SubagentStart', 'SubagentStop', 'PreCompact'];
 const TOOL_EVENTS = ['PreToolUse', 'PostToolUse', 'PermissionRequest'];
 const args = process.argv.slice(2);
@@ -85,6 +89,24 @@ function uninstallHooks() {
   console.log(removed ? `Removed claude-mates hooks from ${SETTINGS}` : 'No claude-mates hooks found.');
 }
 
+// ---------- naming skill ----------
+
+function linkSkill() {
+  let current = null;
+  try { current = fs.readlinkSync(SKILL_LINK); } catch (err) {
+    if (err.code === 'EINVAL') { console.log(`  ${SKILL_LINK} exists and is not a link; left it alone.`); return; }
+  }
+  if (current === SKILL) { console.log('  Naming skill already linked.'); return; }
+  if (current) fs.unlinkSync(SKILL_LINK);
+  fs.mkdirSync(path.dirname(SKILL_LINK), { recursive: true });
+  fs.symlinkSync(SKILL, SKILL_LINK);
+  console.log(`  Linked the mates-naming skill into ${path.dirname(SKILL_LINK)}`);
+}
+
+function unlinkSkill() {
+  try { if (fs.readlinkSync(SKILL_LINK) === SKILL) { fs.unlinkSync(SKILL_LINK); console.log('Removed the mates-naming skill link.'); } } catch {}
+}
+
 // ---------- helpers ----------
 
 // On WSL, show the extension folder as the path Windows browsers use to open it.
@@ -114,6 +136,7 @@ if (args.includes('--print-hooks')) {
 
 if (args.includes('--uninstall')) {
   uninstallHooks();
+  unlinkSkill();
   rl.close();
   process.exit(0);
 }
@@ -138,6 +161,10 @@ if (list.length > 1) {
   console.log(`\n2. Theme: ${chosen.name}`);
 }
 fs.writeFileSync(path.join(DIR, '.theme'), chosen.id);
+
+// 3. Naming skill
+if (await yesNo('\n3. Let your agents name their subagents? (links the mates-naming skill into your Claude skills)')) linkSkill();
+else console.log('  Skipped.');
 
 rl.close();
 
