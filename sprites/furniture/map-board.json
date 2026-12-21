@@ -1,0 +1,29 @@
+{
+  "size": [
+    32,
+    16
+  ],
+  "layer": "wall",
+  "frames": {
+    "default": [
+      [
+        "................................",
+        "..OOOOOOOOOOOOOOOOOOOOOOOOOOOO..",
+        "..OvvvvvvvvvvvvvvvvvvvvvvvvvvO..",
+        "..OvppppppppppppppppppppppppvO..",
+        "..OvppbbbppppgggpppppbbpppppvO..",
+        "..OvpbbbbpprpggggpprpbbbppppvO..",
+        "..OvppbbppppppgggppppppbppppvO..",
+        "..OvppppprrrrrrppgppprrrrpppvO..",
+        "..OvpgggppppprpppppprpppppnpvO..",
+        "..OvggggppppprppbbbprpprppppvO..",
+        "..OvpgggpprpprppbbbbrpppppppvO..",
+        "..OvpppppppppppppppbppppppppvO..",
+        "..OvvvvvvvvvvvvvvvvvvvvvvvvvvO..",
+        "..OOOOOOOOOOOOOOOOOOOOOOOOOOOO..",
+        "................................",
+        "................................"
+      ]
+    ]
+  }
+}

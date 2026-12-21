@@ -11,13 +11,14 @@
     g: '#4f7d3a', h: '#3f6a2e', l: '#7fb04f', d: '#b49a6a', e: '#957d52', r: '#d0452f', f: '#ff7a2a',
     y: '#f0b030', p: '#e9dfc4', k: '#3a3640', m: '#c3cad6', b: '#4a6fa5', n: '#6e4a8a', c: '#c9a46a',
   };
-  const PLAIN = { outside: '#4f7d3a', corridor: '#b49a6a', wall: '#8b8f99', door: '#9a6b3f', floor: '#b9875a' }; // until art loads
+  const PLAIN = { outside: '#4f7d3a', corridor: '#b49a6a', wall: '#8b8f99', door: '#9a6b3f', gate: '#9a6b3f', floor: '#b9875a' }; // until art loads
   const WORLD = { cell: [10, 8], outside: 'grass', corridor: 'path', wall: 'wall-stone', door: 'door', floor: 'floor-wood' };
   const BUBBLE = { ms: 6000, fade: 900, bg: '#fff7e6', text: '#1d1724', border: '#1d1724', max: 34 };
   const HOVER = { linger: 3000 };
   const WALK_SPEED = 3; // tiles a second, varied per mate
   const MAX_WALK_MS = 7000; // long walks speed up
   const SPAWN_MS = 600;
+  const GATE_FADE_MS = 400; // workers fade in and out at the gate's end of the path
   const MIN_ZOOM = 0.25, MAX_ZOOM = 8;
   const FRAME_MS = 400; // furniture animation speed unless the piece or the theme says otherwise
   const LAYERS = ['stand', 'floor', 'wall'];
@@ -92,36 +93,71 @@
       cell: [int(cell[0], WORLD.cell[0], 5, 40), int(cell[1], WORLD.cell[1], 5, 40)],
       outside: str(w.outside, WORLD.outside), corridor: str(w.corridor, WORLD.corridor), wall: str(w.wall, WORLD.wall),
       door: str(w.door, WORLD.door), floor: str(w.floor, WORLD.floor), wallTop: str(w.wallTop, ''), palette,
+      gate: str(w.gate && w.gate.tile, str(w.door, WORLD.door)),
+      colWidths: sizes(w.colWidths), rowHeights: sizes(w.rowHeights),
       bubble: { ms: num(b.ms, BUBBLE.ms), fade: num(b.fade, BUBBLE.fade), bg: str(b.bg, BUBBLE.bg), text: str(b.text, BUBBLE.text), border: str(b.border, BUBBLE.border), max: int(b.max, BUBBLE.max, 8, 80) },
       hover: { linger: num(hv.linger, HOVER.linger) },
     };
   }
 
+  const GATE = '@gate'; // room id of the theme's gate, never a station id
+  const SIDES = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0] };
+
+  // How many grid cells a room covers: `room.span` [cols, rows], one cell by default.
+  function spanOf(r) {
+    const sp = Array.isArray(r && r.span) ? r.span : [];
+    return [int(sp[0], 1, 1, 10), int(sp[1], 1, 1, 10)];
+  }
+
+  // The rooms to build: one per station, plus the gate when the theme's world has one.
+  function roomDefs(theme) {
+    const defs = Object.entries(theme.stations || {}).map(([id, s]) => [id, s || {}]);
+    const g = theme.world && theme.world.gate;
+    if (g && typeof g === 'object') defs.push([GATE, { label: 'Gate', ...g }]);
+    return defs;
+  }
+
+  // Per grid column widths or row heights in tiles; a missing or broken entry means the cell size.
+  const sizes = (list) => (Array.isArray(list) ? list.map((v) => int(v, 0, 0, 60)) : []);
+  const colWidth = (cfg, i) => (cfg.colWidths[i - 1] >= 5 ? cfg.colWidths[i - 1] : cfg.cell[0]);
+  const rowHeight = (cfg, i) => (cfg.rowHeights[i - 1] >= 5 ? cfg.rowHeights[i - 1] : cfg.cell[1]);
+
+  // The tiles a room may use: the grid cells it spans, added up.
+  function areaOf(cfg, gx, gy, [sw, sh]) {
+    let aw = 0, ah = 0;
+    for (let i = gx; i < gx + sw; i++) aw += colWidth(cfg, i);
+    for (let i = gy; i < gy + sh; i++) ah += rowHeight(cfg, i);
+    return [aw, ah];
+  }
+
   // Rooms from the theme's stations, doors and corridors between neighbours, and which tiles can be walked on.
   // levels: how far each crowded room has gone past its spots (see crowdLevel): first its `extra` groups, then growth.
   function layout(theme, cfg, levels = {}) {
-    const [cw, ch] = cfg.cell;
     const rooms = {};
     let cols = 1, rows = 1;
-    Object.entries(theme.stations || {}).forEach(([id, s], i) => {
-      s = s || {};
+    roomDefs(theme).forEach(([id, s], i) => {
       const r = s.room && typeof s.room === 'object' ? s.room : {};
       const gx = int(s.x, (i % 4) + 1, 1, 50), gy = int(s.y, Math.floor(i / 4) + 1, 1, 50);
-      const w = int(r.w, cw - 2, 3, cw), h = int(r.h, ch - 2, 3, ch);
-      const extra = extrasOf(r);
-      const level = int(levels[id], 0, 0, extra.length + crowdOf(theme, id).grow);
+      const [sw, sh] = spanOf(r), [aw, ah] = areaOf(cfg, gx, gy, [sw, sh]);
+      const w = int(r.w, aw - 2, 3, aw), h = int(r.h, ah - 2, 3, ah);
+      const extra = id === GATE ? [] : extrasOf(r);
+      const level = id === GATE ? 0 : int(levels[id], 0, 0, extra.length + crowdOf(theme, id).grow);
       const groups = extra.slice(0, level);
       const grow = Math.max(0, level - extra.length);
-      rooms[id] = { id, gx, gy, w: w + grow, h: h + grow, ox: Math.floor((cw - w) / 2), oy: Math.floor((ch - h) / 2), grow, level,
+      rooms[id] = { id, gx, gy, sw, sh, w: w + grow, h: h + grow, ox: Math.floor((aw - w) / 2), oy: Math.floor((ah - h) / 2), grow, level,
         label: s.label || id, emoji: s.emoji || '',
         floor: str(r.floor, cfg.floor), wall: str(r.wall, cfg.wall), wallTop: str(r.wallTop, cfg.wallTop || str(r.wall, cfg.wall)),
         furniture: [r.furniture, ...groups.map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((f) => f && typeof f.id === 'string'),
         spots: [r.spots, ...groups.map((g) => g.spots)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((p) => p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) };
-      cols = Math.max(cols, gx); rows = Math.max(rows, gy);
+      cols = Math.max(cols, gx + sw - 1); rows = Math.max(rows, gy + sh - 1);
     });
-    // A grown room widens its whole grid column and row, so rooms never overlap.
-    const colW = Array(cols + 2).fill(cw), rowH = Array(rows + 2).fill(ch);
-    for (const r of Object.values(rooms)) { colW[r.gx] = Math.max(colW[r.gx], cw + r.grow); rowH[r.gy] = Math.max(rowH[r.gy], ch + r.grow); }
+    // A grown room widens its last grid column and row, so rooms never overlap.
+    const colW = Array.from({ length: cols + 2 }, (_, i) => colWidth(cfg, i));
+    const rowH = Array.from({ length: rows + 2 }, (_, i) => rowHeight(cfg, i));
+    for (const r of Object.values(rooms)) {
+      const lc = r.gx + r.sw - 1, lr = r.gy + r.sh - 1;
+      colW[lc] = Math.max(colW[lc], colWidth(cfg, lc) + r.grow); rowH[lr] = Math.max(rowH[lr], rowHeight(cfg, lr) + r.grow);
+    }
     const colX = [0, 0], rowY = [0, 0];
     for (let i = 2; i <= cols + 1; i++) colX[i] = colX[i - 1] + colW[i - 1];
     for (let i = 2; i <= rows + 1; i++) rowY[i] = rowY[i - 1] + rowH[i - 1];
@@ -158,22 +194,49 @@
         }
       }
     }
-    // Each room links to the nearest room to its right and below: doors in both walls, a corridor between.
-    const list = Object.values(rooms);
+    linkRooms(Object.values(rooms), tiles, colX, rowY);
+    const gate = rooms[GATE] ? openGate(rooms[GATE], theme.world.gate, tiles, W, H) : null;
+    const walkable = (x, y) => { const t = at(x, y); return !!t && !t.blocked && (t.type === 'floor' || t.type === 'door' || t.type === 'corridor' || t.type === 'gate'); };
+    return { rooms, tiles, furniture, W, H, at, walkable, gate };
+  }
+
+  // Each room links to its nearest rooms to the right and below whose grid cells line up with its own: doors in both
+  // walls, a corridor between. A room that spans several cells can so get more than one door on a side.
+  function linkRooms(list, tiles, colX, rowY) {
+    const overlap = (a0, an, b0, bn) => [Math.max(a0, b0), Math.min(a0 + an - 1, b0 + bn - 1)];
+    const meets = (...args) => { const [lo, hi] = overlap(...args); return lo <= hi; };
+    const nearest = (cands, key) => { const d = Math.min(...cands.map(key)); return cands.filter((b) => key(b) === d); };
+    const mid = (start, lo, hi) => Math.floor((start[lo] + start[hi + 1]) / 2);
     for (const a of list) {
-      const right = list.filter((b) => b.gy === a.gy && b.gx > a.gx).sort((p, q) => p.gx - q.gx)[0];
-      const below = list.filter((b) => b.gx === a.gx && b.gy > a.gy).sort((p, q) => p.gy - q.gy)[0];
-      if (right) {
-        const row = clampTo(rowY[a.gy] + Math.floor(ch / 2), Math.max(a.y0, right.y0) + 1, Math.min(a.y1, right.y1) - 1);
-        for (let x = a.x1; x <= right.x0; x++) tiles[row][x] = { type: x === a.x1 || x === right.x0 ? 'door' : 'corridor', room: tiles[row][x].room };
+      const right = list.filter((b) => b.gx >= a.gx + a.sw && meets(a.gy, a.sh, b.gy, b.sh));
+      for (const b of right.length ? nearest(right, (b) => b.gx) : []) {
+        const [lo, hi] = overlap(a.gy, a.sh, b.gy, b.sh);
+        const row = clampTo(mid(rowY, lo, hi), Math.max(a.y0, b.y0) + 1, Math.min(a.y1, b.y1) - 1);
+        for (let x = a.x1; x <= b.x0; x++) tiles[row][x] = { type: x === a.x1 || x === b.x0 ? 'door' : 'corridor', room: tiles[row][x].room };
       }
-      if (below) {
-        const col = clampTo(colX[a.gx] + Math.floor(cw / 2), Math.max(a.x0, below.x0) + 1, Math.min(a.x1, below.x1) - 1);
-        for (let y = a.y1; y <= below.y0; y++) tiles[y][col] = { type: y === a.y1 || y === below.y0 ? 'door' : 'corridor', room: tiles[y][col].room };
+      const below = list.filter((b) => b.gy >= a.gy + a.sh && meets(a.gx, a.sw, b.gx, b.sw));
+      for (const b of below.length ? nearest(below, (b) => b.gy) : []) {
+        const [lo, hi] = overlap(a.gx, a.sw, b.gx, b.sw);
+        const col = clampTo(mid(colX, lo, hi), Math.max(a.x0, b.x0) + 1, Math.min(a.x1, b.x1) - 1);
+        for (let y = a.y1; y <= b.y0; y++) tiles[y][col] = { type: y === a.y1 || y === b.y0 ? 'door' : 'corridor', room: tiles[y][col].room };
       }
     }
-    const walkable = (x, y) => { const t = at(x, y); return !!t && !t.blocked && (t.type === 'floor' || t.type === 'door' || t.type === 'corridor'); };
-    return { rooms, tiles, furniture, W, H, at, walkable };
+  }
+
+  // The gate's opening in the wall on its `side` (bottom by default), with a path out to the edge of the world.
+  // Returns the tile where workers appear and vanish: the end of that path, or the opening itself at the edge.
+  function openGate(room, g, tiles, W, H) {
+    const side = SIDES[g.side] ? g.side : 'bottom';
+    const [dx, dy] = SIDES[side];
+    let x = dx > 0 ? room.x1 : dx < 0 ? room.x0 : Math.floor((room.x0 + room.x1) / 2);
+    let y = dy > 0 ? room.y1 : dy < 0 ? room.y0 : Math.floor((room.y0 + room.y1) / 2);
+    tiles[y][x] = { type: 'gate', room: room.id };
+    const opening = [x, y];
+    while (x + dx >= 0 && y + dy >= 0 && x + dx < W && y + dy < H && tiles[y + dy][x + dx].type === 'outside') {
+      x += dx; y += dy;
+      tiles[y][x] = { type: 'corridor' };
+    }
+    return { opening, edge: [x, y] };
   }
 
   const extrasOf = (r) => (Array.isArray(r.extra) ? r.extra.filter((g) => g && typeof g === 'object') : []);
@@ -196,7 +259,8 @@
       if (n <= cap) return level;
       level++; cap += Math.max(1, Array.isArray(g.spots) ? g.spots.length : 0);
     }
-    const fw = int(r.w, cfg.cell[0] - 2, 3, cfg.cell[0]) - 2, fh = int(r.h, cfg.cell[1] - 2, 3, cfg.cell[1]) - 2;
+    const [aw, ah] = areaOf(cfg, int(s.x, 1, 1, 50), int(s.y, 1, 1, 50), spanOf(r));
+    const fw = int(r.w, aw - 2, 3, aw) - 2, fh = int(r.h, ah - 2, 3, ah) - 2;
     for (let g = 1; g <= c.grow; g++) {
       if (n <= cap) return level;
       level++; cap += Math.floor((fw + fh + 2 * g - 1) / 2);
@@ -281,8 +345,17 @@
       }
       const known = first; first = false;
       const ids = new Set(workers.map((w) => w.id));
-      for (const id of walkers.keys()) if (!ids.has(id)) walkers.delete(id);
-      for (const w of workers) if (!walkers.has(w.id)) walkers.set(w.id, { fresh: !known });
+      // A worker that is gone walks out through the gate when the world has one; otherwise it vanishes at once.
+      for (const [id, w] of walkers) {
+        if (ids.has(id) || w.leaving) continue;
+        if (map && map.gate && w.x !== undefined && w.m) Object.assign(w, { leaving: true, room: null, spot: null, path: null });
+        else walkers.delete(id);
+      }
+      for (const m of workers) {
+        const w = walkers.get(m.id);
+        if (!w) walkers.set(m.id, { fresh: !known, enter: !known });
+        else if (w.leaving) Object.assign(w, { leaving: false, goneAt: 0, path: null }); // came back before it was out
+      }
     }
 
     // How many workers each room should hold, and from that each room's crowd level. A level goes up at once and
@@ -311,8 +384,8 @@
       const key = art.version + '|' + JSON.stringify([theme.world, theme.stations, lv]);
       if (key === mapKey && map) return;
       mapKey = key;
-      for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop']) if (cfg[kind]) want('tiles', cfg[kind], base);
-      for (const s of Object.values(theme.stations || {})) {
+      for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop', 'gate']) if (cfg[kind]) want('tiles', cfg[kind], base);
+      for (const [, s] of roomDefs(theme)) {
         const r = (s && s.room) || {};
         for (const k of ['floor', 'wall', 'wallTop']) if (typeof r[k] === 'string') want('tiles', r[k], base);
         const pieces = [r.furniture, ...extrasOf(r).map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : []));
@@ -415,17 +488,46 @@
       w.room = roomId; w.spot = spot.tile; w.face = spot.face === 'left' ? 'left' : 'right'; w.activity = m.activity;
       w.jitter = spot.crowded ? [(hash(id + 'x') % 9) - 4, (hash(id + 'y') % 5) - 2] : [0, 0];
       if (w.x === undefined) {
-        Object.assign(w, feet(spot.tile)); w.path = []; w.arrivedAt = now;
-        return;
+        const viaGate = w.enter && map.gate;
+        w.enter = false;
+        if (!viaGate) { Object.assign(w, feet(spot.tile)); w.path = []; w.arrivedAt = now; return; }
+        Object.assign(w, feet(map.gate.edge)); w.enteredAt = now; w.spawnAt = now - SPAWN_MS; // walks in, no puff
       }
-      const from = [Math.floor(w.x / T), Math.floor(w.y / T)];
-      w.path = findPath(map, from, spot.tile);
+      walkTo(w, m, id, spot.tile);
+    }
+
+    function walkTo(w, m, id, tile) {
+      w.path = findPath(map, [Math.floor(w.x / T), Math.floor(w.y / T)], tile);
       const pace = 0.85 + (hash(id) % 30) / 100;
       const len = w.path.length + 1;
       w.speed = Math.max(WALK_SPEED * T * pace * (m.state === 'sleepy' ? 0.6 : 1), (len * T) / (MAX_WALK_MS / 1000));
     }
 
-    const frozen = (id, w, now) => hovered === id || (lingering === id && now < w.lingerUntil);
+    // A worker that is gone walks to the gate's end of the path, fades out there, and is forgotten.
+    function leave(w, id, now, dt) {
+      if (!map.gate || w.x === undefined) { walkers.delete(id); return; }
+      if (w.goneAt) { if (now - w.goneAt >= GATE_FADE_MS) walkers.delete(id); return; }
+      if (!w.path || !w.path.length) {
+        const [ex, ey] = map.gate.edge;
+        if (Math.floor(w.x / T) === ex && Math.floor(w.y / T) === ey) { w.goneAt = now; return; }
+        walkTo(w, w.m, id, map.gate.edge);
+      }
+      step(w, dt);
+    }
+
+    // Moves a worker along its path at its speed.
+    function step(w, dt) {
+      let left = w.speed * dt;
+      while (left > 0 && w.path.length) {
+        const p = feet(w.path[0]);
+        const dx = p.x - w.x, dy = p.y - w.y, d = Math.hypot(dx, dy);
+        if (Math.abs(dx) > 0.5) w.facing = dx < 0 ? 'left' : 'right';
+        if (d <= left) { w.x = p.x; w.y = p.y; w.path.shift(); left -= d; }
+        else { w.x += (dx / d) * left; w.y += (dy / d) * left; left = 0; }
+      }
+    }
+
+    const frozen = (id, w, now) => !w.leaving && hovered === id || (lingering === id && now < w.lingerUntil);
 
     function advance(w, m, id, now, dt) {
       const dwell = L().scene(theme).dwell;
@@ -438,14 +540,7 @@
         if (w.room === next) w.activity = m.activity;
         return;
       }
-      let left = w.speed * dt;
-      while (left > 0 && w.path.length) {
-        const p = feet(w.path[0]);
-        const dx = p.x - w.x, dy = p.y - w.y, d = Math.hypot(dx, dy);
-        if (Math.abs(dx) > 0.5) w.facing = dx < 0 ? 'left' : 'right';
-        if (d <= left) { w.x = p.x; w.y = p.y; w.path.shift(); left -= d; }
-        else { w.x += (dx / d) * left; w.y += (dy / d) * left; left = 0; }
-      }
+      step(w, dt);
       if (!w.path.length) w.arrivedAt = now; // the least stay counts from arrival
     }
 
@@ -507,11 +602,17 @@
       for (const m of workers) {
         const w = walkers.get(m.id);
         if (!w) continue;
+        w.m = m;
         advance(w, m, m.id, now, dt);
         if (w.x === undefined) continue;
         if (w.fresh && !w.spawnAt) w.spawnAt = now;
         if (w.key !== bubbleKey(m)) { if (w.key !== undefined || w.fresh) w.bubbleAt = now; w.key = bubbleKey(m); w.since = now; }
         drawn.push({ m, w });
+      }
+      for (const [id, w] of walkers) {
+        if (!w.leaving) continue;
+        leave(w, id, now, dt);
+        if (walkers.has(id)) drawn.push({ m: w.m, w });
       }
       // Back to front by where things touch the floor, so a table hides the legs of a mate behind it. A piece sorts
       // a few pixels above its bottom edge, so a mate on a stool (feet 3 px above the tile's bottom) sits on top.
@@ -530,14 +631,18 @@
     function drawMate(ctx, m, w, now) {
       const walking = w.path && w.path.length > 0 && !frozen(m.id, w, now);
       const look = lookOf(m);
-      let state = L().spriteState(m, walking);
+      let state = w.leaving ? (walking ? 'walk' : 'idle') : L().spriteState(m, walking);
       if (frozen(m.id, w, now) && state === 'walk') state = 'idle';
       const facing = walking ? w.facing : w.face || 'right';
       const x = Math.round(w.x - T / 2 + (walking ? 0 : w.jitter[0])), y = Math.round(w.y - T + 1 + (walking ? 0 : w.jitter[1]));
       const ms = now + (hash(m.id) % 1000);
       const sinceSpawn = w.spawnAt ? now - w.spawnAt : SPAWN_MS;
       const spawnFrame = Math.floor(sinceSpawn / (SPAWN_MS / 4));
-      ctx.globalAlpha = m.state === 'done' ? 0.45 : 1;
+      // Done workers fade, unless the world has a gate: there walking out shows they are done.
+      let alpha = m.state === 'done' && !map.gate ? 0.45 : 1;
+      if (w.enteredAt) alpha *= Math.min(1, (now - w.enteredAt) / GATE_FADE_MS);
+      if (w.goneAt) alpha *= Math.max(0, 1 - (now - w.goneAt) / GATE_FADE_MS);
+      ctx.globalAlpha = alpha;
       if (hovered === m.id || lingering === m.id) {
         ctx.fillStyle = 'rgba(255,255,255,.25)';
         ctx.beginPath(); ctx.ellipse(x + T / 2, y + T, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
@@ -705,10 +810,11 @@
     function openInfo(id) {
       openRoom = openRoom === id ? null : id;
       if (!openRoom) return;
-      const s = (theme.stations || {})[id] || {};
-      const { list, rest } = L().stationInfo(theme, meta, id);
+      const s = (id === GATE ? theme.world.gate : (theme.stations || {})[id]) || {};
+      const { list, rest } = id === GATE ? { list: [] } : L().stationInfo(theme, meta, id);
       const items = list.map((a) => `<li>${esc(a.verb)} <code>${esc(a.activity)}</code>${a.tools.length ? ': ' + a.tools.map(esc).join(', ') : ''}</li>`);
       if (rest) items.push('<li>resting: waiting for your next prompt</li>');
+      if (id === GATE) items.push('<li>new workers walk in here, and finished ones walk out</li>');
       info.innerHTML = `${s.about ? `<p>${esc(s.about)}</p>` : ''}${items.length ? `<ul>${items.join('')}</ul>` : 'Nothing sends workers here yet.'}`;
     }
 
@@ -782,7 +888,9 @@
       zoom: () => scale,
       destroy() { alive = false; removeEventListener('mouseup', onUp); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.
-      debug: () => ({ hovered, levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y - T / 2), walking: !!(w.path && w.path.length) } : null; }).filter(Boolean) }),
+      debug: () => ({ hovered, levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y - T / 2), walking: !!(w.path && w.path.length) } : null; }).filter(Boolean),
+        leaving: [...walkers].filter(([, w]) => w.leaving).map(([id, w]) => ({ id, at: toScreen(w.x, w.y - T / 2) })),
+        gate: map && map.gate, rooms: map && Object.values(map.rooms).map((r) => ({ id: r.id, x0: r.x0, y0: r.y0, w: r.w, h: r.h })) }),
     };
   }
 
