@@ -173,8 +173,8 @@ function changeSettings(change) {
 }
 
 function settingsChanged() {
-  pickTheme();
   for (const m of mates.values()) if (m.projectId) Object.assign(m, projectInfo(m.projectId));
+  pickTheme();
   broadcast(snapshot());
 }
 
@@ -189,14 +189,21 @@ function projectInfo(cwd) {
   return { projectId: cwd, project: own.name || folder, color: own.color || PROJECT_COLORS[hash(folder) % PROJECT_COLORS.length] };
 }
 
-// An explicit [Name] tag wins. Otherwise a name from the theme's list that no other worker has: the worker's
-// current name if it is still free, else the one at a stable hash of the id, else the next free one after it.
+// The theme a worker's name comes from: its project's own theme in the settings, else the page theme.
+function nameThemeOf(m) {
+  const own = m.projectId && settings.projects[m.projectId]?.theme;
+  return own && THEMES[own] ? own : themeId;
+}
+
+// An explicit [Name] tag wins. Otherwise a name from its theme's list that no other worker of that theme has: the
+// worker's current name if it is still free, else the one at a stable hash of the id, else the next free one after it.
 // Once the list runs out, the least used names repeat.
 function nameFor(m, keep = m.name) {
   if (m.tag) return m.tag;
-  const list = THEMES[themeId]?.names?.length ? THEMES[themeId].names : NAMES;
+  const tid = nameThemeOf(m);
+  const list = THEMES[tid]?.names?.length ? THEMES[tid].names : NAMES;
   const uses = new Map();
-  for (const o of mates.values()) if (o !== m && o.name) uses.set(o.name, (uses.get(o.name) || 0) + 1);
+  for (const o of mates.values()) if (o !== m && o.name && nameThemeOf(o) === tid) uses.set(o.name, (uses.get(o.name) || 0) + 1);
   if (keep && list.includes(keep) && !uses.has(keep)) return keep;
   const start = hash(m.id) % list.length;
   let best = list[start];
@@ -465,6 +472,7 @@ function applySession(s) {
   if (s.title) update(main, { title: s.title });
   // The folder the session started in is a better project id than the first hook's cwd.
   update(main, { cwd: s.cwd, ...project, ...(s.host ? { host: s.host } : {}) });
+  update(main, { name: nameFor(main) }); // the project may have changed, and with it the theme names come from
   if (!hooked.has(main.id)) {
     const doing = s.lastTool ? describe({ ...s.lastTool, cwd: s.cwd }) : IDLE;
     update(main, { state: STATUS[s.status] || 'sleepy', ...(s.status === 'busy' ? doing : IDLE) });
