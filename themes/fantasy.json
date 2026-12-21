@@ -43,6 +43,10 @@
   },
   "bubble": { "ms": 6000, "fade": 900, "bg": "#fff7e6", "text": "#1d1724", "border": "#1d1724" },
   "hover": { "linger": 3000 },
+  "roles": {
+    "session": { "size": 1.5, "parts": ["head/plume", "back/cape-long"], "glow": true, "banner": true },
+    "helper": { "size": 1 }
+  },
   "crowd": { "capacity": 4, "overflow": "shrink", "compact": 8, "mini": 20 },
   "stations": {
     "library":     { "label": "Library",       "emoji": "📚", "x": 1, "y": 1, "about": "Reading files and docs, and compacting the conversation.", "crowd": { "overflow": "copies", "copies": 3, "copyLabel": "{label}, wing {n}" }, "room": { "w": 11, "h": 8, "floor": "floor-carpet", "wall": "wall-wood", "wallTop": "wall-wood-top", "furniture": [{ "id": "bookshelf", "x": 0, "y": 0 }, { "id": "bookshelf", "x": 1, "y": 0 }, { "id": "bookshelf", "x": 2, "y": 0 }, { "id": "candelabra", "x": 4, "y": 0 }, { "id": "lectern", "x": 4, "y": 1 }, { "id": "bookshelf", "x": 6, "y": 0 }, { "id": "bookshelf", "x": 7, "y": 0 }, { "id": "bookshelf", "x": 8, "y": 0 }, { "id": "reading-desk", "x": 1, "y": 4 }, { "id": "reading-desk", "x": 6, "y": 4, "phase": 600 }], "spots": [{ "x": 0, "y": 4 }, { "x": 3, "y": 4, "face": "left" }, { "x": 8, "y": 4, "face": "left" }, { "x": 3, "y": 1 }, { "x": 5, "y": 1, "face": "left" }, { "x": 5, "y": 4 }, { "x": 1, "y": 2 }, { "x": 7, "y": 2, "face": "left" }, { "x": 2, "y": 2 }], "extra": [{ "furniture": [{ "id": "reading-desk", "x": 1, "y": 5, "phase": 300 }], "spots": [{ "x": 0, "y": 5 }, { "x": 3, "y": 5, "face": "left" }] }, { "furniture": [{ "id": "reading-desk", "x": 6, "y": 5, "phase": 900 }], "spots": [{ "x": 8, "y": 5, "face": "left" }] }] } },

@@ -1,8 +1,8 @@
 {
   "body": ["base", "robe"],
-  "back": ["backpack", "bow", "cape", "shield", "lute"],
+  "back": ["backpack", "bow", "cape", "shield", "lute", "cape-long"],
   "hair": ["short", "long", "spiky", "bun"],
-  "head": ["helmet", "hood", "wizard-hat", "cap", "wizard-wide", "wizard-bent", "antler-band", "mitre", "feather-cap", "bandana", "dwarf-helm"],
+  "head": ["helmet", "hood", "wizard-hat", "cap", "wizard-wide", "wizard-bent", "antler-band", "mitre", "feather-cap", "bandana", "dwarf-helm", "plume"],
   "face": ["beard-long", "beard-braid", "scarf"],
   "prop": ["hammer", "quill", "sword", "book", "spyglass", "staff-orb", "staff-crystal", "staff-crook", "mace", "dagger", "axe", "lute"]
 }

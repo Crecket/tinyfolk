@@ -196,11 +196,35 @@
     };
   }
 
+  // How a worker's role changes its look: sessions (main agents) and helpers (subagents) each have a `roles` entry.
+  // size: drawn this many times a helper's size (world and websites). parts: extra sprite parts on top of the class.
+  // glow: true for a faint glow in the project colour, or a #rrggbb colour. banner: the name always shows under it.
+  // With no `roles` block everyone looks as their class alone.
+  function role(theme, m) {
+    const key = m.role === 'main' ? 'session' : 'helper';
+    const r = theme.roles?.[key];
+    const def = r && typeof r === 'object' ? r : {};
+    const size = Number.isFinite(+def.size) && +def.size >= 0.5 && +def.size <= 3 ? +def.size : 1;
+    const color = /^#[0-9a-f]{6}$/i;
+    const glow = typeof def.glow === 'string' && color.test(def.glow) ? def.glow
+      : def.glow === true ? [m.color, theme.colors?.accent, '#f0b030'].find((c) => color.test(c || '')) : null;
+    return {
+      key,
+      size,
+      parts: Array.isArray(def.parts) ? def.parts.filter((p) => typeof p === 'string') : [],
+      glow,
+      banner: def.banner === true,
+    };
+  }
+
   // Parts, colours and held prop for a worker's sprite. The prop comes from the activity first, then the class.
+  // The role's extra parts go on after the class's own, so they draw on top within their layer.
   function sprite(theme, m) {
     const s = cls(theme, m).sprite || {};
+    const own = Array.isArray(s.parts) ? s.parts : [];
+    const extra = role(theme, m).parts.filter((p) => !own.includes(p));
     return {
-      parts: Array.isArray(s.parts) ? s.parts : [],
+      parts: [...own, ...extra],
       colors: s.colors && typeof s.colors === 'object' ? s.colors : {},
       prop: activity(theme, m).prop || s.prop || null,
     };
@@ -225,5 +249,5 @@
     return fill(text) || m.activity || '';
   }
 
-  globalThis.MatesLook = { describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, sprite, spriteState };
+  globalThis.MatesLook = { describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, sprite, spriteState, role };
 })();

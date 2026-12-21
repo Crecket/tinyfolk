@@ -205,12 +205,15 @@
 
   // Draws one frame with the 16x16 body's top left at (x, y). Props may stick out by up to 4 px times scale.
   // opts: { state, frame, facing: "right" | "left", scale, x, y, prop: "hammer" }
+  // scale is pixels per art pixel; a fractional one suits a canvas that is itself scaled (the world draws sessions at 1.5).
   function draw(ctx, worker, opts = {}) {
-    const scale = Math.max(1, Math.round(opts.scale || 1));
+    const scale = scaleOf(opts);
     const canvas = frameCanvas(worker, opts.state || 'idle', opts.frame || 0, opts.facing === 'left' ? 'left' : 'right', opts.prop);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(canvas, (opts.x || 0) - PAD * scale, (opts.y || 0) - PAD * scale, canvas.width * scale, canvas.height * scale);
   }
+
+  const scaleOf = (opts) => (Number.isFinite(+opts.scale) && +opts.scale > 0 ? +opts.scale : 1);
 
   // ---------- overlays ----------
 
@@ -261,7 +264,7 @@
 
   // kind: "alert" (the ! bubble), "sleep" (floating z), "spawn" (a puff, frames 0 to 3). Same x, y and scale as draw().
   function overlay(ctx, kind, opts = {}) {
-    const scale = Math.max(1, Math.round(opts.scale || 1));
+    const scale = scaleOf(opts);
     const canvas = overlayCanvas(kind, Math.max(0, opts.frame || 0) % (kind === 'spawn' ? 4 : 8));
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(canvas, (opts.x || 0) - PAD * scale, (opts.y || 0) - PAD * scale, canvas.width * scale, canvas.height * scale);

@@ -453,10 +453,20 @@
     // A free spot for the worker's activity, then any free spot. Past the spots, workers stand around on free floor,
     // every other tile first so they do not touch, and away from the doors. Past that they share the least used tiles.
     // A subagent picks what is nearest its parent when the parent is in the same room.
+    // A mate drawn bigger than a tile (a session) also takes the tiles left and right of its own, so nobody stands
+    // inside it, and it keeps clear of mates on those tiles itself.
     function pickSpot(room, m, id) {
-      const taken = new Map();
-      for (const [other, w] of walkers) if (other !== id && w.spot && w.room === room.id) taken.set(w.spot.join(','), (taken.get(w.spot.join(',')) || 0) + 1);
-      const used = (t) => taken.get(t.join(',')) || 0;
+      const taken = new Map(), wideAt = new Set();
+      for (const [other, w] of walkers) {
+        if (other === id || !w.spot || w.room !== room.id) continue;
+        const k = w.spot.join(',');
+        taken.set(k, (taken.get(k) || 0) + 1);
+        if (w.m && L().role(theme, w.m).size > 1) wideAt.add(k);
+      }
+      const wide = L().role(theme, m).size > 1;
+      const side = (t) => [[t[0] - 1, t[1]], [t[0] + 1, t[1]]].map((q) => q.join(','));
+      const used = (t) => (taken.get(t.join(',')) || 0)
+        + side(t).filter((k) => wideAt.has(k) || (wide && taken.get(k))).length;
       const parent = m.parent && walkers.get(m.parent);
       const near = parent && parent.room === room.id && parent.spot;
       const dist = (t) => (near ? Math.abs(t[0] - near[0]) + Math.abs(t[1] - near[1]) : 0);
@@ -634,7 +644,10 @@
       let state = w.leaving ? (walking ? 'walk' : 'idle') : L().spriteState(m, walking);
       if (frozen(m.id, w, now) && state === 'walk') state = 'idle';
       const facing = walking ? w.facing : w.face || 'right';
-      const x = Math.round(w.x - T / 2 + (walking ? 0 : w.jitter[0])), y = Math.round(w.y - T + 1 + (walking ? 0 : w.jitter[1]));
+      // A session may be drawn bigger than its helpers (the theme's `roles`), its feet on the same spot.
+      const role = L().role(theme, m), f = role.size;
+      w.size = f;
+      const x = Math.round(w.x - (T * f) / 2 + (walking ? 0 : w.jitter[0])), y = Math.round(w.y - (T - 1) * f + (walking ? 0 : w.jitter[1]));
       const ms = now + (hash(m.id) % 1000);
       const sinceSpawn = w.spawnAt ? now - w.spawnAt : SPAWN_MS;
       const spawnFrame = Math.floor(sinceSpawn / (SPAWN_MS / 4));
@@ -643,19 +656,31 @@
       if (w.enteredAt) alpha *= Math.min(1, (now - w.enteredAt) / GATE_FADE_MS);
       if (w.goneAt) alpha *= Math.max(0, 1 - (now - w.goneAt) / GATE_FADE_MS);
       ctx.globalAlpha = alpha;
+      if (role.glow && spawnFrame >= 2) drawGlow(ctx, role.glow, w.x, y + (T * f) / 2, f);
       if (hovered === m.id || lingering === m.id) {
         ctx.fillStyle = 'rgba(255,255,255,.25)';
-        ctx.beginPath(); ctx.ellipse(x + T / 2, y + T, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(w.x, w.y + 1, 8 * f, 3 * f, 0, 0, Math.PI * 2); ctx.fill();
       }
       if (spawnFrame >= 2) {
-        S().draw(ctx, look, { state, frame: S().frameAt(state, ms), facing, scale: 1, x, y, prop: state === 'work' ? L().sprite(theme, m).prop : null });
-        if (state === 'alert') S().overlay(ctx, 'alert', { frame: S().frameAt('alert', ms), scale: 1, x, y });
-        if (state === 'sleep') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: 1, x, y });
+        S().draw(ctx, look, { state, frame: S().frameAt(state, ms), facing, scale: f, x, y, prop: state === 'work' ? L().sprite(theme, m).prop : null });
+        if (state === 'alert') S().overlay(ctx, 'alert', { frame: S().frameAt('alert', ms), scale: f, x, y });
+        if (state === 'sleep') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: f, x, y });
       }
-      if (sinceSpawn < SPAWN_MS) S().overlay(ctx, 'spawn', { frame: spawnFrame, scale: 1, x, y });
-      if (marks && m.color && spawnFrame >= 2) drawFlag(ctx, m.color, x + T - 3, y - 2);
+      if (sinceSpawn < SPAWN_MS) S().overlay(ctx, 'spawn', { frame: spawnFrame, scale: f, x, y });
+      if (marks && m.color && spawnFrame >= 2) drawFlag(ctx, m.color, x + T * f - 3, y - 2);
       ctx.globalAlpha = 1;
-      w.box = { x, y: y - 2, w: T, h: T + 3, walking };
+      w.box = { x, y: y - 2 * f, w: T * f, h: (T + 2) * f + 1, walking };
+    }
+
+    // A faint round glow behind a mate, in its project's colour.
+    function drawGlow(ctx, color, cx, cy, f) {
+      const r = T * f;
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, color + '8c');
+      g.addColorStop(0.5, color + '44');
+      g.addColorStop(1, color + '00');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
     }
 
     // A small pennant on a pole over the mate's shoulder, in its project's colour.
@@ -723,12 +748,12 @@
         list.push({ m, w, alert, alpha, age });
       }
       list.sort((p, q) => (q.alert - p.alert) || (p.age - q.age));
-      const placed = [];
       ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      const placed = drawBanners(ctx, drawn); // bubbles and walking names keep clear of them
       for (const it of list) {
         let text = L().doing(theme, it.m);
         if (text.length > b.max) text = text.slice(0, b.max - 1) + '…';
-        const [hx, hy] = toScreen(it.w.x, it.w.y - T - 3);
+        const [hx, hy] = toScreen(it.w.x, it.w.y - T * (it.w.size || 1) - 3);
         ctx.font = '12px system-ui, sans-serif';
         let w = ctx.measureText(text).width + 12, h = 20;
         let r = { x: hx - w / 2, y: hy - h - 6, w, h };
@@ -755,7 +780,7 @@
       // Walking mates carry their name, as in the card scene, unless it would cover a bubble or another name.
       ctx.font = '600 11px system-ui, sans-serif';
       for (const { m, w } of drawn) {
-        if (!w.box || !w.box.walking) continue;
+        if (!w.box || !w.box.walking || L().role(theme, m).banner) continue;
         const [sx, sy] = toScreen(w.x, w.y);
         const tw = ctx.measureText(m.name).width + 8;
         const tag = { x: sx - tw / 2, y: sy + 3, w: tw, h: 14 };
@@ -765,6 +790,27 @@
         if (marks && m.color) { ctx.fillStyle = m.color; ctx.fillRect(sx - tw / 2, sy + 3, 3, 14); }
         ctx.fillStyle = '#f3ead2'; ctx.fillText(m.name, sx, sy + 10);
       }
+    }
+
+    // Name banners under mates whose role always shows one (sessions in Fantasy), with a stripe in the project colour.
+    // Returns their boxes, so bubbles and names placed after them keep clear.
+    function drawBanners(ctx, drawn) {
+      const placed = [];
+      ctx.font = '600 11px system-ui, sans-serif';
+      for (const { m, w } of drawn) {
+        if (!w.box || hovered === m.id || !L().role(theme, m).banner) continue;
+        const [sx, sy] = toScreen(w.x, w.y);
+        const stripe = m.color ? 4 : 0;
+        const tw = ctx.measureText(m.name).width + 10 + stripe;
+        const tag = { x: Math.round(sx - tw / 2), y: Math.round(sy + 3), w: Math.round(tw), h: 15 };
+        placed.push(tag);
+        ctx.globalAlpha = w.goneAt ? 0.5 : 1;
+        ctx.fillStyle = 'rgba(20,16,12,.82)'; roundRect(ctx, tag.x, tag.y, tag.w, tag.h, 3); ctx.fill();
+        if (stripe) { ctx.fillStyle = m.color; ctx.fillRect(tag.x, tag.y, stripe, tag.h); }
+        ctx.fillStyle = '#f3ead2'; ctx.fillText(m.name, tag.x + stripe + (tag.w - stripe) / 2, tag.y + tag.h / 2 + 1);
+        ctx.globalAlpha = 1;
+      }
+      return placed;
     }
 
     const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -791,7 +837,7 @@
       const html = lines.join('');
       if (card.innerHTML !== html) card.innerHTML = html;
       card.hidden = false;
-      const [sx, sy] = toScreen(w.x, w.y - T);
+      const [sx, sy] = toScreen(w.x, w.y - T * (w.size || 1));
       const cw = container.clientWidth, chh = container.clientHeight;
       const room = sx + 14 + card.offsetWidth <= cw - 4;
       const left = Math.max(4, room ? sx + 14 : sx - 14 - card.offsetWidth); // right of the worker, or left when there is no room
