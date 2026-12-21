@@ -42,7 +42,7 @@ This goes for the README, comments, issues, commits, briefs, reports and chat.
 - No emoji in text. Emoji only appear as data in theme files and in the interface those produce.
 - Each paragraph is one line in the file: no hard wrapping.
 - Name things by what they do for the user. Say what was verified and what was not.
-- Paths shown to the owner as places to open are Windows paths (`\\wsl.localhost\Ubuntu\home\creck\Projects\claude-mates\...`); inside commands they follow the shell.
+- Paths shown to the owner as places to open are Windows paths (`\\wsl.localhost\Ubuntu\home\creck\Projects\tinyfolk\...`); inside commands they follow the shell.
 
 ## Working with the owner
 
