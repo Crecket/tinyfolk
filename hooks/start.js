@@ -1,6 +1,7 @@
 // SessionStart hook of the tinyfolk plugin: makes sure the server runs, then forwards the event to it.
-// Starts the server in the background when nothing answers, and replaces a server that the plugin started
-// earlier when this plugin copy is a newer version. Always exits 0 within a few seconds, so Claude never waits long.
+// Starts the server in the background when nothing answers, and reuses any tinyfolk server that already answers
+// on the port, also one running elsewhere such as in WSL when this runs on Windows. Replaces a server that the
+// plugin started earlier on this machine when this plugin copy is a newer version. Always exits 0 within a few seconds, so Claude never waits long.
 // Prints {"systemMessage": ...} only when there is something to tell the user, such as the page link.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -54,6 +55,15 @@ async function running() {
   return state?.status === 200 ? { name: 'tinyfolk', version: '0.0.0', startedBy: 'manual' } : 'other';
 }
 
+// True when the server's folder is a path of the other system: a WSL server seen from Windows, or the reverse.
+// Such a server cannot be restarted from here, so it is used as it is. The folder itself is not checked,
+// because a plugin update removes the folder of the version that started the server.
+function otherSystem(root) {
+  if (typeof root !== 'string' || !root) return false;
+  const windowsPath = /^([A-Za-z]:|\\\\)/.test(root);
+  return windowsPath !== (process.platform === 'win32');
+}
+
 function startServer(replacing) {
   fs.mkdirSync(DATA, { recursive: true });
   const logFile = path.join(DATA, 'server.log');
@@ -99,10 +109,13 @@ async function main() {
     say(`tinyfolk cannot start: port ${PORT} is used by another program. Set MATES_PORT to a free port.`);
     return;
   } else if (newer(mine, info.version)) {
-    if (info.startedBy === 'plugin') {
+    const elsewhere = otherSystem(info.root);
+    if (info.startedBy === 'plugin' && !elsewhere) {
       await request('POST', '/shutdown');
       startServer(true);
       say(`tinyfolk updated to ${mine}: ${PAGE}`);
+    } else if (elsewhere) {
+      say(`tinyfolk ${info.version} is running on another system. Restart it there to get ${mine}.`);
     } else {
       say(`tinyfolk ${info.version} is running, started by hand. Restart it to get ${mine}.`);
     }

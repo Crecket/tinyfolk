@@ -2,14 +2,14 @@
 // Sends fake hook events for a crowd of workers, to test how a scene copes with many agents and subagents.
 // Usage: node scripts/demo.js [workers] [--port 4802] [--mains N] [--seed N] [--project NAME] [--live SECONDS] [--only TOOL] [--end]
 //   workers  how many workers in all, main agents included (default 20)
-//   --port   server port (default MATES_PORT, then 4747, the same as hook.sh)
+//   --port   server port (default MATES_PORT, then 4747, the same as the hooks)
 //   --mains  how many main agents; the rest are their subagents (default about one per 8 workers)
 //   --seed   same seed, same crowd (default 1)
 //   --project  folder name of the fake project (default project); runs with different names make different projects
 //   --live   keep changing what workers do, every second, for this many seconds
 //   --only   only this tool, such as Read, to crowd one room
 //   --end    end every demo session instead, which removes the demo workers
-// Events go straight to /event, as hook.sh would send them. Ids start with "demo-", so they never mix with real sessions.
+// Events go straight to /event, as hooks/send.js would send them. Ids start with "demo-", so they never mix with real sessions.
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Setup from a copy of the repo: Claude Code hooks and theme. The plugin is the easier way:
-//   /plugin install tinyfolk --marketplace Crecket/tinyfolk   (inside Claude Code)
+//   /plugin marketplace add Crecket/tinyfolk, then /plugin install tinyfolk@tinyfolk   (inside Claude Code)
+// Use this setup in WSL, where Claude Code does not load plugins.
 //   node setup.js              ask each step (Enter accepts the default)
 //   node setup.js --yes        accept every default
 //   node setup.js --uninstall  remove the hooks and the skill link again
@@ -13,7 +14,8 @@ import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
-const HOOK = path.join(DIR, 'hook.sh');
+// The same hooks as the plugin's hooks/hooks.json, with an absolute path: exec form runs node with no shell.
+const SEND = path.join(DIR, 'hooks', 'send.js');
 const MATES_SETTINGS = path.resolve(process.env.MATES_SETTINGS || path.join(DIR, 'mates.settings.json'));
 const CONFIG = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 const SETTINGS = path.join(CONFIG, 'settings.json');
@@ -64,31 +66,48 @@ function saveSettings(settings) {
   fs.renameSync(tmp, SETTINGS);
 }
 
-const ours = (entry) => (entry?.hooks || []).some((h) => h.command === HOOK || ((h.command?.includes('claude-mates') || h.command?.includes('tinyfolk')) && h.command?.endsWith('hook.sh')));
+const hookEntry = (event) => {
+  const hook = { type: 'command', command: 'node', args: [SEND], timeout: 3 };
+  return TOOL_EVENTS.includes(event) ? { matcher: '*', hooks: [hook] } : { hooks: [hook] };
+};
 
-function installHooks() {
-  const settings = loadSettings();
-  settings.hooks ||= {};
-  let added = 0;
-  for (const event of EVENTS) {
-    const list = settings.hooks[event] ||= [];
-    if (list.some(ours)) continue;
-    const hook = { type: 'command', command: HOOK, timeout: 2 };
-    list.push(TOOL_EVENTS.includes(event) ? { matcher: '*', hooks: [hook] } : { hooks: [hook] });
-    added++;
-  }
-  if (added) saveSettings(settings);
-  console.log(added ? `  Added hooks for ${added} events to ${SETTINGS}` : '  Hooks already installed.');
-}
+// Our hooks, also older ones: hook.sh from any copy named tinyfolk or claude-mates, and send.js from any such copy.
+const mine = (text) => typeof text === 'string' && (text.includes('tinyfolk') || text.includes('claude-mates'));
+const oursHook = (h) => {
+  const command = h?.command, script = h?.args?.[0];
+  if (script === SEND) return true;
+  if (mine(command) && command.endsWith('hook.sh')) return true;
+  return mine(script) && /[\\/]hooks[\\/]send\.js$/.test(script);
+};
+const ours = (entry) => (entry?.hooks || []).some(oursHook);
 
-function uninstallHooks() {
-  const settings = loadSettings();
+// Takes our entries out of settings.hooks and returns how many there were.
+function removeOurs(settings) {
   let removed = 0;
   for (const [event, list] of Object.entries(settings.hooks || {})) {
+    if (!Array.isArray(list)) continue;
     const kept = list.filter((e) => !ours(e));
     removed += list.length - kept.length;
     if (kept.length) settings.hooks[event] = kept; else delete settings.hooks[event];
   }
+  return removed;
+}
+
+// Replaces whatever tinyfolk hooks there are with the current ones, so running setup twice changes nothing.
+function installHooks() {
+  const settings = loadSettings();
+  const before = JSON.stringify(settings.hooks || {});
+  const removed = removeOurs(settings);
+  settings.hooks ||= {};
+  for (const event of EVENTS) (settings.hooks[event] ||= []).push(hookEntry(event));
+  if (JSON.stringify(settings.hooks) === before) { console.log('  Hooks already installed.'); return; }
+  saveSettings(settings);
+  console.log(removed ? `  Replaced the tinyfolk hooks in ${SETTINGS}` : `  Added hooks for ${EVENTS.length} events to ${SETTINGS}`);
+}
+
+function uninstallHooks() {
+  const settings = loadSettings();
+  const removed = removeOurs(settings);
   if (removed) saveSettings(settings);
   console.log(removed ? `Removed tinyfolk hooks from ${SETTINGS}` : 'No tinyfolk hooks found.');
 }
@@ -148,10 +167,7 @@ function themes() {
 
 // Prints a settings block with the hooks, for testing one session: claude --settings <file>
 if (args.includes('--print-hooks')) {
-  const hooks = Object.fromEntries(EVENTS.map((event) => {
-    const hook = { type: 'command', command: HOOK, timeout: 2 };
-    return [event, [TOOL_EVENTS.includes(event) ? { matcher: '*', hooks: [hook] } : { hooks: [hook] }]];
-  }));
+  const hooks = Object.fromEntries(EVENTS.map((event) => [event, [hookEntry(event)]]));
   console.log(JSON.stringify({ hooks }, null, 2));
   rl.close();
   process.exit(0);
@@ -166,7 +182,8 @@ if (args.includes('--uninstall')) {
 
 console.log('tinyfolk setup\n');
 console.log('The easy way is the Claude Code plugin, which also starts the server for you. Inside Claude Code run:');
-console.log('  /plugin install tinyfolk --marketplace Crecket/tinyfolk');
+console.log('  /plugin marketplace add Crecket/tinyfolk');
+console.log('  /plugin install tinyfolk@tinyfolk');
 console.log('This setup is for running tinyfolk from this folder instead.\n');
 
 const plugin = installedPlugin();
