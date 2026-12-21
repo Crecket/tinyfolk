@@ -1,0 +1,42 @@
+{
+  "size": [32, 32],
+  "colors": {"K": "#20242f", "O": "#0a0c14", "k": "#343a48", "q": "#a3acbd", "s": "#7a8396", "t": "#535b6c", "y": "#f2c04a"},
+  "frames": {
+    "default": [
+      [
+        "................................",
+        ".KyyKKyyKKyyKKyyKKyyKKyyKKyyKKK.",
+        ".ykkkkkkkkkkkkkkkkkkkkkkkkkkkky.",
+        ".ykkkkkkkkkkkkkkkkkkkkkkkkkkkky.",
+        ".KkkOOOOOOOOOOOOOOOOOOOOOOOOkkK.",
+        ".KkkOqqqqqqqqqqqqqqqqqqqqqqOkkK.",
+        ".ykkOttttttttttttttttttttttOkky.",
+        ".ykkOttttttttttttttttttttttOkky.",
+        ".KkkOssssssssssssssssssssssOkkK.",
+        ".KkkOttttttttttttttttttttttOkkK.",
+        ".ykkOttttttttttttttttttttttOkky.",
+        ".ykkOssssssssssssssssssssssOkky.",
+        ".KkkOttttttttttttttttttttttOkkK.",
+        ".KkkOttttttttttOtttttttttttOkkK.",
+        ".ykkOsssssssssOqOssssssssssOkky.",
+        ".ykkOttttttttOqqqOtttttttttOkky.",
+        ".KkkOttttttttttqtttttttttttOkkK.",
+        ".KkkOssssssssssqsssssssssssOkkK.",
+        ".ykkOttttttttttttttttttttttOkky.",
+        ".ykkOttttttttttttttttttttttOkky.",
+        ".KkkOssssssssssssssssssssssOkkK.",
+        ".KkkOttttttttttttttttttttttOkkK.",
+        ".ykkOttttttttttttttttttttttOkky.",
+        ".ykkOssssssssssssssssssssssOkky.",
+        ".KkkOttttttttttttttttttttttOkkK.",
+        ".KkkOttttttttttttttttttttttOkkK.",
+        ".ykkOssssssssssssssssssssssOkky.",
+        ".ykkOOOOOOOOOOOOOOOOOOOOOOOOkky.",
+        ".KkkkkkkkkkkkkkkkkkkkkkkkkkkkkK.",
+        ".KkkkkkkkkkkkkkkkkkkkkkkkkkkkkK.",
+        ".yyyKKyyKKyyKKyyKKyyKKyyKKyyKKy.",
+        "................................"
+      ]
+    ]
+  }
+}

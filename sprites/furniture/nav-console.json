@@ -1,0 +1,62 @@
+{
+  "size": [32, 16],
+  "colors": {"K": "#20242f", "O": "#0a0c14", "b": "#4a86d8", "f": "#ff8a3a", "g": "#58d68a", "r": "#e5483c", "s": "#7a8396", "t": "#535b6c", "y": "#f2c04a"},
+  "frames": {
+    "default": [
+      [
+        "................................",
+        "....OOOOOOOOOOOOOOOOOOOOOOOO....",
+        "....OffffKKKKKKKKKKKKKKKKKKO....",
+        "....OKKKKKKKKKKKKKKKKKKKKKKO....",
+        ".OOOOyyyyyyyyyyyyyyyKKKKKKKOOOO.",
+        ".OssOKKKKKKKKKKKKKKKKKKKKKKOssO.",
+        ".OssOyyyyyyyyyyyKKKKKKKKKKKOssO.",
+        ".OssOOOOOOOOOOOOOOOOOOOOOOOOssO.",
+        ".OssssssssssssssssssssssssssssO.",
+        ".OssrssgssbssyssrssgssbssyssssO.",
+        ".OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO.",
+        ".OttttttttttttttttttttttttttttO.",
+        ".OttttttttttttttttttttttttttttO.",
+        ".OttttttttttttttttttttttttttttO.",
+        ".OttttttttttttttttttttttttttttO.",
+        ".OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO."
+      ],
+      [
+        "................................",
+        "....OOOOOOOOOOOOOOOOOOOOOOOO....",
+        "....OyyyyyyyyyyyKKKKKKKKKKKO....",
+        "....OKKKKKKKKKKKKKKKKKKKKKKO....",
+        ".OOOOfKKKKKKKKKKKKKKKKKKKKKOOOO.",
+        ".OssOKKKKKKKKKKKKKKKKKKKKKKOssO.",
+        ".OssOyyyyyKKKKKKKKKKKKKKKKKOssO.",
+        ".OssOOOOOOOOOOOOOOOOOOOOOOOOssO.",
+        ".OssssssssssssssssssssssssssssO.",
+        ".OssgssbssyssrssgssbssyssrssssO.",
+        ".OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO.",
+        ".OttttttttttttttttttttttttttttO.",
+        ".OttttttttttttttttttttttttttttO.",
+        ".OttttttttttttttttttttttttttttO.",
+        ".OttttttttttttttttttttttttttttO.",
+        ".OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO."
+      ],
+      [
+        "................................",
+        "....OOOOOOOOOOOOOOOOOOOOOOOO....",
+        "....OyyyKKKKKKKKKKKKKKKKKKKO....",
+        "....OKKKKKKKKKKKKKKKKKKKKKKO....",
+        ".OOOOffffffKKKKKKKKKKKKKKKKOOOO.",
+        ".OssOKKKKKKKKKKKKKKKKKKKKKKOssO.",
+        ".OssOyyyyyyyyyyyyyyyyyyKKKKOssO.",
+        ".OssOOOOOOOOOOOOOOOOOOOOOOOOssO.",
+        ".OssssssssssssssssssssssssssssO.",
+        ".OssbssyssrssgssbssyssrssgssssO.",
+        ".OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO.",
+        ".OttttttttttttttttttttttttttttO.",
+        ".OttttttttttttttttttttttttttttO.",
+        ".OttttttttttttttttttttttttttttO.",
+        ".OttttttttttttttttttttttttttttO.",
+        ".OOOOOOOOOOOOOOOOOOOOOOOOOOOOOO."
+      ]
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "size": [32, 16],
+  "ms": 300,
+  "colors": {"N": "#5a3a8e", "O": "#0a0c14", "W": "#ffffff", "n": "#9a6ae0", "q": "#a3acbd", "t": "#535b6c"},
+  "frames": {
+    "default": [
+      [
+        ".OOOOOOOOOOOOOO..OOOOOOOOOOOOOO.",
+        ".OqqqqqqqqqqqqO..OqqqqqqqqqqqqO.",
+        ".OqqqqqqqqqqqqO..OqqqqqqqqqqqqO.",
+        ".OOOOOOOOOOOOOO..OOOOOOOOOOOOOO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OtNNtnntNNtWWO..OtNNtnntNNtWWO.",
+        ".OtNNtnntNNtWWO..OtNNtnntNNtWWO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OtnntWWtnntNNO..OtnntWWtnntNNO.",
+        ".OtnntWWtnntNNO..OtnntWWtnntNNO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OtNNtnntNNtWWO..OtNNtnntNNtWWO.",
+        ".OtNNtnntNNtWWO..OtNNtnntNNtWWO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OOOOOOOOOOOOOO..OOOOOOOOOOOOOO."
+      ],
+      [
+        ".OOOOOOOOOOOOOO..OOOOOOOOOOOOOO.",
+        ".OqqqqqqqqqqqqO..OqqqqqqqqqqqqO.",
+        ".OqqqqqqqqqqqqO..OqqqqqqqqqqqqO.",
+        ".OOOOOOOOOOOOOO..OOOOOOOOOOOOOO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OtNNtnntWWtnnO..OtNNtnntWWtnnO.",
+        ".OtNNtnntWWtnnO..OtNNtnntWWtnnO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OtWWtNNtnntNNO..OtWWtNNtnntNNO.",
+        ".OtWWtNNtnntNNO..OtWWtNNtnntNNO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OtNNtnntWWtnnO..OtNNtnntWWtnnO.",
+        ".OtNNtnntWWtnnO..OtNNtnntWWtnnO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OOOOOOOOOOOOOO..OOOOOOOOOOOOOO."
+      ],
+      [
+        ".OOOOOOOOOOOOOO..OOOOOOOOOOOOOO.",
+        ".OqqqqqqqqqqqqO..OqqqqqqqqqqqqO.",
+        ".OqqqqqqqqqqqqO..OqqqqqqqqqqqqO.",
+        ".OOOOOOOOOOOOOO..OOOOOOOOOOOOOO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OtNNtWWtNNtnnO..OtNNtWWtNNtnnO.",
+        ".OtNNtWWtNNtnnO..OtNNtWWtNNtnnO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OtnntNNtnntWWO..OtnntNNtnntWWO.",
+        ".OtnntNNtnntWWO..OtnntNNtnntWWO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OtNNtWWtNNtnnO..OtNNtWWtNNtnnO.",
+        ".OtNNtWWtNNtnnO..OtNNtWWtNNtnnO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OOOOOOOOOOOOOO..OOOOOOOOOOOOOO."
+      ],
+      [
+        ".OOOOOOOOOOOOOO..OOOOOOOOOOOOOO.",
+        ".OqqqqqqqqqqqqO..OqqqqqqqqqqqqO.",
+        ".OqqqqqqqqqqqqO..OqqqqqqqqqqqqO.",
+        ".OOOOOOOOOOOOOO..OOOOOOOOOOOOOO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OtWWtnntNNtnnO..OtWWtnntNNtnnO.",
+        ".OtWWtnntNNtnnO..OtWWtnntNNtnnO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OtnntNNtWWtNNO..OtnntNNtWWtNNO.",
+        ".OtnntNNtWWtNNO..OtnntNNtWWtNNO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OtWWtnntNNtnnO..OtWWtnntNNtnnO.",
+        ".OtWWtnntNNtnnO..OtWWtnntNNtnnO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OttttttttttttO..OttttttttttttO.",
+        ".OOOOOOOOOOOOOO..OOOOOOOOOOOOOO."
+      ]
+    ]
+  }
+}

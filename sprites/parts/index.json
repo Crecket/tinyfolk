@@ -1,8 +1,8 @@
 {
-  "body": ["base", "robe"],
-  "back": ["backpack", "bow", "cape", "shield", "lute", "cape-long"],
-  "hair": ["short", "long", "spiky", "bun"],
-  "head": ["helmet", "hood", "wizard-hat", "cap", "wizard-wide", "wizard-bent", "antler-band", "mitre", "feather-cap", "bandana", "dwarf-helm", "plume"],
-  "face": ["beard-long", "beard-braid", "scarf"],
-  "prop": ["hammer", "quill", "sword", "book", "spyglass", "staff-orb", "staff-crystal", "staff-crook", "mace", "dagger", "axe", "lute"]
+  "body": ["base", "robe", "coat", "suit"],
+  "back": ["backpack", "bow", "cape", "shield", "lute", "cape-long", "oxygen-tank", "jetpack"],
+  "hair": ["short", "long", "spiky", "bun", "buzz", "ponytail", "curls"],
+  "head": ["helmet", "hood", "wizard-hat", "cap", "wizard-wide", "wizard-bent", "antler-band", "mitre", "feather-cap", "bandana", "dwarf-helm", "plume", "space-helmet", "peaked-cap", "hard-hat", "flight-helmet", "medic-cap", "antenna-dome", "headset", "comm-light"],
+  "face": ["beard-long", "beard-braid", "scarf", "visor", "goggles"],
+  "prop": ["hammer", "quill", "sword", "book", "spyglass", "staff-orb", "staff-crystal", "staff-crook", "mace", "dagger", "axe", "lute", "datapad", "scanner", "wrench", "flask", "blaster", "stylus", "medkit", "comm"]
 }

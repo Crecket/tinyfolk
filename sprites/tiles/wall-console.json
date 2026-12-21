@@ -1,0 +1,26 @@
+{
+  "size": [16, 16],
+  "colors": {"g": "#58d68a", "k": "#343a48", "q": "#a3acbd", "s": "#7a8396", "t": "#535b6c"},
+  "frames": {
+    "default": [
+      [
+        "qqqqqqqqqqqqqqqk",
+        "ssssssstssssssst",
+        "ssssssstssssssst",
+        "sssgssstssssssst",
+        "ssssssstssssssst",
+        "ssssssstssssssst",
+        "ssssssstssssssst",
+        "kkkkkkkkkkkkkkkt",
+        "qqqqqqqqqqqqqqqk",
+        "ssssssstssssssst",
+        "ssssssstssssssst",
+        "ssssssstsssgssst",
+        "ssssssstssssssst",
+        "ssssssstssssssst",
+        "ssssssstssssssst",
+        "kkkkkkkkkkkkkkkt"
+      ]
+    ]
+  }
+}

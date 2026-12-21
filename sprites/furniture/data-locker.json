@@ -1,0 +1,42 @@
+{
+  "size": [16, 32],
+  "colors": {"K": "#20242f", "O": "#0a0c14", "q": "#a3acbd", "s": "#7a8396", "t": "#535b6c", "y": "#f2c04a"},
+  "frames": {
+    "default": [
+      [
+        "................",
+        "................",
+        ".OOOOOOOOOOOOOO.",
+        ".OqqqqqqqqqqqqO.",
+        ".OqqqqqqqqqqqqO.",
+        ".OOOOOOOOOOOOOO.",
+        ".OssssssssssstO.",
+        ".OsOOOOOOOOOOtO.",
+        ".OsOssssssssOtO.",
+        ".OsOttttttttOtO.",
+        ".OsOtKKKKttyOtO.",
+        ".OsOttttttttOtO.",
+        ".OsOttttttttOtO.",
+        ".OsOOOOOOOOOOtO.",
+        ".OssssssssssstO.",
+        ".OsOOOOOOOOOOtO.",
+        ".OsOssssssssOtO.",
+        ".OsOttttttttOtO.",
+        ".OsOtKKKKttyOtO.",
+        ".OsOttttttttOtO.",
+        ".OsOttttttttOtO.",
+        ".OsOOOOOOOOOOtO.",
+        ".OssssssssssstO.",
+        ".OsOOOOOOOOOOtO.",
+        ".OsOssssssssOtO.",
+        ".OsOttttttttOtO.",
+        ".OsOtKKKKttyOtO.",
+        ".OsOttttttttOtO.",
+        ".OsOttttttttOtO.",
+        ".OsOOOOOOOOOOtO.",
+        ".OOOOOOOOOOOOOO.",
+        "................"
+      ]
+    ]
+  }
+}

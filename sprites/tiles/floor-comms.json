@@ -1,0 +1,26 @@
+{
+  "size": [16, 16],
+  "colors": {"P": "#523e78", "Q": "#3c2c5a"},
+  "frames": {
+    "default": [
+      [
+        "QPPPPPPPPPPPPPPP",
+        "QPPPPPPPPPPPPPPP",
+        "QPPPPPPPPPPPPPPP",
+        "QPPPPPPPPPPPPPPP",
+        "QPPPPPPPPPPPPPPP",
+        "QPPPPPPPPPPPPPPP",
+        "QPPPPPPPPPPPPPPP",
+        "QQQQQQQQQQQQQQQQ",
+        "PPPPPPPPPPPPQPPP",
+        "PPPPPPPPPPPPQPPP",
+        "PPPPPPPPPPPPQPPP",
+        "PPPPPPPPPPPPQPPP",
+        "PPPPPPPPPPPPQPPP",
+        "PPPPPPPPPPPPQPPP",
+        "PPPPPPPPPPPPQPPP",
+        "QQQQQQQQQQQQQQQQ"
+      ]
+    ]
+  }
+}

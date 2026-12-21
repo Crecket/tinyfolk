@@ -1,0 +1,27 @@
+{
+  "size": [16, 16],
+  "base": 1,
+  "colors": {"K": "#20242f", "O": "#0a0c14", "t": "#535b6c", "y": "#f2c04a"},
+  "frames": {
+    "default": [
+      [
+        "................",
+        ".OOOOOOOOOOOOOO.",
+        ".OyyyyyyyyyyyyO.",
+        ".OyKyKyKKyyKyyO.",
+        ".OyKKyyKyyyKKyO.",
+        ".OyKyKyKKyyKyyO.",
+        ".OyyyyyyyyyyyyO.",
+        ".OyyyyyyyyyyyyO.",
+        ".OOOOOOOOOOOOOO.",
+        ".......Ot.......",
+        ".......Ot.......",
+        ".......Ot.......",
+        ".......Ot.......",
+        ".......Ot.......",
+        ".......Ot.......",
+        ".......Ot......."
+      ]
+    ]
+  }
+}

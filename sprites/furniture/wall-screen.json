@@ -1,0 +1,43 @@
+{
+  "size": [16, 32],
+  "layer": "wall",
+  "colors": {"K": "#20242f", "L": "#2a8a9a", "O": "#0a0c14", "g": "#58d68a", "l": "#6ce6ee", "t": "#535b6c", "y": "#f2c04a"},
+  "frames": {
+    "default": [
+      [
+        "................",
+        "................",
+        ".OOOOOOOOOOOOOO.",
+        ".OKKKKKKKKKKKKO.",
+        ".OKKKKKKKKKKKKO.",
+        ".OKyyyyyyKKKKKO.",
+        ".OKKKKKKKKKKKKO.",
+        ".OKKKKKKKKKKKKO.",
+        ".OKlllllllllKKO.",
+        ".OKKKKKKKKKKKKO.",
+        ".OKLLLLLLLKKKKO.",
+        ".OKKKKKKKKKKKKO.",
+        ".OKllllllllKKKO.",
+        ".OKKKKKKKKKgKKO.",
+        ".OKKKKKKKKKgKKO.",
+        ".OKKKKKKKgKgKKO.",
+        ".OKKKKKKKgKgKKO.",
+        ".OKKKKKgKgKgKKO.",
+        ".OKKKKKgKgKgKKO.",
+        ".OKKKgKgKgKgKKO.",
+        ".OKKKgKgKgKgKKO.",
+        ".OKgKgKgKgKgKKO.",
+        ".OKgKgKgKgKgKKO.",
+        ".OOOOOOOOOOOOOO.",
+        ".......Ot.......",
+        ".......Ot.......",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................"
+      ]
+    ]
+  }
+}

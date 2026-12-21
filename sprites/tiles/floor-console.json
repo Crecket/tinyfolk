@@ -1,0 +1,26 @@
+{
+  "size": [16, 16],
+  "colors": {"X": "#2e443c", "x": "#3f5a50"},
+  "frames": {
+    "default": [
+      [
+        "XXXXXXXXXXXXXXXX",
+        "XxxxxxxxxxxxxxxX",
+        "XxxxxxxxxxxxxxxX",
+        "XxxxxxxxxxxxxxxX",
+        "XxxxXXXXXXXXxxxX",
+        "XxxxXxxxxxxXxxxX",
+        "XxxxXxxxxxxXxxxX",
+        "XxxxXxxxxxxXxxxX",
+        "XxxxXxxxxxxXxxxX",
+        "XxxxXxxxxxxXxxxX",
+        "XxxxXxxxxxxXxxxX",
+        "XxxxXXXXXXXXxxxX",
+        "XxxxxxxxxxxxxxxX",
+        "XxxxxxxxxxxxxxxX",
+        "XxxxxxxxxxxxxxxX",
+        "XXXXXXXXXXXXXXXX"
+      ]
+    ]
+  }
+}
