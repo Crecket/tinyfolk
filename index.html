@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Claude Mates</title>
+<title>Tinyfolk</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png">
 <link rel="apple-touch-icon" href="/icons/icon-128.png">
@@ -168,7 +168,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><img src="/icons/icon-32.png" alt=""><b>Claude Mates</b></div>
+  <div class="brand"><img src="/icons/icon-32.png" alt=""><b>Tinyfolk</b></div>
   <div class="pill" id="status"><i class="dot"></i><span id="status-text">Connecting</span></div>
   <div class="spacer"></div>
   <div class="group">
@@ -694,7 +694,7 @@ function render() {
   const all = [...mates.values()].sort((a, b) => a.born - b.born);
   // The tab shows how many workers need you, so it can be spotted among other tabs.
   const waiting = all.filter((m) => m.state === 'alert').length;
-  document.title = waiting ? `(${waiting}) Claude Mates` : 'Claude Mates';
+  document.title = waiting ? `(${waiting}) Tinyfolk` : 'Tinyfolk';
   if (connected) {
     const sessions = all.filter((m) => !m.parent).length, helpers = all.length - sessions;
     const parts = [`${sessions} session${sessions === 1 ? '' : 's'}`];
@@ -732,28 +732,28 @@ function render() {
 // When no worker shows, a short note says why and what to do, for people who never touched a terminal.
 function emptyNote(all, visible) {
   const code = (c) => `<code>${esc(c)}</code>`;
-  if (!connected) return `<h2>Claude Mates is not running</h2>
+  if (!connected) return `<h2>Tinyfolk is not running</h2>
     <p>This page gets its workers from a small program on this computer, and it cannot reach it right now. It will connect again by itself once that program runs.</p>
-    <p>If you installed the Claude Mates plugin, it starts when a Claude Code session starts, so start or continue one.</p>
+    <p>If you installed the Tinyfolk plugin, it starts when a Claude Code session starts, so start or continue one.</p>
     <p>If you use it from its folder instead, start it there with ${code('npm start')}</p>`;
   if (visible.length) return '';
   if (all.length) return `<h2>Every worker is hidden</h2>
     <p>${all.length} ${all.length === 1 ? 'worker is' : 'workers are'} running, but only in projects you chose to hide.</p>
     <p>Click <b>Projects</b> at the top and untick <b>Hidden</b> for a project to show it again.</p>`;
   const now = `<p>Start or continue a Claude Code session and it shows up here within a moment.</p>`;
-  const install = `<p>Install the plugin by typing this in Claude Code: ${code('/plugin install claude-mates --marketplace Crecket/claude-mates')}</p>
-    <p>Or, from the Claude Mates folder, run ${code('node setup.js')}</p>`;
+  const install = `<p>Install the plugin by typing this in Claude Code: ${code('/plugin install tinyfolk --marketplace Crecket/tinyfolk')}</p>
+    <p>Or, from the Tinyfolk folder, run ${code('node setup.js')}</p>`;
   if (stats && !stats.events && !sawEvent) return `<h2>No word from Claude Code yet</h2>
-    <p>Claude Mates is running, but Claude Code has not told it about anything since it started. Most likely the Claude Mates hooks are not installed yet, so Claude Code does not know to report here.</p>
+    <p>Tinyfolk is running, but Claude Code has not told it about anything since it started. Most likely the Tinyfolk hooks are not installed yet, so Claude Code does not know to report here.</p>
     ${install}
     <p>Then start a new Claude Code session.</p>`;
   if (stats) return `<h2>No sessions right now</h2>
-    <p>Claude Mates is working: it has heard from Claude Code since it started, but no session is running at the moment.</p>
+    <p>Tinyfolk is working: it has heard from Claude Code since it started, but no session is running at the moment.</p>
     ${now}`;
   // An older server sends no counts, so the page cannot tell "nothing installed" from "nothing running".
   return `<h2>No sessions right now</h2>
     ${now}
-    <p>If a session is running and nothing shows, the Claude Mates hooks are probably not installed.</p>
+    <p>If a session is running and nothing shows, the Tinyfolk hooks are probably not installed.</p>
     ${install}`;
 }
 

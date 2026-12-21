@@ -1,12 +1,12 @@
 {
-  "description": "Sends each Claude Code event to the claude-mates server and starts the server when a session starts.",
+  "description": "Sends each Claude Code event to the tinyfolk server and starts the server when a session starts.",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/hooks/start.js\" || echo \"{\\\"systemMessage\\\":\\\"claude-mates needs Node.js 20 or newer: https://nodejs.org\\\"}\"; exit 0",
+            "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/hooks/start.js\" || echo \"{\\\"systemMessage\\\":\\\"tinyfolk needs Node.js 20 or newer: https://nodejs.org\\\"}\"; exit 0",
             "timeout": 5
           }
         ]

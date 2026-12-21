@@ -1,4 +1,4 @@
-# claude-mates
+# tinyfolk
 
 Little live mates for your Claude Code agents and subagents, in a web page and, through a browser extension, on the websites you pick. This is an early version, with two themes: Fantasy, a small pixel world where workers walk between rooms and show what they do in speech bubbles (hover to pause one and read its card), and Debug, plain boxes with exact names. Projects get their own colour, and the page can show them together, side by side (each in its own theme) or one at a time.
 
@@ -11,12 +11,12 @@ Needs Node.js 20 or newer. No `npm install`.
 Inside Claude Code, run:
 
 ```text
-/plugin install claude-mates --marketplace Crecket/claude-mates
+/plugin install tinyfolk --marketplace Crecket/tinyfolk
 ```
 
-That is all. The next session starts the server in the background and shows the page link, http://localhost:4747. When a session starts and the server is not running, the plugin starts it again; after a plugin update it replaces the old server with the new one. Your theme and project settings are kept in Claude Code's plugin data folder, so updates keep them. The plugin also adds the naming skill, `claude-mates:mates-naming`.
+That is all. The next session starts the server in the background and shows the page link, http://localhost:4747. When a session starts and the server is not running, the plugin starts it again; after a plugin update it replaces the old server with the new one. Your theme and project settings are kept in Claude Code's plugin data folder, so updates keep them. The plugin also adds the naming skill, `tinyfolk:mates-naming`.
 
-Plugins from this marketplace do not update by themselves: turn on auto-update for it under `/plugin` > Marketplaces, or run `claude plugin update claude-mates@claude-mates`.
+Plugins from this marketplace do not update by themselves: turn on auto-update for it under `/plugin` > Marketplaces, or run `claude plugin update tinyfolk@tinyfolk`.
 
 The hooks use `curl`, which comes with Linux, macOS and Windows 10 or newer. On Windows they need Git Bash, which Claude Code uses for hooks when it is installed.
 
@@ -48,7 +48,7 @@ Either way, each event is posted to the server with a 1 second timeout and the h
 
 Shows the mates in a corner of the websites you pick, for Chrome and Firefox. Nothing shows on a site until you turn it on there: open the toolbar popup and flip the switch next to the site name, or press Alt+Shift+M on the page (change the key at `chrome://extensions/shortcuts`). The popup also lists who is working right now, and sets the theme, size and corner. The strip hides itself when the server is off or no agents are running.
 
-- **Chrome:** open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the `extension` folder in this project (from Windows on WSL: `\\wsl.localhost\Ubuntu\home\<you>\...\claude-mates\extension`; setup prints the exact path). After changing the code, press the reload icon on the extension.
+- **Chrome:** open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the `extension` folder in this project (from Windows on WSL: `\\wsl.localhost\Ubuntu\home\<you>\...\tinyfolk\extension`; setup prints the exact path). After changing the code, press the reload icon on the extension.
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on" and pick `extension/manifest.json`. Firefox removes temporary add-ons when it restarts.
 
 Chrome will warn that the extension can "read and change all your data on all websites". It needs that to draw on the sites you turn on; it never reads the pages.

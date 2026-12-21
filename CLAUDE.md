@@ -1,4 +1,4 @@
-# claude-mates
+# tinyfolk
 
 All rules for this project are in AGENTS.md, loaded here:
 

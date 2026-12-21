@@ -1,9 +1,9 @@
 ---
 name: pixel-art
-description: Create or change claude-mates pixel characters, parts and tool props. Use when asked to draw a new character class, hair style, hat, accessory, prop or animation frame, or to fix how a sprite looks.
+description: Create or change tinyfolk pixel characters, parts and tool props. Use when asked to draw a new character class, hair style, hat, accessory, prop or animation frame, or to fix how a sprite looks.
 ---
 
-# Pixel art for claude-mates
+# Pixel art for tinyfolk
 
 Mates are tiny chibi characters drawn from text grids. A character is not one picture: the renderer stacks parts (body, hair, headgear, extras, a held prop) and fills colour slots per worker, so every mate looks a little different while staying recognisable as its class. You draw parts; the code composes them.
 

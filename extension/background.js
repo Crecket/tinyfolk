@@ -1,4 +1,4 @@
-// Holds the one WebSocket to the local claude-mates server and relays mate state to every tab.
+// Holds the one WebSocket to the local tinyfolk server and relays mate state to every tab.
 const WS_URL = 'ws://127.0.0.1:4747/ws';
 const ART = 'http://127.0.0.1:4747/sprites/';
 const mates = new Map();

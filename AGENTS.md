@@ -1,4 +1,4 @@
-# claude-mates: how we work on it
+# tinyfolk: how we work on it
 
 The one file with rules for this project, for people and agents. `CLAUDE.md` only loads it.
 
@@ -11,7 +11,7 @@ Little live characters for Claude Code agents and subagents, shown on a local we
 - `themes/*.json` decide how metadata looks: names, classes, stations, verbs, emoji, colours. `extension/look.js` applies a theme to a worker and is shared by `index.html` and the extension. The server serves the page's own files from `client/` and the art from `sprites/`.
 - `extension/` is loaded by browsers straight from this folder. `setup.js` installs the hooks into `~/.claude/settings.json`.
 - No dependencies: Node 20 or newer, no `npm install`. Keep it that way unless the owner agrees to a package.
-- Open work is tracked as GitHub issues on Crecket/claude-mates.
+- Open work is tracked as GitHub issues on Crecket/tinyfolk.
 - Issues labelled `on hold` wait until the owner picks them up.
 
 ## Commands

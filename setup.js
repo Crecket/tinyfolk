@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Setup from a copy of the repo: Claude Code hooks and theme. The plugin is the easier way:
-//   /plugin install claude-mates --marketplace Crecket/claude-mates   (inside Claude Code)
+//   /plugin install tinyfolk --marketplace Crecket/tinyfolk   (inside Claude Code)
 //   node setup.js              ask each step (Enter accepts the default)
 //   node setup.js --yes        accept every default
 //   node setup.js --uninstall  remove the hooks and the skill link again
 //   node setup.js --print-hooks  print a settings block with the hooks, for claude --settings <file>
-//   node setup.js --force-hooks  add the hooks even when the claude-mates plugin is installed
+//   node setup.js --force-hooks  add the hooks even when the tinyfolk plugin is installed
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -26,7 +26,7 @@ const args = process.argv.slice(2);
 const yes = args.includes('--yes');
 
 if (Number(process.versions.node.split('.')[0]) < 20) {
-  console.log(`claude-mates needs Node.js 20 or newer (found ${process.version}).`);
+  console.log(`tinyfolk needs Node.js 20 or newer (found ${process.version}).`);
   process.exit(1);
 }
 
@@ -64,7 +64,7 @@ function saveSettings(settings) {
   fs.renameSync(tmp, SETTINGS);
 }
 
-const ours = (entry) => (entry?.hooks || []).some((h) => h.command === HOOK || (h.command?.includes('claude-mates') && h.command?.endsWith('hook.sh')));
+const ours = (entry) => (entry?.hooks || []).some((h) => h.command === HOOK || ((h.command?.includes('claude-mates') || h.command?.includes('tinyfolk')) && h.command?.endsWith('hook.sh')));
 
 function installHooks() {
   const settings = loadSettings();
@@ -90,7 +90,7 @@ function uninstallHooks() {
     if (kept.length) settings.hooks[event] = kept; else delete settings.hooks[event];
   }
   if (removed) saveSettings(settings);
-  console.log(removed ? `Removed claude-mates hooks from ${SETTINGS}` : 'No claude-mates hooks found.');
+  console.log(removed ? `Removed tinyfolk hooks from ${SETTINGS}` : 'No tinyfolk hooks found.');
 }
 
 // ---------- naming skill ----------
@@ -113,14 +113,14 @@ function unlinkSkill() {
 
 // ---------- the plugin ----------
 
-// The claude-mates plugin ids that are installed, and not turned off in user settings. Both the plugin and
+// The tinyfolk plugin ids that are installed, and not turned off in user settings. Both the plugin and
 // these hooks would send every event, so the server would see it twice. installed_plugins.json is
 // Claude Code's own file and undocumented in detail; when it cannot be read we assume no plugin.
 function installedPlugin() {
   let installed = {};
   try { installed = JSON.parse(fs.readFileSync(path.join(CONFIG, 'plugins', 'installed_plugins.json'), 'utf8')).plugins || {}; } catch { return []; }
   const enabled = loadSettings().enabledPlugins || {};
-  return Object.keys(installed).filter((id) => id.startsWith('claude-mates@') && enabled[id] !== false);
+  return Object.keys(installed).filter((id) => (id.startsWith('tinyfolk@') || id.startsWith('claude-mates@')) && enabled[id] !== false);
 }
 
 // ---------- helpers ----------
@@ -164,15 +164,15 @@ if (args.includes('--uninstall')) {
   process.exit(0);
 }
 
-console.log('claude-mates setup\n');
+console.log('tinyfolk setup\n');
 console.log('The easy way is the Claude Code plugin, which also starts the server for you. Inside Claude Code run:');
-console.log('  /plugin install claude-mates --marketplace Crecket/claude-mates');
-console.log('This setup is for running claude-mates from this folder instead.\n');
+console.log('  /plugin install tinyfolk --marketplace Crecket/tinyfolk');
+console.log('This setup is for running tinyfolk from this folder instead.\n');
 
 const plugin = installedPlugin();
 if (plugin.length) {
-  console.log(`The claude-mates plugin is installed (${plugin.join(', ')}). With these hooks as well, every event would arrive twice.`);
-  console.log('Use one of them: keep the plugin and skip step 1, or remove the plugin with: claude plugin uninstall claude-mates\n');
+  console.log(`The tinyfolk plugin is installed (${plugin.join(', ')}). With these hooks as well, every event would arrive twice.`);
+  console.log('Use one of them: keep the plugin and skip step 1, or remove the plugin with: claude plugin uninstall tinyfolk\n');
 }
 
 // 1. Hooks

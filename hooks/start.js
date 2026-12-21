@@ -1,4 +1,4 @@
-// SessionStart hook of the claude-mates plugin: makes sure the server runs, then forwards the event to it.
+// SessionStart hook of the tinyfolk plugin: makes sure the server runs, then forwards the event to it.
 // Starts the server in the background when nothing answers, and replaces a server that the plugin started
 // earlier when this plugin copy is a newer version. Always exits 0 within a few seconds, so Claude never waits long.
 // Prints {"systemMessage": ...} only when there is something to tell the user, such as the page link.
@@ -44,14 +44,14 @@ function request(method, urlPath, body, timeout = 600) {
   });
 }
 
-// null: nothing listens. 'other': something that is not claude-mates. Otherwise the server's /version answer.
+// null: nothing listens. 'other': something that is not tinyfolk. Otherwise the server's /version answer.
 async function running() {
   const res = await request('GET', '/version');
   if (!res) return null;
-  try { const info = JSON.parse(res.text); if (info.name === 'claude-mates') return info; } catch {}
+  try { const info = JSON.parse(res.text); if (info.name === 'tinyfolk' || info.name === 'claude-mates') return info; /* claude-mates: servers from before the rename */ } catch {}
   // Servers from before /version existed answer /state; treat them as version 0 started by hand.
   const state = await request('GET', '/state');
-  return state?.status === 200 ? { name: 'claude-mates', version: '0.0.0', startedBy: 'manual' } : 'other';
+  return state?.status === 200 ? { name: 'tinyfolk', version: '0.0.0', startedBy: 'manual' } : 'other';
 }
 
 function startServer(replacing) {
@@ -86,7 +86,7 @@ async function forward(event) {
 
 async function main() {
   if (Number(process.versions.node.split('.')[0]) < 20) {
-    say(`claude-mates needs Node.js 20 or newer (found ${process.version}): https://nodejs.org`);
+    say(`tinyfolk needs Node.js 20 or newer (found ${process.version}): https://nodejs.org`);
     return;
   }
   const event = readStdin();
@@ -94,17 +94,17 @@ async function main() {
   const info = await running();
   if (info === null) {
     startServer(false);
-    say(`claude-mates is running: ${PAGE}`);
+    say(`tinyfolk is running: ${PAGE}`);
   } else if (info === 'other') {
-    say(`claude-mates cannot start: port ${PORT} is used by another program. Set MATES_PORT to a free port.`);
+    say(`tinyfolk cannot start: port ${PORT} is used by another program. Set MATES_PORT to a free port.`);
     return;
   } else if (newer(mine, info.version)) {
     if (info.startedBy === 'plugin') {
       await request('POST', '/shutdown');
       startServer(true);
-      say(`claude-mates updated to ${mine}: ${PAGE}`);
+      say(`tinyfolk updated to ${mine}: ${PAGE}`);
     } else {
-      say(`claude-mates ${info.version} is running, started by hand. Restart it to get ${mine}.`);
+      say(`tinyfolk ${info.version} is running, started by hand. Restart it to get ${mine}.`);
     }
   }
   await forward(await event);

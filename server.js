@@ -1,4 +1,4 @@
-// claude-mates server: takes Claude Code hook events, turns them into worker metadata, pushes it to browsers over WebSocket.
+// tinyfolk server: takes Claude Code hook events, turns them into worker metadata, pushes it to browsers over WebSocket.
 // No dependencies. Run with: node server.js
 import http from 'node:http';
 import crypto from 'node:crypto';
@@ -740,7 +740,7 @@ const server = http.createServer((req, res) => {
   }
   // The plugin's SessionStart hook asks this to decide whether the running server is outdated.
   if (req.method === 'GET' && req.url === '/version') {
-    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ name: 'claude-mates', version: VERSION, startedBy: STARTED_BY, root: DIR }));
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ name: 'tinyfolk', version: VERSION, startedBy: STARTED_BY, root: DIR }));
     return;
   }
   // Lets the hook replace an outdated server. Only local programs: browsers always send an Origin on a POST.
@@ -783,9 +783,9 @@ let retryUntil = /^(1|true|yes|on)$/i.test(process.env.MATES_RETRY || '') ? Date
 server.on('error', (err) => {
   if (err.code !== 'EADDRINUSE') throw err;
   if (Date.now() < retryUntil) { setTimeout(() => server.listen(PORT, HOST), 200); return; }
-  // Port taken: either claude-mates is already running (fine) or something else is.
+  // Port taken: either tinyfolk is already running (fine) or something else is.
   http.get({ host: HOST, port: PORT, path: '/state', timeout: 1000 }, (res) => {
-    if (res.statusCode === 200) console.log(`claude-mates is already running on http://localhost:${PORT}`);
+    if (res.statusCode === 200) console.log(`tinyfolk is already running on http://localhost:${PORT}`);
     else console.log(`Port ${PORT} is used by another program. Start with MATES_PORT=<port> npm start`);
     process.exit(res.statusCode === 200 ? 0 : 1);
   }).on('error', () => {
@@ -801,5 +801,5 @@ server.listen(PORT, HOST, () => {
   watchPage();
   if (!TEST) { rescan(); setInterval(rescan, SCAN_MS); }
   const notes = [TEST && 'test mode: no session scan, settings not saved', LOG_ON && 'logging events to events.log', DATA !== DIR && `saving to ${DATA}`].filter(Boolean);
-  console.log(`claude-mates ${VERSION} on http://localhost:${PORT}${notes.length ? ` (${notes.join('; ')})` : ''}`);
+  console.log(`tinyfolk ${VERSION} on http://localhost:${PORT}${notes.length ? ` (${notes.join('; ')})` : ''}`);
 });

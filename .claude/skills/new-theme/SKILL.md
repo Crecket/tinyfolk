@@ -1,9 +1,9 @@
 ---
 name: new-theme
-description: Create or change a claude-mates theme (themes/*.json): names, classes, stations, activity verbs, colours and sprite choices. Use when asked for a new setting such as an office, a factory or a space station, or to change how an existing theme looks.
+description: Create or change a tinyfolk theme (themes/*.json): names, classes, stations, activity verbs, colours and sprite choices. Use when asked for a new setting such as an office, a factory or a space station, or to change how an existing theme looks.
 ---
 
-# Making a claude-mates theme
+# Making a tinyfolk theme
 
 A theme is one JSON file in `themes/`. It decides only how workers look. What a worker is doing comes from the server as neutral metadata (see `meta.json`), and the theme maps that metadata onto a setting. The server reloads themes while it runs, so save the file and the page updates.
 
