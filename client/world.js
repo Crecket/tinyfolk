@@ -232,11 +232,15 @@
   // A worker's feet stand at the lower middle of its tile.
   const feet = ([tx, ty]) => ({ x: tx * T + T / 2, y: ty * T + T - 3 });
 
-  function since(ms) {
+  // "a few seconds", "3 minutes", "1 hour 5 minutes": for the hover card.
+  function longSince(ms) {
     const s = Math.max(0, Math.round(ms / 1000));
-    if (s < 60) return `${s}s`;
-    if (s < 3600) return `${Math.floor(s / 60)}m ${s % 60}s`;
-    return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+    const n = (v, unit) => `${v} ${unit}${v === 1 ? '' : 's'}`;
+    if (s < 10) return 'a few seconds';
+    if (s < 60) return n(s, 'second');
+    if (s < 3600) return n(Math.floor(s / 60), 'minute');
+    const m = Math.floor((s % 3600) / 60);
+    return n(Math.floor(s / 3600), 'hour') + (m ? ` ${n(m, 'minute')}` : '');
   }
 
   // ---------- one world ----------
@@ -666,14 +670,20 @@
       if (!it) { card.hidden = true; if (!hovered) lingering = null; return; }
       const { m, w } = it;
       const parent = m.parent && byId(m.parent);
+      const who = parent ? `Helper of ${esc(parent.name)}` : 'Main session';
       const lines = [
-        `<b>${esc(m.name)}</b> <span>${esc(L().title(theme, m))}</span>`,
-        m.title ? `<i>${esc(m.title)}</i>` : '',
-        [parent && `of ${esc(parent.name)}`, m.background && 'background', m.project && `<i class="swatch" style="background:${esc(m.color || '#888')}"></i>${esc(m.project)}`].filter(Boolean).join(' · '),
-        esc(L().doing(theme, m)),
-        `<span>for ${since(now - (w.since || now))} · click for the resume command</span>`,
-      ].filter(Boolean);
-      const html = lines.map((l) => `<div>${l}</div>`).join('');
+        `<div class="head"><b>${esc(m.name)}</b> <span>${esc(L().title(theme, m))}</span></div>`,
+        `<div class="say">${esc(L().describe(meta, m))}</div>`,
+        `<div class="for">${m.state === 'working' || !m.state ? 'For' : 'Like this for'} ${longSince(now - (w.since || now))}</div>`,
+        `<dl>`,
+        m.title ? `<dt>Session</dt><dd>${esc(m.title)}</dd>` : '',
+        m.project ? `<dt>Project</dt><dd><i class="swatch" style="background:${esc(m.color || '#888')}"></i>${esc(m.project)}</dd>` : '',
+        `<dt>Role</dt><dd>${who}${m.background ? ', runs in the background' : ''}</dd>`,
+        `<dt>In the world</dt><dd>${esc(L().doing(theme, m))}</dd>`,
+        `</dl>`,
+        `<div class="hint">Click to copy the command that reopens this session</div>`,
+      ];
+      const html = lines.join('');
       if (card.innerHTML !== html) card.innerHTML = html;
       card.hidden = false;
       const [sx, sy] = toScreen(w.x, w.y - T);
@@ -754,6 +764,7 @@
       const id = hit(x, y);
       if (id) { if (opts.onOpen) opts.onOpen(id); return; }
       openRoom = null;
+      lingering = null; // a click on empty ground lets a just-left worker walk on right away
     }
 
     requestAnimationFrame(frame);

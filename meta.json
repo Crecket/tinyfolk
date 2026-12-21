@@ -3,6 +3,30 @@
 
   "activities": ["thinking", "reading", "searching", "writing", "editing", "running", "testing", "building", "installing", "git", "web", "delegating", "planning", "asking", "reporting", "compacting", "tool"],
 
+  "describe_about": "Plain sentences for the hover card, per activity and state. {file}, {dir}, {detail} and {tool} are filled in; a part in [brackets] is left out when its value is missing.",
+  "describe": {
+    "thinking": "Thinking about the next step",
+    "reading": "Reading[ {file}][ in {dir}]",
+    "searching": "Searching the project[ for {detail}]",
+    "writing": "Writing[ {file}][ in {dir}]",
+    "editing": "Editing[ {file}][ in {dir}]",
+    "running": "Running a command[: {detail}]",
+    "testing": "Running tests[: {detail}]",
+    "building": "Building[: {detail}]",
+    "installing": "Installing packages[: {detail}]",
+    "git": "Working with git[: {detail}]",
+    "web": "Looking something up online[ at {detail}]",
+    "delegating": "Handing work to a helper[: {detail}]",
+    "planning": "Making a plan",
+    "asking": "Asking you a question",
+    "reporting": "Reporting back",
+    "compacting": "Tidying up its memory",
+    "tool": "Using[ {tool}]",
+    "alert": "Waiting for your answer[ about {tool}]",
+    "sleepy": "Waiting for your next message",
+    "done": "Finished"
+  },
+
   "tools": {
     "Read": "reading",
     "NotebookRead": "reading",

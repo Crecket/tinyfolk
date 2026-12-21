@@ -217,5 +217,18 @@
     };
   }
 
-  globalThis.MatesLook = { face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, sprite, spriteState, session };
+  // A plain sentence about what a worker is doing, from meta.json's `describe` templates.
+  function describe(meta, m) {
+    const key = ['alert', 'sleepy', 'done'].includes(m.state) ? m.state : m.activity;
+    const tpl = meta?.describe?.[key];
+    if (!tpl) return m.activity || m.tool || '';
+    const dir = m.target?.dir && m.target.dir !== '.' ? `${m.target.dir.replace(/\/$/, '')}/` : '';
+    const vals = { file: m.target?.file, dir, detail: m.detail, tool: m.tool };
+    const fill = (s) => s.replace(/\{(\w+)\}/g, (_, k) => vals[k] || '');
+    // Optional parts: dropped when any value inside them is missing.
+    const text = tpl.replace(/\[([^\]]*)\]/g, (_, part) => (/\{(\w+)\}/g.test(part) && [...part.matchAll(/\{(\w+)\}/g)].some(([, k]) => !vals[k]) ? '' : fill(part)));
+    return fill(text) || m.activity || '';
+  }
+
+  globalThis.MatesLook = { describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, sprite, spriteState, session };
 })();

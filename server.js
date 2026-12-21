@@ -273,7 +273,7 @@ const snapshot = () => ({
   theme: theme(),
   themes: Object.fromEntries(Object.entries(THEMES).map(([id, t]) => [id, { id, ...t }])),
   settings,
-  meta: { tools: META.tools || {}, activities: META.activities || [] },
+  meta: { tools: META.tools || {}, activities: META.activities || [], describe: META.describe || {} },
   mates: [...mates.values()],
 });
 const TAG = /^\s*\[([^\]\n]{1,24})\]/;
