@@ -12,11 +12,12 @@ Draw everything yourself. Use reference pictures only for proportions and mood, 
 ## Files
 
 - `sprites/parts/<layer>/<id>.json`: one part. Layers, back to front: `back` (capes, quivers), `body`, `hair`, `head` (helmets, hats, hoods), `face` (glasses, masks), `prop` (held tools).
+- `sprites/parts/index.json`: lists every part id per layer. Add a new part here too; `node sprites/check.js` tells you when the list and the files differ.
 - `sprites/palettes.json`: colour ramps the renderer picks from per worker (skin, hair, cloth, accent), plus fixed colours (outline, eyes, metal).
 - `sprites/sprite.js`: the renderer, shared by the page and the extension. You should not need to change it to add art.
 - `sprites/preview.html`: shows every part on several random workers, in every state. Use it to check your work.
 
-Which parts a class wears is theme data, not art: a theme class lists `"sprite": { "parts": ["head/helmet", "back/cape"], "colors": { "C": "#7a8aa0" } }`. Parts not listed are left out; slots not given a colour are picked per worker from `palettes.json`.
+Which parts a class wears is theme data, not art: a theme class lists `"sprite": { "parts": ["head/helmet", "back/cape"], "colors": { "C": "#7a8aa0" } }`. Parts not listed are left out, except hair: a worker gets a hair style picked by its id unless the class lists one or a listed part hides hair. Slots not given a colour are picked per worker from `palettes.json`; a theme colour for `C` also gives `c` a darker shade unless `c` is set too.
 
 ## Part format
 
@@ -36,7 +37,10 @@ Which parts a class wears is theme data, not art: a theme class lists `"sprite":
 
 - Every row of every frame has exactly `size[0]` characters, and every frame has `size[1]` rows. Bodies and wearables are 16x16. Props are 8x8.
 - Each state is a list of frames. A part that does not have a state uses `default`. Draw the character facing right; the renderer mirrors it for left.
-- The body also says where the other layers sit in each frame: `"anchors": { "idle": [{ "head": [0, 0], "hand": [11, 9] }, { "head": [0, 1], "hand": [11, 10] }] }`. `head` is an offset added to `hair`, `head` and `face` parts (so a 1 px bob moves the hat too). `hand` is the pixel where a prop's grip sits. A prop marks its grip with `"grip": [x, y]`.
+- The body also says where the other layers sit in each frame: `"anchors": { "idle": [{ "head": [0, 0], "body": [0, 0], "hand": [11, 11] }, { "head": [0, 1], "body": [0, 0], "hand": [11, 11] }] }`. `head` is an offset added to `hair`, `head` and `face` parts (so a 1 px bob moves the hat too). `body` is an offset added to `back` parts (the torso drops when sitting). `hand` is the pixel where a prop's grip sits. A prop marks its grip with `"grip": [x, y]`.
+- Optional `"origin": [x, y]` shifts a whole part, for something taller than the 16x16 box: the wizard hat uses `[0, -4]` so its tip rises 4 px above the body. The renderer leaves 4 px of room on every side, so keep within that.
+- Optional `"hides": ["hair"]` on a head part leaves out the worker's hair layer, for helmets and hoods that cover it all. A part that hides hair but should still show some draws that hair itself with `H` and `h`, like the wizard hat's tuft.
+- The body's head sits at rows 2 to 9 with the face on the right (eyes at x 9 and 11, rows 5 and 6), torso at rows 10 to 12, legs at 13 to 15. Fit wearables to that.
 
 ## Colour slots
 
@@ -65,6 +69,8 @@ Use only these characters. Never put a real colour in a part file; that is what 
 | `alert` | 2 | small hop, arms up |
 | `done` | 2 | cheer |
 
+The renderer draws props only when the page asks for one, normally in `work`.
+
 The renderer draws the overlays itself: the `!` bubble, floating `z`, the spawn puff and the name label. Do not draw them into parts.
 
 ## What makes a good mate
@@ -80,7 +86,7 @@ The renderer draws the overlays itself: the `!` bubble, floating `z`, the spawn 
 
 ## Checking your work
 
-1. Open `sprites/preview.html` through a throwaway server, or take a picture of it with the headless Chromium (see `AGENTS.md`, Commands). Look at 1x and at 4x.
+1. Open `sprites/preview.html` through a throwaway server on a spare port (browsers will not load the part files from `file://`), or take a picture of it with the headless Chromium (see `AGENTS.md`, Commands). Look at 1x and zoomed. `?seed=word` fixes the workers, `&per=1&only=wizard&scale=8` zooms in on one class.
 2. Look at several random workers per class and every state.
 3. Run the format check if there is one (`node sprites/check.js`): equal row lengths, known slot characters, required states present.
 4. Say in your report which states you looked at and at which size.
