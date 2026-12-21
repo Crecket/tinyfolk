@@ -467,11 +467,12 @@
       panY = (chh - map.H * T * scale) / 2;
     }
 
-    function setZoom(z) {
+    // Zooms around a point on screen (the middle by default), so that point stays put.
+    function setZoom(z, at) {
       if (z === 'fit') { zoom = 'fit'; fit(); }
       else {
         const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +z || 1));
-        const cx = container.clientWidth / 2, cy = container.clientHeight / 2;
+        const [cx, cy] = at || [container.clientWidth / 2, container.clientHeight / 2];
         panX = cx - (cx - panX) * (next / scale); panY = cy - (cy - panY) * (next / scale);
         zoom = scale = next;
       }
@@ -752,6 +753,12 @@
       setHover(hit(x, y));
     });
     canvas.addEventListener('mouseleave', () => setHover(null));
+    // Scrolling zooms around the mouse pointer; a trackpad's small steps give a smooth zoom.
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const step = Math.max(-100, Math.min(100, e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY));
+      setZoom(scale * Math.exp(-step * 0.0015), local(e));
+    }, { passive: false });
     addEventListener('mouseup', onUp);
     function onUp(e) {
       if (!drag) return;
