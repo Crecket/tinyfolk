@@ -344,6 +344,20 @@ const themeFor = (id) => themes[settings.projects?.[id]?.theme] || pageTheme;
 
 // Every project that has workers or settings: { id, name, color, theme, hidden }. Projects in the saved order
 // (set by dragging side by side panels) come first, the rest follow in order of their first worker.
+// A project with no workers stays on screen this long, then goes until a worker shows up again.
+// The Projects panel still lists it, so its name, colour and theme can be changed.
+const EMPTY_MS = 20000;
+const lastBusy = new Map();
+let emptyTimer = null;
+function stillBusy(id, all) {
+  const now = Date.now();
+  if (all.some((m) => projectOf(m) === id)) return true;
+  const left = (lastBusy.get(id)?.at || 0) + EMPTY_MS - now;
+  if (left <= 0) { if (lastBusy.get(id)) lastBusy.get(id).p = null; return false; }
+  if (!emptyTimer) emptyTimer = setTimeout(() => { emptyTimer = null; render(); }, Math.min(left, 2000) + 50); // checks again soon; each render re-arms it
+  return true;
+}
+
 function projectList(all) {
   const out = new Map();
   const own = (id) => settings.projects?.[id] || {};
@@ -351,6 +365,8 @@ function projectList(all) {
     const id = projectOf(m);
     if (!out.has(id)) out.set(id, { id, name: m.project || folderName(id), color: m.color || '#888888' });
   }
+  for (const [id, seen] of lastBusy) if (!out.has(id) && seen.p) out.set(id, seen.p); // just emptied: kept for EMPTY_MS
+  for (const p of out.values()) if (all.some((m) => projectOf(m) === p.id)) lastBusy.set(p.id, { at: Date.now(), p });
   for (const id of Object.keys(settings.projects || {})) if (!out.has(id)) out.set(id, { id, name: own(id).name || folderName(id), color: own(id).color || '#888888' });
   const order = Array.isArray(settings.order) ? settings.order : [];
   const rank = (id) => (order.includes(id) ? order.indexOf(id) : order.length);
@@ -704,7 +720,8 @@ function render() {
     document.getElementById('status').classList.toggle('alert', waiting > 0);
   }
   const projs = projectList(all);
-  const shown = projs.filter((p) => !p.hidden);
+  const active = projs.filter((p) => stillBusy(p.id, all));
+  const shown = active.filter((p) => !p.hidden);
   const lay = layoutNow();
   let visible = all.filter((m) => shown.some((p) => p.id === projectOf(m)));
   if (lay === 'focus') {
@@ -712,7 +729,7 @@ function render() {
     visible = visible.filter((m) => projectOf(m) === focusId);
   }
   showTheme(lay === 'focus' ? themeFor(focusId) : pageTheme);
-  renderControls(projs, lay);
+  renderControls(active, lay);
   renderSettings(projs);
   const split = view === 'scene' && lay === 'split';
   const inWorld = usingWorld();
