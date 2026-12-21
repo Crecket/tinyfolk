@@ -11,6 +11,7 @@
   header button.on { border-color: var(--accent); color: var(--accent); }
 
   /* scene */
+  [hidden] { display: none !important; }
   #view { transform-origin: top left; }
   #scene { display: grid; gap: 10px; }
   .cell { display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
@@ -35,6 +36,8 @@
   .mate .face { font-size: 20px; }
   .mate .name { font-weight: 600; }
   .mate .title { font-size: 11px; color: var(--muted); }
+  .mate .session { font-size: 12px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mate.bg { border-left-style: dashed; }
   .mate .info { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mate.compact { padding: 2px 8px; border-left-width: 4px; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
   .mate.compact .face { font-size: 14px; }
@@ -46,6 +49,8 @@
   .alert { outline: 2px solid var(--accent); }
   .done { opacity: .45; }
   .new { animation: pop .4s; }
+  .slot { display: inline-block; vertical-align: middle; }
+  #sprites { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 5; }
   @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
 
   /* list */
@@ -64,7 +69,9 @@
 <div id="scene"></div>
 <div id="list"></div>
 </div>
+<canvas id="sprites"></canvas>
 <script src="/look.js"></script>
+<script src="/sprites/sprite.js"></script>
 <script>
 const L = globalThis.MatesLook;
 const mates = new Map();
@@ -79,20 +86,30 @@ let view = localStorage.getItem('mates-view') || 'scene';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // size: full (default), compact (one line), mini (face and name) or dot (face only). Smaller sizes keep the rest in the tooltip.
-function card(m, size = 'full') {
+// inList adds the session's title (main agents) to the card; the scene keeps it in the tooltip.
+function card(m, size = 'full', inList = false) {
   const fresh = !seen.has(m.id); seen.add(m.id);
   const parent = m.parent && mates.get(m.parent);
-  const sub = [L.title(theme, m), parent && `of ${parent.name}`, m.role === 'main' && m.project].filter(Boolean).join(' · ');
-  const cls = `mate ${m.state}${fresh ? ' new' : ''}${size !== 'full' ? ' ' + size : ''}`;
+  const sub = [L.title(theme, m), parent && `of ${parent.name}`, m.background && 'background', m.role === 'main' && m.project].filter(Boolean).join(' · ');
+  const cls = `mate ${m.state}${fresh ? ' new' : ''}${size !== 'full' ? ' ' + size : ''}${m.background ? ' bg' : ''}`;
   const color = `border-color:hsl(${m.hue} 60% 55%)`;
-  const tip = esc(`${m.name} · ${sub} · ${L.doing(theme, m)}`);
-  if (size === 'compact') return `<div class="${cls}" style="${color}" title="${tip}"><span class="face">${L.face(theme, m)}</span> <span class="name">${esc(m.name)}</span> <span class="info">${esc(L.doing(theme, m))}</span></div>`;
-  if (size === 'mini') return `<div class="${cls}" style="${color}" title="${tip}"><span class="face">${L.face(theme, m)}</span> <span class="name">${esc(m.name)}</span></div>`;
-  if (size === 'dot') return `<div class="${cls}" style="${color}" title="${tip}"><span class="face">${L.face(theme, m)}</span></div>`;
-  return `<div class="${cls}" style="${color}">
-    <span class="face">${L.face(theme, m)}</span> <span class="name">${esc(m.name)}</span>
-    <div class="title">${esc(sub)}</div>
+  const tip = esc([m.name, m.title && `"${m.title}"`, sub, L.doing(theme, m)].filter(Boolean).join(' · '));
+  const face = faceOf(m, size);
+  if (size === 'compact') return `<div class="${cls}" style="${color}" title="${tip}">${face} <span class="name">${esc(m.name)}</span> <span class="info">${esc(L.doing(theme, m))}</span></div>`;
+  if (size === 'mini') return `<div class="${cls}" style="${color}" title="${tip}">${face} <span class="name">${esc(m.name)}</span></div>`;
+  if (size === 'dot') return `<div class="${cls}" style="${color}" title="${tip}">${face}</div>`;
+  return `<div class="${cls}" style="${color}" title="${tip}">
+    ${face} <span class="name">${esc(m.name)}</span>
+    ${inList && m.title ? `<div class="session">${esc(m.title)}</div>` : ''}<div class="title">${esc(sub)}</div>
     <div class="info" title="${esc(L.doing(theme, m))}">${esc(L.doing(theme, m))}</div></div>`;
+}
+
+// The emoji face, or with the sprite renderer an empty slot the sprite layer draws into.
+function faceOf(m, size) {
+  if (!usingSprites()) return `<span class="face">${L.face(theme, m)}</span>`;
+  const px = MatesSprite.SIZE * SPRITE_SCALE[size];
+  const room = MatesSprite.PAD * SPRITE_SCALE[size]; // props and hats stick out past the 16x16 body
+  return `<span class="slot" data-mate="${esc(m.id)}" data-scale="${SPRITE_SCALE[size]}" style="width:${px}px;height:${px}px;margin:${room / 2}px ${room}px 0 0"></span>`;
 }
 
 function renderScene(all) {
@@ -103,8 +120,7 @@ function renderScene(all) {
   el.style.gridTemplateRows = `repeat(${rows}, auto)`;
   const at = {};
   for (const m of all) {
-    const id = L.station(theme, m, lastStation.get(m.id));
-    lastStation.set(m.id, id);
+    const id = stationFor(m);
     (at[id] ||= []).push(m);
   }
   const byId = (id) => mates.get(id);
@@ -117,9 +133,35 @@ function renderScene(all) {
       <div class="station${i ? ' copy' : ''}">
         <h3>${esc(s.emoji)} ${esc(copy.label)}${here.length > c.capacity && !i ? ` <span title="Workers here">(${here.length})</span>` : ''}${i ? '' : ` <button class="i${openInfo.has(id) ? ' on' : ''}" data-info="${esc(id)}" title="What happens here">i</button>`}</h3>
         ${!i && openInfo.has(id) ? info(id, s) : ''}
-        <div class="crowd size-${copy.size}">${copy.families.map((f) => family(f, copy.size)).join('')}${more(id, copy.hidden)}${canFold ? `<button class="more" data-stack="${esc(id)}">show less</button>` : ''}</div>
+        <div class="crowd size-${copy.size}">${copy.families.map((f) => family(f, copy.size)).join('')}${more(id, copy.hidden)}${canFold ? `<button class="more less" data-stack="${esc(id)}">show less</button>` : ''}</div>
       </div>`).join('')}</div>`;
   }).join('');
+}
+
+// Where a worker stands. It stays at least `dwell` ms at a station (a walking sprite counts from arrival), so a fast run
+// of tool calls doesn't make it flicker; a change that comes sooner waits, and a render is booked for when the wait is over.
+const movedAt = new Map();
+let dwellTimer = null, dwellDue = Infinity;
+function stationFor(m) {
+  const prev = lastStation.get(m.id);
+  const next = L.station(theme, m, prev);
+  const now = Date.now();
+  if (prev && next !== prev) {
+    if (walkers.get(m.id)?.walking) { renderAfter(200); return prev; } // finish the walk first, then the stay starts
+    const wait = (movedAt.get(m.id) || 0) + L.scene(theme).dwell - now;
+    if (wait > 0) { renderAfter(wait); return prev; }
+  }
+  if (next !== prev) movedAt.set(m.id, now);
+  lastStation.set(m.id, next);
+  return next;
+}
+
+function renderAfter(ms) {
+  const due = Date.now() + ms;
+  if (dwellTimer && dwellDue <= due) return;
+  clearTimeout(dwellTimer);
+  dwellDue = due;
+  dwellTimer = setTimeout(() => { dwellTimer = null; dwellDue = Infinity; render(); }, ms + 10);
 }
 
 // A family with more than one worker here gets a box in the parent's colour, so subagents stay next to their parent.
@@ -159,7 +201,7 @@ document.getElementById('scene').addEventListener('click', (e) => {
 function renderList(all) {
   const roots = all.filter((m) => !m.parent || !mates.has(m.parent));
   document.getElementById('list').innerHTML = roots.map((r) =>
-    `<div>${card(r)}<div class="kids">${all.filter((k) => k.parent === r.id).map(card).join('')}</div></div>`
+    `<div>${card(r, 'full', true)}<div class="kids">${all.filter((k) => k.parent === r.id).map((k) => card(k, 'full', true)).join('')}</div></div>`
   ).join('') || '<p>No agents yet. Start a Claude Code session with the hooks installed.</p>';
 }
 
@@ -206,11 +248,17 @@ document.getElementById('z-fit').onclick = () => setZoom('fit');
 addEventListener('resize', () => { if (zoom === 'fit') applyZoom(); });
 
 for (const v of ['scene', 'list']) {
-  document.getElementById(`v-${v}`).onclick = () => { view = v; localStorage.setItem('mates-view', v); render(); };
+  document.getElementById(`v-${v}`).onclick = () => {
+    view = v; localStorage.setItem('mates-view', v);
+    for (const id of mates.keys()) known.add(id); // switching views places sprites again, without walks or puffs
+    walkers.clear();
+    render();
+  };
 }
 
 function applyTheme(t) {
   theme = t || {};
+  looks.clear();
   for (const [k, v] of Object.entries(theme.colors || {})) document.documentElement.style.setProperty(`--${k}`, v);
   document.getElementById('theme').value = theme.id;
 }
@@ -230,12 +278,149 @@ function connect() {
   ws.onclose = () => { status.textContent = 'disconnected, retrying…'; setTimeout(connect, 2000); };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
-    if (msg.type === 'snapshot') { mates.clear(); msg.mates.forEach((m) => mates.set(m.id, m)); meta = msg.meta || {}; applyTheme(msg.theme); }
+    if (msg.type === 'snapshot') { mates.clear(); msg.mates.forEach((m) => { mates.set(m.id, m); known.add(m.id); }); meta = msg.meta || {}; applyTheme(msg.theme); }
     if (msg.type === 'mate') mates.set(msg.mate.id, msg.mate);
-    if (msg.type === 'remove') { mates.delete(msg.id); lastStation.delete(msg.id); }
+    if (msg.type === 'remove') { mates.delete(msg.id); lastStation.delete(msg.id); movedAt.delete(msg.id); }
     render();
   };
 }
+// ---------- sprites: one canvas over the page draws every mate at its slot, and walks it there when it moves ----------
+
+const SPRITE_SCALE = { full: 3, compact: 2, mini: 2, dot: 2 };
+const SPAWN_MS = 600; // the spawn puff: 4 frames
+const WALK_SPEED = 200; // view pixels a second, varied per mate
+const MAX_WALK_MS = 1800; // long walks speed up so nobody is on the road for ages
+let spritesReady = false;
+const looks = new Map(); // worker id -> composed sprite, cleared when the theme changes
+const walkers = new Map(); // worker id -> { x, y, station, walking, facing, spawnAt }
+const known = new Set(); // workers already there when the page connected: they don't spawn with a puff
+
+const usingSprites = () => spritesReady && L.scene(theme).renderer === 'sprites';
+
+function lookOf(m) {
+  const spec = L.sprite(theme, m);
+  const key = JSON.stringify([spec.parts, spec.colors]);
+  let l = looks.get(m.id);
+  if (!l || l.key !== key) { l = { key, look: MatesSprite.compose(m.id, spec) }; looks.set(m.id, l); }
+  return l.look;
+}
+
+// Where each visible mate should be, in unzoomed view pixels: its slot, or for a mate behind a +N chip, the chip.
+function targets(viewRect, z) {
+  const out = new Map();
+  const place = (id, el, scale, hidden) => {
+    const r = el.getBoundingClientRect();
+    if (!r.width) return;
+    const size = MatesSprite.SIZE * scale;
+    out.set(id, { x: (r.left - viewRect.left) / z + (r.width / z - size) / 2, y: (r.top - viewRect.top) / z + (r.height / z - size) / 2, scale, hidden });
+  };
+  for (const el of document.querySelectorAll('.slot[data-mate]')) place(el.dataset.mate, el, Number(el.dataset.scale) || 2, false);
+  if (view === 'scene') {
+    for (const el of document.querySelectorAll('#scene .more[data-stack]:not(.less)')) {
+      for (const [id, st] of lastStation) if (st === el.dataset.stack && !out.has(id) && mates.has(id)) place(id, el, 2, true);
+    }
+  }
+  return out;
+}
+
+// Moves a walker one step towards its target. Returns true while it is still on the way.
+function step(w, m, t, dt, motion) {
+  const station = lastStation.get(m.id);
+  if (!w.walking && station === w.station) { w.x = t.x; w.y = t.y; return false; } // a reflow, not a move: snap
+  w.station = station;
+  const dx = t.x - w.x, dy = t.y - w.y, dist = Math.hypot(dx, dy);
+  if (!motion || view !== 'scene' || dist < 1) { w.x = t.x; w.y = t.y; w.walking = false; return false; }
+  if (!w.walking) {
+    const pace = 0.85 + (MatesSprite.hash(m.id) % 30) / 100; // each mate walks at its own speed
+    w.speed = Math.max(WALK_SPEED * pace * (m.state === 'sleepy' ? 0.6 : 1), dist / (MAX_WALK_MS / 1000));
+    w.walking = true;
+  }
+  const move = Math.min(dist, w.speed * dt);
+  w.x += (dx / dist) * move; w.y += (dy / dist) * move;
+  if (Math.abs(dx) > 0.5) w.facing = dx < 0 ? 'left' : 'right';
+  if (move >= dist) { w.walking = false; w.facing = 'right'; movedAt.set(m.id, Date.now()); } // the least stay counts from arrival
+  return w.walking;
+}
+
+// A working mate in a moving theme now and then strolls a few pixels and back, so a busy station looks alive.
+function stroll(m, now) {
+  const period = 7000 + (MatesSprite.hash(m.id + 'stroll') % 6000);
+  const phase = (now + MatesSprite.hash(m.id)) % period;
+  if (phase > 1600) return null;
+  const dir = MatesSprite.hash(m.id + 'dir') % 2 ? 1 : -1;
+  return { dx: Math.sin((Math.PI * phase) / 1600) * 4 * dir, facing: phase < 800 === (dir > 0) ? 'right' : 'left' };
+}
+
+function drawLabel(ctx, text, x, y) {
+  ctx.font = '600 11px system-ui, sans-serif';
+  const w = ctx.measureText(text).width + 8;
+  ctx.fillStyle = 'rgba(0,0,0,.55)';
+  ctx.fillRect(x - w / 2, y, w, 15);
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text') || '#ddd';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText(text, x, y + 2);
+}
+
+let lastTick = performance.now();
+function tick(nowPerf) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(0.25, (nowPerf - lastTick) / 1000); // slow frames still move at full speed, up to a point
+  lastTick = nowPerf;
+  const canvas = document.getElementById('sprites');
+  const dpr = devicePixelRatio || 1;
+  if (canvas.width !== Math.round(innerWidth * dpr) || canvas.height !== Math.round(innerHeight * dpr)) {
+    canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+    canvas.style.width = innerWidth + 'px'; canvas.style.height = innerHeight + 'px';
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!usingSprites()) { walkers.clear(); return; }
+
+  const viewEl = document.getElementById('view');
+  const vr = viewEl.getBoundingClientRect();
+  const z = Number(viewEl.style.zoom) || 1;
+  const { motion } = L.scene(theme);
+  const now = Date.now();
+  const spots = targets(vr, z);
+  for (const id of walkers.keys()) if (!mates.has(id)) walkers.delete(id);
+  ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * vr.left, dpr * vr.top);
+
+  for (const [id, t] of spots) {
+    const m = mates.get(id);
+    if (!m) continue;
+    let w = walkers.get(id);
+    if (!w) {
+      w = { x: t.x, y: t.y, station: lastStation.get(id), walking: false, facing: 'right', spawnAt: known.has(id) ? 0 : now };
+      walkers.set(id, w);
+    }
+    const walking = step(w, m, t, dt, motion);
+    if (t.hidden && !walking) continue; // arrived at the +N chip: it stays in the stack
+    const scale = t.scale;
+    const ms = now + (MatesSprite.hash(id) % 1000);
+    let state = L.spriteState(m, walking);
+    let facing = w.facing, x = w.x;
+    const s = !walking && motion && m.state === 'working' && view === 'scene' ? stroll(m, now) : null;
+    if (s) { state = 'walk'; x += s.dx; facing = s.facing; }
+    const sinceSpawn = now - w.spawnAt;
+    const spawnFrame = Math.floor(sinceSpawn / (SPAWN_MS / 4));
+    ctx.globalAlpha = m.state === 'done' ? 0.45 : 1;
+    if (spawnFrame >= 2 || sinceSpawn >= SPAWN_MS) {
+      MatesSprite.draw(ctx, lookOf(m), { state, frame: MatesSprite.frameAt(state, ms), facing, scale, x, y: w.y, prop: state === 'work' ? L.sprite(theme, m).prop : null });
+      if (state === 'alert') MatesSprite.overlay(ctx, 'alert', { frame: MatesSprite.frameAt('alert', ms), scale, x, y: w.y });
+      if (state === 'sleep') MatesSprite.overlay(ctx, 'sleep', { frame: MatesSprite.frameAt('walk', ms) >> 2, scale, x, y: w.y });
+    }
+    if (sinceSpawn < SPAWN_MS) MatesSprite.overlay(ctx, 'spawn', { frame: spawnFrame, scale, x, y: w.y });
+    ctx.globalAlpha = 1;
+    if (walking) drawLabel(ctx, m.name, x + (MatesSprite.SIZE * scale) / 2, w.y + MatesSprite.SIZE * scale + 2);
+  }
+}
+
+if (globalThis.MatesSprite) {
+  MatesSprite.load('/sprites/').then(() => { spritesReady = MatesSprite.partsIn('body').length > 0; render(); });
+  requestAnimationFrame(tick);
+}
+
 render();
 connect();
 </script>

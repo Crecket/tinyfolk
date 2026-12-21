@@ -24,12 +24,15 @@ Everything is optional; every lookup falls back to a default.
 |---|---|
 | `name`, `about` | Shown in the theme picker and info. |
 | `names` | Pool of worker names, picked by a hash of the worker id, so a worker keeps its name. Agents can override it with a `[Name]` tag. |
-| `classes` | Keyed by `main`, a subagent type, or `default`. Each has `title` (may use `{type}`), `icon`, and optionally `sprite` (parts and colours, see the `pixel-art` skill). |
+| `renderer` | `"sprites"` draws pixel mates; `"boxes"` (the default) shows the class icon emoji. The page falls back to boxes if the sprite files do not load. |
+| `motion` | `true` makes sprites walk to their new station, stroll a little while working and shuffle slowly to `rest` when sleepy. `false` (the default) makes them jump at once. Needs `"renderer": "sprites"`. |
+| `dwell` | Least time in ms a worker stays at a station before it moves on (default 500), so a fast run of tool calls does not make it flicker. With motion it counts from when the walk ends. |
+| `classes` | Keyed by `main`, a subagent type, or `default`. Each has `title` (may use `{type}`), `icon`, and optionally `sprite`: `{ "parts": ["head/helmet", "back/cape"], "colors": { "C": "#6f7f99" }, "prop": "sword" }` (parts and colours: see the `pixel-art` skill; `prop` is held while working). |
 | `states` | Emoji for `sleepy`, `alert`, `done`. |
 | `layout` | Grid size for the scene: `{ "cols": 4, "rows": 2 }`. |
 | `stations` | Keyed by id. Each has `label`, `emoji`, `x`, `y` (grid cell, from 1) and `about` (shown under the info button). |
 | `rest` | Station where sleepy workers go. |
-| `activities` | Keyed by activity, plus `default`. Each has `verb`, `emoji`, `station`. |
+| `activities` | Keyed by activity, plus `default`. Each has `verb`, `emoji`, `station`, and optionally `prop`, a held tool that replaces the class prop for that activity (a quill when writing). |
 | `kinds` | Emoji per file kind, plus `default`. |
 | `colors` | `bg`, `card`, `station`, `text`, `muted`, `accent`. |
 | `showTool` | `true` adds the raw tool name to the activity line (the Debug theme uses it). |
@@ -53,7 +56,9 @@ Pick per station: `copies` where a crowd is normal and worth seeing (reading, ru
 
 Test a crowd with the demo script against a throwaway server, for example 50 workers: `node scripts/demo.js 50 --port 4799`. `--live 60` keeps them moving for a minute, `--end` removes them. Start that server with `CLAUDE_CONFIG_DIR` pointed at an empty folder, or it also shows your real running sessions.
 
-Motion fields are added by the issue that builds them; read the current Debug and Fantasy themes for the latest.
+## Sprites and motion
+
+With `"renderer": "sprites"` each card shows the worker's pixel mate in place of the emoji, with the name next to it; the activity line stays on full cards and in the tooltip of smaller ones. A walking mate carries its name under it. States map to animations: working plays `work` with the prop, sleepy `sleep` with floating z, alert `alert` with the `!` bubble, done `done` (faded), and a new worker appears with a puff. Fantasy uses sprites with motion; Debug uses boxes without motion, so the current state is always visible at once.
 
 ## Steps
 

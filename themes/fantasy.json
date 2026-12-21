@@ -2,14 +2,17 @@
   "name": "Fantasy",
   "about": "Your agents as a party of adventurers. Main agents are knights; subagents get a class from their type. Each activity sends a worker to a station.",
 
+  "renderer": "sprites",
+  "motion": true,
+
   "names": ["Aldric", "Bryn", "Cedric", "Elara", "Fenwick", "Gwyn", "Haldor", "Isolde", "Jareth", "Kael", "Lyra", "Merek", "Nyx", "Orrin", "Perrin", "Quinn", "Rowan", "Sable", "Thorne", "Ulric", "Vesper", "Wren", "Ysolde", "Zephyr"],
 
   "classes": {
-    "main": { "title": "knight", "icon": "🛡️" },
-    "Explore": { "title": "ranger", "icon": "🏹" },
-    "Plan": { "title": "wizard", "icon": "🧙" },
-    "general-purpose": { "title": "squire", "icon": "🗡️" },
-    "default": { "title": "adventurer", "icon": "🎒" }
+    "main": { "title": "knight", "icon": "🛡️", "sprite": { "parts": ["head/helmet", "back/cape"], "colors": { "C": "#6f7f99" }, "prop": "sword" } },
+    "Explore": { "title": "ranger", "icon": "🏹", "sprite": { "parts": ["head/hood", "back/bow"], "colors": { "C": "#5a8a46" }, "prop": "spyglass" } },
+    "Plan": { "title": "wizard", "icon": "🧙", "sprite": { "parts": ["head/wizard-hat"], "colors": { "C": "#5b4a9e" }, "prop": "book" } },
+    "general-purpose": { "title": "squire", "icon": "🗡️", "sprite": { "parts": ["head/cap", "back/shield"], "prop": "hammer" } },
+    "default": { "title": "adventurer", "icon": "🎒", "sprite": { "parts": ["back/backpack"], "prop": "quill" } }
   },
 
   "states": { "sleepy": "💤", "alert": "❗", "done": "🏆" },
@@ -30,21 +33,21 @@
 
   "activities": {
     "thinking":   { "verb": "pondering",            "emoji": "🤔", "station": "wartable" },
-    "reading":    { "verb": "studying",             "emoji": "📖", "station": "library" },
-    "searching":  { "verb": "scouting",             "emoji": "🔭", "station": "watchtower" },
-    "writing":    { "verb": "scribing",             "emoji": "🪶", "station": "scriptorium" },
-    "editing":    { "verb": "amending",             "emoji": "✒️", "station": "scriptorium" },
-    "running":    { "verb": "forging",              "emoji": "⚒️", "station": "forge" },
-    "building":   { "verb": "smelting",             "emoji": "🔥", "station": "forge" },
-    "installing": { "verb": "stocking the armoury", "emoji": "📦", "station": "forge" },
-    "testing":    { "verb": "sparring",             "emoji": "⚔️", "station": "training" },
-    "git":        { "verb": "sealing the charter",  "emoji": "📜", "station": "scriptorium" },
+    "reading":    { "verb": "studying",             "emoji": "📖", "station": "library", "prop": "book" },
+    "searching":  { "verb": "scouting",             "emoji": "🔭", "station": "watchtower", "prop": "spyglass" },
+    "writing":    { "verb": "scribing",             "emoji": "🪶", "station": "scriptorium", "prop": "quill" },
+    "editing":    { "verb": "amending",             "emoji": "✒️", "station": "scriptorium", "prop": "quill" },
+    "running":    { "verb": "forging",              "emoji": "⚒️", "station": "forge", "prop": "hammer" },
+    "building":   { "verb": "smelting",             "emoji": "🔥", "station": "forge", "prop": "hammer" },
+    "installing": { "verb": "stocking the armoury", "emoji": "📦", "station": "forge", "prop": "hammer" },
+    "testing":    { "verb": "sparring",             "emoji": "⚔️", "station": "training", "prop": "sword" },
+    "git":        { "verb": "sealing the charter",  "emoji": "📜", "station": "scriptorium", "prop": "quill" },
     "web":        { "verb": "sending a raven",      "emoji": "🐦", "station": "rookery" },
     "delegating": { "verb": "rallying the party",   "emoji": "📯", "station": "wartable" },
     "planning":   { "verb": "plotting the quest",   "emoji": "🗺️", "station": "wartable" },
     "asking":     { "verb": "seeking counsel",      "emoji": "🙋", "station": "wartable" },
     "reporting":  { "verb": "reporting back",       "emoji": "🫡", "station": "wartable" },
-    "compacting": { "verb": "tidying the tomes",    "emoji": "🧹", "station": "library" },
+    "compacting": { "verb": "tidying the tomes",    "emoji": "🧹", "station": "library", "prop": "book" },
     "default":    { "verb": "questing",             "emoji": "✨", "station": "wartable" }
   },
 

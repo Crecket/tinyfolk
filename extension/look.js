@@ -168,5 +168,34 @@
     return [{ label, size: size(c, n), families: fams, hidden: [] }];
   }
 
-  globalThis.MatesLook = { face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange };
+  // ---------- sprites and motion ----------
+
+  // How the scene draws workers. renderer: "sprites" (pixel mates) or "boxes" (emoji faces, the default).
+  // motion: true makes sprites walk between stations; false (the default) makes them jump.
+  // dwell: the least time in ms a worker stays at a station, so a fast run of tool calls doesn't make it flicker.
+  function scene(theme) {
+    return {
+      renderer: theme.renderer === 'sprites' ? 'sprites' : 'boxes',
+      motion: theme.motion === true,
+      dwell: Number.isFinite(+theme.dwell) && +theme.dwell >= 0 ? +theme.dwell : 500,
+    };
+  }
+
+  // Parts, colours and held prop for a worker's sprite. The prop comes from the activity first, then the class.
+  function sprite(theme, m) {
+    const s = cls(theme, m).sprite || {};
+    return {
+      parts: Array.isArray(s.parts) ? s.parts : [],
+      colors: s.colors && typeof s.colors === 'object' ? s.colors : {},
+      prop: activity(theme, m).prop || s.prop || null,
+    };
+  }
+
+  // Which animation a sprite plays: walking wins, then the worker's state.
+  const SPRITE_STATES = { working: 'work', sleepy: 'sleep', alert: 'alert', done: 'done' };
+  function spriteState(m, walking) {
+    return walking ? 'walk' : SPRITE_STATES[m.state] || 'idle';
+  }
+
+  globalThis.MatesLook = { face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, sprite, spriteState };
 })();
