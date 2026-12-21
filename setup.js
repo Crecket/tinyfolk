@@ -107,13 +107,18 @@ else console.log('  Skipped. Run setup again any time.');
 
 // 2. Theme
 const list = themes();
-const current = (() => { try { return fs.readFileSync(path.join(DIR, '.theme'), 'utf8').trim(); } catch { return 'office'; } })();
-console.log('\n2. Theme:');
-list.forEach((t, i) => console.log(`   ${i + 1}. ${t.name}${t.id === current ? ' (current)' : ''}`));
-const pick = await ask(`   Pick a number [${list.findIndex((t) => t.id === current) + 1 || 1}]:`, '');
-const chosen = list[Number(pick) - 1] || list.find((t) => t.id === current) || list[0];
+const current = (() => { try { return fs.readFileSync(path.join(DIR, '.theme'), 'utf8').trim(); } catch { return null; } })();
+let chosen = list.find((t) => t.id === current) || list[0];
+if (list.length > 1) {
+  console.log('\n2. Theme:');
+  list.forEach((t, i) => console.log(`   ${i + 1}. ${t.name}${t.id === current ? ' (current)' : ''}`));
+  const pick = await ask(`   Pick a number [${list.indexOf(chosen) + 1}]:`, '');
+  chosen = list[Number(pick) - 1] || chosen;
+  console.log(`  Theme: ${chosen.name} (switch any time on the page or in the extension)`);
+} else {
+  console.log(`\n2. Theme: ${chosen.name}`);
+}
 fs.writeFileSync(path.join(DIR, '.theme'), chosen.id);
-console.log(`  Theme: ${chosen.name} (switch any time on the page or in the extension)`);
 
 // 3. Browser extension: browsers on Windows load unpacked extensions more reliably from a Windows drive.
 let extDir = path.join(DIR, 'extension');

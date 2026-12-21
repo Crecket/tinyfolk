@@ -1,8 +1,0 @@
-{
-  "name": "Factory",
-  "roles": { "main": "foreman", "sub": "worker" },
-  "names": ["Bolt", "Cog", "Rivet", "Gauge", "Piston", "Sprocket", "Widget", "Ratchet", "Flux", "Torque", "Valve", "Spanner", "Crank", "Gasket", "Lathe", "Dynamo"],
-  "states": { "working": "⚙️", "done": "📦" },
-  "tools": { "Read": "📋 checking specs", "Write": "🏭 producing", "Edit": "🔧 adjusting", "Bash": "🏗️ running the line", "Grep": "🔎 inspecting", "Glob": "📦 counting stock", "WebFetch": "🚚 receiving a delivery", "WebSearch": "📡 sourcing parts", "Agent": "📢 hiring a hand", "Task": "📢 hiring a hand", "compacting": "♻️ recycling", "default": "⚙️ on the line" },
-  "colors": { "bg": "#1c1d1f", "card": "#2e3033", "text": "#e8e3d9", "muted": "#a39e93" }
-}

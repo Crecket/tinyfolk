@@ -1,4 +1,4 @@
-// claude-mates MVP server: takes Claude Code hook events, keeps mate state, pushes it to browsers over WebSocket.
+// claude-mates server: takes Claude Code hook events, turns them into worker metadata, pushes it to browsers over WebSocket.
 // No dependencies. Run with: node server.js
 import http from 'node:http';
 import crypto from 'node:crypto';
@@ -18,14 +18,57 @@ const gone = new Set();    // agent ids already removed; late events for them ar
 const clients = new Set(); // WebSocket sockets
 
 const hash = (s) => crypto.createHash('sha1').update(String(s)).digest().readUInt32BE(0);
-// ---------- themes: names, emoji, role titles and colours, from themes/*.json ----------
+// ---------- config: meta.json (how events become metadata) and themes/*.json (how metadata looks) ----------
+// Both reload live when their files change.
 
-const THEMES = Object.fromEntries(fs.readdirSync(path.join(DIR, 'themes')).filter((f) => f.endsWith('.json')).flatMap((f) => {
-  try { return [[f.slice(0, -5), JSON.parse(fs.readFileSync(path.join(DIR, 'themes', f), 'utf8'))]]; }
-  catch (err) { console.error(`skipping theme ${f}: ${err.message}`); return []; }
-}));
+let META = {};
+let THEMES = {};
 const THEME_FILE = path.join(DIR, '.theme');
-let themeId = [readTheme(), process.env.MATES_THEME, 'office'].find((t) => t && THEMES[t]) || Object.keys(THEMES)[0];
+let themeId = null;
+
+function readJson(file) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
+  catch (err) { console.error(`could not read ${path.relative(DIR, file)}: ${err.message}`); return null; }
+}
+
+// Turn rule lists into compiled regexes once; a broken pattern is skipped with a warning.
+const compile = (rules = []) => rules.flatMap((r) => {
+  try { return [{ ...r, re: new RegExp(r.match, 'i') }]; }
+  catch (err) { console.error(`bad pattern ${JSON.stringify(r.match)} in meta.json: ${err.message}`); return []; }
+});
+
+function loadConfig() {
+  const meta = readJson(path.join(DIR, 'meta.json'));
+  if (meta) META = { ...meta, toolPatterns: compile(meta.toolPatterns), commands: compile(meta.commands), kinds: compile(meta.kinds) };
+  const themes = {};
+  let files = [];
+  try { files = fs.readdirSync(path.join(DIR, 'themes')).filter((f) => f.endsWith('.json')); }
+  catch (err) { console.error(`could not read themes/: ${err.message}`); }
+  for (const f of files) {
+    const t = readJson(path.join(DIR, 'themes', f));
+    if (t) themes[f.slice(0, -5)] = t;
+  }
+  if (Object.keys(themes).length) THEMES = themes;
+  themeId = [themeId, readTheme(), process.env.MATES_THEME, 'fantasy'].find((t) => t && THEMES[t]) || Object.keys(THEMES)[0];
+  for (const m of mates.values()) m.name = nameFor(m);
+}
+
+let reloadTimer = null;
+function watchConfig() {
+  const reload = () => {
+    clearTimeout(reloadTimer);
+    reloadTimer = setTimeout(() => {
+      try { loadConfig(); broadcast(snapshot()); console.log('config reloaded'); }
+      catch (err) { console.error(`config reload failed, keeping the old config: ${err.message}`); }
+    }, 200);
+  };
+  // Watch the folder, not single files: editors often replace files, which ends a watch on the file itself.
+  for (const target of [DIR, path.join(DIR, 'themes')]) {
+    try {
+      fs.watch(target, (_, file) => { if (target !== DIR || file === 'meta.json') reload(); }).on('error', () => {});
+    } catch (err) { console.error(`not watching ${path.relative(DIR, target) || '.'}: ${err.message}`); }
+  }
+}
 
 function readTheme() { try { return fs.readFileSync(THEME_FILE, 'utf8').trim(); } catch { return null; } }
 const theme = () => ({ id: themeId, ...THEMES[themeId] });
@@ -46,6 +89,44 @@ function setTheme(id) {
   return true;
 }
 
+// ---------- metadata: what a worker is doing, on what ----------
+
+const firstMatch = (rules, text, key) => rules?.find((r) => r.re.test(text))?.[key] || null;
+
+function fileTarget(file, cwd) {
+  const rel = cwd && file.startsWith(cwd + '/') ? file.slice(cwd.length + 1) : file;
+  const base = path.basename(rel);
+  const dir = path.dirname(rel);
+  return {
+    file: base,
+    ext: path.extname(base).slice(1).toLowerCase(),
+    dir: dir === '.' ? '' : path.isAbsolute(dir) ? path.basename(dir) : dir,
+    kind: firstMatch(META.kinds, rel, 'kind') || 'other',
+  };
+}
+
+// Neutral description of a tool call. Only names leave this function: file names, a command's first words, a host name.
+function describe(e) {
+  const tool = e.tool_name || null;
+  const input = e.tool_input || {};
+  let activity = META.tools?.[tool] || firstMatch(META.toolPatterns, tool || '', 'activity') || 'tool';
+  let detail = null;
+  let target = null;
+  if (typeof input.command === 'string') {
+    const cmd = input.command.trim();
+    activity = firstMatch(META.commands, cmd, 'activity') || activity;
+    detail = cmd.split(/\s+/).slice(0, 2).filter((w) => /^[\w.:@-]+$/.test(w)).join(' ') || null;
+  }
+  const file = input.file_path || input.notebook_path;
+  if (typeof file === 'string') target = fileTarget(file, e.cwd);
+  else if (typeof input.url === 'string') { try { detail = new URL(input.url).hostname; } catch {} }
+  else if (tool === 'Agent' || tool === 'Task') detail = tagName(input.description) || input.subagent_type || null;
+  else if (typeof input.pattern === 'string' && !detail) detail = input.pattern.slice(0, 40);
+  return { activity, tool, target, detail };
+}
+
+const IDLE = { activity: 'thinking', tool: null, target: null, detail: null };
+
 const snapshot = () => ({ type: 'snapshot', theme: theme(), mates: [...mates.values()] });
 const TAG = /^\s*\[([^\]\n]{1,24})\]/;
 
@@ -54,7 +135,7 @@ const TAG = /^\s*\[([^\]\n]{1,24})\]/;
 function ensure(id, init = {}) {
   let m = mates.get(id);
   if (!m) {
-    m = { id, parent: null, tag: null, name: null, type: null, project: null, state: 'sleepy', tool: null, hue: hash(id) % 360, born: Date.now(), last: Date.now(), ...init };
+    m = { id, parent: null, role: init.parent ? 'sub' : 'main', tag: null, name: null, type: null, project: null, state: 'sleepy', ...IDLE, hue: hash(id) % 360, born: Date.now(), last: Date.now(), ...init };
     m.name = nameFor(m);
     mates.set(id, m);
   }
@@ -106,10 +187,10 @@ function handle(e) {
 
   switch (ev) {
     case 'SessionStart':
-      set(main, { state: 'sleepy', tool: null });
+      set(main, { state: 'sleepy' });
       break;
     case 'UserPromptSubmit':
-      set(main, { state: 'working', tool: null });
+      set(main, { state: 'working', ...IDLE });
       break;
     case 'PreToolUse': {
       if (e.tool_name === 'Agent' || e.tool_name === 'Task') {
@@ -118,7 +199,7 @@ function handle(e) {
         list.push({ toolUseId: e.tool_use_id, name: tagName(input.description) || tagName(input.prompt), type: input.subagent_type || null });
         pending.set(sid, list);
       }
-      set(actor, { state: 'working', tool: e.tool_name });
+      set(actor, { state: 'working', ...describe(e) });
       break;
     }
     case 'PostToolUse': {
@@ -131,11 +212,12 @@ function handle(e) {
         const name = p?.name || tagName(e.tool_input?.description) || tagName(e.tool_input?.prompt);
         if (kid && name && kid.name !== name) set(kid, { tag: name, name });
       }
-      set(actor, { state: 'working', tool: null });
+      // Keep showing the last activity until the next one starts, so workers don't flicker between tools.
+      set(actor, { state: 'working' });
       break;
     }
     case 'PermissionRequest':
-      set(actor, { state: 'alert', tool: e.tool_name || actor.tool });
+      set(actor, { state: 'alert', ...describe(e) });
       break;
     case 'Notification': {
       const idle = /waiting for your input|idle/i.test(`${e.message || ''} ${e.notification_type || ''}`);
@@ -143,14 +225,14 @@ function handle(e) {
       break;
     }
     case 'PreCompact':
-      set(main, { state: 'working', tool: 'compacting' });
+      set(main, { state: 'working', ...IDLE, activity: 'compacting' });
       break;
     case 'SubagentStart': {
       // First guess: the oldest pending Agent call of the same type. Wrong when subagents start in parallel.
       const list = pending.get(sid) || [];
       const guess = list.find((p) => !p.claimed && (!p.type || p.type === e.agent_type)) || list.find((p) => !p.claimed);
       if (guess) { guess.claimed = true; if (guess.name) { actor.tag = guess.name; actor.name = guess.name; } }
-      set(actor, { state: 'working', tool: null, type: e.agent_type || guess?.type || null });
+      set(actor, { state: 'working', ...IDLE, type: e.agent_type || guess?.type || null });
       // Better: the meta file says exactly which Agent call this is.
       readMeta(e.transcript_path, e.agent_id).then((meta) => {
         if (!meta || !mates.has(actor.id)) return;
@@ -162,15 +244,15 @@ function handle(e) {
       break;
     }
     case 'SubagentStop':
-      set(actor, { state: 'done', tool: null });
+      set(actor, { state: 'done' });
       remove(actor.id);
       break;
     case 'Stop':
-      set(main, { state: 'sleepy', tool: null });
+      set(main, { state: 'sleepy' });
       break;
     case 'SessionEnd':
       for (const m of mates.values()) {
-        if (m.id === sid || m.parent === sid) { set(m, { state: 'done', tool: null }); remove(m.id); }
+        if (m.id === sid || m.parent === sid) { set(m, { state: 'done' }); remove(m.id); }
       }
       pending.delete(sid);
       break;
@@ -184,7 +266,7 @@ setInterval(() => {
     const quiet = now - m.last;
     if (m.state === 'done') continue;
     if (quiet > 30 * 60e3) { mates.delete(m.id); broadcast({ type: 'remove', id: m.id }); }
-    else if (m.state === 'working' && quiet > 10 * 60e3) set(m, { state: 'sleepy', tool: null, last: m.last });
+    else if (m.state === 'working' && quiet > 10 * 60e3) set(m, { state: 'sleepy' });
   }
 }, 15e3);
 
@@ -243,6 +325,11 @@ const server = http.createServer((req, res) => {
     fs.createReadStream(path.join(DIR, 'index.html')).pipe(res);
     return;
   }
+  if (req.method === 'GET' && req.url === '/look.js') {
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
+    fs.createReadStream(path.join(DIR, 'extension', 'look.js')).pipe(res);
+    return;
+  }
   if (req.method === 'GET' && req.url === '/themes') {
     const list = Object.entries(THEMES).map(([id, t]) => ({ id, name: t.name || id }));
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ current: themeId, themes: list }));
@@ -296,4 +383,8 @@ server.on('error', (err) => {
   });
 });
 
-server.listen(PORT, HOST, () => console.log(`claude-mates on http://localhost:${PORT}`));
+loadConfig();
+server.listen(PORT, HOST, () => {
+  watchConfig();
+  console.log(`claude-mates on http://localhost:${PORT}`);
+});

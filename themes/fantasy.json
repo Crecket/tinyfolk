@@ -1,0 +1,56 @@
+{
+  "name": "Fantasy",
+  "about": "Your agents as a party of adventurers. Main agents are knights; subagents get a class from their type. Each activity sends a worker to a station.",
+
+  "names": ["Aldric", "Bryn", "Cedric", "Elara", "Fenwick", "Gwyn", "Haldor", "Isolde", "Jareth", "Kael", "Lyra", "Merek", "Nyx", "Orrin", "Perrin", "Quinn", "Rowan", "Sable", "Thorne", "Ulric", "Vesper", "Wren", "Ysolde", "Zephyr"],
+
+  "classes": {
+    "main": { "title": "knight", "icon": "🛡️" },
+    "Explore": { "title": "ranger", "icon": "🏹" },
+    "Plan": { "title": "wizard", "icon": "🧙" },
+    "general-purpose": { "title": "squire", "icon": "🗡️" },
+    "default": { "title": "adventurer", "icon": "🎒" }
+  },
+
+  "states": { "sleepy": "💤", "alert": "❗", "done": "🏆" },
+
+  "layout": { "cols": 4, "rows": 2 },
+  "stations": {
+    "library":     { "label": "Library",       "emoji": "📚", "x": 1, "y": 1 },
+    "watchtower":  { "label": "Watchtower",    "emoji": "🗼", "x": 2, "y": 1 },
+    "scriptorium": { "label": "Scriptorium",   "emoji": "🪶", "x": 3, "y": 1 },
+    "forge":       { "label": "Forge",         "emoji": "🔥", "x": 4, "y": 1 },
+    "wartable":    { "label": "War table",     "emoji": "🗺️", "x": 1, "y": 2 },
+    "rookery":     { "label": "Rookery",       "emoji": "🕊️", "x": 2, "y": 2 },
+    "training":    { "label": "Training yard", "emoji": "🎯", "x": 3, "y": 2 },
+    "tavern":      { "label": "Tavern",        "emoji": "🍺", "x": 4, "y": 2 }
+  },
+  "rest": "tavern",
+
+  "activities": {
+    "thinking":   { "verb": "pondering",            "emoji": "🤔", "station": "wartable" },
+    "reading":    { "verb": "studying",             "emoji": "📖", "station": "library" },
+    "searching":  { "verb": "scouting",             "emoji": "🔭", "station": "watchtower" },
+    "writing":    { "verb": "scribing",             "emoji": "🪶", "station": "scriptorium" },
+    "editing":    { "verb": "amending",             "emoji": "✒️", "station": "scriptorium" },
+    "running":    { "verb": "forging",              "emoji": "⚒️", "station": "forge" },
+    "building":   { "verb": "smelting",             "emoji": "🔥", "station": "forge" },
+    "installing": { "verb": "stocking the armoury", "emoji": "📦", "station": "forge" },
+    "testing":    { "verb": "sparring",             "emoji": "⚔️", "station": "training" },
+    "git":        { "verb": "sealing the charter",  "emoji": "📜", "station": "scriptorium" },
+    "web":        { "verb": "sending a raven",      "emoji": "🐦", "station": "rookery" },
+    "delegating": { "verb": "rallying the party",   "emoji": "📯", "station": "wartable" },
+    "planning":   { "verb": "plotting the quest",   "emoji": "🗺️", "station": "wartable" },
+    "asking":     { "verb": "seeking counsel",      "emoji": "🙋", "station": "wartable" },
+    "reporting":  { "verb": "reporting back",       "emoji": "🫡", "station": "wartable" },
+    "compacting": { "verb": "tidying the tomes",    "emoji": "🧹", "station": "library" },
+    "default":    { "verb": "questing",             "emoji": "✨", "station": "wartable" }
+  },
+
+  "kinds": {
+    "code": "⚔️", "test": "🎯", "docs": "📜", "config": "🗝️", "style": "🎨",
+    "markup": "🛡️", "data": "💰", "image": "🖼️", "default": "📦"
+  },
+
+  "colors": { "bg": "#1a1f17", "card": "#2a3125", "station": "#232a1f", "text": "#ece4cf", "muted": "#a8a089", "accent": "#d4a64a" }
+}

@@ -4,60 +4,100 @@
 <meta charset="utf-8">
 <title>claude-mates</title>
 <style>
-  :root { --bg: #1b1b1f; --card: #2a2a30; --text: #ddd; --muted: #999; }
-  body { font: 14px system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 20px; transition: background .3s; }
-  header { display: flex; gap: 12px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 16px; }
-  select { background: var(--card); color: var(--text); border: 1px solid var(--muted); border-radius: 4px; padding: 2px 4px; }
-  .mate { display: inline-block; vertical-align: top; margin: 6px; padding: 8px 12px; border-radius: 8px; background: var(--card); border-left: 6px solid; }
-  .new { animation: pop .4s; }
-  .mate .face { font-size: 22px; }
+  :root { --bg: #1b1b1f; --card: #2a2a30; --station: #232328; --text: #ddd; --muted: #999; --accent: #f5a623; }
+  body { font: 14px system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 20px; }
+  header { display: flex; gap: 14px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  header button, header select { background: var(--card); color: var(--text); border: 1px solid var(--muted); border-radius: 4px; padding: 2px 8px; font: inherit; cursor: pointer; }
+  header button.on { border-color: var(--accent); color: var(--accent); }
+
+  /* scene */
+  #scene { display: grid; gap: 10px; }
+  .station { background: var(--station); border-radius: 10px; padding: 8px; min-height: 120px; }
+  .station h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .station .crowd { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* workers */
+  .mate { background: var(--card); border-radius: 8px; padding: 6px 10px; border-left: 5px solid; max-width: 240px; }
+  .mate .face { font-size: 20px; }
   .mate .name { font-weight: 600; }
-  .mate .role { font-size: 11px; color: var(--muted); }
-  .mate .info { font-size: 12px; color: var(--muted); }
-  .kids { margin-left: 24px; }
-  .alert { outline: 2px solid #f5a623; }
-  .done { opacity: .4; }
+  .mate .title { font-size: 11px; color: var(--muted); }
+  .mate .info { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .alert { outline: 2px solid var(--accent); }
+  .done { opacity: .45; }
+  .new { animation: pop .4s; }
   @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+  /* list */
+  #list .mate { display: inline-block; vertical-align: top; margin: 4px; }
+  #list .kids { margin-left: 24px; }
 </style>
 </head>
 <body>
 <header>
   <span id="status">connecting…</span>
+  <span><button id="v-scene">Scene</button> <button id="v-list">List</button></span>
   <label>Theme <select id="theme"></select></label>
 </header>
-<div id="root"></div>
+<div id="scene"></div>
+<div id="list"></div>
+<script src="/look.js"></script>
 <script>
-const BASE = { working: '🔨', sleepy: '💤', alert: '❗', done: '👋' };
+const L = globalThis.MatesLook;
 const mates = new Map();
 const seen = new Set();
+const lastStation = new Map(); // where each worker stood, for states that don't move them
 let theme = {};
+let view = localStorage.getItem('mates-view') || 'scene';
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const face = (m) => theme.states?.[m.state] || BASE[m.state] || '•';
-function doing(m) {
-  if (m.state === 'alert') return 'needs you' + (m.tool ? ` (${m.tool})` : '');
-  if (m.state === 'sleepy') return 'sleeping';
-  if (m.state === 'done') return 'done';
-  if (!m.tool) return 'thinking';
-  const t = theme.tools?.[m.tool] || theme.tools?.default;
-  return t ? `${t} (${m.tool})` : m.tool;
-}
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function card(m) {
   const fresh = !seen.has(m.id); seen.add(m.id);
-  const role = theme.roles?.[m.parent ? 'sub' : 'main'] || '';
-  const extra = [m.type, !m.parent && m.project].filter(Boolean).join(' · ');
+  const parent = m.parent && mates.get(m.parent);
+  const sub = [L.title(theme, m), parent && `of ${parent.name}`, m.role === 'main' && m.project].filter(Boolean).join(' · ');
   return `<div class="mate ${m.state}${fresh ? ' new' : ''}" style="border-color:hsl(${m.hue} 60% 55%)">
-    <span class="face">${face(m)}</span> <span class="name">${esc(m.name)}</span> <span class="role">${esc(role)}</span>
-    <div class="info">${esc(doing(m))}</div>${extra ? `<div class="info">${esc(extra)}</div>` : ''}</div>`;
+    <span class="face">${L.face(theme, m)}</span> <span class="name">${esc(m.name)}</span>
+    <div class="title">${esc(sub)}</div>
+    <div class="info" title="${esc(L.doing(theme, m))}">${esc(L.doing(theme, m))}</div></div>`;
+}
+
+function renderScene(all) {
+  const el = document.getElementById('scene');
+  const stations = theme.stations || {};
+  const { cols = 4, rows = 2 } = theme.layout || {};
+  el.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  el.style.gridTemplateRows = `repeat(${rows}, auto)`;
+  const at = {};
+  for (const m of all) {
+    const id = L.station(theme, m, lastStation.get(m.id));
+    lastStation.set(m.id, id);
+    (at[id] ||= []).push(m);
+  }
+  el.innerHTML = Object.entries(stations).map(([id, s]) => `
+    <div class="station" style="grid-column:${s.x || 'auto'};grid-row:${s.y || 'auto'}">
+      <h3>${esc(s.emoji)} ${esc(s.label || id)}</h3>
+      <div class="crowd">${(at[id] || []).map(card).join('')}</div>
+    </div>`).join('');
+}
+
+function renderList(all) {
+  const roots = all.filter((m) => !m.parent || !mates.has(m.parent));
+  document.getElementById('list').innerHTML = roots.map((r) =>
+    `<div>${card(r)}<div class="kids">${all.filter((k) => k.parent === r.id).map(card).join('')}</div></div>`
+  ).join('') || '<p>No agents yet. Start a Claude Code session with the hooks installed.</p>';
 }
 
 function render() {
   const all = [...mates.values()].sort((a, b) => a.born - b.born);
-  const roots = all.filter((m) => !m.parent || !mates.has(m.parent));
-  document.getElementById('root').innerHTML = roots.map((r) =>
-    `<div>${card(r)}<div class="kids">${all.filter((k) => k.parent === r.id).map(card).join('')}</div></div>`
-  ).join('') || '<p>No agents yet. Start a Claude Code session with the hooks installed.</p>';
+  document.getElementById('scene').hidden = view !== 'scene';
+  document.getElementById('list').hidden = view !== 'list';
+  document.getElementById('v-scene').classList.toggle('on', view === 'scene');
+  document.getElementById('v-list').classList.toggle('on', view === 'list');
+  if (view === 'scene') renderScene(all); else renderList(all);
+}
+
+for (const v of ['scene', 'list']) {
+  document.getElementById(`v-${v}`).onclick = () => { view = v; localStorage.setItem('mates-view', v); render(); };
 }
 
 function applyTheme(t) {
@@ -83,7 +123,7 @@ function connect() {
     const msg = JSON.parse(e.data);
     if (msg.type === 'snapshot') { mates.clear(); msg.mates.forEach((m) => mates.set(m.id, m)); applyTheme(msg.theme); }
     if (msg.type === 'mate') mates.set(msg.mate.id, msg.mate);
-    if (msg.type === 'remove') mates.delete(msg.id);
+    if (msg.type === 'remove') { mates.delete(msg.id); lastStation.delete(msg.id); }
     render();
   };
 }

@@ -1,8 +1,0 @@
-{
-  "name": "Garden",
-  "roles": { "main": "gardener", "sub": "bee" },
-  "names": ["Clover", "Fern", "Basil", "Poppy", "Moss", "Thistle", "Sage", "Daisy", "Bramble", "Tulip", "Acorn", "Ivy", "Pip", "Sorrel", "Bluebell", "Wren"],
-  "states": { "working": "🌱", "done": "🌻" },
-  "tools": { "Read": "🍃 sniffing leaves", "Write": "🌱 planting", "Edit": "✂️ pruning", "Bash": "🚿 watering", "Grep": "🐛 hunting bugs", "Glob": "🌼 counting flowers", "WebFetch": "🐝 fetching pollen", "WebSearch": "🦋 exploring", "Agent": "🥚 hatching a helper", "Task": "🥚 hatching a helper", "compacting": "🍂 composting", "default": "🌿 gardening" },
-  "colors": { "bg": "#17231a", "card": "#24362a", "text": "#e4f0e0", "muted": "#94ad92" }
-}

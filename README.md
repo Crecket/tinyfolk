@@ -1,6 +1,6 @@
 # claude-mates
 
-Little live mates for your Claude Code agents and subagents, in a web page and on every website through a browser extension. This is an early version: plain boxes and emoji, to test the idea before any art.
+Little live mates for your Claude Code agents and subagents, in a web page and on every website through a browser extension. This is an early version: plain boxes and emoji, to get the data and one theme right before any art.
 
 ## Setup
 
@@ -10,10 +10,10 @@ Needs Node.js 20 or newer. No `npm install`.
 node setup.js
 ```
 
-It asks three things, and Enter accepts each default:
+It asks up to three things, and Enter accepts each default:
 
 1. Add the hooks to `~/.claude/settings.json`, so every Claude Code session shows up. Your other settings and hooks are kept, and the original file is backed up once as `settings.json.mates-backup`.
-2. Pick a theme.
+2. Pick a theme, when there is more than one.
 3. On WSL, copy the browser extension to a Windows folder (`D:\Claude\claude-mates\extension`), because Windows browsers load unpacked extensions more reliably from there.
 
 `node setup.js --yes` accepts every default. `node setup.js --uninstall` removes the hooks.
@@ -37,26 +37,68 @@ Shows the mates in the bottom-right corner of every page, for Chrome and Firefox
 
 Chrome will warn that the extension can "read and change all your data on all websites". It needs that to draw on every page; it never reads the pages.
 
-## Themes
+## How it fits together
 
-A theme sets the mates' names, the emoji for working and done, what each tool looks like ("🔥 forging" for Bash in Medieval), role titles for main agents and subagents, and colours. Switch themes on the page or in the extension popup; every open page and browser follows, and mates are renamed on the spot.
+Three layers, each one plain data you can edit while the server runs (changes apply live):
 
-Built in: Office, Medieval, Factory, Space station, Garden. To add one, copy a file in `themes/` and edit it; it shows up after a server restart. Sleepy (💤) and needs-you (❗) stay the same in every theme so they are always recognisable.
+1. **Hook events** come from Claude Code.
+2. **`meta.json`** turns each event into neutral worker metadata: what the worker is doing and on what. It knows nothing about looks.
+3. **A theme** (`themes/*.json`) decides how that metadata looks: names, classes, emoji, verbs, stations and colours.
+
+### Worker metadata
+
+Every worker the server sends looks like this:
+
+```json
+{
+  "id": "a1b2c3", "parent": "session-id", "role": "sub", "type": "Explore",
+  "name": "Wren", "project": "my-app", "state": "working",
+  "activity": "editing", "tool": "Edit",
+  "target": { "file": "server.js", "ext": "js", "dir": "src", "kind": "code" },
+  "detail": null
+}
+```
+
+- `role`: `main` for a session's own agent, `sub` for a subagent. `type` is the subagent type (`Explore`, `Plan`, …).
+- `state`: `working`, `sleepy` (waiting for your next prompt), `alert` (waiting for a permission answer) or `done`.
+- `activity`: one word from the list in `meta.json` (`reading`, `searching`, `editing`, `running`, `testing`, `git`, `web`, `delegating`, …).
+- `target`: the file being worked on, when there is one. `kind` comes from `meta.json` (`code`, `test`, `docs`, `config`, `style`, …).
+- `detail`: a short hint when there is no file: a command's first words (`npm test`), a web host, a search pattern or a subagent's name.
+
+Only names leave the hook data this way: file names, the first words of a command, a host name. File contents and full commands are never sent to the page.
+
+### meta.json
+
+Rules are tried top to bottom and the first match wins:
+
+- `tools`: tool name to activity (`"Edit": "editing"`).
+- `toolPatterns`: regexes on the tool name, for tools not listed (MCP tools).
+- `commands`: regexes on a Bash command, which override `running` (`npm test` becomes `testing`, `git commit` becomes `git`).
+- `kinds`: regexes on a file's path within the project, giving its kind.
+
+To add an activity, add it to the `activities` list, point a tool or command rule at it, and give it a look in your theme. Anything a theme doesn't define falls back to its `default` entry.
+
+### Themes
+
+A theme file in `themes/` sets, all optional:
+
+- `names`: the name list for workers without a `[Name]` tag.
+- `classes`: title and icon per role, keyed `main`, then by subagent type, then `default` (Fantasy: knight, ranger, wizard, squire).
+- `states`: emoji for `sleepy`, `alert` and `done`. A working worker shows its class icon.
+- `layout` and `stations`: a grid of places, each with a label, emoji and `x`/`y` position. `rest` is where sleepy workers go.
+- `activities`: per activity, a verb, an emoji and the station it sends the worker to. `default` covers the rest.
+- `kinds`: an emoji per file kind, shown next to the file name.
+- `colors`: `bg`, `card`, `station`, `text`, `muted`, `accent`.
+
+There is one theme for now, Fantasy. To make another, copy `themes/fantasy.json`, change it, and pick it on the page or in the extension popup.
+
+The page has two views: **Scene** puts workers at their stations, **List** shows them as a tree under their main agent.
 
 ## Naming subagents
 
 A subagent is named from a `[Name]` tag at the start of its Agent call's description, for example `[Pip] review auth`. Without a tag it gets a name from the theme's list, picked by its id, so it keeps the same name. To have your agents name their subagents, add this line to your CLAUDE.md or AGENTS.md:
 
 > When spawning a subagent, start its description with a short name in brackets, e.g. `[Pip] review auth`.
-
-## States
-
-| | |
-|---|---|
-| working | running a turn or a tool (the theme decides the emoji) |
-| 💤 sleepy | waiting for your next prompt |
-| ❗ needs you | waiting for a permission answer |
-| done | finished, leaves after a few seconds |
 
 ## Files
 
@@ -65,5 +107,7 @@ A subagent is named from a `[Name]` tag at the start of its Agent call's descrip
 - `hook.sh`: the hook command, a single `curl`. It stays a shell script because Claude runs it on every tool call, and starting Node each time would add about 50 ms.
 - `index.html`: the page.
 - `extension/`: the Chrome/Firefox extension.
+- `meta.json`: how hook events become worker metadata.
 - `themes/`: one JSON file per theme.
+- `extension/look.js`: turns metadata and a theme into what to show; used by both the page and the extension.
 - `events.log`: every raw event received, shortened, for checking what Claude sends. It contains prompt text and tool inputs, stays local and is ignored by git. Delete it whenever you like.

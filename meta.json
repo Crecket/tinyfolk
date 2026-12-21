@@ -1,0 +1,56 @@
+{
+  "about": "How hook events become worker metadata. Every rule is tried top to bottom and the first match wins. Themes then decide how each activity and kind looks. Edits apply live while the server runs.",
+
+  "activities": ["thinking", "reading", "searching", "writing", "editing", "running", "testing", "building", "installing", "git", "web", "delegating", "planning", "asking", "reporting", "compacting", "tool"],
+
+  "tools": {
+    "Read": "reading",
+    "NotebookRead": "reading",
+    "Skill": "reading",
+    "Grep": "searching",
+    "Glob": "searching",
+    "LS": "searching",
+    "Write": "writing",
+    "Edit": "editing",
+    "MultiEdit": "editing",
+    "NotebookEdit": "editing",
+    "Bash": "running",
+    "BashOutput": "running",
+    "Monitor": "running",
+    "WebFetch": "web",
+    "WebSearch": "web",
+    "Agent": "delegating",
+    "Task": "delegating",
+    "SendMessage": "delegating",
+    "TodoWrite": "planning",
+    "EnterPlanMode": "planning",
+    "ExitPlanMode": "planning",
+    "AskUserQuestion": "asking",
+    "SubagentHandback": "reporting"
+  },
+
+  "toolPatterns": [
+    { "match": "^mcp__.*(browser|chrome|navigate|fetch)", "activity": "web" },
+    { "match": "^mcp__", "activity": "tool" }
+  ],
+
+  "commands": [
+    { "match": "\\b(test|tests|jest|vitest|pytest|mocha|playwright)\\b", "activity": "testing" },
+    { "match": "^(npm|pnpm|yarn|bun|pip|pip3|uv|cargo|apt|brew|go)\\s+(i|install|add|get|sync)\\b", "activity": "installing" },
+    { "match": "\\b(build|make|tsc|webpack|esbuild|rollup|gradle|mvn)\\b", "activity": "building" },
+    { "match": "^git\\b|^gh\\b", "activity": "git" },
+    { "match": "^(curl|wget|http)\\b", "activity": "web" },
+    { "match": "^(ls|find|grep|rg|cat|head|tail|tree|wc)\\b", "activity": "searching" }
+  ],
+
+  "kinds": [
+    { "match": "(^|/)(tests?|__tests__|spec)/|[._-](test|spec)\\.[a-z]+$", "kind": "test" },
+    { "match": "\\.(md|mdx|txt|rst|adoc)$", "kind": "docs" },
+    { "match": "\\.(png|jpe?g|gif|svg|webp|ico|bmp|avif)$", "kind": "image" },
+    { "match": "\\.(css|scss|sass|less|styl)$", "kind": "style" },
+    { "match": "\\.(html?|jsx|tsx|vue|svelte|astro)$", "kind": "markup" },
+    { "match": "\\.(csv|tsv|sql|db|sqlite|parquet|xlsx?)$", "kind": "data" },
+    { "match": "\\.(json|jsonc|ya?ml|toml|ini|cfg|conf|lock|env)$|(^|/)\\.[^/]+$|config", "kind": "config" },
+    { "match": "\\.(js|mjs|cjs|ts|py|rs|go|java|kt|c|h|cpp|hpp|cs|rb|php|sh|zsh|swift|lua|dart|scala|ex|exs)$", "kind": "code" }
+  ]
+}

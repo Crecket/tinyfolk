@@ -1,8 +1,0 @@
-{
-  "name": "Space station",
-  "roles": { "main": "captain", "sub": "cadet" },
-  "names": ["Nova", "Orion", "Vega", "Lyra", "Juno", "Cosmo", "Astra", "Rigel", "Luna", "Titan", "Kepler", "Sol", "Pulsar", "Quasar", "Halley", "Zeta"],
-  "states": { "working": "🚀", "done": "🛸" },
-  "tools": { "Read": "🛰️ scanning", "Write": "📡 transmitting", "Edit": "🔧 recalibrating", "Bash": "🚀 firing thrusters", "Grep": "🔭 scanning the sector", "Glob": "🗺️ mapping stars", "WebFetch": "📡 receiving signal", "WebSearch": "🌌 probing deep space", "Agent": "👩‍🚀 launching a pod", "Task": "👩‍🚀 launching a pod", "compacting": "🌀 compressing cargo", "default": "🌠 on mission" },
-  "colors": { "bg": "#0d1026", "card": "#1b1f3f", "text": "#e3e6ff", "muted": "#8c92c4" }
-}

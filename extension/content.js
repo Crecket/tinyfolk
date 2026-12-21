@@ -2,7 +2,7 @@
 (() => {
   if (window.top !== window) return;
 
-  const BASE = { working: '🔨', sleepy: '💤', alert: '❗', done: '👋' };
+  const L = globalThis.MatesLook;
   let theme = {};
   const mates = new Map();
   const seen = new Set();
@@ -29,10 +29,8 @@
 
   function chip(m, kid) {
     const fresh = !seen.has(m.id); seen.add(m.id);
-    const face = theme.states?.[m.state] || BASE[m.state] || '•';
-    const doing = m.state === 'working' && m.tool ? (theme.tools?.[m.tool] || theme.tools?.default || m.tool) : '';
-    const tool = doing ? ` <span class="tool">${esc(doing)}</span>` : '';
-    return `<div class="mate ${m.state}${kid ? ' kid' : ''}${fresh ? ' new' : ''}" style="border-color:hsl(${m.hue} 60% 55%)">${face} ${esc(m.name)}${tool}</div>`;
+    const doing = ` <span class="tool">${esc(L.doing(theme, m))}</span>`;
+    return `<div class="mate ${m.state}${kid ? ' kid' : ''}${fresh ? ' new' : ''}" style="border-color:hsl(${m.hue} 60% 55%)" title="${esc(L.title(theme, m))}">${L.face(theme, m)} ${esc(m.name)}${doing}</div>`;
   }
 
   function render() {
