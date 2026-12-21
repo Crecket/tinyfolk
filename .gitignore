@@ -4,3 +4,5 @@ events.log
 .claude/preview/
 .claude/settings.local.json
 .theme
+mates.settings.json
+mates.settings.json.tmp

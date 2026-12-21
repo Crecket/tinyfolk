@@ -11,7 +11,7 @@ const HOST = '127.0.0.1';
 const DIR = path.dirname(new URL(import.meta.url).pathname);
 const LOG = path.join(DIR, 'events.log');
 // Test mode (MATES_TEST=1) is for throwaway servers: no session scan, so only events sent to it show,
-// and the theme stays in memory, so switching it does not change the saved theme in .theme.
+// and settings stay in memory, so changing them never writes mates.settings.json.
 const TEST = /^(1|true|yes|on)$/i.test(process.env.MATES_TEST || '');
 
 const NAMES = ['Pip', 'Wren', 'Moss', 'Bean', 'Fig', 'Juno', 'Kiwi', 'Nori', 'Olive', 'Pebble', 'Quill', 'Rue', 'Sprout', 'Tansy', 'Umi', 'Vale', 'Willow', 'Yuzu', 'Zinnia', 'Basil', 'Clover', 'Dot', 'Ember', 'Fern', 'Gus', 'Hazel', 'Iris', 'Jinx', 'Lark', 'Maple', 'Nib', 'Poppy'];
@@ -30,7 +30,6 @@ const hash = (s) => crypto.createHash('sha1').update(String(s)).digest().readUIn
 
 let META = {};
 let THEMES = {};
-const THEME_FILE = path.join(DIR, '.theme');
 let themeId = null;
 
 function readJson(file) {
@@ -56,7 +55,12 @@ function loadConfig() {
     if (t) themes[f.slice(0, -5)] = t;
   }
   if (Object.keys(themes).length) THEMES = themes;
-  themeId = [themeId, readTheme(), process.env.MATES_THEME, 'fantasy'].find((t) => t && THEMES[t]) || Object.keys(THEMES)[0];
+  pickTheme();
+}
+
+// The saved theme if it exists, else MATES_THEME, else fantasy, else any theme.
+function pickTheme() {
+  themeId = [settings.theme, process.env.MATES_THEME, 'fantasy'].find((t) => t && THEMES[t]) || Object.keys(THEMES)[0];
   renameAll();
 }
 
@@ -75,10 +79,115 @@ function watchConfig() {
       fs.watch(target, (_, file) => { if (target !== DIR || file === 'meta.json') reload(); }).on('error', () => {});
     } catch (err) { console.error(`not watching ${path.relative(DIR, target) || '.'}: ${err.message}`); }
   }
+  if (TEST) return;
+  let settingsTimer = null;
+  try {
+    fs.watch(path.dirname(SETTINGS_FILE), (_, file) => {
+      if (file !== path.basename(SETTINGS_FILE)) return;
+      clearTimeout(settingsTimer);
+      settingsTimer = setTimeout(() => {
+        const before = settings;
+        try { loadSettings(); } catch (err) { console.error(`settings reload failed: ${err.message}`); return; }
+        if (settings !== before) { settingsChanged(); console.log('settings reloaded'); }
+      }, 200);
+    }).on('error', () => {});
+  } catch (err) { console.error(`not watching ${SETTINGS_FILE}: ${err.message}`); }
 }
 
-function readTheme() { if (TEST) return null; try { return fs.readFileSync(THEME_FILE, 'utf8').trim(); } catch { return null; } }
 const theme = () => ({ id: themeId, ...THEMES[themeId] });
+
+// ---------- settings: mates.settings.json, editable by hand and through POST /settings ----------
+// Holds the theme, the layout and per-project name, colour, theme and hidden flag. Projects are keyed by folder.
+// A broken file is logged and the last good settings stay. The old .theme file is read once, when there is no settings file yet.
+
+const SETTINGS_FILE = path.resolve(process.env.MATES_SETTINGS || path.join(DIR, 'mates.settings.json'));
+const OLD_THEME_FILE = path.join(DIR, '.theme');
+const DEFAULT_SETTINGS = { theme: null, layout: 'together', projects: {} };
+let settings = DEFAULT_SETTINGS;
+let savedText = null; // what we last wrote or read, so our own write does not count as a change
+
+const str = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
+const isColor = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+
+// Keep only fields of the right type; anything else is dropped.
+function cleanProject(p) {
+  if (!p || typeof p !== 'object') return null;
+  const out = {};
+  if (str(p.name, 60)) out.name = str(p.name, 60);
+  if (isColor(p.color)) out.color = p.color.toLowerCase();
+  if (str(p.theme, 60)) out.theme = str(p.theme, 60);
+  if (typeof p.hidden === 'boolean') out.hidden = p.hidden;
+  return out;
+}
+
+// Merge a partial change into settings: top-level fields replace, projects merge one by one, a project set to null is removed.
+function mergeSettings(base, change) {
+  const next = { ...base, projects: { ...base.projects } };
+  if ('theme' in change) next.theme = str(change.theme, 60);
+  if ('layout' in change) next.layout = str(change.layout, 40) || 'together';
+  if (change.projects && typeof change.projects === 'object') {
+    for (const [id, p] of Object.entries(change.projects)) {
+      if (!str(id, 500)) continue;
+      const clean = p === null ? null : cleanProject({ ...next.projects[id], ...p });
+      if (clean) next.projects[id] = clean; else delete next.projects[id];
+    }
+  }
+  return next;
+}
+
+function loadSettings() {
+  if (TEST) return;
+  let text;
+  try { text = fs.readFileSync(SETTINGS_FILE, 'utf8'); }
+  catch (err) {
+    if (err.code !== 'ENOENT') { console.error(`could not read ${SETTINGS_FILE}: ${err.message}`); return; }
+    if (savedText !== null) return; // deleted while running: keep the settings, the next change writes the file again
+    let old = null;
+    try { old = fs.readFileSync(OLD_THEME_FILE, 'utf8').trim(); } catch {}
+    settings = mergeSettings(settings, { theme: old });
+    saveSettings();
+    if (old) console.log(`moved the theme from .theme to ${path.basename(SETTINGS_FILE)}`);
+    return;
+  }
+  if (text === savedText) return;
+  let parsed;
+  try { parsed = JSON.parse(text); } catch (err) { console.error(`${SETTINGS_FILE} is broken, keeping the last good settings: ${err.message}`); return; }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) { console.error(`${SETTINGS_FILE} is not an object, keeping the last good settings`); return; }
+  settings = mergeSettings(DEFAULT_SETTINGS, parsed);
+  savedText = text;
+}
+
+// Write to a temporary file and rename it, so a reader never sees half a file.
+function saveSettings() {
+  if (TEST) return;
+  const text = JSON.stringify(settings, null, 2) + '\n';
+  const tmp = `${SETTINGS_FILE}.tmp`;
+  try { fs.writeFileSync(tmp, text); fs.renameSync(tmp, SETTINGS_FILE); savedText = text; }
+  catch (err) { console.error(`could not save ${SETTINGS_FILE}: ${err.message}`); }
+}
+
+function changeSettings(change) {
+  settings = mergeSettings(settings, change);
+  saveSettings();
+  settingsChanged();
+}
+
+function settingsChanged() {
+  pickTheme();
+  for (const m of mates.values()) if (m.projectId) Object.assign(m, projectInfo(m.projectId));
+  broadcast(snapshot());
+}
+
+// Colours for projects without one in the settings, picked by folder name so a project keeps its colour.
+const PROJECT_COLORS = ['#d4a64a', '#5b9bd5', '#70ad47', '#c55a8f', '#8e6cc9', '#e07b39', '#3fa7a0', '#b5534e', '#7f8c3a', '#4a6fd4'];
+
+// Project fields for a mate, from the folder its session runs in. The full folder path is the stable id.
+function projectInfo(cwd) {
+  if (typeof cwd !== 'string' || !cwd) return {};
+  const own = settings.projects[cwd] || {};
+  const folder = path.basename(cwd) || cwd;
+  return { projectId: cwd, project: own.name || folder, color: own.color || PROJECT_COLORS[hash(folder) % PROJECT_COLORS.length] };
+}
 
 // An explicit [Name] tag wins. Otherwise a name from the theme's list that no other worker has: the worker's
 // current name if it is still free, else the one at a stable hash of the id, else the next free one after it.
@@ -108,10 +217,7 @@ function renameAll() {
 
 function setTheme(id) {
   if (!THEMES[id]) return false;
-  themeId = id;
-  if (!TEST) fs.writeFile(THEME_FILE, id, () => {});
-  renameAll();
-  broadcast(snapshot());
+  changeSettings({ theme: id });
   return true;
 }
 
@@ -154,7 +260,15 @@ function describe(e) {
 const IDLE = { activity: 'thinking', tool: null, target: null, detail: null };
 
 // meta tells pages which tools lead to which activity, for the station info panels.
-const snapshot = () => ({ type: 'snapshot', theme: theme(), meta: { tools: META.tools || {}, activities: META.activities || [] }, mates: [...mates.values()] });
+// theme is the current one; themes holds all of them, so a page can show a different theme per project.
+const snapshot = () => ({
+  type: 'snapshot',
+  theme: theme(),
+  themes: Object.fromEntries(Object.entries(THEMES).map(([id, t]) => [id, { id, ...t }])),
+  settings,
+  meta: { tools: META.tools || {}, activities: META.activities || [] },
+  mates: [...mates.values()],
+});
 const TAG = /^\s*\[([^\]\n]{1,24})\]/;
 
 // ---------- state ----------
@@ -162,7 +276,7 @@ const TAG = /^\s*\[([^\]\n]{1,24})\]/;
 function ensure(id, init = {}) {
   let m = mates.get(id);
   if (!m) {
-    m = { id, parent: null, role: init.parent ? 'sub' : 'main', tag: null, name: null, title: null, type: null, background: false, project: null, cwd: null, host: null, state: 'sleepy', ...IDLE, hue: hash(id) % 360, born: Date.now(), last: Date.now(), ...init };
+    m = { id, parent: null, role: init.parent ? 'sub' : 'main', tag: null, name: null, title: null, type: null, background: false, projectId: null, project: null, color: null, cwd: null, host: null, state: 'sleepy', ...IDLE, hue: hash(id) % 360, born: Date.now(), last: Date.now(), ...init };
     m.name = nameFor(m);
     mates.set(id, m);
   }
@@ -222,14 +336,14 @@ function handle(e) {
   const ev = e.hook_event_name;
   const sid = e.session_id;
   if (!ev || !sid) return;
-  const project = e.cwd ? path.basename(e.cwd) : null;
   if (e.agent_id && gone.has(e.agent_id)) return;
   ended.delete(sid);
-  const main = ensure(sid, { project });
+  const main = ensure(sid, projectInfo(e.cwd));
   // Events fired inside a subagent carry agent_id. SubagentStart is missed when the server starts after it,
   // so the first event of a subagent may be a tool call: read its meta file then to get its name.
   const isNew = e.agent_id && !mates.has(e.agent_id);
-  const actor = e.agent_id ? ensure(e.agent_id, { parent: sid, type: e.agent_type || null, project }) : main;
+  // A subagent belongs to its session's project, even when it works in another folder.
+  const actor = e.agent_id ? ensure(e.agent_id, { parent: sid, type: e.agent_type || null, ...projectInfo(main.projectId || e.cwd) }) : main;
   hooked.add(sid);
   if (e.agent_id) hooked.add(e.agent_id);
   if (typeof e.session_title === 'string' && e.session_title && main.title !== e.session_title) main.title = e.session_title;
@@ -346,10 +460,11 @@ function retire(m) {
 }
 
 function applySession(s) {
-  const project = path.basename(s.cwd);
-  const main = ensure(s.sessionId, { project });
+  const project = projectInfo(s.cwd);
+  const main = ensure(s.sessionId, project);
   if (s.title) update(main, { title: s.title });
-  update(main, { cwd: s.cwd, ...(s.host ? { host: s.host } : {}) });
+  // The folder the session started in is a better project id than the first hook's cwd.
+  update(main, { cwd: s.cwd, ...project, ...(s.host ? { host: s.host } : {}) });
   if (!hooked.has(main.id)) {
     const doing = s.lastTool ? describe({ ...s.lastTool, cwd: s.cwd }) : IDLE;
     update(main, { state: STATUS[s.status] || 'sleepy', ...(s.status === 'busy' ? doing : IDLE) });
@@ -362,7 +477,8 @@ function applySession(s) {
   for (const a of s.subagents) {
     if (gone.has(a.agentId)) continue;
     running.add(a.agentId);
-    const kid = ensure(a.agentId, { parent: s.sessionId, type: a.type, project });
+    const kid = ensure(a.agentId, { parent: s.sessionId, type: a.type, ...project });
+    update(kid, project);
     if (a.background) update(kid, { background: true });
     if (hooked.has(kid.id)) continue;
     const name = tagName(a.description);
@@ -527,6 +643,24 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  if (req.method === 'GET' && req.url === '/settings') {
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(settings));
+    return;
+  }
+  // A partial change: { theme?, layout?, projects?: { "<folder>": { name?, color?, theme?, hidden? } | null } }.
+  if (req.method === 'POST' && req.url === '/settings') {
+    if (!allowedOrigin(req.headers.origin)) { res.writeHead(403).end(); return; }
+    let body = '';
+    req.on('data', (c) => { body += c; if (body.length > 1e5) req.destroy(); });
+    req.on('end', () => {
+      let change = null;
+      try { change = JSON.parse(body); } catch {}
+      if (!change || typeof change !== 'object' || Array.isArray(change)) { res.writeHead(400).end(); return; }
+      try { changeSettings(change); } catch (err) { console.error(`settings change failed: ${err.message}`); res.writeHead(500).end(); return; }
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(settings));
+    });
+    return;
+  }
   if (req.method === 'GET' && req.url === '/state') {
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([...mates.values()]));
     return;
@@ -564,10 +698,11 @@ server.on('error', (err) => {
   });
 });
 
+loadSettings();
 loadConfig();
 server.listen(PORT, HOST, () => {
   watchConfig();
   if (!TEST) { rescan(); setInterval(rescan, SCAN_MS); }
-  const notes = [TEST && 'test mode: no session scan, theme not saved', LOG_ON && 'logging events to events.log'].filter(Boolean);
+  const notes = [TEST && 'test mode: no session scan, settings not saved', LOG_ON && 'logging events to events.log'].filter(Boolean);
   console.log(`claude-mates on http://localhost:${PORT}${notes.length ? ` (${notes.join('; ')})` : ''}`);
 });
