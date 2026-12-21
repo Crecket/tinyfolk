@@ -3,7 +3,7 @@ const L = globalThis.MatesLook;
 const SERVER = 'http://127.0.0.1:4747';
 const PAGE = 'http://localhost:4747';
 // Sites are opt in: mates only show on hosts listed in `sites`.
-const DEFAULTS = { enabled: true, sites: [], corner: 'br', size: 'm' };
+const DEFAULTS = { enabled: true, sites: [], corner: 'br', size: 'm', mode: 'walk' };
 const MAX_LISTED = 6;
 
 let site = '';
@@ -39,6 +39,8 @@ function render() {
   $('siteSub').textContent = !site ? 'Mates cannot show on this page' : on ? (settings.enabled ? 'Mates are shown here' : 'Paused on all sites') : 'Mates are off here';
   $('enabled').checked = settings.enabled;
   for (const b of $('size').children) b.classList.toggle('on', b.dataset.v === settings.size);
+  for (const b of $('mode').children) b.classList.toggle('on', b.dataset.v === settings.mode);
+  $('cornerRow').hidden = settings.mode !== 'corner';
   for (const b of $('corner').children) b.classList.toggle('on', b.dataset.v === settings.corner);
   $('sitesBox').hidden = settings.sites.length === 0;
   $('sites').innerHTML = settings.sites.map((h) => `<li>${esc(h)}<button data-host="${esc(h)}" title="Remove">&times;</button></li>`).join('');
@@ -50,6 +52,7 @@ $('siteOn').onchange = () => {
 };
 $('enabled').onchange = () => save({ enabled: $('enabled').checked });
 $('size').onclick = (e) => e.target.dataset.v && save({ size: e.target.dataset.v });
+$('mode').onclick = (e) => e.target.dataset.v && save({ mode: e.target.dataset.v });
 $('corner').onclick = (e) => e.target.dataset.v && save({ corner: e.target.dataset.v });
 $('sites').onclick = (e) => e.target.dataset.host && save({ sites: settings.sites.filter((h) => h !== e.target.dataset.host) });
 $('open').onclick = () => chrome.tabs.create({ url: PAGE });

@@ -1,17 +1,34 @@
-// Draws the mates strip in the corner of every page, inside a shadow root so site CSS can't touch it.
+// Shows the mates on the sites you picked: walking on the page (walk.js) or as a strip in a corner, both inside a
+// shadow root so site CSS can't touch them.
 (() => {
   if (window.top !== window) return;
 
   const L = globalThis.MatesLook;
-  let theme = {};
+  let theme = {}, meta = {};
   const mates = new Map();
   const seen = new Set();
   const site = location.hostname;
   // Sites are opt in: nothing shows unless this host is in `sites`.
-  const DEFAULTS = { enabled: true, sites: [], corner: 'br', size: 'm' };
+  const DEFAULTS = { enabled: true, sites: [], corner: 'br', size: 'm', mode: 'walk' };
   const SIZES = { s: 11, m: 12, l: 14 };
   let settings = { ...DEFAULTS };
   let connected = false;
+  let walk = null;
+  let art = 'none'; // 'none', 'loading', 'ready' or 'failed'
+
+  // The sprite art comes from the server through the background, which may fetch it; content scripts on https pages may not.
+  function loadArt() {
+    if (art !== 'none') return;
+    art = 'loading';
+    const done = (ok) => { art = ok ? 'ready' : 'failed'; render(); };
+    try {
+      chrome.runtime.sendMessage({ type: 'art' }, (files) => {
+        if (chrome.runtime.lastError || !files) { done(false); return; }
+        const get = (p) => (files[p] ? Promise.resolve(files[p]) : Promise.reject(new Error('missing ' + p)));
+        globalThis.MatesSprite.load('', get).then(() => done(globalThis.MatesSprite.partsIn('body').length > 0), () => done(false));
+      });
+    } catch { done(false); }
+  }
 
   const host = document.createElement('div');
   function place() {
@@ -43,7 +60,17 @@
 
   function render() {
     const visible = settings.enabled && settings.sites.includes(site) && connected && mates.size > 0;
-    if (!visible) { host.remove(); return; }
+    const walking = visible && settings.mode !== 'corner';
+    if (walking) loadArt();
+    // Walking needs the art; until it is there, or if the server has none, the strip shows instead.
+    if (walking && art === 'ready') {
+      host.remove();
+      walk ||= globalThis.MatesWalk.create();
+      walk.update(theme, meta, mates, settings.size);
+      return;
+    }
+    if (walk) { walk.destroy(); walk = null; }
+    if (!visible || (walking && art === 'loading')) { host.remove(); return; }
     place();
     if (!host.isConnected) document.documentElement.appendChild(host);
     const all = [...mates.values()].sort((a, b) => a.born - b.born);
@@ -57,6 +84,8 @@
     port.onMessage.addListener((msg) => {
       if (msg.type === 'snapshot') {
         theme = msg.theme || {};
+        meta = msg.meta || {};
+        if (art === 'failed' && msg.connected) art = 'none'; // the server is back: try the art again
         for (const [k, v] of Object.entries(theme.colors || {})) host.style.setProperty(`--${k}`, v);
         connected = msg.connected; mates.clear(); msg.mates.forEach((m) => mates.set(m.id, m)); }
       if (msg.type === 'mate') { connected = true; mates.set(msg.mate.id, msg.mate); }

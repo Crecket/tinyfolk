@@ -1,0 +1,580 @@
+// Walking mates on a website: pixel mates walk on the top edges of the page's boxes (headers, headings, images,
+// cards) and along the bottom of the window. Plain script that sets globalThis.MatesWalk; content.js uses it.
+// It reads only where elements are (their boxes and whether they are pinned), never their text, and draws on one
+// see-through canvas inside a shadow root, so the page's own DOM is left alone. Clicks pass through except on a mate.
+(function () {
+  'use strict';
+
+  const S = () => globalThis.MatesSprite;
+  const L = () => globalThis.MatesLook;
+
+  const MAX_SHOWN = 6;
+  const SCALES = { s: 2, m: 3, l: 4 };
+  const SCAN_MS = 250; // at most four layout reads a second while scrolling
+  const RESCAN_MS = 2000; // picks up layout changes that come without a scroll or resize
+  const MAX_PLATFORMS = 40;
+  const MAX_CARD_CHECKS = 600; // style reads of possible cards per scan
+  const MAX_CARD_READS = 4000; // box reads of possible cards per scan, for very long pages
+  const GRAVITY = 2400; // px/s²
+  const REACH = { up: 400, side: 320, walk: 320 }; // how far one jump goes
+  const BUBBLE = { ms: 6000, fade: 600, max: 34, again: 20000 }; // a working mate says again what it does every so often
+  const OFFSCREEN_MS = 500; // a mate holds on this long when its edge scrolls away, then drops back in
+  const HOP = { near: 30, cooldown: 1500 };
+  const CHEER_MS = 1500;
+  const HEADS = 'header, nav, h1, h2, h3, [role=banner], [role=navigation]';
+  const BOXES = 'img, video, iframe, picture, figure, article, aside, section, table, pre, blockquote, footer';
+  const CARDS = 'div, li, a';
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  function since(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    if (s < 60) return `${s}s`;
+    const m = Math.round(s / 60);
+    return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+  }
+
+  function create() {
+    const host = document.createElement('div');
+    host.style.cssText = 'all: initial; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none;';
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = `<style>
+      canvas { position: absolute; inset: 0; pointer-events: none; }
+      .hit { position: absolute; pointer-events: auto; } /* takes the mouse over a mate, so the page under it is not clicked */
+      .card { position: absolute; font: 12.5px/1.35 system-ui, sans-serif; background: var(--card, #1b1b1f); color: var(--text, #eee);
+        border: 1px solid var(--muted, #777); border-radius: 8px; padding: 8px 12px; max-width: 300px; min-width: 180px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+      .card b { font-size: 14px; }
+      .card .m { color: var(--muted, #999); }
+      .card .say { font-size: 13.5px; margin-top: 2px; }
+      .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+      [hidden] { display: none !important; }
+    </style><canvas></canvas><div class="hit" hidden></div><div class="card" hidden></div>`;
+    const canvas = root.querySelector('canvas');
+    const hit = root.querySelector('.hit');
+    const card = root.querySelector('.card');
+    const ctx = canvas.getContext('2d');
+
+    let theme = {}, meta = {};
+    let mates = new Map();
+    let scale = SCALES.m;
+    let platforms = [];
+    let byEl = new Map();
+    const floor = { el: null, kind: 'floor', fixed: true, left: 0, right: 0, top: 0, bottom: 0 };
+    const walkers = new Map();
+    const looks = new Map();
+    let shown = [], extra = 0;
+    let mouse = null, hovered = null;
+    let running = false, raf = 0, lastFrame = 0, lastScan = 0, scanQueued = false;
+
+    const mateW = () => 16 * scale;
+    const mateH = () => 16 * scale;
+
+    // ---------- reading the page: top edges become platforms ----------
+
+    // Fixed or sticky on itself or a close parent: such a bar stays put when the page scrolls.
+    function pinned(el) {
+      for (let e = el, i = 0; e && e !== document.body && i < 5; e = e.parentElement, i++) {
+        const p = getComputedStyle(e).position;
+        if (p === 'fixed' || p === 'sticky') return true;
+      }
+      return false;
+    }
+
+    function looksLikeCard(cs, r) {
+      if (r.width < 120 || r.height < 40) return false;
+      const bg = cs.backgroundColor;
+      const filled = bg && bg !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(bg);
+      const bordered = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none';
+      return filled || bordered || cs.boxShadow !== 'none' || cs.backgroundImage !== 'none';
+    }
+
+    function scan() {
+      lastScan = performance.now();
+      scanQueued = false;
+      const vw = innerWidth, vh = innerHeight;
+      const found = [];
+      let cardChecks = 0;
+      const consider = (el, kind) => {
+        const r = el.getBoundingClientRect();
+        if (r.width < 48 || r.height < 12 || r.bottom < -200 || r.top > vh + 200 || r.right < 0 || r.left > vw) return;
+        if (r.width > vw * 0.95 && r.height > vh * 0.8) return; // page-sized wrappers
+        const left = Math.max(0, r.left), right = Math.min(vw, r.right);
+        if (right - left < 48) return;
+        if (found.some((p) => Math.abs(p.top - r.top) < 4 && Math.abs(p.left - left) < 8 && Math.abs(p.right - right) < 8)) return; // nested wrappers
+        if (kind === 'card' && ++cardChecks > MAX_CARD_CHECKS) return;
+        const cs = getComputedStyle(el);
+        if (cs.visibility === 'hidden' || Number(cs.opacity) < 0.1) return;
+        if (kind === 'card' && !looksLikeCard(cs, r)) return;
+        found.push({ el, kind, left, right, top: r.top, bottom: r.bottom, fixed: pinned(el), sx: scrollX, sy: scrollY });
+      };
+      document.querySelectorAll(HEADS).forEach((el) => consider(el, 'head'));
+      document.querySelectorAll(BOXES).forEach((el) => consider(el, 'box'));
+      const cards = document.querySelectorAll(CARDS);
+      for (let i = 0; i < cards.length && i < MAX_CARD_READS; i++) consider(cards[i], 'card');
+      const rank = { head: 0, box: 1, card: 2 };
+      platforms = found.sort((a, b) => rank[a.kind] - rank[b.kind] || (b.right - b.left) - (a.right - a.left)).slice(0, MAX_PLATFORMS);
+      byEl = new Map(platforms.map((p) => [p.el, p]));
+      placeFloor();
+      // Mates keep standing on the same element, wherever it moved to; one that is gone drops down.
+      for (const w of walkers.values()) {
+        if (w.plat && w.plat !== floor) { const p = byEl.get(w.plat.el); if (p) w.plat = p; else fall(w); }
+        if (w.jump && w.jump.plat !== floor) { const p = byEl.get(w.jump.plat.el); if (p) w.jump.plat = p; else fall(w); }
+      }
+    }
+
+    function placeFloor() {
+      floor.left = 0; floor.right = innerWidth; floor.top = innerHeight; floor.bottom = innerHeight;
+    }
+
+    const dy = (p) => (p.fixed ? 0 : scrollY - p.sy);
+    const dx = (p) => (p.fixed ? 0 : scrollX - p.sx);
+    const topOf = (p) => p.top - dy(p);
+    const bottomOf = (p) => p.bottom - dy(p);
+    const leftOf = (p) => p.left - dx(p);
+    const rightOf = (p) => p.right - dx(p);
+
+    // An edge a mate can stand on now: on screen, with room above, wide enough, and not behind a pinned bar.
+    function usable(p) {
+      if (p === floor) return true;
+      const t = topOf(p);
+      if (t < mateH() + 8 || t > innerHeight - 24 || rightOf(p) - leftOf(p) < mateW()) return false;
+      if (p.fixed) return true;
+      return !platforms.some((q) => q !== p && q.fixed && t >= topOf(q) - 4 && t <= bottomOf(q) + mateH()
+        && leftOf(q) < rightOf(p) && leftOf(p) < rightOf(q));
+    }
+
+    function queueScan() {
+      if (scanQueued) return;
+      scanQueued = true;
+      setTimeout(() => running && scan(), Math.max(0, SCAN_MS - (performance.now() - lastScan)));
+    }
+
+    // ---------- movement ----------
+
+    const halfW = () => mateW() / 2;
+    function clampOff(p, off) {
+      const w = rightOf(p) - leftOf(p);
+      return w < mateW() ? w / 2 : clamp(off, halfW(), w - halfW());
+    }
+
+    // Where a mate's feet are on an edge: on top of it, or under it when it hangs from a pinned bar.
+    const standY = (p, under) => (under ? bottomOf(p) + mateH() - 2 * scale : topOf(p));
+
+    function land(w, p, off, under) {
+      w.plat = p; w.off = clampOff(p, off); w.jump = null; w.vy = 0; w.under = !!under;
+      w.mode = 'idle'; w.until = performance.now() + rand(300, 1200); w.target = null;
+    }
+
+    function fall(w) {
+      w.plat = null; w.jump = null; w.mode = 'fall'; w.vy = w.vy || 0; w.under = false;
+    }
+
+    function jumpTo(w, p, xScreen, now, under = false) {
+      const x1off = clampOff(p, xScreen - leftOf(p));
+      const dist = Math.hypot(leftOf(p) + x1off - w.x, standY(p, under) - w.y);
+      w.jump = { plat: p, off: x1off, under, x0: w.x, y0: w.y, t0: now, dur: clamp(350 + dist * 0.9, 400, 1000) };
+      w.facing = leftOf(p) + x1off < w.x ? 'left' : 'right';
+      w.plat = null; w.mode = 'jump'; w.under = false;
+    }
+
+    // The next edge on the way to `goal`: the goal itself when it is in reach, else a higher edge in reach that gets
+    // closer, else the goal anyway with a big leap.
+    function stepToward(w, goal, under) {
+      const gt = standY(goal, under);
+      if (w.y - gt <= REACH.up) return goal;
+      const gx = (leftOf(goal) + rightOf(goal)) / 2;
+      const steps = platforms.filter((p) => usable(p) && topOf(p) < w.y - 20 && w.y - topOf(p) <= REACH.up && topOf(p) >= gt);
+      steps.sort((a, b) => Math.abs((leftOf(a) + rightOf(a)) / 2 - gx) - Math.abs((leftOf(b) + rightOf(b)) / 2 - gx));
+      return steps[0] || goal;
+    }
+
+    function reachable(w) {
+      return platforms.filter((p) => p !== w.plat && usable(p)
+        && w.y - topOf(p) <= REACH.up
+        && Math.max(leftOf(p) - w.x, w.x - rightOf(p), 0) <= REACH.side);
+    }
+
+    // Where a mate wants to be: { plat, x, rest } or null to wander where it is.
+    function goalFor(w, m) {
+      const ok = platforms.filter(usable);
+      if (m.state === 'alert') {
+        const top = ok.reduce((a, p) => (!a || topOf(p) < topOf(a) ? p : a), null) || floor;
+        return { plat: top, rest: 'wave' };
+      }
+      if (m.state === 'sleepy') {
+        // Naps on top of a heading, or hangs from a pinned bar such as a sticky nav; each mate has its own liking.
+        const bars = platforms.filter((p) => p.fixed && p.kind === 'head' && bottomOf(p) > 0 && bottomOf(p) < innerHeight * 0.5 && rightOf(p) - leftOf(p) >= mateW());
+        const heads = ok.filter((p) => p.kind === 'head').sort((a, b) => topOf(a) - topOf(b));
+        const hang = bars.length > 0 && (!heads.length || S().hash(m.id + 'hang') % 2 === 0);
+        const spot = hang ? bars[0] : heads[0] || ok.sort((a, b) => (rightOf(b) - leftOf(b)) - (rightOf(a) - leftOf(a)))[0] || floor;
+        const width = rightOf(spot) - leftOf(spot);
+        const x = leftOf(spot) + width * (0.15 + (S().hash(m.id + 'nap') % 70) / 100);
+        return { plat: spot, x, rest: hang ? 'hang' : 'sit', under: hang };
+      }
+      const parent = m.parent && walkers.get(m.parent);
+      if (parent && parent.plat && shown.includes(m.parent)) {
+        const kids = shown.filter((id) => mates.get(id)?.parent === m.parent);
+        const i = kids.indexOf(m.id) + 1;
+        return { plat: parent.plat, x: parent.x + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * mateW() * 1.2, rest: null, follow: true };
+      }
+      return null;
+    }
+
+    function think(w, m, now) {
+      if (m.state === 'done') {
+        w.doneAt ||= now;
+        if (now - w.doneAt < CHEER_MS) { w.mode = 'cheer'; return; }
+        // Cheers, then jumps off the nearest side of the window.
+        w.plat = null; w.mode = 'fly'; w.vx = (w.x < innerWidth / 2 ? -1 : 1) * 380; w.vy = -900; w.facing = w.vx < 0 ? 'left' : 'right';
+        return;
+      }
+      w.doneAt = 0;
+      const goal = goalFor(w, m);
+      if (goal && (goal.plat !== w.plat || !!goal.under !== !!w.under)) {
+        if (now >= w.until) {
+          const next = stepToward(w, goal.plat, goal.under);
+          jumpTo(w, next, goal.x ?? w.x, now, next === goal.plat && !!goal.under);
+        }
+        return;
+      }
+      if (w.under && !goal) { fall(w); return; } // woke up: lets go of the bar
+      const p = w.plat;
+      if (goal) {
+        const want = clampOff(p, (goal.x ?? w.x) - leftOf(p));
+        if (Math.abs(want - w.off) > 4 && !(goal.follow && Math.abs(want - w.off) < mateW())) { w.mode = 'walk'; w.target = want; return; }
+        if (goal.rest) { w.mode = goal.rest; return; }
+        if (w.mode === 'walk') w.mode = 'idle';
+        return;
+      }
+      if (w.mode === 'walk' || now < w.until) return;
+      // Wandering: mostly walks along its edge, sometimes jumps to another one in reach.
+      const near = reachable(w);
+      if (near.length && Math.random() < (p === floor ? 0.6 : 0.35)) {
+        const q = near[Math.floor(Math.random() * near.length)];
+        jumpTo(w, q, rand(leftOf(q), rightOf(q)), now);
+        return;
+      }
+      w.mode = 'walk';
+      w.target = clampOff(p, w.off + rand(-REACH.walk, REACH.walk));
+    }
+
+    function move(w, m, dt, now) {
+      if (w.mode === 'jump') {
+        const j = w.jump;
+        const t = Math.min(1, (now - j.t0) / j.dur);
+        const x1 = leftOf(j.plat) + j.off, y1 = standY(j.plat, j.under);
+        const arc = Math.max(40, j.y0 - y1 + 40);
+        w.x = j.x0 + (x1 - j.x0) * t;
+        w.y = j.y0 + (y1 - j.y0) * t - arc * 4 * t * (1 - t);
+        if (t >= 1) land(w, j.plat, j.off, j.under);
+        return;
+      }
+      if (w.mode === 'fall' || w.mode === 'fly') {
+        const prev = w.y;
+        w.vy += GRAVITY * dt;
+        w.y += w.vy * dt;
+        w.x += (w.vx || 0) * dt;
+        if (w.mode === 'fly') { if (w.x < -mateW() * 2 || w.x > innerWidth + mateW() * 2 || w.y > innerHeight + mateH() * 2) w.gone = true; return; }
+        const hitP = platforms.find((p) => usable(p) && w.x >= leftOf(p) && w.x <= rightOf(p) && prev <= topOf(p) && w.y >= topOf(p));
+        if (hitP) land(w, hitP, w.x - leftOf(hitP));
+        else if (w.y >= floor.top) land(w, floor, w.x);
+        return;
+      }
+      if (!w.plat) { fall(w); return; }
+      // Standing on an edge: follows it when the page scrolls, holds on for a moment when it scrolls away.
+      const t = topOf(w.plat);
+      if (!w.plat.fixed && (t < 0 || t > innerHeight)) {
+        w.offSince ||= now;
+        if (now - w.offSince > OFFSCREEN_MS) {
+          w.offSince = 0;
+          if (t < 0) { w.x = leftOf(w.plat) + w.off; w.y = -4; w.vy = 0; fall(w); }
+          else { w.x = clamp(leftOf(w.plat) + w.off, halfW(), innerWidth - halfW()); w.y = innerHeight + mateH(); jumpTo(w, floor, w.x, now); }
+          return;
+        }
+      } else w.offSince = 0;
+      if (w.mode === 'walk' && w.target != null) {
+        const speed = 22 * scale * (m.state === 'sleepy' ? 0.6 : 1) * w.pace;
+        const d = w.target - w.off;
+        w.facing = d < 0 ? 'left' : 'right';
+        w.off += Math.sign(d) * Math.min(Math.abs(d), speed * dt);
+        if (Math.abs(w.target - w.off) < 1) { w.mode = 'idle'; w.target = null; w.until = now + rand(600, 2500); }
+      }
+      w.off = w.plat === floor ? clamp(w.off, -mateW(), innerWidth + mateW()) : w.off;
+      w.x = leftOf(w.plat) + w.off;
+      w.y = w.plat === floor ? floor.top : standY(w.plat, w.under);
+    }
+
+    // Hops away when the mouse comes close, unless it is hovering the mate.
+    function shy(w, now) {
+      if (!mouse || hovered === w.id || !w.plat || w.under || now < w.hopCool || !['idle', 'walk', 'sit'].includes(w.mode)) return;
+      const cx = w.x, cy = w.y - mateH() / 2;
+      if (Math.hypot(mouse.x - cx, mouse.y - cy) > Math.max(HOP.near, mateW()) + 10) return;
+      if (Math.abs(mouse.x - cx) < halfW() && mouse.y > w.y - mateH() && mouse.y < w.y) return; // right on top: that is a hover
+      w.hopCool = now + HOP.cooldown;
+      jumpTo(w, w.plat, w.x + (mouse.x < cx ? 1 : -1) * mateW() * 2.5, now);
+    }
+
+    function walkerFor(m, now) {
+      let w = walkers.get(m.id);
+      if (w) return w;
+      // New mates peek in from a side of the window and walk in along the bottom.
+      const fromLeft = S().hash(m.id) % 2 === 0;
+      placeFloor();
+      w = { id: m.id, plat: floor, off: fromLeft ? -halfW() : innerWidth + halfW(), x: 0, y: floor.top, facing: fromLeft ? 'right' : 'left',
+        mode: 'walk', target: rand(innerWidth * 0.1, innerWidth * 0.9), until: 0, hopCool: 0, pace: 0.85 + (S().hash(m.id + 'pace') % 30) / 100,
+        bubbleKey: null, bubbleAt: 0, since: now };
+      w.x = w.off;
+      walkers.set(m.id, w);
+      return w;
+    }
+
+    // ---------- drawing ----------
+
+    function lookOf(m) {
+      const spec = L().sprite(theme, m);
+      const key = JSON.stringify([spec.parts, spec.colors]);
+      let l = looks.get(m.id);
+      if (!l || l.key !== key) { l = { key, look: S().compose(m.id, spec) }; looks.set(m.id, l); }
+      return l.look;
+    }
+
+    const SPRITE_FOR = { walk: 'walk', sit: 'sleep', hang: 'idle', wave: 'alert', cheer: 'done', jump: 'idle', fall: 'idle', fly: 'done' };
+    function spriteState(w, m, frozen) {
+      if (frozen && w.mode === 'walk') return 'idle';
+      if (w.mode === 'idle') return L().spriteState(m, false) === 'sleep' ? 'idle' : L().spriteState(m, false);
+      return SPRITE_FOR[w.mode] || 'idle';
+    }
+
+    // The box a mate covers on screen, for hover and clicks.
+    function boxOf(w) {
+      if (w.mode === 'hang' && w.under) return { x: w.x - halfW(), y: bottomOf(w.plat) - 2 * scale, w: mateW(), h: mateH() };
+      return { x: w.x - halfW(), y: w.y - mateH(), w: mateW(), h: mateH() };
+    }
+
+    function drawMate(w, m, now) {
+      const s = scale;
+      const state = spriteState(w, m, hovered === w.id);
+      const ms = now + (S().hash(m.id) % 1000);
+      const opts = { state, frame: S().frameAt(state, ms), facing: w.facing, scale: s, prop: state === 'work' ? L().sprite(theme, m).prop : null };
+      if (hovered === w.id) {
+        ctx.fillStyle = 'rgba(255,255,255,.35)';
+        ctx.beginPath(); ctx.ellipse(w.x, w.y, 8 * s, 2.5 * s, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      if (w.mode === 'hang' && w.under) {
+        // Hangs from the bottom of a pinned bar by its hands, swaying a little.
+        const top = bottomOf(w.plat) - 2 * s;
+        ctx.save();
+        ctx.translate(Math.round(w.x), Math.round(top));
+        ctx.rotate(Math.sin(ms / 900) * 0.12);
+        S().draw(ctx, lookOf(m), { ...opts, x: -8 * s, y: 0 });
+        S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: s, x: -8 * s, y: 0 });
+        ctx.restore();
+        return;
+      }
+      const x = Math.round(w.x - 8 * s), y = Math.round(w.y - 16 * s);
+      S().draw(ctx, lookOf(m), { ...opts, x, y });
+      if (state === 'alert') S().overlay(ctx, 'alert', { frame: S().frameAt('alert', ms), scale: s, x, y });
+      if (state === 'sleep') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: s, x, y });
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+    // Bubbles over the heads, as on the page: what a working mate just started, and "needs you" until handled.
+    function drawBubbles(now) {
+      const list = [];
+      for (const id of shown) {
+        const w = walkers.get(id), m = mates.get(id);
+        if (!w || !m || w.gone || hovered === id || w.mode === 'hang') continue;
+        const alert = m.state === 'alert';
+        const age = now - w.bubbleAt;
+        if (!alert && (m.state !== 'working' || age > BUBBLE.ms + BUBBLE.fade)) continue;
+        list.push({ w, m, alert, age, alpha: alert ? 1 : clamp((BUBBLE.ms + BUBBLE.fade - age) / BUBBLE.fade, 0, 1) });
+      }
+      list.sort((p, q) => (q.alert - p.alert) || (p.age - q.age));
+      const placed = [];
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      for (const it of list) {
+        let text = L().doing(theme, it.m);
+        if (text.length > BUBBLE.max) text = text.slice(0, BUBBLE.max - 1) + '…';
+        ctx.font = '12px system-ui, sans-serif';
+        const hx = it.w.x, hy = it.w.y - mateH() - (it.alert ? 6 * scale : 2);
+        const fit = (q) => ({ ...q, x: clamp(q.x, 2, innerWidth - q.w - 2), y: Math.max(2, q.y) });
+        let w = ctx.measureText(text).width + 12, h = 20;
+        let r = fit({ x: hx - w / 2, y: hy - h - 6, w, h });
+        if (placed.some((p) => overlaps(p, r))) {
+          text = it.alert ? '!' : L().activity(theme, it.m).emoji || L().face(theme, it.m) || '…';
+          w = ctx.measureText(text).width + 10; h = 18;
+          r = fit({ x: hx - w / 2, y: hy - h - 6, w, h });
+          if (!it.alert && placed.some((p) => overlaps(p, r))) continue;
+        }
+        placed.push(r);
+        ctx.globalAlpha = it.alpha;
+        ctx.fillStyle = '#fff7e6'; ctx.strokeStyle = it.alert ? '#e0453a' : '#1d1724'; ctx.lineWidth = it.alert ? 2 : 1;
+        roundRect(r.x, r.y, r.w, r.h, 6); ctx.fill(); ctx.stroke();
+        const tx = clamp(hx, r.x + 6, r.x + r.w - 6);
+        ctx.beginPath(); ctx.moveTo(tx - 4, r.y + r.h); ctx.lineTo(tx, r.y + r.h + 5); ctx.lineTo(tx + 4, r.y + r.h); ctx.fill();
+        ctx.fillStyle = '#1d1724';
+        ctx.fillText(text, r.x + r.w / 2, r.y + r.h / 2 + 1);
+        ctx.globalAlpha = 1; ctx.lineWidth = 1;
+      }
+    }
+
+    // Mates past the cap show as a small counter in the bottom corner.
+    function drawCounter() {
+      if (!extra) return;
+      const text = `+${extra}`;
+      ctx.font = '600 12px system-ui, sans-serif';
+      const w = ctx.measureText(text).width + 14, h = 20, x = innerWidth - w - 8, y = innerHeight - h - 8;
+      ctx.globalAlpha = 0.85; ctx.fillStyle = '#1d1724'; roundRect(x, y, w, h, 10); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fff7e6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, x + w / 2, y + h / 2 + 1);
+    }
+
+    function showCard(now) {
+      const w = hovered && walkers.get(hovered), m = hovered && mates.get(hovered);
+      if (!w || !m) { card.hidden = true; hit.hidden = true; return; }
+      const b = boxOf(w);
+      Object.assign(hit.style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
+      hit.hidden = false;
+      const parent = m.parent && mates.get(m.parent);
+      const lines = [
+        `<b>${esc(m.name)}</b> <span class="m">${esc(L().title(theme, m))}</span>`,
+        m.title ? `<i>${esc(m.title)}</i>` : '',
+        [parent && `of ${esc(parent.name)}`, m.background && 'background', m.project && `<i class="swatch" style="background:${esc(m.color || '#888')}"></i>${esc(m.project)}`].filter(Boolean).join(' · '),
+        `<div class="say">${esc(L().describe(meta, m) || L().doing(theme, m))}</div>`,
+        `<span class="m">for ${since(now - w.bubbleAt)}</span>`,
+      ].filter(Boolean);
+      const html = lines.map((l) => `<div>${l}</div>`).join('');
+      if (card.innerHTML !== html) card.innerHTML = html;
+      card.hidden = false;
+      const roomRight = b.x + b.w + 10 + card.offsetWidth <= innerWidth - 4;
+      card.style.left = `${Math.max(4, roomRight ? b.x + b.w + 10 : b.x - 10 - card.offsetWidth)}px`;
+      card.style.top = `${clamp(b.y + b.h / 2 - card.offsetHeight / 2, 4, innerHeight - card.offsetHeight - 4)}px`;
+    }
+
+    function hoverAt(now) {
+      if (!mouse) { hovered = null; return; }
+      let found = null;
+      for (const id of shown) {
+        const w = walkers.get(id);
+        if (!w || w.gone) continue;
+        const b = boxOf(w);
+        if (mouse.x >= b.x && mouse.x <= b.x + b.w && mouse.y >= b.y && mouse.y <= b.y + b.h) found = id;
+      }
+      hovered = found;
+    }
+
+    // ---------- the loop ----------
+
+    function resize() {
+      const dpr = devicePixelRatio || 1;
+      canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+      canvas.style.width = `${innerWidth}px`; canvas.style.height = `${innerHeight}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      placeFloor();
+      queueScan();
+    }
+
+    function frame(now) {
+      if (!running) return;
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - (lastFrame || now)) / 1000);
+      lastFrame = now;
+      if (now - lastScan > RESCAN_MS) scan();
+      hoverAt(now);
+      for (const id of shown) {
+        const w = walkers.get(id), m = mates.get(id);
+        if (!w || !m || w.gone) continue;
+        const grounded = w.plat && !['jump', 'fall', 'fly'].includes(w.mode);
+        if (hovered === id && grounded) continue; // hover freezes a mate
+        if (m.state === 'working' && now - w.bubbleAt > BUBBLE.again + (S().hash(id) % 8000)) w.bubbleAt = now;
+        if (grounded) { shy(w, now); if (w.plat) think(w, m, now); }
+        move(w, m, dt, now);
+      }
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      const order = shown.map((id) => [walkers.get(id), mates.get(id)]).filter(([w, m]) => w && m && !w.gone).sort((a, b) => a[0].y - b[0].y);
+      for (const [w, m] of order) drawMate(w, m, now);
+      drawBubbles(now);
+      drawCounter();
+      showCard(now);
+    }
+
+    function start() {
+      if (running || document.hidden) return;
+      running = true; lastFrame = 0;
+      scan();
+      raf = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+      running = false;
+      cancelAnimationFrame(raf);
+    }
+
+    const onScroll = () => queueScan();
+    const onMove = (e) => { mouse = { x: e.clientX, y: e.clientY }; };
+    const onLeave = () => { mouse = null; };
+    const onVisible = () => (document.hidden ? stop() : shown.length && start());
+    addEventListener('scroll', onScroll, { passive: true, capture: true });
+    addEventListener('resize', resize, { passive: true });
+    addEventListener('mousemove', onMove, { passive: true, capture: true });
+    document.addEventListener('mouseleave', onLeave);
+    document.addEventListener('visibilitychange', onVisible);
+
+    // Which mates get a body: needs-you first, then working, then the newest. Subagents come right after their parent.
+    function pick(list) {
+      const order = (m) => (m.state === 'alert' ? 0 : m.state === 'working' ? 1 : m.state === 'done' ? 3 : 2);
+      const ranked = [...list].sort((a, b) => order(a) - order(b) || b.born - a.born);
+      const keep = new Set(shown.filter((id) => mates.has(id) && !walkers.get(id)?.gone)); // no swapping bodies every update
+      for (const m of ranked) { if (keep.size >= MAX_SHOWN) break; keep.add(m.id); }
+      if (keep.size > MAX_SHOWN) {
+        const out = [...keep].sort((a, b) => order(mates.get(a)) - order(mates.get(b))).slice(MAX_SHOWN);
+        for (const id of out) keep.delete(id);
+      }
+      return [...keep];
+    }
+
+    return {
+      host,
+      // Called with every update: the theme, meta.json phrases, all workers by id and the size setting.
+      update(nextTheme, nextMeta, all, size) {
+        theme = nextTheme || {};
+        meta = nextMeta || {};
+        for (const [k, v] of Object.entries(theme.colors || {})) host.style.setProperty(`--${k}`, v);
+        mates = all;
+        const nextScale = SCALES[size] || SCALES.m;
+        if (nextScale !== scale) { scale = nextScale; queueScan(); }
+        for (const id of [...walkers.keys()]) if (!mates.has(id)) { walkers.delete(id); looks.delete(id); }
+        const now = performance.now();
+        shown = pick([...mates.values()].filter((m) => !walkers.get(m.id)?.gone));
+        extra = [...mates.values()].filter((m) => !walkers.get(m.id)?.gone).length - shown.length;
+        for (const id of shown) {
+          const m = mates.get(id), w = walkerFor(m, now);
+          const key = [m.state, m.activity, m.target && m.target.file, m.detail].join('|');
+          if (key !== w.bubbleKey) { w.bubbleKey = key; w.bubbleAt = now; w.until = Math.min(w.until, now); }
+        }
+        if (!host.isConnected) { document.documentElement.appendChild(host); resize(); }
+        if (shown.length) start(); else stop();
+      },
+      destroy() {
+        stop();
+        host.remove();
+        removeEventListener('scroll', onScroll, { capture: true });
+        removeEventListener('resize', resize);
+        removeEventListener('mousemove', onMove, { capture: true });
+        document.removeEventListener('mouseleave', onLeave);
+        document.removeEventListener('visibilitychange', onVisible);
+      },
+    };
+  }
+
+  globalThis.MatesWalk = { create };
+})();
