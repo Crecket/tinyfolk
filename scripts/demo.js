@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Sends fake hook events for a crowd of workers, to test how a scene copes with many agents and subagents.
-// Usage: node scripts/demo.js [workers] [--port 4802] [--mains N] [--seed N] [--project NAME] [--live SECONDS] [--end]
+// Usage: node scripts/demo.js [workers] [--port 4802] [--mains N] [--seed N] [--project NAME] [--live SECONDS] [--only TOOL] [--end]
 //   workers  how many workers in all, main agents included (default 20)
 //   --port   server port (default MATES_PORT, then 4747, the same as hook.sh)
 //   --mains  how many main agents; the rest are their subagents (default about one per 8 workers)
 //   --seed   same seed, same crowd (default 1)
 //   --project  folder name of the fake project (default project); runs with different names make different projects
 //   --live   keep changing what workers do, every second, for this many seconds
+//   --only   only this tool, such as Read, to crowd one room
 //   --end    end every demo session instead, which removes the demo workers
 // Events go straight to /event, as hook.sh would send them. Ids start with "demo-", so they never mix with real sessions.
 
@@ -57,6 +58,9 @@ const tools = [
   { weight: 3, make: () => ({ tool_name: 'TodoWrite', tool_input: {} }) },
   { weight: 1, make: () => ({ tool_name: 'AskUserQuestion', tool_input: {} }) },
 ];
+const only = flag('only', '');
+if (only) tools.splice(0, tools.length, ...tools.filter((t) => t.make().tool_name === only));
+if (!tools.length) { console.error(`no demo tool called ${only}`); process.exit(1); }
 const types = ['Explore', 'Explore', 'general-purpose', 'general-purpose', 'Plan', 'code-reviewer'];
 
 // Workers: mains first, then subagents spread over the mains.

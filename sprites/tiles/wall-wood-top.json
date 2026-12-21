@@ -1,0 +1,26 @@
+{
+  "size": [16, 16],
+  "colors": {"x": "#4e3420"},
+  "frames": {
+    "default": [
+      [
+        "xxxxxxxxxxxxxxxx",
+        "wwwwwwwwwwwwwwww",
+        "xwvvvvvvxwvvvvvv",
+        "xwvvvvvvxwvvvvvv",
+        "xwvxxxvvxwvxxxvv",
+        "xwvvvvvvxwvvvvvv",
+        "xwvvvvvvxwvvvvvv",
+        "xwvvvvvvxwvvvvvv",
+        "xxxxxxxxxxxxxxxx",
+        "wwwwwwwwwwwwwwww",
+        "xwvvvvvvxwvvvvvv",
+        "xwvvvvvvxwvvvvvv",
+        "xwvxxxvvxwvxxxvv",
+        "wwwwwwwwwwwwwwww",
+        "xxxxxxxxxxxxxxxx",
+        "OOOOOOOOOOOOOOOO"
+      ]
+    ]
+  }
+}

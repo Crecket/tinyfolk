@@ -1,0 +1,43 @@
+{
+  "size": [32, 32],
+  "layer": "floor",
+  "colors": {"z": "#2c3f66"},
+  "frames": {
+    "default": [
+      [
+        "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+        "yzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzy",
+        "OzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzO",
+        "yzzyyyyyyyyyyyyyyyyyyyyyyyyyyzzy",
+        "OzzybbbbbbbbbbbbbbbbbbbbbbbbyzzO",
+        "yzzybbbzzbbbbbbzzbbbbbbzzbbbyzzy",
+        "OzzybbzbbzbbbbzbbzbbbbzbbzbbyzzO",
+        "yzzybzbbbbzbbzbbbbzbbzbbbbzbyzzy",
+        "OzzybzbbbbzbbzbbbbzbbzbbbbzbyzzO",
+        "yzzybbzbbzbbbbzbbzbbbbzbbzbbyzzy",
+        "OzzybbbzzbbbbbbzzbbbbbbzzbbbyzzO",
+        "yzzybbbbbbbbbbbbbbbbbbbbbbbbyzzy",
+        "OzzybbbbbbbbbbbbbbbbbbbbbbbbyzzO",
+        "yzzybbbzzbbbbbbzzbbbbbbzzbbbyzzy",
+        "OzzybbzbbzbbbbzbbzbbbbzbbzbbyzzO",
+        "yzzybzbbbbzbbzbbbbzbbzbbbbzbyzzy",
+        "OzzybzbbbbzbbzbbbbzbbzbbbbzbyzzO",
+        "yzzybbzbbzbbbbzbbzbbbbzbbzbbyzzy",
+        "OzzybbbzzbbbbbbzzbbbbbbzzbbbyzzO",
+        "yzzybbbbbbbbbbbbbbbbbbbbbbbbyzzy",
+        "OzzybbbbbbbbbbbbbbbbbbbbbbbbyzzO",
+        "yzzybbbzzbbbbbbzzbbbbbbzzbbbyzzy",
+        "OzzybbzbbzbbbbzbbzbbbbzbbzbbyzzO",
+        "yzzybzbbbbzbbzbbbbzbbzbbbbzbyzzy",
+        "OzzybzbbbbzbbzbbbbzbbzbbbbzbyzzO",
+        "yzzybbzbbzbbbbzbbzbbbbzbbzbbyzzy",
+        "OzzybbbzzbbbbbbzzbbbbbbzzbbbyzzO",
+        "yzzybbbbbbbbbbbbbbbbbbbbbbbbyzzy",
+        "OzzyyyyyyyyyyyyyyyyyyyyyyyyyyzzO",
+        "yzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzy",
+        "OzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzO",
+        "yOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOy"
+      ]
+    ]
+  }
+}

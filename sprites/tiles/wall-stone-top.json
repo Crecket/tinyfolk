@@ -1,0 +1,26 @@
+{
+  "size": [16, 16],
+  "colors": {},
+  "frames": {
+    "default": [
+      [
+        "qqqqqqqtqqqqqqqt",
+        "ssssssstssssssst",
+        "ssssssstssssssst",
+        "tttttttttttttttt",
+        "qqqtqqqqqqqtqqqq",
+        "ssstssssssstssss",
+        "ssstssssssstssss",
+        "tttttttttttttttt",
+        "qqqqqqqtqqqqqqqt",
+        "ssssssstssssssst",
+        "ssssssstssssssst",
+        "tttttttttttttttt",
+        "qqqtqqqqqqqtqqqq",
+        "tttttttttttttttt",
+        "kkkkkkkkkkkkkkkk",
+        "OOOOOOOOOOOOOOOO"
+      ]
+    ]
+  }
+}

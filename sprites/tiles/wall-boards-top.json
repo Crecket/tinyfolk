@@ -1,0 +1,26 @@
+{
+  "size": [16, 16],
+  "colors": {"x": "#4e3420"},
+  "frames": {
+    "default": [
+      [
+        "deevdeevdeevdeev",
+        "devvdeevdeevdeev",
+        "deevdeevdeevdeev",
+        "deevdeevdeevdeev",
+        "deevdeevdeevdevv",
+        "deevdeevdeevdeev",
+        "deevdeevdeevdeev",
+        "devvdeevdeevdeev",
+        "deevdeevdeevdeev",
+        "deevdeevdeevdeev",
+        "deevdeevdeevdeev",
+        "deevdeevdeevdeev",
+        "deevdeevdeevdeev",
+        "vvvvvvvvvvvvvvvv",
+        "xxxxxxxxxxxxxxxx",
+        "OOOOOOOOOOOOOOOO"
+      ]
+    ]
+  }
+}
