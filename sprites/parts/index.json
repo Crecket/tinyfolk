@@ -1,0 +1,8 @@
+{
+  "body": ["base"],
+  "back": ["backpack", "bow", "cape", "shield"],
+  "hair": ["short", "long", "spiky", "bun"],
+  "head": ["helmet", "hood", "wizard-hat", "cap"],
+  "face": [],
+  "prop": ["hammer", "quill", "sword", "book", "spyglass"]
+}
