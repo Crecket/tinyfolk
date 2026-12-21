@@ -193,25 +193,32 @@
       return steps[0] || goal;
     }
 
+    // Edges in jump reach, plus the floor: any mate up on the page can always drop back down.
     function reachable(w) {
-      return platforms.filter((p) => p !== w.plat && usable(p)
+      const near = platforms.filter((p) => p !== w.plat && usable(p)
         && w.y - topOf(p) <= REACH.up
         && Math.max(leftOf(p) - w.x, w.x - rightOf(p), 0) <= REACH.side);
+      if (w.plat && w.plat !== floor) near.push(floor);
+      return near;
     }
 
     // Where a mate wants to be: { plat, x, rest } or null to wander where it is.
     function goalFor(w, m) {
       const ok = platforms.filter(usable);
       if (m.state === 'alert') {
-        const top = ok.reduce((a, p) => (!a || topOf(p) < topOf(a) ? p : a), null) || floor;
-        return { plat: top, rest: 'wave' };
+        // Waves where it stands (the bubble and glow already catch the eye); only a mate in the air picks the nearest edge.
+        if (w.plat && usable(w.plat)) return { plat: w.plat, x: w.x, rest: 'wave' };
+        const near = ok.reduce((a, p) => (!a || Math.abs(topOf(p) - w.y) < Math.abs(topOf(a) - w.y) ? p : a), null) || floor;
+        return { plat: near, rest: 'wave' };
       }
       if (m.state === 'sleepy') {
         // Naps on top of a heading, or hangs from a pinned bar such as a sticky nav; each mate has its own liking.
         const bars = platforms.filter((p) => p.fixed && p.kind === 'head' && bottomOf(p) > 0 && bottomOf(p) < innerHeight * 0.5 && rightOf(p) - leftOf(p) >= mateW());
+        // Each mate has its own heading, spread over the whole window, and some just nap on the floor, so they do not all pile up at the top.
         const heads = ok.filter((p) => p.kind === 'head').sort((a, b) => topOf(a) - topOf(b));
-        const hang = bars.length > 0 && (!heads.length || S().hash(m.id + 'hang') % 2 === 0);
-        const spot = hang ? bars[0] : heads[0] || ok.sort((a, b) => (rightOf(b) - leftOf(b)) - (rightOf(a) - leftOf(a)))[0] || floor;
+        const hang = bars.length > 0 && S().hash(m.id + 'hang') % 3 === 0;
+        const pickHead = heads.length && S().hash(m.id + 'floor') % 3 !== 0;
+        const spot = hang ? bars[0] : pickHead ? heads[S().hash(m.id + 'head') % heads.length] : floor;
         const width = rightOf(spot) - leftOf(spot);
         const x = leftOf(spot) + width * (0.15 + (S().hash(m.id + 'nap') % 70) / 100);
         return { plat: spot, x, rest: hang ? 'hang' : 'sit', under: hang };
@@ -256,7 +263,11 @@
       // Wandering: mostly walks along its edge, sometimes jumps to another one in reach.
       const near = reachable(w);
       if (near.length && Math.random() < (p === floor ? 0.6 : 0.35)) {
-        const q = near[Math.floor(Math.random() * near.length)];
+        // The higher it is, the more it wants to go down again; from the top half it mostly drops to the floor.
+        const high = 1 - w.y / innerHeight;
+        const down = near.filter((q) => topOf(q) > w.y);
+        const pool = down.length && Math.random() < high ? down : near;
+        const q = pool.includes(floor) && Math.random() < high * 0.6 ? floor : pool[Math.floor(Math.random() * pool.length)];
         jumpTo(w, q, rand(leftOf(q), rightOf(q)), now);
         return;
       }
