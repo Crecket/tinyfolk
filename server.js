@@ -204,8 +204,8 @@ function handle(e) {
   if (e.agent_id && gone.has(e.agent_id)) return;
   ended.delete(sid);
   const main = ensure(sid, { project });
-  // Events fired inside a subagent carry agent_id. SubagentStart has not been seen firing in real runs, so the
-  // first event of a subagent may be a tool call: read its meta file then to get its name.
+  // Events fired inside a subagent carry agent_id. SubagentStart is missed when the server starts after it,
+  // so the first event of a subagent may be a tool call: read its meta file then to get its name.
   const isNew = e.agent_id && !mates.has(e.agent_id);
   const actor = e.agent_id ? ensure(e.agent_id, { parent: sid, type: e.agent_type || null, project }) : main;
   hooked.add(sid);
@@ -239,6 +239,8 @@ function handle(e) {
         const kid = mates.get(e.tool_response?.agentId);
         const name = p?.name || tagName(e.tool_input?.description) || tagName(e.tool_input?.prompt);
         if (kid && name && kid.name !== name) set(kid, { tag: name, name });
+        // A background subagent's Agent call returns at once with isAsync (seen in real runs, undocumented).
+        if (kid && e.tool_response?.isAsync && !kid.background) set(kid, { background: true });
       }
       // Keep showing the last activity until the next one starts, so workers don't flicker between tools.
       set(actor, { state: 'working' });
