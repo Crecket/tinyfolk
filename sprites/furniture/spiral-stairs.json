@@ -1,0 +1,42 @@
+{
+  "size": [32, 32],
+  "colors": {"D": "#4b4d57", "E": "#383943"},
+  "frames": {
+    "default": [
+      [
+        "..............OOOO..............",
+        "..........OOOOOOOOOOOO..........",
+        "........OOOkkkkkOmmqqOOO........",
+        ".......OOkkkkkkkOmqqqqqOO.......",
+        ".....OOOEEkkkkkkOmqqqqqqqOO.....",
+        "....OOEOEEkkkkkkOmqqqqqqqOOO....",
+        "....OEEEOEEkkkkkOmqqqqqqOmmO....",
+        "...OEEEEEOEkkkkkOmqqqqqOmmmqO...",
+        "..OOEEEEEEOEkkkkOqqqqqOmmqqqOO..",
+        "..OEEEEEEEEEkkkkmqqqqOmmqqqqqO..",
+        ".OOEEEEEEEEOEkkkmqqqqmmqqqqqqOO.",
+        ".ODDEEEEEEEEOEkkmqqqmmqqqqqqqqO.",
+        ".ODDDDDEEEEEEEkkmqqmqqqqqqqqqqO.",
+        ".OOOOODDDDEEEEOOOOmqqqqqqqqqqqO.",
+        "OODDDDDOOODDEOssssOqqqqqqOOOOOOO",
+        "OODDDDDDDDDDDOsqssOOOqqqqqqqqqOO",
+        "OODDDDDDDDDDDOssssOsssssssssssOO",
+        "OODDDDDDDDDDtOssssOsssssssssssOO",
+        ".ODDDDDDDttOttOOOOsqssssssssssO.",
+        ".ODDDDtttOttttOttsssqOssssssssO.",
+        ".ODttttOtttttstttOsssqqOssssssO.",
+        ".OOttOtttttttstttsssssqqOOsssOO.",
+        "..OOOtttttttsOtttssssssqqqOssO..",
+        "..OOtttttttssttttsOssssssqqOOO..",
+        "...OtttttttsOttttsOsssssssqqO...",
+        "....OtttttssOttttssssssssssO....",
+        "....OOttttsOttttttsOssssssOO....",
+        ".....OOttssOttttttsOsssssOO.....",
+        ".......OOsOtttttttssOssOO.......",
+        "........OOOtttttttssOOOO........",
+        "..........OOOOOOOOOOOO..........",
+        "..............OOOO.............."
+      ]
+    ]
+  }
+}

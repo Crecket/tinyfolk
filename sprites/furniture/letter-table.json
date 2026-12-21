@@ -1,0 +1,26 @@
+{
+  "size": [16, 16],
+  "colors": {"Q": "#c4b48e", "x": "#4e3420"},
+  "frames": {
+    "default": [
+      [
+        "................",
+        "................",
+        "................",
+        "................",
+        ".OOOOOO.........",
+        ".OppppO...OOOOO.",
+        "OOQrOOOOOOpppQOO",
+        "OOppOppppOQrQpOO",
+        "OOOOOQprQOOOOOOO",
+        "OwwwOOOOOOwwwwwO",
+        "OOOOOOOOOOOOOOOO",
+        "OvvvvvvvvvvvvvvO",
+        "OOOOOOOOOOOOOOOO",
+        ".OxO........OxO.",
+        ".OxO........OxO.",
+        ".OOO........OOO."
+      ]
+    ]
+  }
+}

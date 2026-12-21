@@ -1,0 +1,26 @@
+{
+  "size": [16, 16],
+  "colors": {"B": "#8a4a3a", "E": "#383943", "N": "#5e3328"},
+  "frames": {
+    "default": [
+      [
+        "BBBBBBBEBBBBBBBE",
+        "BBBBBBBEBBBBBBBE",
+        "NNNNNNNENNNNNNNE",
+        "EEEEEEEEEEEEEEEE",
+        "BBBEBBBBBBBEBBBB",
+        "BBBEBBBBBBBEBBBB",
+        "NNNENNNNNNNENNNN",
+        "EEEEEEEEEEEEEEEE",
+        "BBBBBBBEBBBBBBBE",
+        "BBBBBBBEBBBBBBBE",
+        "NNNNNNNENNNNNNNE",
+        "EEEEEEEEEEEEEEEE",
+        "BBBEBBBBBBBEBBBB",
+        "BBBEBBBBBBBEBBBB",
+        "NNNENNNNNNNENNNN",
+        "EEEEEEEEEEEEEEEE"
+      ]
+    ]
+  }
+}

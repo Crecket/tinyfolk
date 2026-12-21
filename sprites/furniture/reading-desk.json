@@ -1,0 +1,62 @@
+{
+  "size": [32, 16],
+  "colors": {"F": "#1f4234", "G": "#2f5d45", "Q": "#c4b48e", "U": "#d6ad74", "W": "#fff4d0", "a": "#8e2a26", "z": "#2c3f66"},
+  "frames": {
+    "default": [
+      [
+        "................................",
+        "..........................y.....",
+        ".........................yWy....",
+        "...............OOOOO......f.....",
+        ".......OOOOOOOOObbbO......p.....",
+        "OOOOOOOppppppQpOzzzOOOOOOOpOOOOO",
+        "OUUGGGOptttpQptOrrrOGUUUUUpUUUUO",
+        "OuuGGGOppppppQpOaaaOGuuuOkkkOuuO",
+        "OuuFFFFOOOOrOOOOOFFFFuuuuOOOuuuO",
+        "OOOOOOOOOOOrOOOOOOOOOOOOOOOOOOOO",
+        "OwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwO",
+        "OvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvO",
+        "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+        ".OvO........................OvO.",
+        ".OvO........................OvO.",
+        ".OOO........................OOO."
+      ],
+      [
+        "................................",
+        ".........................y......",
+        "..........................Wy....",
+        "...............OOOOO......f.....",
+        ".......OOOOOOOOObbbO......p.....",
+        "OOOOOOOppppppQpOzzzOOOOOOOpOOOOO",
+        "OUUGGGOptttpQptOrrrOGUUUUUpUUUUO",
+        "OuuGGGOppppppQpOaaaOGuuuOkkkOuuO",
+        "OuuFFFFOOOOrOOOOOFFFFuuuuOOOuuuO",
+        "OOOOOOOOOOOrOOOOOOOOOOOOOOOOOOOO",
+        "OwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwO",
+        "OvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvO",
+        "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+        ".OvO........................OvO.",
+        ".OvO........................OvO.",
+        ".OOO........................OOO."
+      ],
+      [
+        "................................",
+        "...........................y....",
+        ".........................yW.....",
+        "...............OOOOO......f.....",
+        ".......OOOOOOOOObbbO......p.....",
+        "OOOOOOOppppppQpOzzzOOOOOOOpOOOOO",
+        "OUUGGGOptttpQptOrrrOGUUUUUpUUUUO",
+        "OuuGGGOppppppQpOaaaOGuuuOkkkOuuO",
+        "OuuFFFFOOOOrOOOOOFFFFuuuuOOOuuuO",
+        "OOOOOOOOOOOrOOOOOOOOOOOOOOOOOOOO",
+        "OwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwO",
+        "OvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvO",
+        "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+        ".OvO........................OvO.",
+        ".OvO........................OvO.",
+        ".OOO........................OOO."
+      ]
+    ]
+  }
+}
