@@ -663,7 +663,7 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) {
+  if (req.method === 'GET' && ['/', '/index.html'].includes(req.url.split('?')[0])) { // ?view=list picks the page's view
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     fs.createReadStream(path.join(DIR, 'index.html')).pipe(res);
     return;
