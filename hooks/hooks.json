@@ -1,0 +1,129 @@
+{
+  "description": "Sends each Claude Code event to the claude-mates server and starts the server when a session starts.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/hooks/start.js\" || echo \"{\\\"systemMessage\\\":\\\"claude-mates needs Node.js 20 or newer: https://nodejs.org\\\"}\"; exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 1 -X POST -H \"Content-Type: application/json\" --data-binary @- \"http://127.0.0.1:${MATES_PORT:-4747}/event\" >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 1 -X POST -H \"Content-Type: application/json\" --data-binary @- \"http://127.0.0.1:${MATES_PORT:-4747}/event\" >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 1 -X POST -H \"Content-Type: application/json\" --data-binary @- \"http://127.0.0.1:${MATES_PORT:-4747}/event\" >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 1 -X POST -H \"Content-Type: application/json\" --data-binary @- \"http://127.0.0.1:${MATES_PORT:-4747}/event\" >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 1 -X POST -H \"Content-Type: application/json\" --data-binary @- \"http://127.0.0.1:${MATES_PORT:-4747}/event\" >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 1 -X POST -H \"Content-Type: application/json\" --data-binary @- \"http://127.0.0.1:${MATES_PORT:-4747}/event\" >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 1 -X POST -H \"Content-Type: application/json\" --data-binary @- \"http://127.0.0.1:${MATES_PORT:-4747}/event\" >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 1 -X POST -H \"Content-Type: application/json\" --data-binary @- \"http://127.0.0.1:${MATES_PORT:-4747}/event\" >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 1 -X POST -H \"Content-Type: application/json\" --data-binary @- \"http://127.0.0.1:${MATES_PORT:-4747}/event\" >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "curl -s -m 1 -X POST -H \"Content-Type: application/json\" --data-binary @- \"http://127.0.0.1:${MATES_PORT:-4747}/event\" >/dev/null 2>&1; exit 0",
+            "timeout": 2
+          }
+        ]
+      }
+    ]
+  }
+}

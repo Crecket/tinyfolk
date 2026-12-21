@@ -1,0 +1,12 @@
+{
+  "name": "claude-mates",
+  "description": "Claude Mates: live characters for Claude Code agents",
+  "owner": { "name": "Crecket" },
+  "plugins": [
+    {
+      "name": "claude-mates",
+      "source": "./",
+      "description": "Little live characters for your Claude Code agents and subagents, on a local web page and in your browser."
+    }
+  ]
+}

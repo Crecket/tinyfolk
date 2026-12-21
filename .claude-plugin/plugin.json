@@ -1,0 +1,10 @@
+{
+  "name": "claude-mates",
+  "displayName": "Claude Mates",
+  "description": "Little live characters for your Claude Code agents and subagents, on a local web page and in your browser.",
+  "author": { "name": "Crecket" },
+  "homepage": "https://github.com/Crecket/claude-mates",
+  "repository": "https://github.com/Crecket/claude-mates",
+  "keywords": ["agents", "subagents", "visualization", "status"],
+  "skills": ["./.claude/skills/mates-naming"]
+}
