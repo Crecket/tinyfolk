@@ -28,6 +28,7 @@ const NAMES = ['Pip', 'Wren', 'Moss', 'Bean', 'Fig', 'Juno', 'Kiwi', 'Nori', 'Ol
 const mates = new Map();   // id -> mate
 const pending = new Map(); // session_id -> [{ toolUseId, name, type }] Agent tool calls waiting for their subagent
 const gone = new Set();    // agent ids already removed; late events for them are ignored
+const stopped = new Set(); // agent ids that sent SubagentStop; a SubagentStart arriving after it is ignored
 const hooked = new Set();  // mate ids that got a hook event: hooks win over the session scan for these
 const ended = new Set();   // session ids that sent SessionEnd; the scan ignores them until they send events again
 let scannedLive = new Set(); // session and subagent ids the last scan saw running; they never time out
@@ -363,6 +364,7 @@ const endsWork = (tool) => (META.endTools || []).includes(tool);
 function forget(id) {
   mates.delete(id);
   hooked.delete(id);
+  stopped.delete(id);
   broadcast({ type: 'remove', id });
 }
 
@@ -464,6 +466,8 @@ function handle(e) {
       set(main, { state: 'working', ...IDLE, activity: 'compacting' });
       break;
     case 'SubagentStart': {
+      // Start and stop hooks run as separate processes, so a short helper's stop can arrive first.
+      if (stopped.has(e.agent_id)) break;
       // First guess: the oldest pending Agent call of the same type. Wrong when subagents start in parallel.
       const list = pending.get(sid) || [];
       const guess = list.find((p) => !p.claimed && (!p.type || p.type === e.agent_type)) || list.find((p) => !p.claimed);
@@ -479,6 +483,7 @@ function handle(e) {
       break;
     }
     case 'SubagentStop':
+      stopped.add(e.agent_id);
       set(actor, { state: 'done' });
       remove(actor.id);
       break;
@@ -496,11 +501,13 @@ function handle(e) {
 }
 
 // Mates that go quiet doze off, then leave.
+const DONE_MAX_MS = 30e3;
 setInterval(() => {
   const now = Date.now();
   for (const m of mates.values()) {
     const quiet = now - m.last;
-    if (m.state === 'done') continue;
+    // Finished mates normally leave after their wave (see remove); this catches any that missed it.
+    if (m.state === 'done') { if (quiet > DONE_MAX_MS) forget(m.id); continue; }
     if (quiet > 30 * 60e3 && !scannedLive.has(m.id)) forget(m.id);
     else if (m.state === 'working' && quiet > 10 * 60e3) set(m, { state: 'sleepy' });
   }
