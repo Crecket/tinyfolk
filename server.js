@@ -57,7 +57,7 @@ function loadConfig() {
   }
   if (Object.keys(themes).length) THEMES = themes;
   themeId = [themeId, readTheme(), process.env.MATES_THEME, 'fantasy'].find((t) => t && THEMES[t]) || Object.keys(THEMES)[0];
-  for (const m of mates.values()) m.name = nameFor(m);
+  renameAll();
 }
 
 let reloadTimer = null;
@@ -80,18 +80,36 @@ function watchConfig() {
 function readTheme() { if (TEST) return null; try { return fs.readFileSync(THEME_FILE, 'utf8').trim(); } catch { return null; } }
 const theme = () => ({ id: themeId, ...THEMES[themeId] });
 
-// An explicit [Name] tag wins; otherwise the theme's name list, picked by a stable hash of the id.
-function nameFor(m) {
+// An explicit [Name] tag wins. Otherwise a name from the theme's list that no other worker has: the worker's
+// current name if it is still free, else the one at a stable hash of the id, else the next free one after it.
+// Once the list runs out, names repeat.
+function nameFor(m, keep = m.name) {
   if (m.tag) return m.tag;
   const list = THEMES[themeId]?.names?.length ? THEMES[themeId].names : NAMES;
-  return list[hash(m.id) % list.length];
+  const taken = new Set();
+  for (const o of mates.values()) if (o !== m && o.name) taken.add(o.name);
+  if (keep && list.includes(keep) && !taken.has(keep)) return keep;
+  const start = hash(m.id) % list.length;
+  for (let i = 0; i < list.length; i++) {
+    const name = list[(start + i) % list.length];
+    if (!taken.has(name)) return name;
+  }
+  return list[start];
+}
+
+// After a theme or config change: oldest workers pick first, and each keeps its name if the list still has it.
+function renameAll() {
+  const order = [...mates.values()].sort((a, b) => a.born - b.born);
+  const old = new Map(order.map((m) => [m, m.name]));
+  for (const m of order) m.name = null;
+  for (const m of order) m.name = nameFor(m, old.get(m));
 }
 
 function setTheme(id) {
   if (!THEMES[id]) return false;
   themeId = id;
   if (!TEST) fs.writeFile(THEME_FILE, id, () => {});
-  for (const m of mates.values()) m.name = nameFor(m);
+  renameAll();
   broadcast(snapshot());
   return true;
 }
