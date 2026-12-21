@@ -54,13 +54,13 @@
   .mate .face { font-size: 20px; }
   .mate .name { font-weight: 600; }
   .mate .title { font-size: 11px; color: var(--muted); }
-  .mate .session { font-size: 12px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mate .session { font-size: 12px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: normal; overflow-wrap: anywhere; }
   .mate.bg { border-left-style: dashed; }
-  .mate .info { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mate .info { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: normal; overflow-wrap: anywhere; }
   .mate.compact { padding: 2px 8px; border-left-width: 4px; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
   .mate.compact .face { font-size: 14px; }
   .mate.compact .info { display: inline; }
-  .mate.mini { padding: 2px 7px 2px 5px; border-left-width: 4px; font-size: 12px; white-space: nowrap; }
+  .mate.mini { padding: 2px 7px 2px 5px; border-left-width: 4px; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
   .mate.mini .face { font-size: 14px; }
   .mate.dot { padding: 1px 3px; border-left-width: 3px; border-radius: 6px; }
   .mate.dot .face { font-size: 15px; }
@@ -110,6 +110,13 @@
   #settings input[type=color] { width: 30px; height: 20px; padding: 0; }
   #settings .close { float: right; cursor: pointer; }
 
+  /* why the page is empty */
+  #empty { position: fixed; z-index: 4; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 40px)); box-sizing: border-box; background: var(--card); border-radius: 12px; padding: 18px 22px; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); line-height: 1.5; }
+  #empty h2 { margin: 0 0 8px; font-size: 16px; }
+  #empty p { margin: 0 0 8px; color: var(--muted); }
+  #empty p:last-child { margin-bottom: 0; }
+  #empty code { display: block; margin: 4px 0 0; padding: 6px 8px; background: var(--bg); border-radius: 6px; color: var(--text); font-size: 12.5px; user-select: all; overflow-x: auto; white-space: normal; overflow-wrap: anywhere; }
+
   /* list */
   #list .mate { display: inline-block; vertical-align: top; margin: 4px; }
   #list .kids { margin-left: 24px; }
@@ -141,6 +148,7 @@
 <div id="world" hidden></div>
 <div id="split" hidden></div>
 <div id="settings" hidden></div>
+<div id="empty" hidden></div>
 <canvas id="sprites"></canvas>
 <script src="/look.js"></script>
 <script src="/sprites/sprite.js"></script>
@@ -153,6 +161,8 @@ const lastStation = new Map(); // where each worker stood, for states that don't
 let theme = {};
 let meta = {};
 let connected = false;
+let stats = null; // { events, lastEventAt, startedAt } from the server; null when an older server leaves it out
+let sawEvent = false; // a worker update arrived while this page was open
 const openInfo = new Set(); // stations whose info panel is open
 const openStack = new Set(); // stacked stations the user expanded
 let view = localStorage.getItem('mates-view') || 'scene';
@@ -442,6 +452,45 @@ function render() {
   else if (inWorld) renderWorld(visible, lay === 'together' && new Set(visible.map(projectOf)).size > 1);
   else if (view === 'scene') renderScene(visible); else renderList(visible, projs);
   applyZoom();
+  renderEmpty(all, visible);
+}
+
+// When no worker shows, a short note says why and what to do, for people who never touched a terminal.
+function emptyNote(all, visible) {
+  const code = (c) => `<code>${esc(c)}</code>`;
+  if (!connected) return `<h2>Claude Mates is not running</h2>
+    <p>This page gets its workers from a small program on this computer, and it cannot reach it right now. It will connect again by itself once that program runs.</p>
+    <p>If you installed the Claude Mates plugin, it starts when a Claude Code session starts, so start or continue one.</p>
+    <p>If you use it from its folder instead, start it there with ${code('npm start')}</p>`;
+  if (visible.length) return '';
+  if (all.length) return `<h2>Every worker is hidden</h2>
+    <p>${all.length} ${all.length === 1 ? 'worker is' : 'workers are'} running, but only in projects you chose to hide.</p>
+    <p>Click <b>Projects</b> at the top and untick <b>Hidden</b> for a project to show it again.</p>`;
+  const now = `<p>Start or continue a Claude Code session and it shows up here within a moment.</p>`;
+  const install = `<p>Install the plugin by typing this in Claude Code: ${code('/plugin install claude-mates --marketplace Crecket/claude-mates')}</p>
+    <p>Or, from the Claude Mates folder, run ${code('node setup.js')}</p>`;
+  if (stats && !stats.events && !sawEvent) return `<h2>No word from Claude Code yet</h2>
+    <p>Claude Mates is running, but Claude Code has not told it about anything since it started. Most likely the Claude Mates hooks are not installed yet, so Claude Code does not know to report here.</p>
+    ${install}
+    <p>Then start a new Claude Code session.</p>`;
+  if (stats) return `<h2>No sessions right now</h2>
+    <p>Claude Mates is working: it has heard from Claude Code since it started, but no session is running at the moment.</p>
+    ${now}`;
+  // An older server sends no counts, so the page cannot tell "nothing installed" from "nothing running".
+  return `<h2>No sessions right now</h2>
+    ${now}
+    <p>If a session is running and nothing shows, the Claude Mates hooks are probably not installed.</p>
+    ${install}`;
+}
+
+let lastNote = null;
+function renderEmpty(all, visible) {
+  const html = emptyNote(all, visible);
+  if (html === lastNote) return; // keep a text selection alive while nothing changed
+  lastNote = html;
+  const box = document.getElementById('empty');
+  box.innerHTML = html;
+  box.hidden = !html;
 }
 
 function renderWorld(all, marks) {
@@ -531,7 +580,7 @@ function connect() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
   const status = document.getElementById('status');
   ws.onopen = () => { connected = true; status.classList.add('on'); loadThemes(); };
-  ws.onclose = () => { connected = false; status.classList.remove('on', 'alert'); document.getElementById('status-text').textContent = 'Server not running, retrying'; setTimeout(connect, 2000); };
+  ws.onclose = () => { connected = false; status.classList.remove('on', 'alert'); document.getElementById('status-text').textContent = 'Server not running, retrying'; render(); setTimeout(connect, 2000); };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.type === 'snapshot') {
@@ -540,9 +589,10 @@ function connect() {
       pageTheme = msg.theme || {};
       themes = msg.themes || {};
       settings = { layout: 'together', projects: {}, ...msg.settings };
+      stats = msg.stats || null;
       document.getElementById('theme').value = pageTheme.id;
     }
-    if (msg.type === 'mate') mates.set(msg.mate.id, msg.mate);
+    if (msg.type === 'mate') { mates.set(msg.mate.id, msg.mate); sawEvent = true; }
     if (msg.type === 'remove') { mates.delete(msg.id); lastStation.delete(msg.id); movedAt.delete(msg.id); }
     render();
   };
