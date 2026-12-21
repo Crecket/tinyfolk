@@ -12,6 +12,7 @@ Little live characters for Claude Code agents and subagents, shown on a local we
 - `extension/` is loaded by browsers straight from this folder. `setup.js` installs the hooks into `~/.claude/settings.json`.
 - No dependencies: Node 20 or newer, no `npm install`. Keep it that way unless the owner agrees to a package.
 - Open work is tracked as GitHub issues on Crecket/claude-mates.
+- Focus for now is the web page. Issues labelled `on hold` (the extension, the terminal client, more themes) wait until the owner picks them up; the extension only gets fixes that keep it working.
 
 ## Commands
 
