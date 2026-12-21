@@ -11,6 +11,7 @@ import readline from 'node:readline/promises';
 
 const DIR = path.dirname(new URL(import.meta.url).pathname);
 const HOOK = path.join(DIR, 'hook.sh');
+const MATES_SETTINGS = path.resolve(process.env.MATES_SETTINGS || path.join(DIR, 'mates.settings.json'));
 const CONFIG = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 const SETTINGS = path.join(CONFIG, 'settings.json');
 // The naming skill is linked (not copied) into the user's skills, so every project can use it.
@@ -113,6 +114,13 @@ function unlinkSkill() {
 const distro = process.env.WSL_DISTRO_NAME;
 const shown = (p) => (distro ? `\\\\wsl.localhost\\${distro}${p.replaceAll('/', '\\')}` : p);
 
+// The server's settings file (see server.js). null when there is none yet, undefined when it is broken.
+function readSettings() {
+  let text;
+  try { text = fs.readFileSync(MATES_SETTINGS, 'utf8'); } catch { return null; }
+  try { const s = JSON.parse(text); return s && typeof s === 'object' && !Array.isArray(s) ? s : undefined; } catch { return undefined; }
+}
+
 function themes() {
   return fs.readdirSync(path.join(DIR, 'themes')).filter((f) => f.endsWith('.json')).map((f) => {
     const id = f.slice(0, -5);
@@ -149,7 +157,8 @@ else console.log('  Skipped. Run setup again any time.');
 
 // 2. Theme
 const list = themes();
-const current = (() => { try { return fs.readFileSync(path.join(DIR, '.theme'), 'utf8').trim(); } catch { return null; } })();
+const saved = readSettings();
+const current = saved?.theme || (() => { try { return fs.readFileSync(path.join(DIR, '.theme'), 'utf8').trim(); } catch { return null; } })();
 let chosen = list.find((t) => t.id === current) || list[0];
 if (list.length > 1) {
   console.log('\n2. Theme:');
@@ -160,7 +169,9 @@ if (list.length > 1) {
 } else {
   console.log(`\n2. Theme: ${chosen.name}`);
 }
-fs.writeFileSync(path.join(DIR, '.theme'), chosen.id);
+// A broken settings file is left alone: the server keeps its last good settings and the theme can be switched on the page.
+if (saved === undefined) console.log(`  ${MATES_SETTINGS} is not valid JSON, theme not saved.`);
+else fs.writeFileSync(MATES_SETTINGS, JSON.stringify({ layout: 'together', projects: {}, ...saved, theme: chosen.id }, null, 2) + '\n');
 
 // 3. Naming skill
 if (await yesNo('\n3. Let your agents name their subagents? (links the mates-naming skill into your Claude skills)')) linkSkill();
