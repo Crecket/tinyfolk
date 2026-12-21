@@ -1,15 +1,18 @@
 #!/usr/bin/env node
-// One-time setup for claude-mates: Claude Code hooks and theme.
+// Setup from a copy of the repo: Claude Code hooks and theme. The plugin is the easier way:
+//   /plugin install claude-mates --marketplace Crecket/claude-mates   (inside Claude Code)
 //   node setup.js              ask each step (Enter accepts the default)
 //   node setup.js --yes        accept every default
 //   node setup.js --uninstall  remove the hooks and the skill link again
 //   node setup.js --print-hooks  print a settings block with the hooks, for claude --settings <file>
+//   node setup.js --force-hooks  add the hooks even when the claude-mates plugin is installed
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline/promises';
+import { fileURLToPath } from 'node:url';
 
-const DIR = path.dirname(new URL(import.meta.url).pathname);
+const DIR = path.dirname(fileURLToPath(import.meta.url));
 const HOOK = path.join(DIR, 'hook.sh');
 const MATES_SETTINGS = path.resolve(process.env.MATES_SETTINGS || path.join(DIR, 'mates.settings.json'));
 const CONFIG = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
@@ -108,6 +111,18 @@ function unlinkSkill() {
   try { if (fs.readlinkSync(SKILL_LINK) === SKILL) { fs.unlinkSync(SKILL_LINK); console.log('Removed the mates-naming skill link.'); } } catch {}
 }
 
+// ---------- the plugin ----------
+
+// The claude-mates plugin ids that are installed, and not turned off in user settings. Both the plugin and
+// these hooks would send every event, so the server would see it twice. installed_plugins.json is
+// Claude Code's own file and undocumented in detail; when it cannot be read we assume no plugin.
+function installedPlugin() {
+  let installed = {};
+  try { installed = JSON.parse(fs.readFileSync(path.join(CONFIG, 'plugins', 'installed_plugins.json'), 'utf8')).plugins || {}; } catch { return []; }
+  const enabled = loadSettings().enabledPlugins || {};
+  return Object.keys(installed).filter((id) => id.startsWith('claude-mates@') && enabled[id] !== false);
+}
+
 // ---------- helpers ----------
 
 // On WSL, show the extension folder as the path Windows browsers use to open it.
@@ -150,9 +165,19 @@ if (args.includes('--uninstall')) {
 }
 
 console.log('claude-mates setup\n');
+console.log('The easy way is the Claude Code plugin, which also starts the server for you. Inside Claude Code run:');
+console.log('  /plugin install claude-mates --marketplace Crecket/claude-mates');
+console.log('This setup is for running claude-mates from this folder instead.\n');
+
+const plugin = installedPlugin();
+if (plugin.length) {
+  console.log(`The claude-mates plugin is installed (${plugin.join(', ')}). With these hooks as well, every event would arrive twice.`);
+  console.log('Use one of them: keep the plugin and skip step 1, or remove the plugin with: claude plugin uninstall claude-mates\n');
+}
 
 // 1. Hooks
-if (await yesNo(`1. Show mates for all your Claude Code sessions? (adds hooks to ${SETTINGS})`)) installHooks();
+if (plugin.length && !args.includes('--force-hooks')) console.log('1. Hooks: skipped, the plugin sends the events. Run with --force-hooks to add them anyway.');
+else if (await yesNo(`1. Show mates for all your Claude Code sessions? (adds hooks to ${SETTINGS})`)) installHooks();
 else console.log('  Skipped. Run setup again any time.');
 
 // 2. Theme
@@ -174,7 +199,8 @@ if (saved === undefined) console.log(`  ${MATES_SETTINGS} is not valid JSON, the
 else fs.writeFileSync(MATES_SETTINGS, JSON.stringify({ layout: 'together', projects: {}, ...saved, theme: chosen.id }, null, 2) + '\n');
 
 // 3. Naming skill
-if (await yesNo('\n3. Let your agents name their subagents? (links the mates-naming skill into your Claude skills)')) linkSkill();
+if (plugin.length) console.log('\n3. Naming skill: skipped, the plugin brings it.');
+else if (await yesNo('\n3. Let your agents name their subagents? (links the mates-naming skill into your Claude skills)')) linkSkill();
 else console.log('  Skipped.');
 
 rl.close();
