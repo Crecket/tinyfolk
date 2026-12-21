@@ -63,7 +63,7 @@ Test a crowd with the demo script against a throwaway server, for example 50 wor
 
 ## The world
 
-With a `world` block each station becomes a room. Rooms sit on a grid by the station's `x` and `y`; each grid cell is `world.cell` tiles (default `[10, 8]`) and the room is centred in it. The page adds doors and a corridor between each room and its nearest neighbour to the right and below. Workers walk along floors, doors and corridors to a spot in their room.
+With a `world` block each station becomes a room. Rooms sit on a grid by the station's `x` and `y`; each grid cell is `world.cell` tiles (default `[10, 8]`) and the room is centred in it. `world.colWidths` and `world.rowHeights` give single grid columns or rows another size in tiles, one entry per column or row from the left or top (a missing entry keeps the cell size): Fantasy uses `"rowHeights": [9, 13, 9]` for a lower middle row, so its two-cell rooms are wide rather than square. A room can cover several cells with `room.span` (`[cols, rows]`, one cell by default). The page adds doors and a corridor between each room and its nearest rooms to the right and below whose cells line up with it, so a room that spans two cells can get a door from each room next to it. Workers walk along floors, doors and corridors to a spot in their room.
 
 `world` keys, all optional: `cell`, `outside` (tile around the rooms, `grass`), `corridor` (`path`), `wall` (`wall-stone`), `wallTop` (the back wall along a room's top, the same as `wall` when left out), `door` (`door`), `floor` (`floor-wood`), and `palette`, the colour of each character in tile and furniture files (see the `pixel-art` skill).
 
@@ -78,13 +78,25 @@ Each station may have a `room`:
 }
 ```
 
-- `w` and `h` are the room's size in tiles, walls included (at least 3, at most the cell).
+- `span` is how many grid cells the room covers, `[2, 1]` for two cells side by side. Busy rooms (the War table and the Tavern in Fantasy) get more cells, so their crowds fit without growing.
+- `w` and `h` are the room's size in tiles, walls included (at least 3, at most the cells it spans). Leave the doors free: they sit in the middle of each cell side a neighbour touches.
 - `furniture` and `spots` count from the room's top left floor tile, `(0, 0)`. Furniture ids are files in `sprites/furniture/`.
 - A furniture entry may set `layer` (`stand`, `floor` for rugs, `wall` for pieces hung on a wall, which may use `x` or `y` of -1), `base` (how many tile rows at its bottom block walking), `ms` (animation speed) and `phase` (ms to shift its animation, so two copies do not move in step). All but `phase` fall back to the furniture file, then to the defaults in the `pixel-art` skill.
 - `extra` is a list of groups, each with `furniture` and `spots`, that a crowded room adds one at a time: a second anvil and the place to stand at it. Leave the space for them free. See `stand` and `grow` under Crowds.
 - A spot is where a worker stands or sits: next to the furniture it works at, or on it (a bench). `face` turns the worker left; `for` keeps the spot for those activities. Workers take free spots in the listed order, a subagent the free spot nearest its parent.
 - A crowded room fills up in this order: its spots; then up to `crowd.stand` workers on free floor, every other tile and away from the doors; then its `extra` groups; then it grows by up to `crowd.grow` tiles; then workers share tiles. A room keeps its extra furniture and size for 20 seconds after the crowd thins, so it does not flicker. Test with `node scripts/demo.js 50 --port 4799 --only Read`, which sends nearly everyone to one room.
 - A room with no `room` block gets the default size and floor, and workers spread over its floor.
+
+`world.gate` adds a gate: a room that belongs to no station, where new workers walk in and finished ones walk out. Without it, new workers appear with a puff in their room and finished ones vanish. Example:
+
+```json
+"gate": { "x": 4, "y": 3, "label": "Gate", "emoji": "🏰", "about": "Where new workers walk in and finished ones walk out.", "side": "bottom", "tile": "gateway",
+  "room": { "w": 9, "h": 7, "floor": "floor-cobble", "wall": "wall-palisade", "furniture": [{ "id": "torch-post", "x": 2, "y": 4 }] } }
+```
+
+- `x`, `y` and `room` work as for a station (no `spots` or `extra`: nobody stays there). `about` shows under its sign.
+- `side` is the wall with the opening to the outside (`top`, `bottom`, `left`, `right`; `bottom` by default), in its middle. A path runs from it to the edge of the world; workers fade in at the end of that path and walk to their room, and walk back there to fade out.
+- `tile` is the tile for the opening (`world.door` when left out). Fantasy's `gateway` is drawn for a wall that runs left to right, so it suits `top` and `bottom`.
 
 In the world, a worker that starts something new shows a bubble with its activity line for `bubble.ms`; needs-you keeps its bubble until handled; sleepy workers show the floating z. When bubbles overlap, later ones shrink to the activity emoji, or are left out in a crowd. Hovering a worker freezes it and shows its card (name, class, session title, parent, project, activity, time at it); it walks on `hover.linger` ms after the mouse leaves. A room's sign carries the info button. The zoom buttons zoom the world and dragging pans it.
 
