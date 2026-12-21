@@ -97,7 +97,14 @@
   #split { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); grid-auto-rows: 1fr; height: calc(100vh - 92px); min-height: 240px; }
   .panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--station); border-radius: 10px; border-top: 4px solid var(--pc); overflow: hidden; }
   .panel h2 { margin: 0; padding: 4px 10px; font-size: 13px; font-weight: 600; }
+  .panel h2 { display: flex; align-items: center; gap: 8px; cursor: grab; user-select: none; touch-action: none; }
+  .panel h2 .ptitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .panel h2 small { color: var(--muted); font-weight: 400; }
+  .panel .ptheme { background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 4px; font: inherit; font-size: 12px; font-weight: 400; cursor: pointer; }
+  .panel .ptheme:hover, .panel .ptheme:focus { border-color: var(--muted); color: var(--text); }
+  .panel .ptheme option { background: var(--card); color: var(--text); }
+  .panel.dragging { position: relative; z-index: 5; opacity: .9; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+  .panel.dragging h2 { cursor: grabbing; }
   .panel .pworld { position: relative; flex: 1; min-height: 0; overflow: hidden; }
   .panel .pboxes { flex: 1; overflow: auto; padding: 6px; }
   .panel .pboxes .mate { display: inline-block; vertical-align: top; margin: 3px; }
@@ -332,7 +339,8 @@ const projectOf = (m) => m.projectId || '';
 const folderName = (id) => id.split(/[\\/]/).filter(Boolean).pop() || id || 'no folder';
 const themeFor = (id) => themes[settings.projects?.[id]?.theme] || pageTheme;
 
-// Every project that has workers or settings: { id, name, color, theme, hidden }, in order of the first worker.
+// Every project that has workers or settings: { id, name, color, theme, hidden }. Projects in the saved order
+// (set by dragging side by side panels) come first, the rest follow in order of their first worker.
 function projectList(all) {
   const out = new Map();
   const own = (id) => settings.projects?.[id] || {};
@@ -341,7 +349,17 @@ function projectList(all) {
     if (!out.has(id)) out.set(id, { id, name: m.project || folderName(id), color: m.color || '#888888' });
   }
   for (const id of Object.keys(settings.projects || {})) if (!out.has(id)) out.set(id, { id, name: own(id).name || folderName(id), color: own(id).color || '#888888' });
-  return [...out.values()].map((p) => ({ ...p, theme: own(p.id).theme || '', hidden: own(p.id).hidden === true }));
+  const order = Array.isArray(settings.order) ? settings.order : [];
+  const rank = (id) => (order.includes(id) ? order.indexOf(id) : order.length);
+  return [...out.values()].map((p) => ({ ...p, theme: own(p.id).theme || '', hidden: own(p.id).hidden === true }))
+    .sort((a, b) => rank(a.id) - rank(b.id)); // sort is stable, so unsaved projects keep their order
+}
+
+const themeOptions = (cur) => `<option value="">Page theme</option>` + Object.values(themes)
+  .map((t) => `<option value="${esc(t.id)}"${t.id === cur ? ' selected' : ''}>${esc(t.name || t.id)}</option>`).join('');
+
+function saveProjectTheme(id, theme) {
+  saveSettings({ projects: { [id]: { theme } } }); // an empty theme follows the page theme
 }
 
 function saveSettings(change) {
@@ -371,15 +389,13 @@ function renderSettings(projs, force = false) {
   const key = JSON.stringify([list, Object.keys(themes)]);
   if (!force && (key === settingsKey || box.contains(document.activeElement))) return;
   settingsKey = key;
-  const themeOpts = (cur) => `<option value="">page theme</option>` + Object.values(themes)
-    .map((t) => `<option value="${esc(t.id)}"${t.id === cur ? ' selected' : ''}>${esc(t.name || t.id)}</option>`).join('');
   box.innerHTML = `<button class="close" title="Close">x</button><h4>Projects</h4>
     <p>A project is the folder a session runs in. Changes save to mates.settings.json.</p>
     ${list.length ? `<table><tr><th>Colour</th><th>Name</th><th>Theme</th><th>Hide</th></tr>${list.map((p) => `
       <tr data-p="${esc(p.id)}" title="${esc(p.id)}">
         <td><input type="color" data-k="color" value="${esc(p.color)}"></td>
         <td><input data-k="name" value="${esc(settings.projects?.[p.id]?.name || '')}" placeholder="${esc(folderName(p.id))}"></td>
-        <td><select data-k="theme">${themeOpts(p.theme)}</select></td>
+        <td><select data-k="theme">${themeOptions(p.theme)}</select></td>
         <td><input type="checkbox" data-k="hidden"${p.hidden ? ' checked' : ''}></td>
       </tr>`).join('')}</table>` : '<p>No projects yet.</p>'}`;
   box.querySelector('.close').onclick = () => { box.hidden = true; };
@@ -404,7 +420,9 @@ document.addEventListener('pointerdown', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('settings').hidden = true; });
 
 // Split: one panel per project, each in its own theme. A theme with a world gets a world, the rest a list of cards.
+// A panel is dragged by its heading to change the order; its dropdown picks the project's theme.
 const panels = new Map(); // project id -> { el, world }
+let dragging = null; // { pan, grabX, grabY } while a panel is dragged
 function renderSplit(projs, visible) {
   const box = document.getElementById('split');
   const ids = new Set(projs.map((p) => p.id));
@@ -416,17 +434,23 @@ function renderSplit(projs, visible) {
     if (!pan) {
       const el = document.createElement('div');
       el.className = 'panel';
-      el.innerHTML = '<h2></h2><div class="pworld"></div><div class="pboxes"></div>';
+      el.dataset.p = p.id;
+      el.innerHTML = '<h2 title="Drag to move this project"><span class="ptitle"></span><select class="ptheme" title="Theme for this project"></select></h2><div class="pworld"></div><div class="pboxes"></div>';
       pan = { el, world: null };
       panels.set(p.id, pan);
+      el.querySelector('h2').addEventListener('pointerdown', (e) => startDrag(e, pan));
+      el.querySelector('.ptheme').onchange = (e) => saveProjectTheme(p.id, e.target.value);
     }
-    box.append(pan.el); // keeps the panels in project order
+    if (!dragging) box.append(pan.el); // keeps the panels in project order
     const t = themeFor(p.id);
     const here = visible.filter((m) => projectOf(m) === p.id);
     pan.el.style.setProperty('--pc', p.color);
-    const head = `<span class="ptag"></span>${esc(p.name)} <small>${esc(t.name || t.id || '')} · ${here.length}</small>`;
-    const h2 = pan.el.querySelector('h2');
-    if (h2.innerHTML !== head) h2.innerHTML = head;
+    const head = `<span class="ptag"></span>${esc(p.name)} <small>${here.length}</small>`;
+    const title = pan.el.querySelector('.ptitle');
+    if (title.innerHTML !== head) title.innerHTML = head;
+    const sel = pan.el.querySelector('.ptheme');
+    const opts = themeOptions(p.theme);
+    if (sel.dataset.html !== opts && document.activeElement !== sel) { sel.innerHTML = opts; sel.dataset.html = opts; sel.value = p.theme; }
     const asWorld = spritesReady && !!globalThis.MatesWorld && L.scene(t).world;
     pan.el.querySelector('.pworld').hidden = !asWorld;
     pan.el.querySelector('.pboxes').hidden = asWorld;
@@ -437,6 +461,53 @@ function renderSplit(projs, visible) {
       pan.el.querySelector('.pboxes').innerHTML = here.map((m) => card(m, 'full', true, t)).join('') || '<p>Nobody here.</p>';
     }
   }
+}
+
+// The dragged panel follows the pointer; when it is over another panel it takes that panel's place and the rest move up.
+function startDrag(e, pan) {
+  if (e.button !== 0 || e.target.closest('select')) return;
+  e.preventDefault();
+  const r = pan.el.getBoundingClientRect();
+  dragging = { pan, grabX: e.clientX - r.left, grabY: e.clientY - r.top };
+  pan.el.classList.add('dragging');
+  // Listen on the document: moving the panel in the page drops pointer capture.
+  const move = (ev) => dragTo(ev.clientX, ev.clientY);
+  const end = () => {
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('pointerup', end);
+    document.removeEventListener('pointercancel', end);
+    pan.el.classList.remove('dragging');
+    pan.el.style.transform = '';
+    dragging = null;
+    saveOrder();
+  };
+  document.addEventListener('pointermove', move);
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+}
+
+function dragTo(x, y) {
+  const { pan, grabX, grabY } = dragging;
+  const box = document.getElementById('split');
+  const others = [...box.children].filter((el) => el !== pan.el);
+  const over = others.find((el) => { const r = el.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+  if (over) {
+    const kids = [...box.children];
+    over[kids.indexOf(pan.el) < kids.indexOf(over) ? 'after' : 'before'](pan.el);
+  }
+  pan.el.style.transform = 'none';
+  const slot = pan.el.getBoundingClientRect();
+  pan.el.style.transform = `translate(${x - grabX - slot.left}px, ${y - grabY - slot.top}px)`;
+}
+
+// The new order is the panels on screen, then any saved project not shown (hidden or without workers right now).
+function saveOrder() {
+  const shown = [...document.querySelectorAll('#split > .panel')].map((el) => el.dataset.p);
+  const old = Array.isArray(settings.order) ? settings.order : [];
+  const order = [...shown, ...old.filter((id) => !shown.includes(id))];
+  if (JSON.stringify(order) === JSON.stringify(old)) return;
+  settings = { ...settings, order };
+  saveSettings({ order });
 }
 
 // Themes with a `world` draw the scene as rooms the mates walk between (client/world.js); the rest as station boxes.

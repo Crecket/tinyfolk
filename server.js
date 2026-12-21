@@ -126,12 +126,13 @@ function watchConfig() {
 const theme = () => ({ id: themeId, ...THEMES[themeId] });
 
 // ---------- settings: mates.settings.json, editable by hand and through POST /settings ----------
-// Holds the theme, the layout and per-project name, colour, theme and hidden flag. Projects are keyed by folder.
+// Holds the theme, the layout, the order of the side by side panels and per-project name, colour, theme and hidden flag.
+// Projects are keyed by folder.
 // A broken file is logged and the last good settings stay. The old .theme file is read once, when there is no settings file yet.
 
 const SETTINGS_FILE = path.resolve(process.env.MATES_SETTINGS || path.join(DATA, 'mates.settings.json'));
 const OLD_THEME_FILE = path.join(DIR, '.theme');
-const DEFAULT_SETTINGS = { theme: null, layout: 'together', projects: {} };
+const DEFAULT_SETTINGS = { theme: null, layout: 'together', order: [], projects: {} };
 let settings = DEFAULT_SETTINGS;
 let savedText = null; // what we last wrote or read, so our own write does not count as a change
 
@@ -154,6 +155,11 @@ function mergeSettings(base, change) {
   const next = { ...base, projects: { ...base.projects } };
   if ('theme' in change) next.theme = str(change.theme, 60);
   if ('layout' in change) next.layout = str(change.layout, 40) || 'together';
+  if ('order' in change) {
+    const ok = Array.isArray(change.order) && change.order.length <= 500 && change.order.every((id) => typeof id === 'string' && id.length <= 500);
+    if (ok) next.order = [...new Set(change.order)];
+    else console.error('settings: order must be a list of project folders, ignored');
+  }
   if (change.projects && typeof change.projects === 'object') {
     for (const [id, p] of Object.entries(change.projects)) {
       if (!str(id, 500)) continue;
@@ -704,7 +710,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(settings));
     return;
   }
-  // A partial change: { theme?, layout?, projects?: { "<folder>": { name?, color?, theme?, hidden? } | null } }.
+  // A partial change: { theme?, layout?, order?: ["<folder>", ...], projects?: { "<folder>": { name?, color?, theme?, hidden? } | null } }.
   if (req.method === 'POST' && req.url === '/settings') {
     if (!allowedOrigin(req.headers.origin)) { res.writeHead(403).end(); return; }
     let body = '';
