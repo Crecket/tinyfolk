@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>claude-mates</title>
+<title>Claude Mates</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png">
+<link rel="apple-touch-icon" href="/icons/icon-128.png">
 <style>
   :root { --bg: #1b1b1f; --card: #2a2a30; --station: #232328; --text: #ddd; --muted: #999; --accent: #f5a623; }
   body { font: 14px system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 20px; }
@@ -429,6 +432,9 @@ const splitWorlds = () => [...panels.values()].map((p) => p.world).filter((w) =>
 
 function render() {
   const all = [...mates.values()].sort((a, b) => a.born - b.born);
+  // The tab shows how many workers need you, so it can be spotted among other tabs.
+  const waiting = all.filter((m) => m.state === 'alert').length;
+  document.title = waiting ? `(${waiting}) Claude Mates` : 'Claude Mates';
   const projs = projectList(all);
   const shown = projs.filter((p) => !p.hidden);
   const lay = layoutNow();

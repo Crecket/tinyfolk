@@ -640,6 +640,9 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (req.method === 'GET' && req.url.startsWith('/sprites/')) { serveStatic('/sprites/', path.join(DIR, 'sprites'), req.url, res); return; }
+  // The page uses the extension's icons, so there is one set of art.
+  if (req.method === 'GET' && req.url === '/favicon.ico') { res.writeHead(301, { Location: '/icons/icon-32.png' }); res.end(); return; }
+  if (req.method === 'GET' && req.url.startsWith('/icons/')) { serveStatic('/icons/', path.join(DIR, 'extension', 'icons'), req.url, res); return; }
   if (req.method === 'GET' && req.url.startsWith('/client/')) { serveStatic('/client/', path.join(DIR, 'client'), req.url, res); return; }
   if (req.method === 'GET' && req.url === '/themes') {
     const list = Object.entries(THEMES).map(([id, t]) => ({ id, name: t.name || id }));
