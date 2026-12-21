@@ -6,9 +6,9 @@ The one file with rules for this project, for people and agents. `CLAUDE.md` onl
 
 Little live characters for Claude Code agents and subagents, shown on a local web page and, through a browser extension, on the websites the user turns on.
 
-- Claude Code hooks run `hook.sh`, which posts each event to `server.js` on `127.0.0.1:4747`. The server keeps every worker's state and pushes it to the page and the extension over WebSocket.
+- Claude Code hooks run `node hooks/send.js` (no shell, so the same on Windows, macOS and Linux), which posts each event to `server.js` on `127.0.0.1:4747`. The server keeps every worker's state and pushes it to the page and the extension over WebSocket.
 - `meta.json` turns events into neutral worker metadata: activity, target file and kind, detail. It knows nothing about looks.
-- `themes/*.json` decide how metadata looks: names, classes, stations, verbs, emoji, colours. `extension/look.js` applies a theme to a worker and is shared by `index.html` and the extension. The server serves the page's own files from `client/` and the art from `sprites/`.
+- `themes/*.json` decide how metadata looks. A theme is the characters and the world together: its own cast (bodies, outfits, hats, props, session and helper looks), its own rooms, tiles and furniture, plus names, verbs and colours. A theme's characters show only in that theme, unless another theme links them on purpose. `extension/look.js` applies a theme to a worker and is shared by `index.html` and the extension. The server serves the page's own files from `client/` and the art from `sprites/`.
 - `extension/` is loaded by browsers straight from this folder. `setup.js` installs the hooks into `~/.claude/settings.json`.
 - No dependencies: Node 20 or newer, no `npm install`. Keep it that way unless the owner agrees to a package.
 - Open work is tracked as GitHub issues on Crecket/tinyfolk.
@@ -18,7 +18,7 @@ Little live characters for Claude Code agents and subagents, shown on a local we
 
 - `node setup.js` installs the hooks and picks a theme; `--yes` accepts the defaults, `--uninstall` removes the hooks, `--print-hooks` prints a settings block for testing one session.
 - `npm start` runs the server. The owner runs it; see "Working with the owner".
-- Test against a throwaway server on a spare port, started and stopped in one command: `MATES_TEST=1 MATES_PORT=4799 node server.js & PID=$!`, send events with `echo '<json>' | MATES_PORT=4799 ./hook.sh` or `node scripts/demo.js`, read `/state`, then `kill $PID`. `MATES_TEST=1` skips the scan of real sessions and keeps theme switches in memory, so the owner's sessions and saved theme stay out of it. Parallel agents each use their own port. A test server without `MATES_TEST` must set `MATES_SETTINGS` to a scratch path, so it never writes the owner's `mates.settings.json`.
+- Test against a throwaway server on a spare port, started and stopped in one command: `MATES_TEST=1 MATES_PORT=4799 node server.js & PID=$!`, send events with `echo '<json>' | MATES_PORT=4799 node hooks/send.js` or `node scripts/demo.js`, read `/state`, then `kill $PID`. `MATES_TEST=1` skips the scan of real sessions and keeps theme switches in memory, so the owner's sessions and saved theme stay out of it. Parallel agents each use their own port. A test server without `MATES_TEST` must set `MATES_SETTINGS` to a scratch path, so it never writes the owner's `mates.settings.json`.
 - A real run without touching any settings: `node setup.js --print-hooks > <scratch>/hooks.json`, then `MATES_PORT=4799 claude -p --settings <scratch>/hooks.json --model haiku "<prompt>"`.
 - Pictures of the page: the headless Chromium in `~/.cache/ms-playwright/chromium_headless_shell-*/` with `--screenshot` and `--virtual-time-budget=8000`. It has no emoji font, so emoji show as boxes there.
 - `events.log` holds every raw event the server received, shortened, when the server runs with `MATES_LOG=1` (capped at 2 MB). Read it to see what Claude Code really sends before relying on a field.

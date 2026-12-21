@@ -8,17 +8,20 @@ Needs Node.js 20 or newer. No `npm install`.
 
 ### As a Claude Code plugin (easiest)
 
-Inside Claude Code, run:
+Works the same in the Claude Code desktop app and the CLI, on Windows, macOS and Linux.
 
-```text
-/plugin install tinyfolk --marketplace Crecket/tinyfolk
-```
+1. Add the marketplace once. In the CLI, inside Claude Code: `/plugin marketplace add Crecket/tinyfolk`. The desktop app has no button for this, so run it once in any terminal: `claude plugin marketplace add Crecket/tinyfolk`.
+2. Install the plugin. In the desktop app: the **+** next to the message box > Add plugins > Tinyfolk. In the CLI: `/plugin install tinyfolk@tinyfolk`.
 
-That is all. The next session starts the server in the background and shows the page link, http://localhost:4747. When a session starts and the server is not running, the plugin starts it again; after a plugin update it replaces the old server with the new one. Your theme and project settings are kept in Claude Code's plugin data folder, so updates keep them. The plugin also adds the naming skill, `tinyfolk:mates-naming`.
+That is all. The next session starts the server in the background and shows the page link, http://localhost:4747. When a session starts and the server is not running, the plugin starts it again; after a plugin update it replaces the old server with the new one. A server that is already running is reused, so sessions on Windows and in WSL can share one page. Your theme and project settings are kept in Claude Code's plugin data folder, so updates keep them. The plugin also adds the naming skill, `tinyfolk:mates-naming`.
 
 Plugins from this marketplace do not update by themselves: turn on auto-update for it under `/plugin` > Marketplaces, or run `claude plugin update tinyfolk@tinyfolk`.
 
-The hooks use `curl`, which comes with Linux, macOS and Windows 10 or newer. On Windows they need Git Bash, which Claude Code uses for hooks when it is installed.
+Every hook runs `node` directly, with no shell, so Node.js 20 or newer must be on your PATH. Without it, Claude Code shows a hook error and nothing else breaks.
+
+### In WSL
+
+Claude Code does not load plugins in WSL sessions, also not when the desktop app opens a WSL folder. Use the setup below there: it adds the same hooks to your WSL Claude settings.
 
 ### From a copy of the repo
 
@@ -136,7 +139,7 @@ A subagent is named from a `[Name]` tag at the start of its Agent call's descrip
 - `.claude/skills/`: `mates-naming` (for agents in any project), `pixel-art` and `new-theme` (for working on this project).
 - `AGENTS.md`: how we work on the project, for people and agents.
 - `server.js`: receives hook events, keeps state, pushes it to pages over WebSocket. No dependencies.
-- `hook.sh`: the hook command, a single `curl`. It stays a shell script because Claude runs it on every tool call, and starting Node each time would add about 50 ms.
+- `hooks/`: `send.js` forwards each hook event to the server, `start.js` starts the server when a session starts, `hooks.json` lists them for the plugin. Every hook runs `node` directly, with no shell, so they work the same on Windows, macOS and Linux.
 - `index.html`: the page.
 - `extension/`: the Chrome/Firefox extension. `node scripts/icons.js` redraws its icons.
 - `meta.json`: how hook events become worker metadata.
