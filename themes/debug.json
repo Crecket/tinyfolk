@@ -1,0 +1,56 @@
+{
+  "name": "Debug",
+  "about": "Plain names for everything, to see exactly what the metadata says. Stations are named after the activities that send workers there.",
+
+  "showTool": true,
+
+  "names": ["Agent A", "Agent B", "Agent C", "Agent D", "Agent E", "Agent F", "Agent G", "Agent H", "Agent I", "Agent J", "Agent K", "Agent L"],
+
+  "classes": {
+    "main": { "title": "main agent", "icon": "🤖" },
+    "default": { "title": "subagent: {type}", "icon": "🔹" }
+  },
+
+  "states": { "sleepy": "💤", "alert": "❗", "done": "✅" },
+
+  "layout": { "cols": 4, "rows": 2 },
+  "stations": {
+    "read":   { "label": "Reading",            "emoji": "📖", "x": 1, "y": 1, "about": "Reading files, notebooks and skills." },
+    "search": { "label": "Searching",          "emoji": "🔍", "x": 2, "y": 1, "about": "Grep, Glob, and commands like ls, find, rg or cat." },
+    "write":  { "label": "Writing and editing", "emoji": "✏️", "x": 3, "y": 1, "about": "Creating and changing files, and git." },
+    "run":    { "label": "Running commands",   "emoji": "▶️", "x": 4, "y": 1, "about": "Shell commands, builds and installs." },
+    "think":  { "label": "Thinking and coordinating", "emoji": "💭", "x": 1, "y": 2, "about": "Between tool calls, planning, starting subagents, asking you, reporting back." },
+    "web":    { "label": "Web and other tools", "emoji": "🌐", "x": 2, "y": 2, "about": "Web fetches and searches, MCP tools." },
+    "test":   { "label": "Testing",            "emoji": "🧪", "x": 3, "y": 2, "about": "Commands that run tests." },
+    "idle":   { "label": "Idle",               "emoji": "💤", "x": 4, "y": 2, "about": "Waiting for your next prompt." }
+  },
+  "rest": "idle",
+
+  "activities": {
+    "thinking":   { "verb": "thinking",   "station": "think" },
+    "reading":    { "verb": "reading",    "station": "read" },
+    "searching":  { "verb": "searching",  "station": "search" },
+    "writing":    { "verb": "writing",    "station": "write" },
+    "editing":    { "verb": "editing",    "station": "write" },
+    "git":        { "verb": "git",        "station": "write" },
+    "running":    { "verb": "running",    "station": "run" },
+    "building":   { "verb": "building",   "station": "run" },
+    "installing": { "verb": "installing", "station": "run" },
+    "testing":    { "verb": "testing",    "station": "test" },
+    "web":        { "verb": "web",        "station": "web" },
+    "tool":       { "verb": "tool",       "station": "web" },
+    "delegating": { "verb": "delegating", "station": "think" },
+    "planning":   { "verb": "planning",   "station": "think" },
+    "asking":     { "verb": "asking",     "station": "think" },
+    "reporting":  { "verb": "reporting",  "station": "think" },
+    "compacting": { "verb": "compacting", "station": "think" },
+    "default":    { "verb": "unknown activity", "station": "think" }
+  },
+
+  "kinds": {
+    "code": "[code]", "test": "[test]", "docs": "[docs]", "config": "[config]", "style": "[style]",
+    "markup": "[markup]", "data": "[data]", "image": "[image]", "default": "[other]"
+  },
+
+  "colors": { "bg": "#16181c", "card": "#24272d", "station": "#1d2025", "text": "#e6e6e6", "muted": "#9a9fa8", "accent": "#4aa3ff" }
+}

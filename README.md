@@ -10,11 +10,10 @@ Needs Node.js 20 or newer. No `npm install`.
 node setup.js
 ```
 
-It asks up to three things, and Enter accepts each default:
+It asks up to two things, and Enter accepts each default:
 
 1. Add the hooks to `~/.claude/settings.json`, so every Claude Code session shows up. Your other settings and hooks are kept, and the original file is backed up once as `settings.json.mates-backup`.
 2. Pick a theme, when there is more than one.
-3. On WSL, copy the browser extension to a Windows folder (`D:\Claude\claude-mates\extension`), because Windows browsers load unpacked extensions more reliably from there.
 
 `node setup.js --yes` accepts every default. `node setup.js --uninstall` removes the hooks.
 
@@ -32,8 +31,8 @@ The hook posts each event to the server with a 1 second timeout and always exits
 
 Shows the mates in the bottom-right corner of every page, for Chrome and Firefox. The toolbar popup has an on/off switch, the theme picker and a "Hide on this site" toggle. The strip hides itself when the server is off or no agents are running.
 
-- **Chrome:** open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the extension folder setup printed. After changing the code, run setup again and press the reload icon on the extension.
-- **Firefox:** open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on" and pick `manifest.json` in that folder. Firefox removes temporary add-ons when it restarts.
+- **Chrome:** open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the `extension` folder in this project (from Windows on WSL: `\\wsl.localhost\Ubuntu\home\<you>\...\claude-mates\extension`; setup prints the exact path). After changing the code, press the reload icon on the extension.
+- **Firefox:** open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on" and pick `extension/manifest.json`. Firefox removes temporary add-ons when it restarts.
 
 Chrome will warn that the extension can "read and change all your data on all websites". It needs that to draw on every page; it never reads the pages.
 

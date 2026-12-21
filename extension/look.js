@@ -31,7 +31,8 @@
     if (m.state === 'sleepy') return 'resting';
     if (m.state === 'done') return 'done';
     const a = activity(theme, m);
-    const text = `${a.emoji ? a.emoji + ' ' : ''}${a.verb || m.activity}`;
+    // A theme can set showTool to add the raw tool name, as the Debug theme does.
+    const text = `${a.emoji ? a.emoji + ' ' : ''}${a.verb || m.activity}${theme.showTool && m.tool ? ` (${m.tool})` : ''}`;
     if (m.target) return `${text} ${kindIcon(theme, m.target.kind)} ${m.target.file}`.replace(/\s+/g, ' ');
     if (m.detail) return `${text} · ${m.detail}`;
     return text;
@@ -47,7 +48,26 @@
     return stations[id] ? id : theme.rest && stations[theme.rest] ? theme.rest : Object.keys(stations)[0];
   }
 
-  const title = (theme, m) => cls(theme, m).title || (m.role === 'main' ? 'agent' : 'subagent');
+  // A class title may use {type}, which becomes the subagent type (the Debug theme shows types as they are).
+  function title(theme, m) {
+    const t = cls(theme, m).title || (m.role === 'main' ? 'agent' : 'subagent');
+    return t.replace('{type}', m.type || (m.role === 'main' ? 'main' : 'subagent'));
+  }
 
-  globalThis.MatesLook = { face, doing, station, title, cls, activity, kindIcon };
+  // What sends workers to a station: [{ activity, verb, tools }], plus whether sleepy workers rest there.
+  // meta comes from the server (meta.json's tool map and activity list).
+  function stationInfo(theme, meta, id) {
+    const acts = theme.activities || {};
+    const names = [...new Set([...(meta?.activities || []), ...Object.keys(acts).filter((a) => a !== 'default')])];
+    const list = names
+      .filter((a) => (acts[a] || acts.default || {}).station === id)
+      .map((a) => ({
+        activity: a,
+        verb: (acts[a] || acts.default || {}).verb || a,
+        tools: Object.entries(meta?.tools || {}).filter(([, act]) => act === a).map(([tool]) => tool),
+      }));
+    return { list, rest: theme.rest === id };
+  }
+
+  globalThis.MatesLook = { face, doing, station, title, cls, activity, kindIcon, stationInfo };
 })();

@@ -127,7 +127,8 @@ function describe(e) {
 
 const IDLE = { activity: 'thinking', tool: null, target: null, detail: null };
 
-const snapshot = () => ({ type: 'snapshot', theme: theme(), mates: [...mates.values()] });
+// meta tells pages which tools lead to which activity, for the station info panels.
+const snapshot = () => ({ type: 'snapshot', theme: theme(), meta: { tools: META.tools || {}, activities: META.activities || [] }, mates: [...mates.values()] });
 const TAG = /^\s*\[([^\]\n]{1,24})\]/;
 
 // ---------- state ----------

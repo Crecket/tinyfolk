@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One-time setup for claude-mates: Claude Code hooks, theme, browser extension copy.
+// One-time setup for claude-mates: Claude Code hooks and theme.
 //   node setup.js              ask each step (Enter accepts the default)
 //   node setup.js --yes        accept every default
 //   node setup.js --uninstall  remove the hooks again
@@ -24,7 +24,13 @@ if (Number(process.versions.node.split('.')[0]) < 20) {
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 async function ask(question, fallback) {
   if (yes) return fallback;
-  const answer = (await rl.question(`${question} `)).trim();
+  let answer;
+  try { answer = (await rl.question(`${question} `)).trim(); }
+  catch (err) {
+    if (err.name !== 'AbortError') throw err;
+    console.log('\nSetup cancelled.');
+    process.exit(130);
+  }
   return answer || fallback;
 }
 const yesNo = async (question) => /^y/i.test(await ask(`${question} [Y/n]`, 'y'));
@@ -80,8 +86,9 @@ function uninstallHooks() {
 
 // ---------- helpers ----------
 
-// /mnt/d/Claude/x -> D:\Claude\x, so Windows users get a path they can paste.
-const winPath = (p) => p.replace(/^\/mnt\/([a-z])\//, (_, d) => `${d.toUpperCase()}:\\`).replaceAll('/', '\\');
+// On WSL, show the extension folder as the path Windows browsers use to open it.
+const distro = process.env.WSL_DISTRO_NAME;
+const shown = (p) => (distro ? `\\\\wsl.localhost\\${distro}${p.replaceAll('/', '\\')}` : p);
 
 function themes() {
   return fs.readdirSync(path.join(DIR, 'themes')).filter((f) => f.endsWith('.json')).map((f) => {
@@ -120,28 +127,13 @@ if (list.length > 1) {
 }
 fs.writeFileSync(path.join(DIR, '.theme'), chosen.id);
 
-// 3. Browser extension: browsers on Windows load unpacked extensions more reliably from a Windows drive.
-let extDir = path.join(DIR, 'extension');
-const onWsl = fs.existsSync('/mnt/c/Windows');
-if (onWsl) {
-  const drive = fs.existsSync('/mnt/d') ? '/mnt/d' : '/mnt/c';
-  const target = path.join(drive, 'Claude', 'claude-mates', 'extension');
-  if (await yesNo(`\n3. Copy the browser extension to ${winPath(target)} so Windows browsers can load it?`)) {
-    fs.rmSync(target, { recursive: true, force: true });
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.cpSync(path.join(DIR, 'extension'), target, { recursive: true });
-    extDir = target;
-    console.log('  Copied. Run setup again after changing the extension.');
-  }
-}
-
 rl.close();
 
-const shownExt = onWsl ? winPath(extDir) : extDir;
+const ext = path.join(DIR, 'extension');
 console.log(`
 Done. Next:
   Start the server:   npm start
   Open:               http://localhost:${process.env.MATES_PORT || 4747}
-  Chrome extension:   chrome://extensions > Developer mode > Load unpacked > ${shownExt}
-  Firefox extension:  about:debugging#/runtime/this-firefox > Load Temporary Add-on > ${path.join(shownExt, 'manifest.json').replaceAll(onWsl ? '/' : '\\', onWsl ? '\\' : '/')}
+  Chrome extension:   chrome://extensions > Developer mode > Load unpacked > ${shown(ext)}
+  Firefox extension:  about:debugging#/runtime/this-firefox > Load Temporary Add-on > ${shown(path.join(ext, 'manifest.json'))}
 New Claude Code sessions will show up as mates.`);
