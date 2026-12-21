@@ -21,7 +21,7 @@ Little live characters for Claude Code agents and subagents, shown on a local we
 - Test against a throwaway server on a spare port, started and stopped in one command: `MATES_PORT=4799 node server.js & PID=$!`, send events with `echo '<json>' | MATES_PORT=4799 ./hook.sh`, read `/state`, then `kill $PID`.
 - A real run without touching any settings: `node setup.js --print-hooks > <scratch>/hooks.json`, then `MATES_PORT=4799 claude -p --settings <scratch>/hooks.json --model haiku "<prompt>"`.
 - Pictures of the page: the headless Chromium in `~/.cache/ms-playwright/chromium_headless_shell-*/` with `--screenshot` and `--virtual-time-budget=8000`. It has no emoji font, so emoji show as boxes there.
-- `events.log` holds every raw event the server received, shortened. Read it to see what Claude Code really sends before relying on a field.
+- `events.log` holds every raw event the server received, shortened, when the server runs with `MATES_LOG=1` (capped at 2 MB). Read it to see what Claude Code really sends before relying on a field.
 
 ## Rules for code
 
