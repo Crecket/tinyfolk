@@ -1,0 +1,25 @@
+{
+  "size": [16, 16],
+  "frames": {
+    "default": [
+      [
+        ".....OOOOOO.....",
+        ".....OccccO.....",
+        ".....OccccO.....",
+        ".....OccccO.....",
+        "...OOOOOOOOOO...",
+        ".ccOccOOOOccOcc.",
+        ".ccOccOprOccOcc.",
+        "...OccOrpOccO...",
+        "...OccOOOOccO...",
+        "...OOOOOOOOOO...",
+        ".......vv.......",
+        ".......vv.......",
+        ".......vv.......",
+        ".......vv.......",
+        ".......vv.......",
+        "....vvvvvvvv...."
+      ]
+    ]
+  }
+}

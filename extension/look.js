@@ -173,8 +173,10 @@
   // How the scene draws workers. renderer: "sprites" (pixel mates) or "boxes" (emoji faces, the default).
   // motion: true makes sprites walk between stations; false (the default) makes them jump.
   // dwell: the least time in ms a worker stays at a station, so a fast run of tool calls doesn't make it flicker.
+  // world: true when the theme has a `world` block, so the page draws rooms (client/world.js) instead of station boxes.
   function scene(theme) {
     return {
+      world: theme.renderer === 'sprites' && !!theme.world && typeof theme.world === 'object',
       renderer: theme.renderer === 'sprites' ? 'sprites' : 'boxes',
       motion: theme.motion === true,
       dwell: Number.isFinite(+theme.dwell) && +theme.dwell >= 0 ? +theme.dwell : 500,

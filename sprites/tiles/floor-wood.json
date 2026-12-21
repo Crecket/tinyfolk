@@ -1,0 +1,25 @@
+{
+  "size": [16, 16],
+  "frames": {
+    "default": [
+      [
+        "uuuuuuuuuuuuuuuu",
+        "wwwwwwwwwwwvwwww",
+        "wwwwwwwwwwwvwwww",
+        "vvvvvvvvvvvvvvvv",
+        "uuuuuuuuuuuuuuuu",
+        "wwwwvwwwwwwwwwww",
+        "wwwwvwwwwwwwwwww",
+        "vvvvvvvvvvvvvvvv",
+        "uuuuuuuuuuuuuuuu",
+        "wwwwwwwwwwwvwwww",
+        "wwwwwwwwwwwvwwww",
+        "vvvvvvvvvvvvvvvv",
+        "uuuuuuuuuuuuuuuu",
+        "wwwwvwwwwwwwwwww",
+        "wwwwvwwwwwwwwwww",
+        "vvvvvvvvvvvvvvvv"
+      ]
+    ]
+  }
+}

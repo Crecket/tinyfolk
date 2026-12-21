@@ -1,0 +1,25 @@
+{
+  "size": [16, 16],
+  "frames": {
+    "default": [
+      [
+        "ggggghgggghggggg",
+        "hgghgggghggggggg",
+        "gggghgghgghggggg",
+        "gggglgggghgggggg",
+        "ggglghgghggggghg",
+        "gghgggghgggggggh",
+        "gggghggggggghhgg",
+        "gghgggghgghggggh",
+        "ggggghgghggggggh",
+        "gghgggggggghlhgg",
+        "hghgggggghglgggh",
+        "ggggggghgghhgggg",
+        "hggggggglggggghg",
+        "ggggggglgggggggg",
+        "gghghghggggggggg",
+        "ggghgggggggggggg"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,639 @@
+// The world view: rooms on a grid that pixel mates walk between, with speech bubbles and a hover card.
+// Plain script that sets globalThis.MatesWorld. Needs MatesSprite (sprites/sprite.js) and MatesLook (look.js).
+// One world draws into one container for any list of workers, so a page can show several (one per project).
+// Theme fields: .claude/skills/new-theme/SKILL.md. Tile and furniture format: .claude/skills/pixel-art/SKILL.md.
+(function () {
+  'use strict';
+
+  const T = 16; // tile size in pixels
+  const PALETTE = {
+    O: '#1d1724', u: '#b9875a', w: '#9a6b3f', v: '#74502e', q: '#a9adb6', s: '#8b8f99', t: '#6b6f79',
+    g: '#4f7d3a', h: '#3f6a2e', l: '#7fb04f', d: '#b49a6a', e: '#957d52', r: '#d0452f', f: '#ff7a2a',
+    y: '#f0b030', p: '#e9dfc4', k: '#3a3640', m: '#c3cad6', b: '#4a6fa5', n: '#6e4a8a', c: '#c9a46a',
+  };
+  const PLAIN = { outside: '#4f7d3a', corridor: '#b49a6a', wall: '#8b8f99', door: '#9a6b3f', floor: '#b9875a' }; // until art loads
+  const WORLD = { cell: [10, 8], outside: 'grass', corridor: 'path', wall: 'wall-stone', door: 'door', floor: 'floor-wood' };
+  const BUBBLE = { ms: 3500, fade: 600, bg: '#fff7e6', text: '#1d1724', border: '#1d1724', max: 34 };
+  const HOVER = { linger: 3000 };
+  const WALK_SPEED = 3; // tiles a second, varied per mate
+  const MAX_WALK_MS = 7000; // long walks speed up
+  const SPAWN_MS = 600;
+  const MIN_ZOOM = 0.25, MAX_ZOOM = 8;
+
+  const S = () => globalThis.MatesSprite;
+  const L = () => globalThis.MatesLook;
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const int = (v, d, min, max) => (Number.isFinite(+v) ? Math.min(max, Math.max(min, Math.round(+v))) : d);
+  const str = (v, d) => (typeof v === 'string' && v ? v : d);
+  const hash = (text) => (S() ? S().hash(text) : 0);
+
+  // ---------- art: tiles and furniture, loaded on demand and shared by every world ----------
+
+  const art = { tiles: {}, furniture: {}, asked: new Set(), version: 0 };
+
+  function want(kind, id, base) {
+    const key = kind + '/' + id;
+    if (!/^[\w-]+$/.test(id) || art.asked.has(key)) return;
+    art.asked.add(key);
+    fetch(`${base}${kind}/${id}.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+      .then((a) => {
+        if (!a || !a.frames || !Array.isArray(a.frames.default) || !a.frames.default.length) throw new Error('no default frame');
+        art[kind][id] = a; art.version++;
+      })
+      .catch((err) => console.warn('[world]', key + ':', err.message));
+  }
+
+  function sizeOf(a) {
+    const rows = a.frames.default[0] || [];
+    return [Math.max(1, (rows[0] || '').length), Math.max(1, rows.length)];
+  }
+
+  // One frame of a tile or furniture piece as a canvas, in the theme's palette. Cached per palette.
+  const pics = new Map();
+  function picture(a, frame, palette, key) {
+    const k = key + '|' + frame;
+    if (pics.has(k)) return pics.get(k);
+    const frames = a.frames.default;
+    const rows = frames[frame % frames.length] || [];
+    const [w, h] = sizeOf(a);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(w, h);
+    const colors = { ...palette, ...(a.colors || {}), ...palette };
+    rows.forEach((row, y) => {
+      for (let x = 0; x < Math.min(w, row.length); x++) {
+        const hex = colors[row[x]];
+        if (row[x] === '.' || !hex) continue;
+        const n = parseInt(hex.slice(1), 16), i = (y * w + x) * 4;
+        img.data[i] = n >> 16; img.data[i + 1] = (n >> 8) & 255; img.data[i + 2] = n & 255; img.data[i + 3] = 255;
+      }
+    });
+    ctx.putImageData(img, 0, 0);
+    if (pics.size > 500) pics.clear();
+    pics.set(k, c);
+    return c;
+  }
+
+  // ---------- theme settings and layout ----------
+
+  function settings(theme) {
+    const w = theme.world && typeof theme.world === 'object' ? theme.world : {};
+    const palette = { ...PALETTE };
+    for (const [ch, hex] of Object.entries(w.palette || {})) if (ch.length === 1 && /^#[0-9a-f]{6}$/i.test(hex)) palette[ch] = hex;
+    const cell = Array.isArray(w.cell) ? w.cell : [];
+    const num = (v, d) => (Number.isFinite(+v) && +v >= 0 ? +v : d);
+    const b = theme.bubble || {}, hv = theme.hover || {};
+    return {
+      cell: [int(cell[0], WORLD.cell[0], 5, 40), int(cell[1], WORLD.cell[1], 5, 40)],
+      outside: str(w.outside, WORLD.outside), corridor: str(w.corridor, WORLD.corridor), wall: str(w.wall, WORLD.wall),
+      door: str(w.door, WORLD.door), floor: str(w.floor, WORLD.floor), palette,
+      bubble: { ms: num(b.ms, BUBBLE.ms), fade: num(b.fade, BUBBLE.fade), bg: str(b.bg, BUBBLE.bg), text: str(b.text, BUBBLE.text), border: str(b.border, BUBBLE.border), max: int(b.max, BUBBLE.max, 8, 80) },
+      hover: { linger: num(hv.linger, HOVER.linger) },
+    };
+  }
+
+  // Rooms from the theme's stations, doors and corridors between neighbours, and which tiles can be walked on.
+  function layout(theme, cfg) {
+    const [cw, ch] = cfg.cell;
+    const rooms = {};
+    let cols = 1, rows = 1;
+    Object.entries(theme.stations || {}).forEach(([id, s], i) => {
+      s = s || {};
+      const r = s.room && typeof s.room === 'object' ? s.room : {};
+      const gx = int(s.x, (i % 4) + 1, 1, 50), gy = int(s.y, Math.floor(i / 4) + 1, 1, 50);
+      const w = int(r.w, cw - 2, 3, cw), h = int(r.h, ch - 2, 3, ch);
+      const x0 = (gx - 1) * cw + Math.floor((cw - w) / 2), y0 = (gy - 1) * ch + Math.floor((ch - h) / 2);
+      rooms[id] = { id, gx, gy, x0, y0, x1: x0 + w - 1, y1: y0 + h - 1, label: s.label || id, emoji: s.emoji || '',
+        floor: str(r.floor, cfg.floor), wall: str(r.wall, cfg.wall),
+        furniture: (Array.isArray(r.furniture) ? r.furniture : []).filter((f) => f && typeof f.id === 'string'),
+        spots: (Array.isArray(r.spots) ? r.spots : []).filter((p) => p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) };
+      cols = Math.max(cols, gx); rows = Math.max(rows, gy);
+    });
+    const W = cols * cw, H = rows * ch;
+    const tiles = Array.from({ length: H }, () => Array.from({ length: W }, () => ({ type: 'outside' })));
+    const at = (x, y) => (tiles[y] && tiles[y][x]) || null;
+    for (const r of Object.values(rooms)) {
+      for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) {
+        const edge = x === r.x0 || x === r.x1 || y === r.y0 || y === r.y1;
+        if (at(x, y)) tiles[y][x] = { type: edge ? 'wall' : 'floor', room: r.id };
+      }
+    }
+    // Furniture sits on the floor, counted from the room's top left floor tile, and blocks the tiles it covers.
+    const furniture = [];
+    for (const r of Object.values(rooms)) {
+      for (const f of r.furniture) {
+        const x = r.x0 + 1 + int(f.x, 0, 0, 99), y = r.y0 + 1 + int(f.y, 0, 0, 99);
+        const a = art.furniture[f.id];
+        const [pw, ph] = a ? sizeOf(a) : [T, T];
+        furniture.push({ id: f.id, x, y, animated: !!a && a.frames.default.length > 1 });
+        for (let j = 0; j < Math.ceil(ph / T); j++) for (let i = 0; i < Math.ceil(pw / T); i++) {
+          const t = at(x + i, y + j);
+          if (t && t.type === 'floor') t.blocked = true;
+        }
+      }
+    }
+    // Each room links to the nearest room to its right and below: doors in both walls, a corridor between.
+    const list = Object.values(rooms);
+    for (const a of list) {
+      const right = list.filter((b) => b.gy === a.gy && b.gx > a.gx).sort((p, q) => p.gx - q.gx)[0];
+      const below = list.filter((b) => b.gx === a.gx && b.gy > a.gy).sort((p, q) => p.gy - q.gy)[0];
+      if (right) {
+        const row = clampTo((a.gy - 1) * ch + Math.floor(ch / 2), Math.max(a.y0, right.y0) + 1, Math.min(a.y1, right.y1) - 1);
+        for (let x = a.x1; x <= right.x0; x++) tiles[row][x] = { type: x === a.x1 || x === right.x0 ? 'door' : 'corridor', room: tiles[row][x].room };
+      }
+      if (below) {
+        const col = clampTo((a.gx - 1) * cw + Math.floor(cw / 2), Math.max(a.x0, below.x0) + 1, Math.min(a.x1, below.x1) - 1);
+        for (let y = a.y1; y <= below.y0; y++) tiles[y][col] = { type: y === a.y1 || y === below.y0 ? 'door' : 'corridor', room: tiles[y][col].room };
+      }
+    }
+    const walkable = (x, y) => { const t = at(x, y); return !!t && !t.blocked && (t.type === 'floor' || t.type === 'door' || t.type === 'corridor'); };
+    return { rooms, tiles, furniture, W, H, at, walkable };
+  }
+
+  const clampTo = (v, lo, hi) => (hi < lo ? v : Math.min(hi, Math.max(lo, v)));
+
+  // Shortest path on walkable tiles (breadth first; worlds are small). The goal may be a blocked tile, such as a bench.
+  function findPath(map, from, to) {
+    const key = (x, y) => y * map.W + x;
+    const prev = new Map([[key(from[0], from[1]), null]]);
+    const queue = [from];
+    while (queue.length) {
+      const [x, y] = queue.shift();
+      if (x === to[0] && y === to[1]) {
+        const path = [];
+        for (let k = key(x, y); k !== null; k = prev.get(k)) path.unshift([k % map.W, Math.floor(k / map.W)]);
+        return path.slice(1);
+      }
+      for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+        const k = key(nx, ny);
+        if (prev.has(k) || nx < 0 || ny < 0 || nx >= map.W || ny >= map.H) continue;
+        if (!map.walkable(nx, ny) && !(nx === to[0] && ny === to[1])) continue;
+        prev.set(k, key(x, y));
+        queue.push([nx, ny]);
+      }
+    }
+    return [to]; // no way through: walk straight there
+  }
+
+  // A worker's feet stand at the lower middle of its tile.
+  const feet = ([tx, ty]) => ({ x: tx * T + T / 2, y: ty * T + T - 3 });
+
+  function since(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    if (s < 60) return `${s}s`;
+    if (s < 3600) return `${Math.floor(s / 60)}m ${s % 60}s`;
+    return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+  }
+
+  // ---------- one world ----------
+
+  // opts: { onOpen(id), onZoom(zoom), byId(id), zoom: number | "fit", base: "/sprites/" }
+  function create(container, opts = {}) {
+    const base = opts.base || '/sprites/';
+    const canvas = document.createElement('canvas');
+    canvas.className = 'world-canvas';
+    const card = document.createElement('div'); card.className = 'world-card'; card.hidden = true;
+    const info = document.createElement('div'); info.className = 'world-info'; info.hidden = true;
+    container.append(canvas, card, info);
+
+    let theme = {}, meta = {}, cfg = settings({}), map = null, mapKey = '', bg = null;
+    let workers = [];
+    let first = true;
+    const walkers = new Map();
+    let zoom = opts.zoom === 'fit' || !Number.isFinite(+opts.zoom) ? 'fit' : +opts.zoom;
+    let scale = 1, panX = 0, panY = 0;
+    let hovered = null, lingering = null, openRoom = null, signs = [];
+    let drag = null, alive = true;
+
+    const byId = (id) => workers.find((m) => m.id === id) || (opts.byId && opts.byId(id)) || null;
+
+    function update(list, t, m) {
+      workers = list || [];
+      meta = m || {};
+      if (t !== theme) {
+        theme = t || {};
+        cfg = settings(theme);
+        pics.clear();
+        mapKey = '';
+      }
+      const known = first; first = false;
+      const ids = new Set(workers.map((w) => w.id));
+      for (const id of walkers.keys()) if (!ids.has(id)) walkers.delete(id);
+      for (const w of workers) if (!walkers.has(w.id)) walkers.set(w.id, { fresh: !known });
+    }
+
+    // Rebuilds the rooms and the drawn background when the theme or the loaded art changes.
+    function ensureMap() {
+      const key = art.version + '|' + JSON.stringify([theme.world, theme.stations]);
+      if (key === mapKey && map) return;
+      mapKey = key;
+      for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor']) want('tiles', cfg[kind], base);
+      for (const s of Object.values(theme.stations || {})) {
+        const r = (s && s.room) || {};
+        if (typeof r.floor === 'string') want('tiles', r.floor, base);
+        if (typeof r.wall === 'string') want('tiles', r.wall, base);
+        for (const f of Array.isArray(r.furniture) ? r.furniture : []) if (f && typeof f.id === 'string') want('furniture', f.id, base);
+      }
+      const old = map;
+      map = layout(theme, cfg);
+      bg = drawBackground(map);
+      if (old) for (const w of walkers.values()) { w.room = null; w.path = null; } // rooms moved: everyone finds a spot again
+      if (zoom === 'fit') fit();
+    }
+
+    function tileArt(t) {
+      const room = t.room && map.rooms[t.room];
+      if (t.type === 'floor') return room ? room.floor : cfg.floor;
+      if (t.type === 'wall') return room ? room.wall : cfg.wall;
+      return cfg[t.type];
+    }
+
+    function drawBackground(mp) {
+      const c = document.createElement('canvas');
+      c.width = mp.W * T; c.height = mp.H * T;
+      const ctx = c.getContext('2d');
+      for (let y = 0; y < mp.H; y++) for (let x = 0; x < mp.W; x++) {
+        const t = mp.tiles[y][x];
+        const id = tileArt(t), a = art.tiles[id];
+        if (a) ctx.drawImage(picture(a, 0, cfg.palette, 't/' + id), x * T, y * T);
+        else { ctx.fillStyle = PLAIN[t.type]; ctx.fillRect(x * T, y * T, T, T); }
+      }
+      for (const f of mp.furniture) {
+        const a = art.furniture[f.id];
+        if (a && !f.animated) ctx.drawImage(picture(a, 0, cfg.palette, 'f/' + f.id), f.x * T, f.y * T);
+      }
+      return c;
+    }
+
+    // ---------- spots and walking ----------
+
+    // A free spot for the worker's activity, then any free spot, then a free floor tile, then any floor tile.
+    function pickSpot(room, m, id) {
+      const taken = new Set();
+      for (const [other, w] of walkers) if (other !== id && w.spot && w.room === room.id) taken.add(w.spot.join(','));
+      const spots = room.spots.map((p) => ({ tile: [room.x0 + 1 + int(p.x, 0, 0, 99), room.y0 + 1 + int(p.y, 0, 0, 99)], face: p.face, for: Array.isArray(p.for) ? p.for : null }));
+      const free = (s) => !taken.has(s.tile.join(','));
+      const mine = spots.filter((s) => s.for && s.for.includes(m.activity));
+      const general = spots.filter((s) => !s.for);
+      const chosen = mine.find(free) || general.find(free) || spots.find(free);
+      if (chosen) return chosen;
+      const floor = [];
+      for (let y = room.y0 + 1; y < room.y1; y++) for (let x = room.x0 + 1; x < room.x1; x++) if (map.walkable(x, y)) floor.push([x, y]);
+      floor.sort((a, b) => hash(id + a) - hash(id + b));
+      const tile = floor.find((t) => !taken.has(t.join(','))) || floor[0] || [room.x0 + 1, room.y0 + 1];
+      return { tile, crowded: taken.has(tile.join(',')) };
+    }
+
+    function moveTo(w, m, id, roomId, now) {
+      const room = map.rooms[roomId];
+      if (!room) return;
+      const spot = pickSpot(room, m, id);
+      w.room = roomId; w.spot = spot.tile; w.face = spot.face === 'left' ? 'left' : 'right'; w.activity = m.activity;
+      w.jitter = spot.crowded ? [(hash(id + 'x') % 9) - 4, (hash(id + 'y') % 5) - 2] : [0, 0];
+      if (w.x === undefined) {
+        Object.assign(w, feet(spot.tile)); w.path = []; w.arrivedAt = now;
+        return;
+      }
+      const from = [Math.floor(w.x / T), Math.floor(w.y / T)];
+      w.path = findPath(map, from, spot.tile);
+      const pace = 0.85 + (hash(id) % 30) / 100;
+      const len = w.path.length + 1;
+      w.speed = Math.max(WALK_SPEED * T * pace * (m.state === 'sleepy' ? 0.6 : 1), (len * T) / (MAX_WALK_MS / 1000));
+    }
+
+    const frozen = (id, w, now) => hovered === id || (lingering === id && now < w.lingerUntil);
+
+    function advance(w, m, id, now, dt) {
+      const dwell = L().scene(theme).dwell;
+      const walking = w.path && w.path.length > 0;
+      if (frozen(id, w, now)) return;
+      if (!walking) {
+        const next = L().station(theme, m, w.room);
+        const spotWrong = w.room === next && w.activity !== m.activity && m.state === 'working' && !spotFits(w, m);
+        if (!w.room || ((next !== w.room || spotWrong) && now - w.arrivedAt >= dwell)) moveTo(w, m, id, next, now);
+        if (w.room === next) w.activity = m.activity;
+        return;
+      }
+      let left = w.speed * dt;
+      while (left > 0 && w.path.length) {
+        const p = feet(w.path[0]);
+        const dx = p.x - w.x, dy = p.y - w.y, d = Math.hypot(dx, dy);
+        if (Math.abs(dx) > 0.5) w.facing = dx < 0 ? 'left' : 'right';
+        if (d <= left) { w.x = p.x; w.y = p.y; w.path.shift(); left -= d; }
+        else { w.x += (dx / d) * left; w.y += (dy / d) * left; left = 0; }
+      }
+      if (!w.path.length) w.arrivedAt = now; // the least stay counts from arrival
+    }
+
+    // Whether the spot the worker stands at still suits its activity (spots without a `for` suit everything).
+    function spotFits(w, m) {
+      const room = map.rooms[w.room];
+      const s = room && room.spots.find((p) => room.x0 + 1 + int(p.x, 0, 0, 99) === w.spot[0] && room.y0 + 1 + int(p.y, 0, 0, 99) === w.spot[1]);
+      return !s || !Array.isArray(s.for) || s.for.includes(m.activity);
+    }
+
+    // ---------- drawing ----------
+
+    function fit() {
+      if (!map) return;
+      const cw = container.clientWidth, chh = container.clientHeight;
+      if (!cw || !chh) return;
+      scale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min(cw / (map.W * T), chh / (map.H * T))));
+      panX = (cw - map.W * T * scale) / 2;
+      panY = (chh - map.H * T * scale) / 2;
+    }
+
+    function setZoom(z) {
+      if (z === 'fit') { zoom = 'fit'; fit(); }
+      else {
+        const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +z || 1));
+        const cx = container.clientWidth / 2, cy = container.clientHeight / 2;
+        panX = cx - (cx - panX) * (next / scale); panY = cy - (cy - panY) * (next / scale);
+        zoom = scale = next;
+      }
+      if (opts.onZoom) opts.onZoom(zoom);
+    }
+
+    const toScreen = (x, y) => [panX + x * scale, panY + y * scale];
+
+    function frame(nowPerf) {
+      if (!alive) return;
+      requestAnimationFrame(frame);
+      const dt = Math.min(0.25, (nowPerf - (frame.last || nowPerf)) / 1000);
+      frame.last = nowPerf;
+      const cw = container.clientWidth, chh = container.clientHeight;
+      if (!cw || !chh || !S() || !L()) return;
+      ensureMap();
+      const dpr = devicePixelRatio || 1;
+      if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(chh * dpr)) {
+        canvas.width = Math.round(cw * dpr); canvas.height = Math.round(chh * dpr);
+        if (zoom === 'fit') fit();
+      }
+      const now = Date.now();
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingEnabled = false;
+      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * panX, dpr * panY);
+      ctx.drawImage(bg, 0, 0);
+      for (const f of map.furniture) {
+        const a = art.furniture[f.id];
+        if (a && f.animated) ctx.drawImage(picture(a, Math.floor(now / 400) % a.frames.default.length, cfg.palette, 'f/' + f.id), f.x * T, f.y * T);
+      }
+
+      const drawn = [];
+      for (const m of workers) {
+        const w = walkers.get(m.id);
+        if (!w) continue;
+        advance(w, m, m.id, now, dt);
+        if (w.x === undefined) continue;
+        if (w.fresh && !w.spawnAt) w.spawnAt = now;
+        if (w.key !== bubbleKey(m)) { if (w.key !== undefined || w.fresh) w.bubbleAt = now; w.key = bubbleKey(m); w.since = now; }
+        drawn.push({ m, w });
+      }
+      drawn.sort((a, b) => a.w.y - b.w.y);
+      for (const { m, w } of drawn) drawMate(ctx, m, w, now);
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawSigns(ctx);
+      drawBubbles(ctx, drawn, now);
+      showCard(drawn, now);
+      placeInfo();
+    }
+
+    function drawMate(ctx, m, w, now) {
+      const walking = w.path && w.path.length > 0 && !frozen(m.id, w, now);
+      const look = lookOf(m);
+      let state = L().spriteState(m, walking);
+      if (frozen(m.id, w, now) && state === 'walk') state = 'idle';
+      const facing = walking ? w.facing : w.face || 'right';
+      const x = Math.round(w.x - T / 2 + (walking ? 0 : w.jitter[0])), y = Math.round(w.y - T + 1 + (walking ? 0 : w.jitter[1]));
+      const ms = now + (hash(m.id) % 1000);
+      const sinceSpawn = w.spawnAt ? now - w.spawnAt : SPAWN_MS;
+      const spawnFrame = Math.floor(sinceSpawn / (SPAWN_MS / 4));
+      ctx.globalAlpha = m.state === 'done' ? 0.45 : 1;
+      if (hovered === m.id || lingering === m.id) {
+        ctx.fillStyle = 'rgba(255,255,255,.25)';
+        ctx.beginPath(); ctx.ellipse(x + T / 2, y + T, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      if (spawnFrame >= 2) {
+        S().draw(ctx, look, { state, frame: S().frameAt(state, ms), facing, scale: 1, x, y, prop: state === 'work' ? L().sprite(theme, m).prop : null });
+        if (state === 'alert') S().overlay(ctx, 'alert', { frame: S().frameAt('alert', ms), scale: 1, x, y });
+        if (state === 'sleep') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: 1, x, y });
+      }
+      if (sinceSpawn < SPAWN_MS) S().overlay(ctx, 'spawn', { frame: spawnFrame, scale: 1, x, y });
+      ctx.globalAlpha = 1;
+      w.box = { x, y: y - 2, w: T, h: T + 3, walking };
+    }
+
+    const looks = new Map();
+    function lookOf(m) {
+      const spec = L().sprite(theme, m);
+      const key = JSON.stringify([spec.parts, spec.colors]);
+      let l = looks.get(m.id);
+      if (!l || l.key !== key) { l = { key, look: S().compose(m.id, spec) }; looks.set(m.id, l); }
+      return l.look;
+    }
+
+    function bubbleKey(m) {
+      return [m.state, m.activity, m.target && m.target.file, m.detail].join('|');
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    // A room's sign on its top wall: emoji, name and an i that opens what happens there.
+    function drawSigns(ctx) {
+      signs = [];
+      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.textBaseline = 'middle';
+      for (const r of Object.values(map.rooms)) {
+        const text = `${r.emoji ? r.emoji + ' ' : ''}${r.label}`;
+        const tw = ctx.measureText(text).width;
+        const w = tw + 30, h = 18;
+        const [cx, cy] = toScreen(((r.x0 + r.x1 + 1) / 2) * T, r.y0 * T + T / 2);
+        const x = Math.round(cx - w / 2), y = Math.round(cy - h / 2);
+        ctx.fillStyle = 'rgba(20,16,12,.78)';
+        roundRect(ctx, x, y, w, h, 4); ctx.fill();
+        ctx.fillStyle = '#f3ead2'; ctx.textAlign = 'left';
+        ctx.fillText(text, x + 6, y + h / 2 + 1);
+        ctx.strokeStyle = openRoom === r.id ? '#f0b030' : '#b8ad92';
+        ctx.beginPath(); ctx.arc(x + w - 11, y + h / 2, 6, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'center'; ctx.font = '600 9px system-ui, sans-serif';
+        ctx.fillText('i', x + w - 11, y + h / 2 + 1);
+        ctx.font = '600 12px system-ui, sans-serif';
+        signs.push({ id: r.id, x, y, w, h });
+      }
+    }
+
+    // Short bubbles over the heads: new activity for a few seconds, needs-you until handled. Overlaps shrink to an icon.
+    function drawBubbles(ctx, drawn, now) {
+      const b = cfg.bubble;
+      const list = [];
+      for (const { m, w } of drawn) {
+        if (hovered === m.id || lingering === m.id && now < w.lingerUntil) continue;
+        const alert = m.state === 'alert';
+        const age = now - (w.bubbleAt || -1e12);
+        if (!alert && (m.state === 'sleepy' || age > b.ms + b.fade)) continue; // sleepy shows the floating z instead
+        const alpha = alert ? 1 : Math.min(1, Math.max(0, (b.ms + b.fade - age) / (b.fade || 1)));
+        list.push({ m, w, alert, alpha, age });
+      }
+      list.sort((p, q) => (q.alert - p.alert) || (p.age - q.age));
+      const placed = [];
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      for (const it of list) {
+        let text = L().doing(theme, it.m);
+        if (text.length > b.max) text = text.slice(0, b.max - 1) + '…';
+        const [hx, hy] = toScreen(it.w.x, it.w.y - T - 3);
+        ctx.font = '12px system-ui, sans-serif';
+        let w = ctx.measureText(text).width + 12, h = 20;
+        let r = { x: hx - w / 2, y: hy - h - 6, w, h };
+        const cw = container.clientWidth;
+        const inside = (q) => ({ ...q, x: Math.min(cw - q.w - 2, Math.max(2, q.x)) }); // keep bubbles at the edges readable
+        r = inside(r);
+        if (placed.some((p) => overlaps(p, r))) {
+          text = it.alert ? '!' : L().activity(theme, it.m).emoji || L().face(theme, it.m) || '…';
+          w = ctx.measureText(text).width + 10; h = 18;
+          r = inside({ x: hx - w / 2, y: hy - h - 6, w, h });
+          if (!it.alert && placed.some((p) => overlaps(p, r))) continue; // a crowd: only the first few speak
+        }
+        placed.push(r);
+        ctx.globalAlpha = it.alpha;
+        ctx.fillStyle = b.bg; ctx.strokeStyle = it.alert ? '#e0453a' : b.border; ctx.lineWidth = it.alert ? 2 : 1;
+        roundRect(ctx, r.x, r.y, r.w, r.h, 6);
+        ctx.fill(); ctx.stroke();
+        const tx = Math.min(r.x + r.w - 6, Math.max(r.x + 6, hx));
+        ctx.beginPath(); ctx.moveTo(tx - 4, r.y + r.h); ctx.lineTo(tx, r.y + r.h + 5); ctx.lineTo(tx + 4, r.y + r.h); ctx.fill();
+        ctx.fillStyle = b.text;
+        ctx.fillText(text, hx, r.y + r.h / 2 + 1);
+        ctx.globalAlpha = 1; ctx.lineWidth = 1;
+      }
+      // Walking mates carry their name, as in the card scene.
+      ctx.font = '600 11px system-ui, sans-serif';
+      for (const { m, w } of drawn) {
+        if (!w.box || !w.box.walking) continue;
+        const [sx, sy] = toScreen(w.x, w.y);
+        const tw = ctx.measureText(m.name).width + 8;
+        ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(sx - tw / 2, sy + 3, tw, 14);
+        ctx.fillStyle = '#f3ead2'; ctx.fillText(m.name, sx, sy + 10);
+      }
+    }
+
+    const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+    // The hovered (or just left) worker's card: who it is and what it is doing.
+    function showCard(drawn, now) {
+      const id = hovered || (lingering && walkers.get(lingering) && now < walkers.get(lingering).lingerUntil ? lingering : null);
+      const it = id && drawn.find((d) => d.m.id === id);
+      if (!it) { card.hidden = true; if (!hovered) lingering = null; return; }
+      const { m, w } = it;
+      const parent = m.parent && byId(m.parent);
+      const lines = [
+        `<b>${esc(m.name)}</b> <span>${esc(L().title(theme, m))}</span>`,
+        m.title ? `<i>${esc(m.title)}</i>` : '',
+        [parent && `of ${parent.name}`, m.background && 'background', m.project].filter(Boolean).map(esc).join(' · '),
+        esc(L().doing(theme, m)),
+        `<span>for ${since(now - (w.since || now))} · click for the resume command</span>`,
+      ].filter(Boolean);
+      const html = lines.map((l) => `<div>${l}</div>`).join('');
+      if (card.innerHTML !== html) card.innerHTML = html;
+      card.hidden = false;
+      const [sx, sy] = toScreen(w.x, w.y - T);
+      const cw = container.clientWidth, chh = container.clientHeight;
+      const room = sx + 14 + card.offsetWidth <= cw - 4;
+      const left = Math.max(4, room ? sx + 14 : sx - 14 - card.offsetWidth); // right of the worker, or left when there is no room
+      const top = Math.min(chh - card.offsetHeight - 4, Math.max(4, sy - card.offsetHeight / 2));
+      card.style.left = left + 'px'; card.style.top = top + 'px';
+    }
+
+    function placeInfo() {
+      const sign = openRoom && signs.find((s) => s.id === openRoom);
+      if (!sign) { info.hidden = true; return; }
+      info.hidden = false;
+      info.style.left = Math.max(4, Math.min(container.clientWidth - info.offsetWidth - 4, sign.x)) + 'px';
+      info.style.top = (sign.y + sign.h + 4) + 'px';
+    }
+
+    function openInfo(id) {
+      openRoom = openRoom === id ? null : id;
+      if (!openRoom) return;
+      const s = (theme.stations || {})[id] || {};
+      const { list, rest } = L().stationInfo(theme, meta, id);
+      const items = list.map((a) => `<li>${esc(a.verb)} <code>${esc(a.activity)}</code>${a.tools.length ? ': ' + a.tools.map(esc).join(', ') : ''}</li>`);
+      if (rest) items.push('<li>resting: waiting for your next prompt</li>');
+      info.innerHTML = `${s.about ? `<p>${esc(s.about)}</p>` : ''}${items.length ? `<ul>${items.join('')}</ul>` : 'Nothing sends workers here yet.'}`;
+    }
+
+    // ---------- mouse: hover freezes a worker, drag pans, click opens ----------
+
+    function local(e) {
+      const r = canvas.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    }
+
+    function hit(sx, sy) {
+      const x = (sx - panX) / scale, y = (sy - panY) / scale;
+      const pad = Math.max(0, 6 / scale - 2);
+      let best = null;
+      for (const m of workers) {
+        const b = walkers.get(m.id)?.box;
+        if (b && x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad) {
+          if (!best || walkers.get(m.id).y > walkers.get(best).y) best = m.id;
+        }
+      }
+      return best;
+    }
+
+    function setHover(id) {
+      if (id === hovered) return;
+      if (hovered) { const w = walkers.get(hovered); if (w) { w.lingerUntil = Date.now() + cfg.hover.linger; lingering = hovered; } }
+      hovered = id;
+      canvas.style.cursor = id ? 'pointer' : drag ? 'grabbing' : 'grab';
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const [x, y] = local(e);
+      drag = { x, y, panX, panY, moved: false };
+    });
+    canvas.addEventListener('mousemove', (e) => {
+      const [x, y] = local(e);
+      if (drag) {
+        if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) > 4) { drag.moved = true; if (zoom === 'fit') { zoom = scale; if (opts.onZoom) opts.onZoom(zoom); } }
+        if (drag.moved) { panX = drag.panX + x - drag.x; panY = drag.panY + y - drag.y; setHover(null); return; }
+      }
+      setHover(hit(x, y));
+    });
+    canvas.addEventListener('mouseleave', () => setHover(null));
+    addEventListener('mouseup', onUp);
+    function onUp(e) {
+      if (!drag) return;
+      const wasDrag = drag.moved;
+      drag = null;
+      if (wasDrag || e.target !== canvas) return;
+      const [x, y] = local(e);
+      const sign = signs.find((s) => x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h);
+      if (sign) { openInfo(sign.id); return; }
+      const id = hit(x, y);
+      if (id) { if (opts.onOpen) opts.onOpen(id); return; }
+      openRoom = null;
+    }
+
+    requestAnimationFrame(frame);
+
+    return {
+      update,
+      setZoom,
+      zoomBy: (f) => setZoom(scale * f),
+      zoom: () => scale,
+      destroy() { alive = false; removeEventListener('mouseup', onUp); canvas.remove(); card.remove(); info.remove(); },
+      // For tests: the hovered worker id, and every worker's position in container pixels.
+      debug: () => ({ hovered, positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, at: toScreen(w.x, w.y - T / 2), walking: !!(w.path && w.path.length) } : null; }).filter(Boolean) }),
+    };
+  }
+
+  globalThis.MatesWorld = { create, settings, T };
+})();

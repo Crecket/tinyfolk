@@ -63,6 +63,16 @@
   #open button { background: var(--bg); color: var(--text); border: 1px solid var(--muted); border-radius: 4px; padding: 2px 8px; font: inherit; cursor: pointer; }
   #open .close { float: right; }
 
+  /* world */
+  #world { position: relative; height: calc(100vh - 92px); min-height: 240px; overflow: hidden; border-radius: 10px; background: var(--station); }
+  .world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+  .world-card, .world-info { position: absolute; z-index: 2; background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: 6px 10px; font-size: 12px; max-width: 300px; pointer-events: none; }
+  .world-card div + div { margin-top: 2px; }
+  .world-card span { color: var(--muted); }
+  .world-info { pointer-events: auto; color: var(--muted); }
+  .world-info p { margin: 0 0 4px; color: var(--text); }
+  .world-info ul { margin: 0; padding-left: 16px; }
+
   /* list */
   #list .mate { display: inline-block; vertical-align: top; margin: 4px; }
   #list .kids { margin-left: 24px; }
@@ -79,10 +89,12 @@
 <div id="scene"></div>
 <div id="list"></div>
 </div>
+<div id="world" hidden></div>
 <div id="open" hidden></div>
 <canvas id="sprites"></canvas>
 <script src="/look.js"></script>
 <script src="/sprites/sprite.js"></script>
+<script src="/client/world.js"></script>
 <script>
 const L = globalThis.MatesLook;
 const mates = new Map();
@@ -247,14 +259,33 @@ function renderList(all) {
   ).join('') || '<p>No agents yet. Start a Claude Code session with the hooks installed.</p>';
 }
 
+// Themes with a `world` draw the scene as rooms the mates walk between (client/world.js); the rest as station boxes.
+let world = null;
+const usingWorld = () => view === 'scene' && usingSprites() && !!globalThis.MatesWorld && L.scene(theme).world;
+
 function render() {
   const all = [...mates.values()].sort((a, b) => a.born - b.born);
-  document.getElementById('scene').hidden = view !== 'scene';
+  const inWorld = usingWorld();
+  document.getElementById('scene').hidden = view !== 'scene' || inWorld;
+  document.getElementById('world').hidden = !inWorld;
   document.getElementById('list').hidden = view !== 'list';
   document.getElementById('v-scene').classList.toggle('on', view === 'scene');
   document.getElementById('v-list').classList.toggle('on', view === 'list');
-  if (view === 'scene') renderScene(all); else renderList(all);
+  if (inWorld) renderWorld(all);
+  else if (view === 'scene') renderScene(all); else renderList(all);
   applyZoom();
+}
+
+function renderWorld(all) {
+  if (!world) {
+    world = MatesWorld.create(document.getElementById('world'), {
+      zoom: localStorage.getItem('mates-world-zoom') || 'fit',
+      onOpen: showOpen,
+      onZoom: (z) => { localStorage.setItem('mates-world-zoom', z); showZoom(); },
+      byId: (id) => mates.get(id),
+    });
+  }
+  world.update(all, theme, meta);
 }
 
 // Zoom: a number, or "fit", which shrinks the view until it fits the window (never below MIN_ZOOM, never above 100%).
@@ -262,8 +293,15 @@ const MIN_ZOOM = 0.4, MAX_ZOOM = 2, STEP = 0.1;
 let zoom = localStorage.getItem('mates-zoom') || 'fit';
 if (zoom !== 'fit') zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(zoom) || 1));
 
+function showZoom() {
+  if (!world || !usingWorld()) return;
+  document.getElementById('z-val').textContent = `${Math.round(world.zoom() * 100)}%`;
+  document.getElementById('z-fit').classList.toggle('on', localStorage.getItem('mates-world-zoom') === 'fit');
+}
+
 function applyZoom() {
   const el = document.getElementById('view');
+  if (usingWorld()) { el.style.zoom = 1; showZoom(); return 1; }
   let z = zoom === 'fit' ? 1 : zoom;
   el.style.zoom = z;
   if (zoom === 'fit') {
@@ -284,9 +322,9 @@ function setZoom(z) {
   applyZoom();
 }
 const current = () => Number(document.getElementById('view').style.zoom) || 1;
-document.getElementById('z-in').onclick = () => setZoom(current() + STEP);
-document.getElementById('z-out').onclick = () => setZoom(current() - STEP);
-document.getElementById('z-fit').onclick = () => setZoom('fit');
+document.getElementById('z-in').onclick = () => (usingWorld() ? world.zoomBy(1.25) : setZoom(current() + STEP));
+document.getElementById('z-out').onclick = () => (usingWorld() ? world.zoomBy(0.8) : setZoom(current() - STEP));
+document.getElementById('z-fit').onclick = () => (usingWorld() ? world.setZoom('fit') : setZoom('fit'));
 addEventListener('resize', () => { if (zoom === 'fit') applyZoom(); });
 
 for (const v of ['scene', 'list']) {
