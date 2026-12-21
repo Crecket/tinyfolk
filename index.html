@@ -11,10 +11,18 @@
   header button.on { border-color: var(--accent); color: var(--accent); }
 
   /* scene */
+  #view { transform-origin: top left; }
   #scene { display: grid; gap: 10px; }
-  .station { background: var(--station); border-radius: 10px; padding: 8px; min-height: 120px; }
+  .cell { display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
+  .station { background: var(--station); border-radius: 10px; padding: 8px; min-height: 90px; flex: 1 1 200px; min-width: 0; }
+  .station.copy h3 { font-style: italic; }
   .station h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
-  .station .crowd { display: flex; flex-wrap: wrap; gap: 6px; }
+  .station .crowd { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
+  .family { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px dashed var(--fam); border-radius: 9px; max-width: 100%; min-width: 0; }
+  .family .of { width: 100%; font-size: 10px; color: var(--muted); padding-left: 2px; }
+  .size-compact .family, .size-compact .mate { width: 100%; box-sizing: border-box; }
+  .more { background: none; border: 1px dashed var(--muted); color: var(--muted); border-radius: 8px; padding: 4px 10px; font: 12px system-ui; cursor: pointer; align-self: center; }
+  .more.alerting { border-color: var(--accent); color: var(--accent); }
   .station h3 .i { float: right; background: none; border: 1px solid var(--muted); color: var(--muted); border-radius: 50%; width: 18px; height: 18px; font: 11px/16px system-ui; padding: 0; cursor: pointer; }
   .station h3 .i.on { border-color: var(--accent); color: var(--accent); }
   .about { font-size: 12px; color: var(--muted); background: var(--bg); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; }
@@ -28,6 +36,13 @@
   .mate .name { font-weight: 600; }
   .mate .title { font-size: 11px; color: var(--muted); }
   .mate .info { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mate.compact { padding: 2px 8px; border-left-width: 4px; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  .mate.compact .face { font-size: 14px; }
+  .mate.compact .info { display: inline; }
+  .mate.mini { padding: 2px 7px 2px 5px; border-left-width: 4px; font-size: 12px; white-space: nowrap; }
+  .mate.mini .face { font-size: 14px; }
+  .mate.dot { padding: 1px 3px; border-left-width: 3px; border-radius: 6px; }
+  .mate.dot .face { font-size: 15px; }
   .alert { outline: 2px solid var(--accent); }
   .done { opacity: .45; }
   .new { animation: pop .4s; }
@@ -43,9 +58,12 @@
   <span id="status">connecting…</span>
   <span><button id="v-scene">Scene</button> <button id="v-list">List</button></span>
   <label>Theme <select id="theme"></select></label>
+  <span title="Zoom"><button id="z-out" title="Zoom out">-</button> <button id="z-fit" title="Fit the scene in the window">Fit</button> <button id="z-in" title="Zoom in">+</button> <span id="z-val"></span></span>
 </header>
+<div id="view">
 <div id="scene"></div>
 <div id="list"></div>
+</div>
 <script src="/look.js"></script>
 <script>
 const L = globalThis.MatesLook;
@@ -55,15 +73,23 @@ const lastStation = new Map(); // where each worker stood, for states that don't
 let theme = {};
 let meta = {};
 const openInfo = new Set(); // stations whose info panel is open
+const openStack = new Set(); // stacked stations the user expanded
 let view = localStorage.getItem('mates-view') || 'scene';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-function card(m) {
+// size: full (default), compact (one line), mini (face and name) or dot (face only). Smaller sizes keep the rest in the tooltip.
+function card(m, size = 'full') {
   const fresh = !seen.has(m.id); seen.add(m.id);
   const parent = m.parent && mates.get(m.parent);
   const sub = [L.title(theme, m), parent && `of ${parent.name}`, m.role === 'main' && m.project].filter(Boolean).join(' · ');
-  return `<div class="mate ${m.state}${fresh ? ' new' : ''}" style="border-color:hsl(${m.hue} 60% 55%)">
+  const cls = `mate ${m.state}${fresh ? ' new' : ''}${size !== 'full' ? ' ' + size : ''}`;
+  const color = `border-color:hsl(${m.hue} 60% 55%)`;
+  const tip = esc(`${m.name} · ${sub} · ${L.doing(theme, m)}`);
+  if (size === 'compact') return `<div class="${cls}" style="${color}" title="${tip}"><span class="face">${L.face(theme, m)}</span> <span class="name">${esc(m.name)}</span> <span class="info">${esc(L.doing(theme, m))}</span></div>`;
+  if (size === 'mini') return `<div class="${cls}" style="${color}" title="${tip}"><span class="face">${L.face(theme, m)}</span> <span class="name">${esc(m.name)}</span></div>`;
+  if (size === 'dot') return `<div class="${cls}" style="${color}" title="${tip}"><span class="face">${L.face(theme, m)}</span></div>`;
+  return `<div class="${cls}" style="${color}">
     <span class="face">${L.face(theme, m)}</span> <span class="name">${esc(m.name)}</span>
     <div class="title">${esc(sub)}</div>
     <div class="info" title="${esc(L.doing(theme, m))}">${esc(L.doing(theme, m))}</div></div>`;
@@ -81,12 +107,36 @@ function renderScene(all) {
     lastStation.set(m.id, id);
     (at[id] ||= []).push(m);
   }
-  el.innerHTML = Object.entries(stations).map(([id, s]) => `
-    <div class="station" style="grid-column:${s.x || 'auto'};grid-row:${s.y || 'auto'}">
-      <h3>${esc(s.emoji)} ${esc(s.label || id)} <button class="i${openInfo.has(id) ? ' on' : ''}" data-info="${esc(id)}" title="What happens here">i</button></h3>
-      ${openInfo.has(id) ? info(id, s) : ''}
-      <div class="crowd">${(at[id] || []).map(card).join('')}</div>
-    </div>`).join('');
+  const byId = (id) => mates.get(id);
+  el.innerHTML = Object.entries(stations).map(([id, s]) => {
+    const here = at[id] || [];
+    const copies = L.arrange(theme, id, here, byId, openStack.has(id));
+    const c = L.crowd(theme, id);
+    const canFold = c.overflow === 'stack' && here.length > c.capacity && openStack.has(id);
+    return `<div class="cell" style="grid-column:${s.x || 'auto'};grid-row:${s.y || 'auto'}">${copies.map((copy, i) => `
+      <div class="station${i ? ' copy' : ''}">
+        <h3>${esc(s.emoji)} ${esc(copy.label)}${here.length > c.capacity && !i ? ` <span title="Workers here">(${here.length})</span>` : ''}${i ? '' : ` <button class="i${openInfo.has(id) ? ' on' : ''}" data-info="${esc(id)}" title="What happens here">i</button>`}</h3>
+        ${!i && openInfo.has(id) ? info(id, s) : ''}
+        <div class="crowd size-${copy.size}">${copy.families.map((f) => family(f, copy.size)).join('')}${more(id, copy.hidden)}${canFold ? `<button class="more" data-stack="${esc(id)}">show less</button>` : ''}</div>
+      </div>`).join('')}</div>`;
+  }).join('');
+}
+
+// A family with more than one worker here gets a box in the parent's colour, so subagents stay next to their parent.
+function family(f, size) {
+  const cards = f.members.map((m) => card(m, size)).join('');
+  if (f.members.length < 2) return cards;
+  const parentHere = f.members.includes(f.parent);
+  const caption = !parentHere && size !== 'full' ? `<span class="of">of ${esc(f.parent.name)}</span>` : '';
+  return `<div class="family" style="--fam:hsl(${f.parent.hue} 50% 50%)">${caption}${cards}</div>`;
+}
+
+// The +N chip of a stacked station; it says how many of the hidden workers need the user.
+function more(id, hidden) {
+  if (!hidden.length) return '';
+  const alerts = hidden.filter((m) => m.state === 'alert').length;
+  const tip = esc(hidden.map((m) => m.name).join(', '));
+  return `<button class="more${alerts ? ' alerting' : ''}" data-stack="${esc(id)}" title="${tip}">+${hidden.length}${alerts ? ` (${alerts} need you)` : ''}</button>`;
 }
 
 // Explains a station: its own description, then every activity that sends workers here and the tools behind it.
@@ -97,10 +147,12 @@ function info(id, s) {
   return `<div class="about">${s.about ? `<p>${esc(s.about)}</p>` : ''}${items.length ? `<ul>${items.join('')}</ul>` : 'Nothing sends workers here yet.'}</div>`;
 }
 
+const toggle = (set, id) => { if (set.has(id)) set.delete(id); else set.add(id); };
 document.getElementById('scene').addEventListener('click', (e) => {
-  const id = e.target.dataset?.info;
-  if (!id) return;
-  if (openInfo.has(id)) openInfo.delete(id); else openInfo.add(id);
+  const { info: infoId, stack } = e.target.dataset || {};
+  if (infoId) toggle(openInfo, infoId);
+  else if (stack) toggle(openStack, stack);
+  else return;
   render();
 });
 
@@ -118,7 +170,40 @@ function render() {
   document.getElementById('v-scene').classList.toggle('on', view === 'scene');
   document.getElementById('v-list').classList.toggle('on', view === 'list');
   if (view === 'scene') renderScene(all); else renderList(all);
+  applyZoom();
 }
+
+// Zoom: a number, or "fit", which shrinks the view until it fits the window (never below MIN_ZOOM, never above 100%).
+const MIN_ZOOM = 0.4, MAX_ZOOM = 2, STEP = 0.1;
+let zoom = localStorage.getItem('mates-zoom') || 'fit';
+if (zoom !== 'fit') zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(zoom) || 1));
+
+function applyZoom() {
+  const el = document.getElementById('view');
+  let z = zoom === 'fit' ? 1 : zoom;
+  el.style.zoom = z;
+  if (zoom === 'fit') {
+    const room = () => innerHeight - el.getBoundingClientRect().top - 12;
+    while (z > MIN_ZOOM && el.getBoundingClientRect().height > room()) {
+      z = Math.round((z - 0.05) * 100) / 100;
+      el.style.zoom = z;
+    }
+  }
+  document.getElementById('z-val').textContent = `${Math.round(z * 100)}%`;
+  document.getElementById('z-fit').classList.toggle('on', zoom === 'fit');
+  return z;
+}
+
+function setZoom(z) {
+  zoom = z === 'fit' ? 'fit' : Math.round(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z)) * 100) / 100;
+  localStorage.setItem('mates-zoom', zoom);
+  applyZoom();
+}
+const current = () => Number(document.getElementById('view').style.zoom) || 1;
+document.getElementById('z-in').onclick = () => setZoom(current() + STEP);
+document.getElementById('z-out').onclick = () => setZoom(current() - STEP);
+document.getElementById('z-fit').onclick = () => setZoom('fit');
+addEventListener('resize', () => { if (zoom === 'fit') applyZoom(); });
 
 for (const v of ['scene', 'list']) {
   document.getElementById(`v-${v}`).onclick = () => { view = v; localStorage.setItem('mates-view', v); render(); };

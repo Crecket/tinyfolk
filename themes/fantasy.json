@@ -15,15 +15,16 @@
   "states": { "sleepy": "💤", "alert": "❗", "done": "🏆" },
 
   "layout": { "cols": 4, "rows": 2 },
+  "crowd": { "capacity": 4, "overflow": "shrink", "compact": 8, "mini": 20 },
   "stations": {
-    "library":     { "label": "Library",       "emoji": "📚", "x": 1, "y": 1, "about": "Reading files and docs, and compacting the conversation." },
+    "library":     { "label": "Library",       "emoji": "📚", "x": 1, "y": 1, "about": "Reading files and docs, and compacting the conversation.", "crowd": { "overflow": "copies", "copies": 3, "copyLabel": "{label}, wing {n}" } },
     "watchtower":  { "label": "Watchtower",    "emoji": "🗼", "x": 2, "y": 1, "about": "Searching the project: Grep, Glob and commands like ls, find or rg." },
     "scriptorium": { "label": "Scriptorium",   "emoji": "🪶", "x": 3, "y": 1, "about": "Writing new files, editing existing ones, and git work." },
-    "forge":       { "label": "Forge",         "emoji": "🔥", "x": 4, "y": 1, "about": "Running shell commands, builds and installs." },
+    "forge":       { "label": "Forge",         "emoji": "🔥", "x": 4, "y": 1, "about": "Running shell commands, builds and installs.", "crowd": { "overflow": "copies", "copies": 2 } },
     "wartable":    { "label": "War table",     "emoji": "🗺️", "x": 1, "y": 2, "about": "Thinking between steps, planning, delegating to subagents, asking you questions and reporting back." },
     "rookery":     { "label": "Rookery",       "emoji": "🕊️", "x": 2, "y": 2, "about": "Web fetches and searches, and browser tools." },
     "training":    { "label": "Training yard", "emoji": "🎯", "x": 3, "y": 2, "about": "Running tests." },
-    "tavern":      { "label": "Tavern",        "emoji": "🍺", "x": 4, "y": 2, "about": "Resting: the agent finished its turn and is waiting for your next prompt." }
+    "tavern":      { "label": "Tavern",        "emoji": "🍺", "x": 4, "y": 2, "about": "Resting: the agent finished its turn and is waiting for your next prompt.", "crowd": { "overflow": "stack", "capacity": 4 } }
   },
   "rest": "tavern",
 

@@ -69,5 +69,104 @@
     return { list, rest: theme.rest === id };
   }
 
-  globalThis.MatesLook = { face, doing, station, title, cls, activity, kindIcon, stationInfo };
+  // ---------- crowds: how a station copes with more workers than fit ----------
+
+  // Theme-wide `crowd`, then the station's own `crowd`, then these defaults.
+  // overflow: "shrink" (smaller cards), "stack" (first cards plus a +N chip), "copies" (extra copies of the station).
+  const CROWD = { capacity: 4, overflow: 'shrink', compact: 8, mini: 20, copies: 3, copyLabel: '{label} {n}', groupFamilies: true };
+  const OVERFLOWS = ['shrink', 'stack', 'copies'];
+  const PRIORITY = { alert: 0, working: 1, sleepy: 2, done: 3 };
+
+  const count = (v, fallback) => (Number.isFinite(+v) && +v >= 1 ? Math.floor(+v) : fallback);
+
+  function crowd(theme, id) {
+    const c = { ...CROWD, ...theme.crowd, ...theme.stations?.[id]?.crowd };
+    const capacity = count(c.capacity, CROWD.capacity);
+    const compact = Math.max(capacity, count(c.compact, CROWD.compact));
+    return {
+      capacity,
+      compact,
+      mini: Math.max(compact, count(c.mini, CROWD.mini)),
+      copies: count(c.copies, CROWD.copies),
+      overflow: OVERFLOWS.includes(c.overflow) ? c.overflow : CROWD.overflow,
+      copyLabel: typeof c.copyLabel === 'string' ? c.copyLabel : CROWD.copyLabel,
+      groupFamilies: c.groupFamilies !== false,
+    };
+  }
+
+  // Card size for a group of n workers: full cards up to capacity, then one-line, then name chips, then faces only.
+  function size(c, n) {
+    if (n <= c.capacity) return 'full';
+    if (n <= c.compact) return 'compact';
+    if (n <= c.mini) return 'mini';
+    return 'dot';
+  }
+
+  // Workers grouped by family: a main agent with its subagents, or subagents of the same parent.
+  // byId looks up any worker, so subagents whose parent stands elsewhere still group together.
+  function families(workers, byId, group) {
+    if (!group) return workers.map((m) => ({ parent: null, members: [m] }));
+    const fams = new Map();
+    for (const m of workers) {
+      const key = m.parent && byId(m.parent) ? m.parent : m.id;
+      if (!fams.has(key)) fams.set(key, { parent: byId(key) || m, members: [] });
+      fams.get(key).members.push(m);
+    }
+    for (const f of fams.values()) f.members.sort((a, b) => (a.id === f.parent.id ? -1 : b.id === f.parent.id ? 1 : a.born - b.born));
+    return [...fams.values()].sort((a, b) => a.parent.born - b.parent.born);
+  }
+
+  // Splits families over at most `max` copies of `capacity` workers; the last copy takes whatever is left.
+  // A family that fits in one copy moves to the next copy whole, unless that would leave this one less than half full.
+  function chunk(fams, capacity, max) {
+    const out = [[]];
+    let used = 0;
+    for (const f of fams) {
+      let rest = f.members;
+      while (rest.length) {
+        const room = capacity - used;
+        const last = out.length >= max;
+        const moveWhole = rest.length > room && rest.length <= capacity && used >= capacity / 2;
+        if (!last && (room <= 0 || moveWhole)) { out.push([]); used = 0; continue; }
+        const take = last ? rest.length : Math.min(room, rest.length);
+        out[out.length - 1].push({ ...f, members: rest.slice(0, take) });
+        used += take;
+        rest = rest.slice(take);
+      }
+    }
+    return out;
+  }
+
+  const total = (fams) => fams.reduce((n, f) => n + f.members.length, 0);
+
+  // How to draw one station: a list of copies, each { label, size, families, hidden }.
+  // hidden is the workers behind a +N chip (stack overflow); open shows them all instead.
+  function arrange(theme, id, workers, byId, open = false) {
+    const c = crowd(theme, id);
+    const s = theme.stations?.[id] || {};
+    const label = s.label || id;
+    const fams = families(workers, byId, c.groupFamilies);
+    const n = workers.length;
+    if (c.overflow === 'copies' && n > c.capacity) {
+      return chunk(fams, c.capacity, c.copies).map((part, i) => ({
+        label: i ? c.copyLabel.replace('{label}', label).replace('{n}', i + 1) : label,
+        size: size(c, total(part)),
+        families: part,
+        hidden: [],
+      }));
+    }
+    if (c.overflow === 'stack' && n > c.capacity && !open) {
+      // Keep the first capacity-1 slots, preferring workers that need the user, and stack the rest.
+      const shown = new Set([...workers].sort((a, b) => (PRIORITY[a.state] ?? 9) - (PRIORITY[b.state] ?? 9)).slice(0, c.capacity - 1));
+      return [{
+        label,
+        size: 'full',
+        families: fams.map((f) => ({ ...f, members: f.members.filter((m) => shown.has(m)) })).filter((f) => f.members.length),
+        hidden: workers.filter((m) => !shown.has(m)),
+      }];
+    }
+    return [{ label, size: size(c, n), families: fams, hidden: [] }];
+  }
+
+  globalThis.MatesLook = { face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange };
 })();

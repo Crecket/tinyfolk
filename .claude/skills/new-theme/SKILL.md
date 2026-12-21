@@ -33,8 +33,27 @@ Everything is optional; every lookup falls back to a default.
 | `kinds` | Emoji per file kind, plus `default`. |
 | `colors` | `bg`, `card`, `station`, `text`, `muted`, `accent`. |
 | `showTool` | `true` adds the raw tool name to the activity line (the Debug theme uses it). |
+| `crowd` | How stations cope with many workers; see below. A station can have its own `crowd`, which overrides the theme-wide one key by key. |
 
-Scaling fields (what happens with many workers) and motion fields are added by the issues that build them; read the current Debug and Fantasy themes for the latest.
+## Crowds: many workers at one station
+
+`crowd` sits at the top of the theme for every station, and inside a station to change only that station. Every key is optional.
+
+| Key | Default | What it does |
+|---|---|---|
+| `capacity` | 4 | How many workers show as full cards before the station counts as crowded. |
+| `overflow` | `"shrink"` | What a crowded station does: `"shrink"` makes cards smaller, `"stack"` shows `capacity - 1` cards (workers that need the user first) and a `+N` chip that opens the rest, `"copies"` adds extra copies of the station next to it (a second forge). |
+| `compact` | 8 | With `shrink`: up to this many workers show as one-line cards (face, name, what they do). |
+| `mini` | 20 | With `shrink`: up to this many show as name chips; past it, faces only. The name and activity stay in the tooltip. |
+| `copies` | 3 | With `copies`: the most copies of a station, each holding `capacity` workers. The last copy takes the rest and shrinks as above. |
+| `copyLabel` | `"{label} {n}"` | Title of copy 2, 3, …: `{label}` is the station label, `{n}` the copy number. |
+| `groupFamilies` | `true` | Keeps a main agent and its subagents together at a station, in a dashed box in the parent's colour. `false` lists workers in start order. |
+
+Pick per station: `copies` where a crowd is normal and worth seeing (reading, running), `stack` where the workers matter little (resting), `shrink` for the rest. Debug uses a high `compact` so every worker keeps its activity line. The page also has zoom buttons (-, Fit, +); Fit shrinks the whole scene to the window, down to 40%, so themes need no zoom field.
+
+Test a crowd with the demo script against a throwaway server, for example 50 workers: `node scripts/demo.js 50 --port 4799`. `--live 60` keeps them moving for a minute, `--end` removes them. Start that server with `CLAUDE_CONFIG_DIR` pointed at an empty folder, or it also shows your real running sessions.
+
+Motion fields are added by the issue that builds them; read the current Debug and Fantasy themes for the latest.
 
 ## Steps
 

@@ -4,7 +4,7 @@
 
   "showTool": true,
 
-  "names": ["Agent A", "Agent B", "Agent C", "Agent D", "Agent E", "Agent F", "Agent G", "Agent H", "Agent I", "Agent J", "Agent K", "Agent L"],
+  "names": ["Agent A", "Agent B", "Agent C", "Agent D", "Agent E", "Agent F", "Agent G", "Agent H", "Agent I", "Agent J", "Agent K", "Agent L", "Agent M", "Agent N", "Agent O", "Agent P", "Agent Q", "Agent R", "Agent S", "Agent T", "Agent U", "Agent V", "Agent W", "Agent X", "Agent Y", "Agent Z"],
 
   "classes": {
     "main": { "title": "main agent", "icon": "🤖" },
@@ -14,6 +14,7 @@
   "states": { "sleepy": "💤", "alert": "❗", "done": "✅" },
 
   "layout": { "cols": 4, "rows": 2 },
+  "crowd": { "capacity": 3, "overflow": "shrink", "compact": 16, "mini": 30 },
   "stations": {
     "read":   { "label": "Reading",            "emoji": "📖", "x": 1, "y": 1, "about": "Reading files, notebooks and skills." },
     "search": { "label": "Searching",          "emoji": "🔍", "x": 2, "y": 1, "about": "Grep, Glob, and commands like ls, find, rg or cat." },
@@ -22,7 +23,7 @@
     "think":  { "label": "Thinking and coordinating", "emoji": "💭", "x": 1, "y": 2, "about": "Between tool calls, planning, starting subagents, asking you, reporting back." },
     "web":    { "label": "Web and other tools", "emoji": "🌐", "x": 2, "y": 2, "about": "Web fetches and searches, MCP tools." },
     "test":   { "label": "Testing",            "emoji": "🧪", "x": 3, "y": 2, "about": "Commands that run tests." },
-    "idle":   { "label": "Idle",               "emoji": "💤", "x": 4, "y": 2, "about": "Waiting for your next prompt." }
+    "idle":   { "label": "Idle",               "emoji": "💤", "x": 4, "y": 2, "about": "Waiting for your next prompt.", "crowd": { "overflow": "stack", "capacity": 4 } }
   },
   "rest": "idle",
 
