@@ -1,0 +1,67 @@
+# claude-mates: how we work on it
+
+The one file with rules for this project, for people and agents. `CLAUDE.md` only loads it.
+
+## The project
+
+Little live characters for Claude Code agents and subagents, shown on a local web page and, through a browser extension, on every website.
+
+- Claude Code hooks run `hook.sh`, which posts each event to `server.js` on `127.0.0.1:4747`. The server keeps every worker's state and pushes it to the page and the extension over WebSocket.
+- `meta.json` turns events into neutral worker metadata: activity, target file and kind, detail. It knows nothing about looks.
+- `themes/*.json` decide how metadata looks: names, classes, stations, verbs, emoji, colours. `extension/look.js` applies a theme to a worker and is shared by `index.html` and the extension.
+- `extension/` is loaded by browsers straight from this folder. `setup.js` installs the hooks into `~/.claude/settings.json`.
+- No dependencies: Node 20 or newer, no `npm install`. Keep it that way unless the owner agrees to a package.
+- Open work is tracked as GitHub issues on Crecket/claude-mates.
+
+## Commands
+
+- `node setup.js` installs the hooks and picks a theme; `--yes` accepts the defaults, `--uninstall` removes the hooks, `--print-hooks` prints a settings block for testing one session.
+- `npm start` runs the server. The owner runs it; see "Working with the owner".
+- Test against a throwaway server on a spare port, started and stopped in one command: `MATES_PORT=4799 node server.js & PID=$!`, send events with `echo '<json>' | MATES_PORT=4799 ./hook.sh`, read `/state`, then `kill $PID`.
+- A real run without touching any settings: `node setup.js --print-hooks > <scratch>/hooks.json`, then `MATES_PORT=4799 claude -p --settings <scratch>/hooks.json --model haiku "<prompt>"`.
+- Pictures of the page: the headless Chromium in `~/.cache/ms-playwright/chromium_headless_shell-*/` with `--screenshot` and `--virtual-time-budget=8000`. It has no emoji font, so emoji show as boxes there.
+- `events.log` holds every raw event the server received, shortened. Read it to see what Claude Code really sends before relying on a field.
+
+## Rules for code
+
+- Readable code: clear names, small functions, comments only for a why the code cannot show.
+- Behaviour comes from data. A new tool, command or file type is a rule in `meta.json`; a new look is a theme. No theme names or theme-specific cases in code, and every lookup falls back to a default, so a theme can leave anything out.
+- The server never crashes on bad input: a broken theme, a broken `meta.json`, a missing folder or an odd event is logged and the last good state stays.
+- Never slow down or block Claude: the hook has a short timeout and always exits 0.
+- Only names leave the server: file names, the first words of a command, a host name. Never file contents, full commands or prompts. The server binds to 127.0.0.1 and refuses requests from other websites.
+- Claude Code's own files (`~/.claude/sessions`, subagent `meta.json`) are undocumented: use them as a first guess, keep a fallback, and say so in a comment.
+- Visuals stay very basic until the feature behind them works. One theme, Fantasy, plus Debug, until Fantasy is right.
+- Take ideas from other projects and pictures, never their art, names or code.
+
+## Writing
+
+This goes for the README, comments, issues, commits, briefs, reports and chat.
+
+- Plain and direct, no filler, no hype. Short sentences and words people use every day.
+- No emoji in text. Emoji only appear as data in theme files and in the interface those produce.
+- Each paragraph is one line in the file: no hard wrapping.
+- Name things by what they do for the user. Say what was verified and what was not.
+- Paths shown to the owner as places to open are Windows paths (`\\wsl.localhost\Ubuntu\home\creck\Projects\claude-mates\...`); inside commands they follow the shell.
+
+## Working with the owner
+
+- When the owner is brainstorming or answering a design question, discuss; build only on a clear go-ahead ("build it", "start", "add X").
+- Leave no process running: no servers or watchers in the background. Tests start and stop their server in one command. Never stop a process you did not start; check its parent and start time first.
+- Everything for the project stays in this folder. Scratch files go in the session's scratchpad. Never copy project files elsewhere, such as `D:\Claude`.
+- Ask only for decisions that are the owner's to make; pick sensible defaults for the rest and say which.
+
+## Git and issues
+
+- One-line commit messages that say what changed: no body, no attribution.
+- Commit and push to `origin master` after each finished change. Never force-push.
+- When a change finishes an issue, end the commit title with `(closes #N)`, or close the issue with `gh issue close N -c "<one line>"`.
+- New work the owner agrees to becomes an issue: a plain title, a short description, and a "Done when" line for anything bigger than a small fix.
+
+## Subagents
+
+A subagent gets a brief and hands back a short report, so the session that started it does not have to read its work.
+
+- **The brief** names the issue, the files to touch and what done looks like, and points to this file instead of repeating it. Add only what the issue and this file do not say.
+- **While working** the subagent stays in its scope, follows these rules, commits each finished item, and does not push, edit `AGENTS.md`, `CLAUDE.md` or `README.md`, or change other issues. A denied command is reported, not worked around.
+- **When done** it posts one comment on its issue of at most 15 lines: what the user gets, what changed in the code, how it was tested and the results, pictures where it matters, what was not verified, and anything in these rules that was wrong or in the way.
+- **It hands back at most 3 lines:** the commits, passed or failed, and anything that needs the owner.

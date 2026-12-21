@@ -3,6 +3,7 @@
 //   node setup.js              ask each step (Enter accepts the default)
 //   node setup.js --yes        accept every default
 //   node setup.js --uninstall  remove the hooks again
+//   node setup.js --print-hooks  print a settings block with the hooks, for claude --settings <file>
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -99,6 +100,17 @@ function themes() {
 }
 
 // ---------- main ----------
+
+// Prints a settings block with the hooks, for testing one session: claude --settings <file>
+if (args.includes('--print-hooks')) {
+  const hooks = Object.fromEntries(EVENTS.map((event) => {
+    const hook = { type: 'command', command: HOOK, timeout: 2 };
+    return [event, [TOOL_EVENTS.includes(event) ? { matcher: '*', hooks: [hook] } : { hooks: [hook] }]];
+  }));
+  console.log(JSON.stringify({ hooks }, null, 2));
+  rl.close();
+  process.exit(0);
+}
 
 if (args.includes('--uninstall')) {
   uninstallHooks();

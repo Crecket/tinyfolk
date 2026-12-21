@@ -102,6 +102,7 @@ A subagent is named from a `[Name]` tag at the start of its Agent call's descrip
 ## Files
 
 - `setup.js`: the one setup script.
+- `AGENTS.md`: how we work on the project, for people and agents.
 - `server.js`: receives hook events, keeps state, pushes it to pages over WebSocket. No dependencies.
 - `hook.sh`: the hook command, a single `curl`. It stays a shell script because Claude runs it on every tool call, and starting Node each time would add about 50 ms.
 - `index.html`: the page.
