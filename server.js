@@ -74,6 +74,26 @@ function pickTheme() {
 }
 
 let reloadTimer = null;
+// Open pages reload themselves when the page's own files or the art change, so edits show up without a manual refresh.
+const PAGE_FILES = [
+  { dir: DIR, only: (f) => f === 'index.html' },
+  { dir: path.join(DIR, 'client') },
+  { dir: path.join(DIR, 'sprites'), recursive: true },
+  { dir: path.join(DIR, 'extension'), only: (f) => f === 'look.js' || f === 'sprite.js' },
+];
+let pageTimer = null;
+function watchPage() {
+  for (const { dir, only, recursive } of PAGE_FILES) {
+    try {
+      fs.watch(dir, { recursive: !!recursive }, (_, file) => {
+        if (!file || (only && !only(String(file)))) return;
+        clearTimeout(pageTimer);
+        pageTimer = setTimeout(() => { broadcast({ type: 'reload' }); console.log('page files changed: pages reload'); }, 300);
+      }).on('error', () => {});
+    } catch (err) { console.error(`not watching ${path.relative(DIR, dir) || '.'} for page changes: ${err.message}`); }
+  }
+}
+
 function watchConfig() {
   const reload = () => {
     clearTimeout(reloadTimer);
@@ -758,6 +778,7 @@ loadSettings();
 loadConfig();
 server.listen(PORT, HOST, () => {
   watchConfig();
+  watchPage();
   if (!TEST) { rescan(); setInterval(rescan, SCAN_MS); }
   const notes = [TEST && 'test mode: no session scan, settings not saved', LOG_ON && 'logging events to events.log', DATA !== DIR && `saving to ${DATA}`].filter(Boolean);
   console.log(`claude-mates ${VERSION} on http://localhost:${PORT}${notes.length ? ` (${notes.join('; ')})` : ''}`);

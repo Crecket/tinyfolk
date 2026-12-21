@@ -583,6 +583,7 @@ function connect() {
   ws.onclose = () => { connected = false; status.classList.remove('on', 'alert'); document.getElementById('status-text').textContent = 'Server not running, retrying'; render(); setTimeout(connect, 2000); };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
+    if (msg.type === 'reload') { location.reload(); return; }
     if (msg.type === 'snapshot') {
       mates.clear(); msg.mates.forEach((m) => { mates.set(m.id, m); known.add(m.id); });
       meta = msg.meta || {};
