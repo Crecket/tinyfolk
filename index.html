@@ -8,10 +8,25 @@
 <link rel="apple-touch-icon" href="/icons/icon-128.png">
 <style>
   :root { --bg: #1b1b1f; --card: #2a2a30; --station: #232328; --text: #ddd; --muted: #999; --accent: #f5a623; }
-  body { font: 14px system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 20px; }
-  header { display: flex; gap: 14px; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 16px; }
-  header button, header select { background: var(--card); color: var(--text); border: 1px solid var(--muted); border-radius: 4px; padding: 2px 8px; font: inherit; cursor: pointer; }
-  header button.on { border-color: var(--accent); color: var(--accent); }
+  body { font: 14px system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0 20px 20px; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 12.5px; color: var(--muted); margin: 0 -20px 16px; padding: 10px 20px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid color-mix(in srgb, var(--muted) 25%, transparent); }
+  header .brand { display: flex; align-items: center; gap: 8px; color: var(--text); }
+  header .brand img { width: 24px; height: 24px; image-rendering: pixelated; }
+  header .brand b { font-size: 15px; letter-spacing: .01em; }
+  header .pill { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 999px; padding: 3px 10px; }
+  header .dot { width: 8px; height: 8px; border-radius: 50%; background: #777; }
+  header .pill.on .dot { background: #5fbf6a; box-shadow: 0 0 6px #5fbf6a; }
+  header .pill.alert { color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+  header .spacer { flex: 1; }
+  header .group { display: flex; align-items: center; gap: 8px; }
+  header .field { display: flex; align-items: center; gap: 6px; }
+  header select, header button.ghost { background: var(--card); color: var(--text); border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent); border-radius: 6px; padding: 4px 8px; font: inherit; cursor: pointer; }
+  header button.ghost:hover, header select:hover { border-color: var(--accent); }
+  header .seg { display: inline-flex; background: var(--card); border-radius: 7px; padding: 2px; }
+  header .seg button { background: none; border: 0; color: var(--muted); font: inherit; padding: 3px 10px; border-radius: 5px; cursor: pointer; }
+  header .seg button:hover { color: var(--text); }
+  header .seg button.on { background: var(--accent); color: #1b1710; font-weight: 600; }
+  header #z-val { min-width: 3em; font-variant-numeric: tabular-nums; }
 
   /* scene */
   [hidden] { display: none !important; }
@@ -56,15 +71,8 @@
   #sprites { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 5; }
   @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
 
-  .mate[data-open] { cursor: pointer; }
 
   /* how to get to a worker's session */
-  #open { position: fixed; right: 20px; top: 50px; z-index: 10; width: 420px; max-width: calc(100vw - 40px); background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: 10px 12px; font-size: 12px; }
-  #open h4 { margin: 0 0 6px; font-size: 13px; }
-  #open p { margin: 0 0 6px; color: var(--muted); }
-  #open code { display: block; background: var(--bg); padding: 6px 8px; border-radius: 4px; word-break: break-all; user-select: all; margin-bottom: 6px; }
-  #open button { background: var(--bg); color: var(--text); border: 1px solid var(--muted); border-radius: 4px; padding: 2px 8px; font: inherit; cursor: pointer; }
-  #open .close { float: right; }
 
   /* world */
   #world { position: relative; height: calc(100vh - 92px); min-height: 240px; overflow: hidden; border-radius: 10px; background: var(--station); }
@@ -78,7 +86,6 @@
   .world-card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.1); }
   .world-card dt { color: var(--muted); }
   .world-card dd { margin: 0; overflow-wrap: anywhere; }
-  .world-card .hint { color: var(--muted); font-size: 11px; margin-top: 6px; font-style: italic; }
   .world-info { pointer-events: auto; color: var(--muted); }
   .world-info p { margin: 0 0 4px; color: var(--text); }
   .world-info ul { margin: 0; padding-left: 16px; }
@@ -110,13 +117,22 @@
 </head>
 <body>
 <header>
-  <span id="status">connecting…</span>
-  <span><button id="v-scene">Scene</button> <button id="v-list">List</button></span>
-  <label>Theme <select id="theme"></select></label>
-  <label>Layout <select id="layout"><option value="together">Together</option><option value="split">Split</option><option value="focus">Focus</option></select></label>
-  <select id="focus" title="Project to show" hidden></select>
-  <button id="s-open" title="Project names, colours and themes">Projects</button>
-  <span title="Zoom"><button id="z-out" title="Zoom out">-</button> <button id="z-fit" title="Fit the scene in the window">Fit</button> <button id="z-in" title="Zoom in">+</button> <span id="z-val"></span></span>
+  <div class="brand"><img src="/icons/icon-32.png" alt=""><b>Claude Mates</b></div>
+  <div class="pill" id="status"><i class="dot"></i><span id="status-text">Connecting</span></div>
+  <div class="spacer"></div>
+  <div class="group">
+    <span class="seg"><button id="v-scene" title="The world with walking workers">World</button><button id="v-list" title="Every worker as a card">List</button></span>
+  </div>
+  <div class="group">
+    <label class="field"><span>Layout</span><select id="layout"><option value="together">Together</option><option value="split">Side by side</option><option value="focus">One project</option></select></label>
+    <select id="focus" title="Project to show" hidden></select>
+    <label class="field"><span>Theme</span><select id="theme"></select></label>
+    <button id="s-open" class="ghost" title="Project names, colours and themes">Projects</button>
+  </div>
+  <div class="group zoom" title="Zoom (or scroll over the world)">
+    <span class="seg"><button id="z-out" title="Zoom out">&minus;</button><button id="z-fit" title="Fit the scene in the window">Fit</button><button id="z-in" title="Zoom in">+</button></span>
+    <span id="z-val"></span>
+  </div>
 </header>
 <div id="view">
 <div id="scene"></div>
@@ -124,7 +140,6 @@
 </div>
 <div id="world" hidden></div>
 <div id="split" hidden></div>
-<div id="open" hidden></div>
 <div id="settings" hidden></div>
 <canvas id="sprites"></canvas>
 <script src="/look.js"></script>
@@ -137,6 +152,7 @@ const seen = new Set();
 const lastStation = new Map(); // where each worker stood, for states that don't move them
 let theme = {};
 let meta = {};
+let connected = false;
 const openInfo = new Set(); // stations whose info panel is open
 const openStack = new Set(); // stacked stations the user expanded
 let view = localStorage.getItem('mates-view') || 'scene';
@@ -154,10 +170,10 @@ function card(m, size = 'full', inList = false, t = theme) {
   const color = `border-color:${esc(m.color || `hsl(${m.hue} 60% 55%)`)}`;
   const tip = esc([m.name, m.title && `"${m.title}"`, sub, m.role !== 'main' && m.project, L.doing(t, m)].filter(Boolean).join(' · '));
   const face = faceOf(m, size, t);
-  if (size === 'compact') return `<div class="${cls}" style="${color}" title="${tip}" data-open="${esc(m.id)}">${face} <span class="name">${esc(m.name)}</span> <span class="info">${esc(L.doing(t, m))}</span></div>`;
-  if (size === 'mini') return `<div class="${cls}" style="${color}" title="${tip}" data-open="${esc(m.id)}">${face} <span class="name">${esc(m.name)}</span></div>`;
-  if (size === 'dot') return `<div class="${cls}" style="${color}" title="${tip}" data-open="${esc(m.id)}">${face}</div>`;
-  return `<div class="${cls}" style="${color}" title="${tip}" data-open="${esc(m.id)}">
+  if (size === 'compact') return `<div class="${cls}" style="${color}" title="${tip}">${face} <span class="name">${esc(m.name)}</span> <span class="info">${esc(L.doing(t, m))}</span></div>`;
+  if (size === 'mini') return `<div class="${cls}" style="${color}" title="${tip}">${face} <span class="name">${esc(m.name)}</span></div>`;
+  if (size === 'dot') return `<div class="${cls}" style="${color}" title="${tip}">${face}</div>`;
+  return `<div class="${cls}" style="${color}" title="${tip}">
     ${face} <span class="name">${esc(m.name)}</span>
     ${inList && m.title ? `<div class="session">${esc(m.title)}</div>` : ''}<div class="title">${esc(sub)}</div>
     <div class="info" title="${esc(L.doing(t, m))}">${esc(L.doing(t, m))}</div></div>`;
@@ -255,42 +271,6 @@ document.getElementById('scene').addEventListener('click', (e) => {
   else if (stack) toggle(openStack, stack);
   else return;
   render();
-});
-
-// Clicking a worker shows how to get to its session: a subagent's is its parent's.
-function showOpen(id) {
-  const m = mates.get(id);
-  const box = document.getElementById('open');
-  const s = m && L.session(m, (x) => mates.get(x));
-  if (!s) { box.hidden = true; return; }
-  const where = s.host === 'desktop' ? 'It runs in the Claude Desktop app: find it there by its title. To open it in a terminal instead, run this in WSL (it is still running in the app, so this may start a second copy):'
-    : s.host === 'terminal' ? 'It runs in a terminal. To open it in another one, run:'
-    : 'To open it in a terminal, run:';
-  box.innerHTML = `<button class="close" title="Close">x</button>
-    <h4>${esc(s.title || m.name)}</h4>
-    ${s.viaParent ? `<p>${esc(m.name)} is a subagent; this is the session that started it.</p>` : ''}
-    <p>${esc(where)}</p>
-    <code>${esc(s.command)}</code>
-    <button class="copy">Copy</button> <span class="copied"></span>`;
-  box.querySelector('.close').onclick = () => { box.hidden = true; };
-  box.querySelector('.copy').onclick = () => copy(s.command, box.querySelector('.copied'));
-  box.hidden = false;
-}
-
-async function copy(text, note) {
-  try { await navigator.clipboard.writeText(text); note.textContent = 'Copied'; }
-  catch { note.textContent = 'Copy failed: select the command and copy it'; }
-}
-
-document.getElementById('view').addEventListener('click', (e) => {
-  const el = e.target.closest?.('[data-open]');
-  if (el) showOpen(el.dataset.open);
-});
-addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('open').hidden = true; });
-// Any press outside the box closes it at once; a press on another worker opens that one's box on release.
-addEventListener('mousedown', (e) => {
-  const box = document.getElementById('open');
-  if (!box.hidden && !box.contains(e.target)) box.hidden = true;
 });
 
 function tree(all) {
@@ -413,17 +393,13 @@ function renderSplit(projs, visible) {
     pan.el.querySelector('.pworld').hidden = !asWorld;
     pan.el.querySelector('.pboxes').hidden = asWorld;
     if (asWorld) {
-      pan.world ||= MatesWorld.create(pan.el.querySelector('.pworld'), { zoom: 'fit', onOpen: showOpen, byId: (id) => mates.get(id) });
+      pan.world ||= MatesWorld.create(pan.el.querySelector('.pworld'), { zoom: 'fit', byId: (id) => mates.get(id) });
       pan.world.update(here, t, meta);
     } else {
       pan.el.querySelector('.pboxes').innerHTML = here.map((m) => card(m, 'full', true, t)).join('') || '<p>Nobody here.</p>';
     }
   }
 }
-document.getElementById('split').addEventListener('click', (e) => {
-  const el = e.target.closest?.('[data-open]');
-  if (el) showOpen(el.dataset.open);
-});
 
 // Themes with a `world` draw the scene as rooms the mates walk between (client/world.js); the rest as station boxes.
 let world = null;
@@ -435,6 +411,14 @@ function render() {
   // The tab shows how many workers need you, so it can be spotted among other tabs.
   const waiting = all.filter((m) => m.state === 'alert').length;
   document.title = waiting ? `(${waiting}) Claude Mates` : 'Claude Mates';
+  if (connected) {
+    const sessions = all.filter((m) => !m.parent).length, helpers = all.length - sessions;
+    const parts = [`${sessions} session${sessions === 1 ? '' : 's'}`];
+    if (helpers) parts.push(`${helpers} helper${helpers === 1 ? '' : 's'}`);
+    if (waiting) parts.push(`${waiting} need${waiting === 1 ? 's' : ''} you`);
+    document.getElementById('status-text').textContent = parts.join(' · ');
+    document.getElementById('status').classList.toggle('alert', waiting > 0);
+  }
   const projs = projectList(all);
   const shown = projs.filter((p) => !p.hidden);
   const lay = layoutNow();
@@ -464,7 +448,6 @@ function renderWorld(all, marks) {
   if (!world) {
     world = MatesWorld.create(document.getElementById('world'), {
       zoom: localStorage.getItem('mates-world-zoom') || 'fit',
-      onOpen: showOpen,
       onZoom: (z) => { localStorage.setItem('mates-world-zoom', z); showZoom(); },
       byId: (id) => mates.get(id),
     });
@@ -547,8 +530,8 @@ async function loadThemes() {
 function connect() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
   const status = document.getElementById('status');
-  ws.onopen = () => { status.textContent = 'connected'; loadThemes(); };
-  ws.onclose = () => { status.textContent = 'disconnected, retrying…'; setTimeout(connect, 2000); };
+  ws.onopen = () => { connected = true; status.classList.add('on'); loadThemes(); };
+  ws.onclose = () => { connected = false; status.classList.remove('on', 'alert'); document.getElementById('status-text').textContent = 'Server not running, retrying'; setTimeout(connect, 2000); };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.type === 'snapshot') {

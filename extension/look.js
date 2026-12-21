@@ -199,24 +199,6 @@
     return walking ? 'walk' : SPRITE_STATES[m.state] || 'idle';
   }
 
-  // The session a worker belongs to (a subagent's is its parent's) and the shell command that resumes it, or null
-  // when the id does not look like a Claude Code session id. No link opens an existing Code session in the desktop
-  // app, and `claude --desktop` does not run inside WSL, so a command to copy is what the page can offer.
-  const quote = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
-  function session(m, byId) {
-    const main = m.parent ? byId(m.parent) || { id: m.parent } : m;
-    if (!/^[\w-]+$/.test(main.id || '')) return null;
-    const resume = `claude --resume ${main.id}`;
-    return {
-      id: main.id,
-      title: main.title || null,
-      host: main.host || null,
-      cwd: main.cwd || null,
-      viaParent: main !== m,
-      command: main.cwd ? `cd ${quote(main.cwd)} && ${resume}` : resume,
-    };
-  }
-
   // A plain sentence about what a worker is doing, from meta.json's `describe` templates.
   function describe(meta, m) {
     const key = ['alert', 'sleepy', 'done'].includes(m.state) ? m.state : m.activity;
@@ -230,5 +212,5 @@
     return fill(text) || m.activity || '';
   }
 
-  globalThis.MatesLook = { describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, sprite, spriteState, session };
+  globalThis.MatesLook = { describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, sprite, spriteState };
 })();

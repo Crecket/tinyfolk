@@ -1,6 +1,6 @@
 # claude-mates
 
-Little live mates for your Claude Code agents and subagents, in a web page and, through a browser extension, on the websites you pick. This is an early version, with two themes: Fantasy, a small pixel world where workers walk between rooms and show what they do in speech bubbles (hover to pause one and read its card, click for the command that resumes its session), and Debug, plain boxes with exact names. Projects get their own colour, and the page can show them together, side by side (each in its own theme) or one at a time.
+Little live mates for your Claude Code agents and subagents, in a web page and, through a browser extension, on the websites you pick. This is an early version, with two themes: Fantasy, a small pixel world where workers walk between rooms and show what they do in speech bubbles (hover to pause one and read its card), and Debug, plain boxes with exact names. Projects get their own colour, and the page can show them together, side by side (each in its own theme) or one at a time.
 
 ## Setup
 

@@ -86,7 +86,7 @@ Each station may have a `room`:
 - A crowded room fills up in this order: its spots; then up to `crowd.stand` workers on free floor, every other tile and away from the doors; then its `extra` groups; then it grows by up to `crowd.grow` tiles; then workers share tiles. A room keeps its extra furniture and size for 20 seconds after the crowd thins, so it does not flicker. Test with `node scripts/demo.js 50 --port 4799 --only Read`, which sends nearly everyone to one room.
 - A room with no `room` block gets the default size and floor, and workers spread over its floor.
 
-In the world, a worker that starts something new shows a bubble with its activity line for `bubble.ms`; needs-you keeps its bubble until handled; sleepy workers show the floating z. When bubbles overlap, later ones shrink to the activity emoji, or are left out in a crowd. Hovering a worker freezes it and shows its card (name, class, session title, parent, project, activity, time at it); it walks on `hover.linger` ms after the mouse leaves. Clicking it shows the resume command, as in the boxes. A room's sign carries the info button. The zoom buttons zoom the world and dragging pans it.
+In the world, a worker that starts something new shows a bubble with its activity line for `bubble.ms`; needs-you keeps its bubble until handled; sleepy workers show the floating z. When bubbles overlap, later ones shrink to the activity emoji, or are left out in a crowd. Hovering a worker freezes it and shows its card (name, class, session title, parent, project, activity, time at it); it walks on `hover.linger` ms after the mouse leaves. A room's sign carries the info button. The zoom buttons zoom the world and dragging pans it.
 
 ## Sprites and motion
 

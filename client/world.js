@@ -245,7 +245,7 @@
 
   // ---------- one world ----------
 
-  // opts: { onOpen(id), onZoom(zoom), byId(id), zoom: number | "fit", base: "/sprites/" }
+  // opts: { onZoom(zoom), byId(id), zoom: number | "fit", base: "/sprites/" }
   function create(container, opts = {}) {
     const base = opts.base || '/sprites/';
     const canvas = document.createElement('canvas');
@@ -682,7 +682,6 @@
         `<dt>Role</dt><dd>${who}${m.background ? ', runs in the background' : ''}</dd>`,
         `<dt>In the world</dt><dd>${esc(L().doing(theme, m))}</dd>`,
         `</dl>`,
-        `<div class="hint">Click to copy the command that reopens this session</div>`,
       ];
       const html = lines.join('');
       if (card.innerHTML !== html) card.innerHTML = html;
@@ -737,7 +736,7 @@
       if (id === hovered) return;
       if (hovered) { const w = walkers.get(hovered); if (w) { w.lingerUntil = Date.now() + cfg.hover.linger; lingering = hovered; } }
       hovered = id;
-      canvas.style.cursor = id ? 'pointer' : drag ? 'grabbing' : 'grab';
+      canvas.style.cursor = drag ? 'grabbing' : 'grab';
     }
 
     canvas.addEventListener('mousedown', (e) => {
@@ -769,7 +768,7 @@
       const sign = signs.find((s) => x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h);
       if (sign) { openInfo(sign.id); return; }
       const id = hit(x, y);
-      if (id) { if (opts.onOpen) opts.onOpen(id); return; }
+      if (id) return;
       openRoom = null;
       lingering = null; // a click on empty ground lets a just-left worker walk on right away
     }

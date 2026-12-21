@@ -29,7 +29,7 @@ Little live characters for Claude Code agents and subagents, shown on a local we
 - Behaviour comes from data. A new tool, command or file type is a rule in `meta.json`; a new look is a theme. No theme names or theme-specific cases in code, and every lookup falls back to a default, so a theme can leave anything out.
 - The server never crashes on bad input: a broken theme, a broken `meta.json`, a missing folder or an odd event is logged and the last good state stays.
 - Never slow down or block Claude: the hook has a short timeout and always exits 0.
-- Only names and paths leave the server: file names, folder paths (for the resume command), the first words of a command, a host name. Never file contents, full commands or prompts. The server binds to 127.0.0.1 and refuses requests from other websites.
+- Only names and paths leave the server: file names, folder paths, the first words of a command, a host name. Never file contents, full commands or prompts. The server binds to 127.0.0.1 and refuses requests from other websites.
 - Claude Code's own files (`~/.claude/sessions`, subagent `meta.json`) are undocumented: use them as a first guess, keep a fallback, and say so in a comment.
 - Visuals stay very basic until the feature behind them works. One theme, Fantasy, plus Debug, until Fantasy is right.
 - Take ideas from other projects and pictures, never their art, names or code.
