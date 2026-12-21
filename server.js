@@ -10,6 +10,9 @@ const PORT = Number(process.env.MATES_PORT || 4747);
 const HOST = '127.0.0.1';
 const DIR = path.dirname(new URL(import.meta.url).pathname);
 const LOG = path.join(DIR, 'events.log');
+// Test mode (MATES_TEST=1) is for throwaway servers: no session scan, so only events sent to it show,
+// and the theme stays in memory, so switching it does not change the saved theme in .theme.
+const TEST = /^(1|true|yes|on)$/i.test(process.env.MATES_TEST || '');
 
 const NAMES = ['Pip', 'Wren', 'Moss', 'Bean', 'Fig', 'Juno', 'Kiwi', 'Nori', 'Olive', 'Pebble', 'Quill', 'Rue', 'Sprout', 'Tansy', 'Umi', 'Vale', 'Willow', 'Yuzu', 'Zinnia', 'Basil', 'Clover', 'Dot', 'Ember', 'Fern', 'Gus', 'Hazel', 'Iris', 'Jinx', 'Lark', 'Maple', 'Nib', 'Poppy'];
 
@@ -74,7 +77,7 @@ function watchConfig() {
   }
 }
 
-function readTheme() { try { return fs.readFileSync(THEME_FILE, 'utf8').trim(); } catch { return null; } }
+function readTheme() { if (TEST) return null; try { return fs.readFileSync(THEME_FILE, 'utf8').trim(); } catch { return null; } }
 const theme = () => ({ id: themeId, ...THEMES[themeId] });
 
 // An explicit [Name] tag wins; otherwise the theme's name list, picked by a stable hash of the id.
@@ -87,7 +90,7 @@ function nameFor(m) {
 function setTheme(id) {
   if (!THEMES[id]) return false;
   themeId = id;
-  fs.writeFile(THEME_FILE, id, () => {});
+  if (!TEST) fs.writeFile(THEME_FILE, id, () => {});
   for (const m of mates.values()) m.name = nameFor(m);
   broadcast(snapshot());
   return true;
@@ -539,7 +542,7 @@ server.on('error', (err) => {
 loadConfig();
 server.listen(PORT, HOST, () => {
   watchConfig();
-  rescan();
-  setInterval(rescan, SCAN_MS);
-  console.log(`claude-mates on http://localhost:${PORT}${LOG_ON ? ' (logging events to events.log)' : ''}`);
+  if (!TEST) { rescan(); setInterval(rescan, SCAN_MS); }
+  const notes = [TEST && 'test mode: no session scan, theme not saved', LOG_ON && 'logging events to events.log'].filter(Boolean);
+  console.log(`claude-mates on http://localhost:${PORT}${notes.length ? ` (${notes.join('; ')})` : ''}`);
 });
