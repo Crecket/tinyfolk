@@ -4,12 +4,21 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { discover } from './discover.js';
 
 const PORT = Number(process.env.MATES_PORT || 4747);
 const HOST = '127.0.0.1';
-const DIR = path.dirname(new URL(import.meta.url).pathname);
-const LOG = path.join(DIR, 'events.log');
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+// Saved state (settings, events.log) goes in MATES_DATA when set: the plugin points it at CLAUDE_PLUGIN_DATA,
+// because the plugin folder changes with every update. With npm start it stays in this folder.
+const DATA = path.resolve(process.env.MATES_DATA || DIR);
+try { fs.mkdirSync(DATA, { recursive: true }); } catch (err) { console.error(`could not create ${DATA}: ${err.message}`); }
+const LOG = path.join(DATA, 'events.log');
+const VERSION = (() => { try { return JSON.parse(fs.readFileSync(path.join(DIR, 'package.json'), 'utf8')).version || '0.0.0'; } catch { return '0.0.0'; } })();
+// 'plugin' when the plugin's SessionStart hook started this server; only those are replaced after an update.
+const STARTED_BY = process.env.MATES_STARTED_BY === 'plugin' ? 'plugin' : 'manual';
+const stats = { events: 0, lastEventAt: null, startedAt: Date.now() }; // events: hook events this server received
 // Test mode (MATES_TEST=1) is for throwaway servers: no session scan, so only events sent to it show,
 // and settings stay in memory, so changing them never writes mates.settings.json.
 const TEST = /^(1|true|yes|on)$/i.test(process.env.MATES_TEST || '');
@@ -100,7 +109,7 @@ const theme = () => ({ id: themeId, ...THEMES[themeId] });
 // Holds the theme, the layout and per-project name, colour, theme and hidden flag. Projects are keyed by folder.
 // A broken file is logged and the last good settings stay. The old .theme file is read once, when there is no settings file yet.
 
-const SETTINGS_FILE = path.resolve(process.env.MATES_SETTINGS || path.join(DIR, 'mates.settings.json'));
+const SETTINGS_FILE = path.resolve(process.env.MATES_SETTINGS || path.join(DATA, 'mates.settings.json'));
 const OLD_THEME_FILE = path.join(DIR, '.theme');
 const DEFAULT_SETTINGS = { theme: null, layout: 'together', projects: {} };
 let settings = DEFAULT_SETTINGS;
@@ -275,6 +284,7 @@ const snapshot = () => ({
   settings,
   meta: { tools: META.tools || {}, activities: META.activities || [], describe: META.describe || {} },
   mates: [...mates.values()],
+  stats,
 });
 const TAG = /^\s*\[([^\]\n]{1,24})\]/;
 
@@ -626,6 +636,8 @@ const server = http.createServer((req, res) => {
       res.writeHead(204).end();
       let e;
       try { e = JSON.parse(body); } catch { return; }
+      stats.events++;
+      stats.lastEventAt = Date.now();
       logEvent(e);
       try { handle(e); } catch (err) { console.error('event error:', err.message); }
     });
@@ -686,6 +698,21 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  // The plugin's SessionStart hook asks this to decide whether the running server is outdated.
+  if (req.method === 'GET' && req.url === '/version') {
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ name: 'claude-mates', version: VERSION, startedBy: STARTED_BY, root: DIR }));
+    return;
+  }
+  // Lets the hook replace an outdated server. Only local programs: browsers always send an Origin on a POST.
+  if (req.method === 'POST' && req.url === '/shutdown') {
+    if (req.headers.origin) { res.writeHead(403).end(); return; }
+    res.writeHead(204).end();
+    console.log('shutting down: replaced by a newer version');
+    server.close();
+    for (const s of clients) s.destroy();
+    setTimeout(() => process.exit(0), 100);
+    return;
+  }
   if (req.method === 'GET' && req.url === '/state') {
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([...mates.values()]));
     return;
@@ -710,8 +737,12 @@ server.on('upgrade', (req, socket) => {
 // A text heartbeat every 20 s keeps connections alive; Chrome only keeps an extension's background awake for real messages.
 setInterval(() => broadcast({ type: 'ping' }), 20e3);
 
+// When replacing an outdated server (MATES_RETRY=1), the old one may need a moment to free the port.
+let retryUntil = /^(1|true|yes|on)$/i.test(process.env.MATES_RETRY || '') ? Date.now() + 5000 : 0;
+
 server.on('error', (err) => {
   if (err.code !== 'EADDRINUSE') throw err;
+  if (Date.now() < retryUntil) { setTimeout(() => server.listen(PORT, HOST), 200); return; }
   // Port taken: either claude-mates is already running (fine) or something else is.
   http.get({ host: HOST, port: PORT, path: '/state', timeout: 1000 }, (res) => {
     if (res.statusCode === 200) console.log(`claude-mates is already running on http://localhost:${PORT}`);
@@ -728,6 +759,6 @@ loadConfig();
 server.listen(PORT, HOST, () => {
   watchConfig();
   if (!TEST) { rescan(); setInterval(rescan, SCAN_MS); }
-  const notes = [TEST && 'test mode: no session scan, settings not saved', LOG_ON && 'logging events to events.log'].filter(Boolean);
-  console.log(`claude-mates on http://localhost:${PORT}${notes.length ? ` (${notes.join('; ')})` : ''}`);
+  const notes = [TEST && 'test mode: no session scan, settings not saved', LOG_ON && 'logging events to events.log', DATA !== DIR && `saving to ${DATA}`].filter(Boolean);
+  console.log(`claude-mates ${VERSION} on http://localhost:${PORT}${notes.length ? ` (${notes.join('; ')})` : ''}`);
 });
