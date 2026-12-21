@@ -250,8 +250,11 @@ function handle(e) {
       set(actor, { state: 'alert', ...describe(e) });
       break;
     case 'Notification': {
-      const idle = /waiting for your input|idle/i.test(`${e.message || ''} ${e.notification_type || ''}`);
-      set(actor, { state: idle ? 'sleepy' : 'alert' });
+      // Seen in a real interactive run: notification_type "permission_prompt", message "Claude needs your permission".
+      // "idle_prompt" and "elicitation_dialog" come from the hook docs; other types (such as auth_success) change nothing.
+      const text = `${e.notification_type || ''} ${e.message || ''}`;
+      if (/idle|waiting for your input/i.test(text)) set(actor, { state: 'sleepy' });
+      else if (/permission|elicitation|needs your/i.test(text)) set(actor, { state: 'alert' });
       break;
     }
     case 'PreCompact':
@@ -324,6 +327,10 @@ function applySession(s) {
   if (!hooked.has(main.id)) {
     const doing = s.lastTool ? describe({ ...s.lastTool, cwd: s.cwd }) : IDLE;
     update(main, { state: STATUS[s.status] || 'sleepy', ...(s.status === 'busy' ? doing : IDLE) });
+  } else if (STATUS[s.status] && s.statusAt > main.last + 2000) {
+    // No hook fires when a permission prompt is denied, so the mate would wait for you forever.
+    // The session file's status is newer than the last hook here: follow it.
+    update(main, { state: STATUS[s.status] });
   }
   const running = new Set();
   for (const a of s.subagents) {

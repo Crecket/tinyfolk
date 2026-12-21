@@ -116,6 +116,7 @@ export async function discover() {
       cwd: s.cwd,
       title: typeof s.name === 'string' ? s.name : null,
       status: s.status || null, // seen: busy, idle, waiting
+      statusAt: Number(s.statusUpdatedAt || s.updatedAt) || 0,
       lastTool: s.status === 'busy' ? await lastToolUse(`${sessionDir}.jsonl`) : null,
       subagents: await runningSubagents(sessionDir),
     });
