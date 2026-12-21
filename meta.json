@@ -3,6 +3,9 @@
 
   "activities": ["thinking", "reading", "searching", "writing", "editing", "running", "testing", "building", "installing", "git", "web", "delegating", "planning", "asking", "reporting", "compacting", "tool"],
 
+  "endTools_about": "Tools after which an agent's work is over even though no SubagentStop arrives. In the Claude desktop app a helper hands its result back with SubagentHandback and then waits; without this rule it would stay on screen as working.",
+  "endTools": ["SubagentHandback"],
+
   "describe_about": "Plain sentences for the hover card, per activity and state. {file}, {dir}, {detail} and {tool} are filled in; a part in [brackets] is left out when its value is missing.",
   "describe": {
     "thinking": "Thinking about the next step",

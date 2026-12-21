@@ -296,14 +296,19 @@ function set(m, patch) {
 }
 
 // Remove a finished mate after a short wave, unless it became active again (SubagentStop can fire more than once).
-function remove(id, delay = 4000) {
+// final: the agent will never come back, so late events for it are ignored. A helper that only handed back
+// its result can be messaged again, so it is not final and reappears with its next event.
+function remove(id, delay = 4000, final = true) {
   setTimeout(() => {
     const m = mates.get(id);
     if (!m || m.state !== 'done' || Date.now() - m.last < delay - 100) return;
     forget(id);
-    if (m.parent) gone.add(id);
+    if (m.parent && final) gone.add(id);
   }, delay);
 }
+
+// Tools that end an agent's work without a SubagentStop, such as handing a result back (meta.json endTools).
+const endsWork = (tool) => (META.endTools || []).includes(tool);
 
 function forget(id) {
   mates.delete(id);
@@ -367,6 +372,7 @@ function handle(e) {
       set(main, { state: 'working', ...IDLE });
       break;
     case 'PreToolUse': {
+      if (endsWork(e.tool_name)) { set(actor, { state: 'done', ...describe(e) }); remove(actor.id, 4000, false); break; }
       if (e.tool_name === 'Agent' || e.tool_name === 'Task') {
         const input = e.tool_input || {};
         const list = pending.get(sid) || [];
@@ -377,6 +383,7 @@ function handle(e) {
       break;
     }
     case 'PostToolUse': {
+      if (endsWork(e.tool_name)) { set(actor, { state: 'done' }); remove(actor.id, 4000, false); break; }
       if (e.tool_name === 'Agent' || e.tool_name === 'Task') {
         // The response names the subagent that ran this call: fix the name if the first guess was wrong.
         const list = pending.get(sid) || [];
@@ -484,6 +491,7 @@ function applySession(s) {
   const running = new Set();
   for (const a of s.subagents) {
     if (gone.has(a.agentId)) continue;
+    if (a.lastTool && endsWork(a.lastTool.tool_name)) continue; // handed its result back: idle until messaged again
     running.add(a.agentId);
     const kid = ensure(a.agentId, { parent: s.sessionId, type: a.type, ...project });
     update(kid, project);
