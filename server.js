@@ -126,13 +126,15 @@ function watchConfig() {
 const theme = () => ({ id: themeId, ...THEMES[themeId] });
 
 // ---------- settings: mates.settings.json, editable by hand and through POST /settings ----------
-// Holds the theme, the layout, the order of the side by side panels and per-project name, colour, theme and hidden flag.
+// Holds the theme, the layout, the order of the side by side panels, the panels snapped to a half or quarter
+// of the window, and per-project name, colour, theme and hidden flag.
 // Projects are keyed by folder.
 // A broken file is logged and the last good settings stay. The old .theme file is read once, when there is no settings file yet.
 
 const SETTINGS_FILE = path.resolve(process.env.MATES_SETTINGS || path.join(DATA, 'mates.settings.json'));
 const OLD_THEME_FILE = path.join(DIR, '.theme');
-const DEFAULT_SETTINGS = { theme: null, layout: 'together', order: [], projects: {} };
+const DEFAULT_SETTINGS = { theme: null, layout: 'together', order: [], snaps: {}, projects: {} };
+const SNAP_PLACES = ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
 let settings = DEFAULT_SETTINGS;
 let savedText = null; // what we last wrote or read, so our own write does not count as a change
 
@@ -150,6 +152,17 @@ function cleanProject(p) {
   return out;
 }
 
+// Snapped panels: { "<folder>": "left" | "top-right" | ... }. Bad entries are logged and dropped.
+function cleanSnaps(snaps) {
+  if (!snaps || typeof snaps !== 'object' || Array.isArray(snaps)) { console.error('settings: snaps must be an object, ignored'); return null; }
+  const out = {};
+  for (const [id, place] of Object.entries(snaps).slice(0, 500)) {
+    if (str(id, 500) && SNAP_PLACES.includes(place)) out[id] = place;
+    else console.error(`settings: snap ${JSON.stringify(place)} for ${id.slice(0, 80)} is not a place, ignored`);
+  }
+  return out;
+}
+
 // Merge a partial change into settings: top-level fields replace, projects merge one by one, a project set to null is removed.
 function mergeSettings(base, change) {
   const next = { ...base, projects: { ...base.projects } };
@@ -160,6 +173,7 @@ function mergeSettings(base, change) {
     if (ok) next.order = [...new Set(change.order)];
     else console.error('settings: order must be a list of project folders, ignored');
   }
+  if ('snaps' in change) next.snaps = cleanSnaps(change.snaps) || next.snaps || {};
   if (change.projects && typeof change.projects === 'object') {
     for (const [id, p] of Object.entries(change.projects)) {
       if (!str(id, 500)) continue;
@@ -710,7 +724,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(settings));
     return;
   }
-  // A partial change: { theme?, layout?, order?: ["<folder>", ...], projects?: { "<folder>": { name?, color?, theme?, hidden? } | null } }.
+  // A partial change: { theme?, layout?, order?: ["<folder>", ...], snaps?: { "<folder>": "<place>" }, projects?: { "<folder>": { name?, color?, theme?, hidden? } | null } }.
   if (req.method === 'POST' && req.url === '/settings') {
     if (!allowedOrigin(req.headers.origin)) { res.writeHead(403).end(); return; }
     let body = '';
