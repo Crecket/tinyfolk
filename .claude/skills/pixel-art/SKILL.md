@@ -91,9 +91,10 @@ The world view (`client/world.js`) draws rooms from tiles and furniture in the s
 - `sprites/tiles/<id>.json`: one 16x16 ground tile (`floor-wood`, `wall-stone`, `door`, `path`, `grass`). It must tile seamlessly with itself.
 - `sprites/furniture/<id>.json`: a piece of furniture, any size in whole tiles (16x16, 32x16). It is drawn with its top left on the tile the theme names, and blocks the tiles it covers.
 - Format: `{ "size": [16, 16], "frames": { "default": [[rows], [rows]] } }`. More than one frame in `default` animates it (a fire, candles), at 400 ms a frame. Optional `"colors": { "x": "#hex" }` gives a colour for a character the theme's palette leaves out.
-- Characters used by the placeholders, with the default palette in `client/world.js`: `O` outline, `u` `w` `v` wood light to dark, `q` `s` `t` stone light to dark, `g` `h` grass and shade, `l` leaf, `d` `e` earth and shade, `r` red, `f` orange, `y` yellow, `p` paper, `k` dark iron, `m` metal, `b` blue, `n` purple, `c` straw. `.` is transparent. Reuse these so one palette change recolours the whole world.
+- Characters in the default palette in `client/world.js`: `O` outline, `u` `w` `v` wood light to dark, `q` `s` `t` stone light to dark, `g` `h` grass and shade, `l` leaf, `d` `e` earth and shade, `r` red, `f` orange, `y` yellow, `p` paper, `k` dark iron, `m` metal, `b` blue, `n` purple, `c` straw. `.` is transparent. Fantasy adds more in its `world.palette`: `U` pale wood, `x` darkest wood, `D` `E` slate and shade, `B` `N` brick and shade, `T` `Y` terracotta and shade, `Q` plaster shade, `S` sand, `i` straw shade, `G` `F` green cloth and shade, `a` dark red, `z` dark blue, `j` water, `A` brass shade, `W` flame white. A file that uses a character outside the default palette also lists it under `colors`, so it still draws in a theme that leaves it out. Reuse these so one palette change recolours the whole world.
 - Furniture reads in a top-down view with a little front face; mates are 16x16 too, so keep furniture about a mate's height.
-- The current tiles and furniture are placeholders for the Fantasy world, made by a script; replace them freely.
+- Every animated piece shares the 400 ms clock, so two copies of the same piece move in step. For pieces that sit side by side, draw a variant with the frames in another order (`perch` and `perch-left`).
+- Furniture always draws under the mates and blocks the tiles it covers, so a rug or a wall decoration cannot be furniture yet. A mate may stand on a blocked tile when it is a spot (a stool).
 
 ## Checking your work
 
