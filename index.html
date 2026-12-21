@@ -496,7 +496,7 @@ function renderEmpty(all, visible) {
 function renderWorld(all, marks) {
   if (!world) {
     world = MatesWorld.create(document.getElementById('world'), {
-      zoom: localStorage.getItem('mates-world-zoom') || 'fit',
+      zoom: 'fit', // every load fills the window; a zoom from another screen size would leave the world tiny in a corner
       onZoom: (z) => { localStorage.setItem('mates-world-zoom', z); showZoom(); },
       byId: (id) => mates.get(id),
     });
@@ -506,7 +506,8 @@ function renderWorld(all, marks) {
 
 // Zoom: a number, or "fit", which shrinks the view until it fits the window (never below MIN_ZOOM, never above 100%).
 const MIN_ZOOM = 0.4, MAX_ZOOM = 2, STEP = 0.1;
-let zoom = localStorage.getItem('mates-zoom') || 'fit';
+let zoom = 'fit';
+localStorage.setItem('mates-world-zoom', 'fit');
 if (zoom !== 'fit') zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(zoom) || 1));
 
 function showZoom() {
