@@ -14,21 +14,25 @@
 </style>
 </head>
 <body>
-<p>Every class on several workers, every state. Reload for new workers, or add <code>?seed=word</code> for a fixed set, <code>&amp;per=1</code> for one worker per class, <code>&amp;only=knight,wizard</code> for some classes. Serve this folder's parent over http; browsers block loading the part files from file://.</p>
+<p>Every class on several workers, every state. Reload for new workers, or add <code>?seed=word</code> for a fixed set, <code>&amp;per=1</code> for one worker per class, <code>&amp;only=knight,wizard</code> for some classes, <code>&amp;theme=debug</code> for another theme's classes. Serve this folder's parent over http; browsers block loading the part files from file://.</p>
 <h2>1x on dark and light</h2>
 <div class="row"><canvas id="x1dark" class="dark"></canvas><canvas id="x1light" class="light"></canvas></div>
 <h2>Zoomed (4x, or <code>&amp;scale=8</code>)</h2>
 <canvas id="x4" class="dark"></canvas>
 <script src="../extension/sprite.js"></script>
 <script>
-// How a theme would dress each class (see the issue for the theme format).
-const CLASSES = {
-  knight: { parts: ['head/helmet', 'back/cape'], colors: { C: '#6f7f99' }, prop: 'sword' },
-  ranger: { parts: ['head/hood', 'back/bow'], colors: { C: '#5a8a46' }, prop: 'spyglass' },
-  wizard: { parts: ['head/wizard-hat'], colors: { C: '#5b4a9e' }, prop: 'book' },
-  squire: { parts: ['head/cap', 'back/shield'], prop: 'hammer' },
-  adventurer: { parts: ['back/backpack'], prop: 'quill' },
-};
+// Every class of a theme (?theme=fantasy by default), including each class in a list.
+const THEME = new URLSearchParams(location.search).get('theme') || 'fantasy';
+async function themeClasses() {
+  const theme = await fetch(`../themes/${THEME}.json`).then(r => r.json());
+  const out = {};
+  for (const entry of Object.values(theme.classes || {})) {
+    for (const c of [].concat(entry)) {
+      if (c && c.sprite && !out[c.title]) out[c.title] = c.sprite;
+    }
+  }
+  return out;
+}
 const STATES = ['idle', 'walk', 'work', 'sleep', 'alert', 'done', 'spawn'];
 const params = new URLSearchParams(location.search);
 const PER_CLASS = Number(params.get('per')) || 3;
@@ -72,8 +76,8 @@ function drawSheet({ canvas, ctx, scale, cell }, ms, light) {
   });
 }
 
-MatesSprite.load('./').then(() => {
-  for (const [cls, spec] of Object.entries(CLASSES)) {
+Promise.all([MatesSprite.load('./'), themeClasses()]).then(([, classes]) => {
+  for (const [cls, spec] of Object.entries(classes)) {
     if (ONLY && !ONLY.includes(cls)) continue;
     for (let i = 0; i < PER_CLASS; i++) {
       const id = `${seed}-${cls}-${i}`;

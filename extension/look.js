@@ -4,9 +4,22 @@
   const BASE = { working: '🔨', sleepy: '💤', alert: '❗', done: '👋' };
 
   // Class (knight, ranger, …): main agents use "main", subagents their agent type, then "default".
+  // A theme may give a list of classes; the worker id picks one, so a worker keeps its look.
   function cls(theme, m) {
     const c = theme.classes || {};
-    return (m.role === 'main' ? c.main : c[m.type]) || c.default || {};
+    return oneOf(m.role === 'main' ? c.main : c[m.type], m.id) || oneOf(c.default, m.id) || {};
+  }
+
+  function oneOf(entry, id) {
+    if (!Array.isArray(entry)) return entry && typeof entry === 'object' ? entry : null;
+    const list = entry.filter((e) => e && typeof e === 'object');
+    return list.length ? list[hashId(String(id ?? '')) % list.length] : null;
+  }
+
+  function hashId(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
   }
 
   function activity(theme, m) {
