@@ -396,6 +396,12 @@ document.getElementById('s-open').onclick = () => {
   box.hidden = !box.hidden;
   renderSettings(projectList([...mates.values()]), true);
 };
+// A click anywhere outside the panel, or Escape, closes it. The Projects button toggles it itself.
+document.addEventListener('pointerdown', (e) => {
+  const box = document.getElementById('settings');
+  if (!box.hidden && !box.contains(e.target) && !e.target.closest('#s-open')) box.hidden = true;
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('settings').hidden = true; });
 
 // Split: one panel per project, each in its own theme. A theme with a world gets a world, the rest a list of cards.
 const panels = new Map(); // project id -> { el, world }
