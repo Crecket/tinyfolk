@@ -37,6 +37,9 @@ Everything is optional; every lookup falls back to a default.
 | `colors` | `bg`, `card`, `station`, `text`, `muted`, `accent`. |
 | `showTool` | `true` adds the raw tool name to the activity line (the Debug theme uses it). |
 | `crowd` | How stations cope with many workers; see below. A station can have its own `crowd`, which overrides the theme-wide one key by key. |
+| `world` | Draws the scene as a world of rooms the mates walk between, in place of station boxes. Needs `"renderer": "sprites"`. See "The world" below. |
+| `bubble` | Speech bubbles in the world: `ms` (how long a new activity shows, 3500), `fade` (600), `bg`, `text`, `border` colours, `max` characters (34). |
+| `hover` | `linger`: ms a hovered worker stays frozen with its card after the mouse leaves (3000). |
 
 ## Crowds: many workers at one station
 
@@ -55,6 +58,29 @@ Everything is optional; every lookup falls back to a default.
 Pick per station: `copies` where a crowd is normal and worth seeing (reading, running), `stack` where the workers matter little (resting), `shrink` for the rest. Debug uses a high `compact` so every worker keeps its activity line. The page also has zoom buttons (-, Fit, +); Fit shrinks the whole scene to the window, down to 40%, so themes need no zoom field.
 
 Test a crowd with the demo script against a throwaway server, for example 50 workers: `node scripts/demo.js 50 --port 4799`. `--live 60` keeps them moving for a minute, `--end` removes them. Start that server with `CLAUDE_CONFIG_DIR` pointed at an empty folder, or it also shows your real running sessions.
+
+## The world
+
+With a `world` block each station becomes a room. Rooms sit on a grid by the station's `x` and `y`; each grid cell is `world.cell` tiles (default `[10, 8]`) and the room is centred in it. The page adds doors and a corridor between each room and its nearest neighbour to the right and below. Workers walk along floors, doors and corridors to a spot in their room.
+
+`world` keys, all optional: `cell`, `outside` (tile around the rooms, `grass`), `corridor` (`path`), `wall` (`wall-stone`), `door` (`door`), `floor` (`floor-wood`), and `palette`, the colour of each character in tile and furniture files (see the `pixel-art` skill).
+
+Each station may have a `room`:
+
+```json
+"room": {
+  "w": 9, "h": 7, "floor": "floor-stone", "wall": "wall-stone",
+  "furniture": [{ "id": "anvil", "x": 2, "y": 2 }],
+  "spots": [{ "x": 1, "y": 2 }, { "x": 3, "y": 2, "face": "left", "for": ["building"] }]
+}
+```
+
+- `w` and `h` are the room's size in tiles, walls included (at least 3, at most the cell).
+- `furniture` and `spots` count from the room's top left floor tile, `(0, 0)`. Furniture ids are files in `sprites/furniture/`.
+- A spot is where a worker stands or sits: next to the furniture it works at, or on it (a bench). `face` turns the worker left; `for` keeps the spot for those activities. Workers take free spots in the listed order; when all are taken they stand on free floor tiles, then share tiles.
+- A room with no `room` block gets the default size and floor, and workers spread over its floor.
+
+In the world, a worker that starts something new shows a bubble with its activity line for `bubble.ms`; needs-you keeps its bubble until handled; sleepy workers show the floating z. When bubbles overlap, later ones shrink to the activity emoji, or are left out in a crowd. Hovering a worker freezes it and shows its card (name, class, session title, parent, project, activity, time at it); it walks on `hover.linger` ms after the mouse leaves. Clicking it shows the resume command, as in the boxes. A room's sign carries the info button. The zoom buttons zoom the world and dragging pans it.
 
 ## Sprites and motion
 

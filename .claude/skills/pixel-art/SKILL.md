@@ -84,6 +84,17 @@ The renderer draws the overlays itself: the `!` bubble, floating `z`, the spawn 
 - **Parts fit every body frame.** A hat must sit right on all frames once the `head` offset is applied; check `walk` and `sleep` especially.
 - **Works on light and dark backgrounds** and with every ramp in `palettes.json`, including the palest skin and darkest hair.
 
+## Tiles and furniture
+
+The world view (`client/world.js`) draws rooms from tiles and furniture in the same text-grid format, without slots: each character is a fixed colour from the theme's `world.palette`.
+
+- `sprites/tiles/<id>.json`: one 16x16 ground tile (`floor-wood`, `wall-stone`, `door`, `path`, `grass`). It must tile seamlessly with itself.
+- `sprites/furniture/<id>.json`: a piece of furniture, any size in whole tiles (16x16, 32x16). It is drawn with its top left on the tile the theme names, and blocks the tiles it covers.
+- Format: `{ "size": [16, 16], "frames": { "default": [[rows], [rows]] } }`. More than one frame in `default` animates it (a fire, candles), at 400 ms a frame. Optional `"colors": { "x": "#hex" }` gives a colour for a character the theme's palette leaves out.
+- Characters used by the placeholders, with the default palette in `client/world.js`: `O` outline, `u` `w` `v` wood light to dark, `q` `s` `t` stone light to dark, `g` `h` grass and shade, `l` leaf, `d` `e` earth and shade, `r` red, `f` orange, `y` yellow, `p` paper, `k` dark iron, `m` metal, `b` blue, `n` purple, `c` straw. `.` is transparent. Reuse these so one palette change recolours the whole world.
+- Furniture reads in a top-down view with a little front face; mates are 16x16 too, so keep furniture about a mate's height.
+- The current tiles and furniture are placeholders for the Fantasy world, made by a script; replace them freely.
+
 ## Checking your work
 
 1. Open `sprites/preview.html` through a throwaway server on a spare port (browsers will not load the part files from `file://`), or take a picture of it with the headless Chromium (see `AGENTS.md`, Commands). Look at 1x and zoomed. `?seed=word` fixes the workers, `&per=1&only=wizard&scale=8` zooms in on one class.
