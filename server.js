@@ -374,9 +374,36 @@ async function rescan() {
 }
 
 // ---------- raw event log (local only, for checking what Claude sends) ----------
+// Off unless MATES_LOG=1. It shows the shape of each event, not its text: long strings such as prompts,
+// commands and file contents become "[N chars]". The file is cut to its newest half when it passes LOG_MAX.
+
+const LOG_ON = /^(1|true|yes|on)$/i.test(process.env.MATES_LOG || '');
+const LOG_MAX = 2 * 1024 * 1024;
+let logQueue = Promise.resolve(); // writes and trims run one after another, so a trim never drops a new line
+
+function logEvent(e) {
+  if (!LOG_ON) return;
+  const line = JSON.stringify({ t: new Date().toISOString(), ...clip(e) }) + '\n';
+  logQueue = logQueue
+    .then(() => fs.promises.appendFile(LOG, line))
+    .then(trimLog)
+    .catch((err) => console.error(`could not write events.log: ${err.message}`));
+}
+
+// Past LOG_MAX, keep the newest half of the log, starting at a whole line.
+async function trimLog() {
+  const { size } = await fs.promises.stat(LOG);
+  if (size <= LOG_MAX) return;
+  const buf = await fs.promises.readFile(LOG);
+  const start = buf.indexOf(10, buf.length - LOG_MAX / 2) + 1;
+  await fs.promises.writeFile(LOG, buf.subarray(start));
+}
+
+// Paths stay readable; any other long text is replaced by its length.
+const looksLikePath = (s) => /^[/~][^\s]*$/.test(s) && s.length < 400;
 
 function clip(v, depth = 0) {
-  if (typeof v === 'string') return v.length > 300 ? v.slice(0, 300) + '…' : v;
+  if (typeof v === 'string') return v.length > 80 && !looksLikePath(v) ? `[${v.length} chars]` : v;
   if (Array.isArray(v)) return depth > 3 ? '[…]' : v.slice(0, 20).map((x) => clip(x, depth + 1));
   if (v && typeof v === 'object') {
     if (depth > 3) return '{…}';
@@ -440,7 +467,7 @@ const server = http.createServer((req, res) => {
       res.writeHead(204).end();
       let e;
       try { e = JSON.parse(body); } catch { return; }
-      fs.appendFile(LOG, JSON.stringify({ t: new Date().toISOString(), ...clip(e) }) + '\n', () => {});
+      logEvent(e);
       try { handle(e); } catch (err) { console.error('event error:', err.message); }
     });
     return;
@@ -514,5 +541,5 @@ server.listen(PORT, HOST, () => {
   watchConfig();
   rescan();
   setInterval(rescan, SCAN_MS);
-  console.log(`claude-mates on http://localhost:${PORT}`);
+  console.log(`claude-mates on http://localhost:${PORT}${LOG_ON ? ' (logging events to events.log)' : ''}`);
 });
