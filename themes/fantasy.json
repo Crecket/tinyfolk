@@ -4,6 +4,7 @@
 
   "renderer": "sprites",
   "motion": true,
+  "hair": ["hair/short", "hair/long", "hair/spiky", "hair/bun"],
 
   "names": ["Aldric", "Bryn", "Cedric", "Elara", "Fenwick", "Gwyn", "Haldor", "Isolde", "Jareth", "Kael", "Lyra", "Merek", "Nyx", "Orrin", "Perrin", "Quinn", "Rowan", "Sable", "Thorne", "Ulric", "Vesper", "Wren", "Ysolde", "Zephyr"],
 

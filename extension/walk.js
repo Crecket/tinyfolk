@@ -338,7 +338,7 @@
 
     function lookOf(m) {
       const spec = L().sprite(theme, m);
-      const key = JSON.stringify([spec.parts, spec.colors]);
+      const key = JSON.stringify([spec.parts, spec.colors, spec.hair, spec.body]);
       let l = looks.get(m.id);
       if (!l || l.key !== key) { l = { key, look: S().compose(m.id, spec) }; looks.set(m.id, l); }
       return l.look;

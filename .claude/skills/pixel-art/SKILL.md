@@ -17,7 +17,7 @@ Draw everything yourself. Use reference pictures only for proportions and mood, 
 - `extension/sprite.js` (served at `/sprites/sprite.js`): the renderer, shared by the page and the extension. You should not need to change it to add art.
 - `sprites/preview.html`: shows every part on several random workers, in every state. Use it to check your work.
 
-Which parts a class wears is theme data, not art: a theme class lists `"sprite": { "parts": ["head/helmet", "back/cape"], "colors": { "C": "#7a8aa0" } }`. Parts not listed are left out, except hair: a worker gets a hair style picked by its id unless the class lists one or a listed part hides hair. Slots not given a colour are picked per worker from `palettes.json`; a theme colour for `C` also gives `c` a darker shade unless `c` is set too.
+Parts belong to the themes that list them. A worker only wears the parts its theme names: class and role `parts`, the theme's `body` and the hair styles in the theme's `hair` list. A new hair style or body therefore shows up nowhere until a theme lists it; add it to your theme's `hair` or `body`, never rely on the shared pool. Which parts a class wears is theme data, not art: a theme class lists `"sprite": { "parts": ["head/helmet", "back/cape"], "colors": { "C": "#7a8aa0" } }`. Parts not listed are left out, except hair: a worker gets a hair style picked by its id from its theme's `hair` list unless the class lists one or a listed part hides hair. Slots not given a colour are picked per worker from `palettes.json`; a theme colour for `C` also gives `c` a darker shade unless `c` is set too.
 
 ## Part format
 

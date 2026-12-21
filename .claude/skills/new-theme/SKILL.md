@@ -28,6 +28,8 @@ Everything is optional; every lookup falls back to a default.
 | `motion` | `true` makes sprites walk to their new station, stroll a little while working and shuffle slowly to `rest` when sleepy. `false` (the default) makes them jump at once. Needs `"renderer": "sprites"`. |
 | `dwell` | Least time in ms a worker stays at a station before it moves on (default 500), so a fast run of tool calls does not make it flicker. With motion it counts from when the walk ends. |
 | `classes` | Keyed by `main`, a subagent type, or `default`. Each has `title` (may use `{type}`), `icon`, and optionally `sprite`: `{ "parts": ["head/helmet", "back/cape"], "colors": { "C": "#6f7f99" }, "prop": "sword" }` (parts and colours: see the `pixel-art` skill; `prop` is held while working). A key may hold a list of classes instead of one; the worker id picks one, so a worker keeps its look (Fantasy does this for `general-purpose` and `default`). |
+| `body` | The base body every class in the theme stands on, such as `"body/suit"` (default `body/base`). A class may set its own `sprite.body`. |
+| `hair` | The hair styles workers of this theme get, such as `["hair/buzz", "hair/curls"]`; a class may set its own `sprite.hair`. Leave it out and workers pick from every hair part, including other themes' styles, so a theme with sprites should always list its own. |
 | `states` | Emoji for `sleepy`, `alert`, `done`. |
 | `layout` | Grid size for the scene: `{ "cols": 4, "rows": 2 }`. |
 | `stations` | Keyed by id. Each has `label`, `emoji`, `x`, `y` (grid cell, from 1) and `about` (shown under the info button). |
@@ -104,6 +106,10 @@ In the world, a worker that starts something new shows a bubble with its activit
 ## Sprites and motion
 
 With `"renderer": "sprites"` each card shows the worker's pixel mate in place of the emoji, with the name next to it; the activity line stays on full cards and in the tooltip of smaller ones. A walking mate carries its name under it. States map to animations: working plays `work` with the prop, sleepy `sleep` with floating z, alert `alert` with the `!` bubble, done `done` (faded), and a new worker appears with a puff. Fantasy uses sprites with motion; Debug uses boxes without motion, so the current state is always visible at once.
+
+## The cast belongs to the theme
+
+A theme is its characters as much as its rooms. Every part a worker wears comes from the theme: the class `parts`, the role `parts`, the theme's `body` and its `hair` list. Draw a new theme its own parts (see the `pixel-art` skill) and do not list another theme's parts unless you mean to share them. Fantasy uses `body/base` and the hair styles `short`, `long`, `spiky` and `bun`; Space station uses `body/suit`, its own hair and its own headgear, coats and props.
 
 ## Steps
 

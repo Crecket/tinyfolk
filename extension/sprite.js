@@ -67,15 +67,17 @@
     return list.length ? list[hash(id + '#' + salt) % list.length] : null;
   }
 
-  // spec: { parts: ["head/helmet", "back/cape"], colors: { C: "#7a8aa0" }, body: "body/base" }.
-  // Hair is picked per worker unless spec.parts names one or a head part hides it. Slots without a colour get a ramp picked by id.
+  // spec: { parts: ["head/helmet", "back/cape"], colors: { C: "#7a8aa0" }, body: "body/base", hair: ["hair/short"] }.
+  // Hair is picked per worker unless spec.parts names one or a head part hides it: from spec.hair, the theme's own
+  // styles, or from every hair part when it has none. Slots without a colour get a ramp picked by id.
   function compose(id, spec = {}) {
     id = String(id);
     const listed = (spec.parts || []).filter(p => typeof p === 'string');
     const chosen = [spec.body || 'body/base', ...listed];
     const hidden = new Set(listed.flatMap(p => (store.parts[p] && store.parts[p].hides) || []));
     if (!listed.some(p => p.startsWith('hair/')) && !hidden.has('hair')) {
-      const hair = pick(partsIn('hair'), id, 'hair');
+      const pool = Array.isArray(spec.hair) ? spec.hair.filter(p => store.parts[p] && p.startsWith('hair/')) : partsIn('hair');
+      const hair = pick(pool, id, 'hair');
       if (hair) chosen.push(hair);
     }
     const layers = chosen

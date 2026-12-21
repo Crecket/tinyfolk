@@ -217,8 +217,9 @@
     };
   }
 
-  // Parts, colours and held prop for a worker's sprite. The prop comes from the activity first, then the class.
+  // Parts, colours, hair styles and held prop for a worker's sprite. The prop comes from the activity first, then the class.
   // The role's extra parts go on after the class's own, so they draw on top within their layer.
+  // Hair styles and the base body come from the class, then the theme's `hair` and `body`, so a theme never shows another theme's cast.
   function sprite(theme, m) {
     const s = cls(theme, m).sprite || {};
     const own = Array.isArray(s.parts) ? s.parts : [];
@@ -226,6 +227,8 @@
     return {
       parts: [...own, ...extra],
       colors: s.colors && typeof s.colors === 'object' ? s.colors : {},
+      hair: Array.isArray(s.hair) ? s.hair : Array.isArray(theme.hair) ? theme.hair : null,
+      body: typeof s.body === 'string' ? s.body : typeof theme.body === 'string' ? theme.body : undefined,
       prop: activity(theme, m).prop || s.prop || null,
     };
   }

@@ -21,14 +21,14 @@
 <canvas id="x4" class="dark"></canvas>
 <script src="../extension/sprite.js"></script>
 <script>
-// Every class of a theme (?theme=fantasy by default), including each class in a list.
+// Every class of a theme (?theme=fantasy by default), including each class in a list, with the theme's hair styles.
 const THEME = new URLSearchParams(location.search).get('theme') || 'fantasy';
 async function themeClasses() {
   const theme = await fetch(`../themes/${THEME}.json`).then(r => r.json());
   const out = {};
   for (const entry of Object.values(theme.classes || {})) {
     for (const c of [].concat(entry)) {
-      if (c && c.sprite && !out[c.title]) out[c.title] = c.sprite;
+      if (c && c.sprite && !out[c.title]) out[c.title] = { hair: theme.hair, body: theme.body, ...c.sprite };
     }
   }
   return out;
