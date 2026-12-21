@@ -50,7 +50,7 @@ function drawSheet({ canvas, ctx, scale, cell }, ms, light) {
   ctx.fillStyle = light ? '#4a4334' : '#a8a089';
   ctx.font = '11px system-ui, sans-serif';
   ctx.textBaseline = 'middle';
-  STATES.forEach((s, i) => ctx.fillText(s, LABEL_W + i * cell + 2, HEAD_H / 2));
+  STATES.forEach((s, i) => ctx.fillText(cell < 48 ? s[0] + s[1] : s, LABEL_W + i * cell + 2, HEAD_H / 2));
   workers.forEach((w, row) => {
     const top = HEAD_H + row * cell;
     if (row % PER_CLASS === 0) ctx.fillText(w.cls, 4, top + cell / 2);
