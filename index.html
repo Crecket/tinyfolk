@@ -259,9 +259,11 @@
 <script src="/client/world.js"></script>
 <script src="/client/list.js"></script>
 <script src="/client/loading.js"></script>
+<script src="/client/demo.js"></script>
 <script>
 const L = globalThis.MatesLook;
-const mates = new Map();
+let mates = new Map(); // the workers on screen: the real ones, or the made-up ones while the demo runs (client/demo.js)
+const realMates = mates;
 const seen = new Set();
 const lastStation = new Map(); // where each worker stood, for states that don't move them
 let theme = {};
@@ -448,6 +450,7 @@ function saveProjectTheme(id, theme) {
 }
 
 function saveSettings(change) {
+  if (MatesDemo.keeps(change)) return;
   fetch('/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change) })
     .catch((err) => console.error('could not save settings', err));
 }
@@ -976,6 +979,9 @@ function showThemes() {
 MatesNotes.setup();
 MatesShow.setup(() => { MatesNotes.counter(); render(); });
 
+// What the page remembers about a worker that is gone.
+function forget(id) { for (const kept of [lastStation, movedAt, known, looks]) kept.delete(id); }
+
 function connect() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
   const status = document.getElementById('status');
@@ -987,7 +993,7 @@ function connect() {
     if (msg.type === 'snapshot' || msg.type === 'totals') MatesNotes.header(msg);
     if (msg.type === 'totals' || msg.type === 'ping') return;
     if (msg.type === 'snapshot') {
-      mates.clear(); msg.mates.forEach((m) => { mates.set(m.id, m); known.add(m.id); });
+      realMates.clear(); msg.mates.forEach((m) => { realMates.set(m.id, m); known.add(m.id); });
       meta = msg.meta || {};
       pageTheme = msg.theme || {};
       themes = msg.themes || {};
@@ -996,8 +1002,8 @@ function connect() {
       sawEvent = false; // stats now say whether it heard anything
       showThemes();
     }
-    if (msg.type === 'mate') { mates.set(msg.mate.id, msg.mate); sawEvent = true; }
-    if (msg.type === 'remove') { mates.delete(msg.id); lastStation.delete(msg.id); movedAt.delete(msg.id); known.delete(msg.id); looks.delete(msg.id); }
+    if (msg.type === 'mate') { realMates.set(msg.mate.id, msg.mate); sawEvent = true; }
+    if (msg.type === 'remove') { realMates.delete(msg.id); forget(msg.id); }
     render();
   };
 }
@@ -1141,6 +1147,7 @@ if (globalThis.MatesSprite) {
 
 render();
 connect();
+if (new URLSearchParams(location.search).has('demo')) MatesDemo.start();
 </script>
 </body>
 </html>

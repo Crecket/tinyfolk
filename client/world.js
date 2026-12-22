@@ -450,6 +450,14 @@
       }
     }
 
+    // Forgets everyone at once, without walking out. The next workers are placed where they are, as on a first load.
+    function clear() {
+      follow(null); hovered = lingering = null;
+      walkers.clear();
+      workers = [];
+      first = true;
+    }
+
     // Switches between flat and 3D. Without WebGL the world stays flat.
     function setSolid(on) {
       if (on === !!painter || (on && painterFailed)) return;
@@ -1405,6 +1413,7 @@
 
     return {
       update,
+      clear,
       setZoom,
       zoomBy: (f) => setZoom(scaleNow() * f),
       zoom: scaleNow,
