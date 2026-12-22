@@ -16,6 +16,9 @@ const DATA = process.env.CLAUDE_PLUGIN_DATA || ROOT;
 const PAGE = `http://localhost:${PORT}`;
 const LOG_MAX = 1024 * 1024;
 
+// Hard stop, before the hook's own limit of 5 s in hooks.json.
+setTimeout(() => process.exit(0), 4500).unref();
+
 const say = (text) => process.stdout.write(JSON.stringify({ systemMessage: text }) + '\n');
 
 function version() {
@@ -32,23 +35,28 @@ function newer(a, b) {
   return false;
 }
 
+// Resolves to { status, text }, 'silent' when something took the connection but did not answer in time, or null when nothing listens.
+// Windows can need longer than the timeout to refuse a connection, so a timeout before connecting also means nothing listens.
 function request(method, urlPath, body, timeout = 600) {
   return new Promise((resolve) => {
+    let connected = false;
     const req = http.request({ host: '127.0.0.1', port: PORT, method, path: urlPath, timeout, agent: false, headers: body ? { 'Content-Type': 'application/json' } : {} }, (res) => {
       let text = '';
+      res.setEncoding('utf8');
       res.on('data', (c) => { text += c; });
       res.on('end', () => resolve({ status: res.statusCode, text }));
     });
     req.on('timeout', () => req.destroy());
-    req.on('error', () => resolve(null));
+    req.on('socket', (s) => s.on('connect', () => { connected = true; }));
+    req.on('error', () => resolve(connected ? 'silent' : null));
     req.end(body);
   });
 }
 
-// null: nothing listens. 'other': something that is not tinyfolk. Otherwise the server's /version answer.
+// null: nothing listens. 'silent': no answer in time. 'other': something that is not tinyfolk. Otherwise the server's /version answer.
 async function running() {
   const res = await request('GET', '/version');
-  if (!res) return null;
+  if (!res || res === 'silent') return res;
   try { const info = JSON.parse(res.text); if (info.name === 'tinyfolk' || info.name === 'claude-mates') return info; /* claude-mates: servers from before the rename */ } catch {}
   // Servers from before /version existed answer /state; treat them as version 0 started by hand.
   const state = await request('GET', '/state');
@@ -77,6 +85,7 @@ function startServer(replacing) {
 function readStdin(limit = 1000) {
   return new Promise((resolve) => {
     let text = '';
+    process.stdin.setEncoding('utf8');
     const done = () => resolve(text);
     process.stdin.on('data', (c) => { text += c; });
     process.stdin.on('end', done);
@@ -88,8 +97,9 @@ function readStdin(limit = 1000) {
 // The server just started may need a moment; try for up to 2.5 s.
 async function forward(event) {
   if (!event.trim()) return;
-  for (let tries = 0; tries < 16; tries++) {
-    if (await request('POST', '/event', event, 400)) return;
+  const until = Date.now() + 2500;
+  while (Date.now() < until) {
+    if (await request('POST', '/event', event, 400)) return; // 'silent' too: it has the event, sending again could count it twice
     await new Promise((r) => setTimeout(r, 150));
   }
 }
@@ -108,7 +118,7 @@ async function main() {
   } else if (info === 'other') {
     say(`tinyfolk cannot start: port ${PORT} is used by another program. Set MATES_PORT to a free port.`);
     return;
-  } else if (newer(mine, info.version)) {
+  } else if (info !== 'silent' && newer(mine, info.version)) {
     const elsewhere = otherSystem(info.root);
     if (info.startedBy === 'plugin' && !elsewhere) {
       await request('POST', '/shutdown');
