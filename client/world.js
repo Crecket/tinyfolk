@@ -16,7 +16,7 @@
   const PLAIN = { outside: '#4f7d3a', corridor: '#b49a6a', wall: '#8b8f99', door: '#9a6b3f', gate: '#9a6b3f', floor: '#b9875a' }; // until art loads
   const WORLD = { cell: [10, 8], outside: 'grass', corridor: 'path', wall: 'wall-stone', door: 'door', floor: 'floor-wood' };
   const BUBBLE = { ms: 6000, fade: 900, bg: '#fff7e6', text: '#1d1724', border: '#1d1724', max: 34 };
-  const HOVER = { linger: 3000 };
+  const HOVER = { linger: 300 };
   const WALK_SPEED = 3; // tiles a second, varied per mate
   const MAX_WALK_MS = 7000; // long walks speed up
   const ENTRANCE = { seconds: 1.4, move: 'grow', helpers: 'gate', effect: { seconds: 1.4, ring: { color: '#ffe9b0', size: 2.2, grow: true, up: 0.05 }, light: { color: '#ffe9b0', reach: 2.5 }, particles: { colors: ['#ffffff', '#ffe9b0'], count: 14, speed: [0.6, 1.6], spread: 80, life: [0.5, 1], gravity: 1, size: 0.07, glow: true } } }; // for a theme without its own
@@ -446,6 +446,9 @@
     let zoom = opts.zoom === 'fit' || !Number.isFinite(+opts.zoom) ? 'fit' : +opts.zoom;
     let scale = 1, panX = 0, panY = 0;
     let hovered = null, lingering = null, openRoom = null;
+    let mouse = null; // where the mouse is on the world, or null
+    let clicked = null; // a mate that was clicked shows no card until the mouse has left it
+    let infoLeftAt = 0; // when the mouse left the open room sign and its box
     let drag = null, alive = true;
     let painter = null, painterFailed = false; // draws the rooms and mates in 3D; null draws them flat
     let following = null, followZoom = null; // the mate the view stays with
@@ -827,7 +830,7 @@
       }
     }
 
-    const frozen = (id, w, now) => hovered === id || (lingering === id && now < w.lingerUntil);
+    const frozen = (id, w, now) => id !== following && (hovered === id || (lingering === id && now < w.lingerUntil));
 
     function advance(w, m, id, now, dt) {
       const dwell = L().scene(theme).dwell;
@@ -894,6 +897,7 @@
     }
 
     // Keeps the view on one mate until something else moves the view. null lets go.
+    const INFO_MS = 500; // a room's box stays this long after the mouse leaves it
     const FOLLOW_SCALE = 2.6; // comes at least this close
     function follow(id) {
       if (id === following) return;
@@ -901,7 +905,7 @@
       chip.hidden = !following;
       if (!following) return;
       chip.textContent = `Following ${byId(id)?.name || 'a character'}  \u00d7`;
-      setHover(null); lingering = null; // it walks on, also with the mouse still on it
+      setHover(null); lingering = null; clicked = id; // it walks on, also with the mouse still on it
       followZoom = scaleNow() < FOLLOW_SCALE ? FOLLOW_SCALE : null;
     }
     function followStep(dt) {
@@ -967,6 +971,7 @@
       }
       const allLeft = wereLeaving && !anyLeaving();
       if (following) followStep(dt);
+      pointAt(now);
       if (painter) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawSolid(ctx, drawn, now, dt); }
       else { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * panX, dpr * panY); const fx = drawFlat(ctx, drawn, now); drawSky(ctx, now, dt); drawShine(ctx, fx); }
 
@@ -1347,7 +1352,7 @@
     }
 
     function openInfo(id) {
-      openRoom = openRoom === id ? null : id;
+      openRoom = openRoom === id ? null : id; infoLeftAt = Date.now();
       if (!openRoom) return;
       const s = (id === GATE ? theme.world.gate : (theme.stations || {})[id]) || {};
       const { list, rest } = id === GATE ? { list: [] } : L().stationInfo(theme, meta, id);
@@ -1397,6 +1402,19 @@
       canvas.style.cursor = drag ? 'grabbing' : id ? 'pointer' : 'grab';
     }
 
+    // Looks again at what is under the mouse, every frame: mates walk and the view moves, also while the mouse does not.
+    function pointAt(now) {
+      if (drag) return;
+      const id = mouse && hit(...mouse);
+      if (id !== clicked) clicked = null;
+      setHover(id && id !== clicked ? id : null);
+      canvas.style.cursor = id ? 'pointer' : 'grab';
+      if (mouse && (labels.arrowAt(...mouse) || labels.signAt(...mouse))) canvas.style.cursor = 'pointer';
+      if (!openRoom) return;
+      if ((mouse && labels.signAt(...mouse)?.id === openRoom) || info.matches(':hover')) infoLeftAt = now;
+      else if (now - infoLeftAt > INFO_MS) openRoom = null;
+    }
+
     canvas.addEventListener('mousedown', (e) => {
       if (e.button !== 0 && !(painter && e.button === 2)) return;
       const [x, y] = local(e);
@@ -1405,7 +1423,7 @@
     canvas.addEventListener('mousemove', (e) => {
       keyWorld = container;
       if (!e.buttons) drag = null; // let go where the page could not see it
-      const [x, y] = local(e);
+      const [x, y] = mouse = local(e);
       if (drag) {
         if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) > 4) { drag.moved = true; if (!painter || drag.slide) follow(null); if (zoom === 'fit' && (!painter || drag.slide)) { zoom = scaleNow(); if (opts.onZoom) opts.onZoom(zoom); } }
         if (drag.moved && painter) { // dragging turns the camera; with the right button or Shift it moves the view
@@ -1415,11 +1433,9 @@
         }
         if (drag.moved) { panX = drag.panX + x - drag.x; panY = drag.panY + y - drag.y; setHover(null); return; }
       }
-      setHover(hit(x, y));
-      if (labels.arrowAt(x, y) || labels.signAt(x, y)) canvas.style.cursor = 'pointer'; else if (!hovered) canvas.style.cursor = 'grab';
     });
     canvas.addEventListener('contextmenu', (e) => { if (painter) e.preventDefault(); });
-    canvas.addEventListener('mouseleave', () => setHover(null));
+    canvas.addEventListener('mouseleave', () => { mouse = null; setHover(null); });
     // Scrolling zooms around the mouse pointer; a trackpad's small steps give a smooth zoom.
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
@@ -1445,7 +1461,7 @@
       lingering = null; // a click on empty ground lets a just-left worker walk on right away
     }
 
-    const onEscape = (e) => { if (e.key === 'Escape') follow(null); };
+    const onEscape = (e) => { if (e.key === 'Escape') { follow(null); openRoom = null; } };
     addEventListener('keydown', onEscape);
 
     requestAnimationFrame(frame);

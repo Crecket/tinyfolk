@@ -96,7 +96,7 @@
     "gift": { "switch": false, "seconds": 1.2, "particles": { "colors": ["#ffd76a", "#fff3c4"], "count": 12, "speed": [0.3, 0.9], "spread": 110, "life": [0.5, 1], "gravity": 0.5, "size": 0.05, "glow": true }, "light": { "color": "#ffd76a", "reach": 1.6 } }
   },
   "bubble": { "ms": 6000, "fade": 900, "bg": "#fff7e6", "text": "#1d1724", "border": "#1d1724" },
-  "hover": { "linger": 3000 },
+  "hover": { "linger": 300 },
   "roles": {
     "session": { "size": 1.5, "parts": ["head/plume", "back/cape-long"], "glow": true, "banner": true },
     "helper": { "size": 1 }
