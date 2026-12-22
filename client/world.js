@@ -19,7 +19,9 @@
   const HOVER = { linger: 3000 };
   const WALK_SPEED = 3; // tiles a second, varied per mate
   const MAX_WALK_MS = 7000; // long walks speed up
-  const SPAWN_MS = 600;
+  const ENTRANCE = { seconds: 1.4, move: 'grow', helpers: 'gate', effect: { seconds: 1.4, ring: { color: '#ffe9b0', size: 2.2, grow: true, up: 0.05 }, light: { color: '#ffe9b0', reach: 2.5 }, particles: { colors: ['#ffffff', '#ffe9b0'], count: 14, speed: [0.6, 1.6], spread: 80, life: [0.5, 1], gravity: 1, size: 0.07, glow: true } } }; // for a theme without its own
+  const NEXT_ENTRANCE_MS = 450; // several at once come in one after another
+  const HANDOVER = { seconds: 1.6, keep: 2, maxMs: 25000 };
   const GATE_FADE_MS = 400; // workers fade in and out at the gate's end of the path
   const MIN_ZOOM = 0.25, MAX_ZOOM = 8;
   const FRAME_MS = 400; // furniture animation speed unless the piece or the theme says otherwise
@@ -96,7 +98,7 @@
     return {
       cell: [int(cell[0], WORLD.cell[0], 5, 40), int(cell[1], WORLD.cell[1], 5, 40)],
       outside: str([w.outside].flat()[0], WORLD.outside), outsides: [w.outside].flat().filter((id) => typeof id === 'string'),
-      size: Array.isArray(w.size) ? w.size : [], endless: w.endless === true, scenery: Array.isArray(w.furniture) ? w.furniture : [], travel: w.travel && typeof w.travel === 'object' ? w.travel : null, corridor: str(w.corridor, WORLD.corridor), wall: str(w.wall, WORLD.wall),
+      size: Array.isArray(w.size) ? w.size : [], endless: w.endless === true, scenery: Array.isArray(w.furniture) ? w.furniture : [], travel: w.travel && typeof w.travel === 'object' ? w.travel : null, handover: theme.handover && typeof theme.handover === 'object' ? theme.handover : null, corridor: str(w.corridor, WORLD.corridor), wall: str(w.wall, WORLD.wall),
       door: str(w.door, WORLD.door), floor: str(w.floor, WORLD.floor), wallTop: str(w.wallTop, ''), palette,
       gate: str(w.gate && w.gate.tile, str(w.door, WORLD.door)),
       colWidths: sizes(w.colWidths), rowHeights: sizes(w.rowHeights),
@@ -411,6 +413,7 @@
     let workers = [];
     let first = true;
     const walkers = new Map();
+    const effects = globalThis.MatesEffects.create();
     const levels = {}; // room id -> { level, lowSince }: how far past its spots a crowded room has gone
     let zoom = opts.zoom === 'fit' || !Number.isFinite(+opts.zoom) ? 'fit' : +opts.zoom;
     let scale = 1, panX = 0, panY = 0;
@@ -418,6 +421,7 @@
     let drag = null, alive = true;
     let painter = null, painterFailed = false; // draws the rooms and mates in 3D; null draws them flat
     let following = null, followZoom = null; // the mate the view stays with
+    let nextEntrance = 0; // when there is room for the next one to come in
     let marks = false; // project flags on mates, for a world that holds more than one project
 
     const byId = (id) => workers.find((m) => m.id === id) || (opts.byId && opts.byId(id)) || walkers.get(id)?.m || null;
@@ -442,21 +446,26 @@
       // A worker that is gone walks out through the gate when the world has one; otherwise it vanishes at once.
       for (const [id, w] of walkers) {
         if (ids.has(id) || w.leaving) continue;
-        if (map && map.gate && w.x !== undefined && w.m) Object.assign(w, { leaving: true, room: null, spot: null, path: null });
+        effects.forget(id);
+        const handing = map && w.x !== undefined && w.m && canHand(w, w.m);
+        if (handing || (map && map.gate && w.x !== undefined && w.m)) Object.assign(w, { leaving: true }, w.give ? {} : { room: null, spot: null, path: null });
         else walkers.delete(id);
       }
       for (const id of looks.keys()) if (!ids.has(id) && !walkers.has(id)) looks.delete(id);
       for (const m of workers) {
         const w = walkers.get(m.id);
-        if (!w) walkers.set(m.id, { fresh: !known, enter: !known });
-        else if (w.leaving) Object.assign(w, { leaving: false, goneAt: 0, path: null }); // came back before it was out
+        if (!w) {
+          const now = Date.now(), turn = known ? now : Math.min(now + 5000, Math.max(now, nextEntrance));
+          walkers.set(m.id, { fresh: !known, enter: !known, ...(turn > now && { wait: turn - now }) });
+          if (!known) nextEntrance = turn + NEXT_ENTRANCE_MS;
+        } else if (w.leaving) Object.assign(w, { leaving: false, goneAt: 0, path: null, room: null, give: null, gave: false }); // came back before it was out
       }
     }
 
     // Forgets everyone at once, without walking out. The next workers are placed where they are, as on a first load.
     function clear() {
       follow(null); hovered = lingering = null;
-      walkers.clear();
+      walkers.clear(); effects.clear();
       workers = [];
       first = true;
     }
@@ -464,7 +473,7 @@
     // In another theme the old places mean nothing: everyone comes in through its gate, one after another. Without a gate
     // they stand in their rooms at once.
     function enterAgain() {
-      setZoom('fit');
+      setZoom('fit'); effects.clear();
       const step = Math.min(150, 2500 / (walkers.size || 1));
       let i = 0;
       for (const [id, w] of [...walkers]) {
@@ -514,6 +523,7 @@
       mapKey = key;
       for (const id of cfg.outsides) want('tiles', id, base);
       for (const f of cfg.scenery) if (typeof f?.id === 'string') want('furniture', f.id, base);
+      for (const id of globalThis.MatesEffects.pieces(theme)) want('furniture', id, base);
       for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop', 'gate']) if (cfg[kind]) want('tiles', cfg[kind], base);
       for (const [, s] of roomDefs(theme)) {
         const r = (s && s.room) || {};
@@ -610,11 +620,11 @@
       ctx.stroke(); ctx.lineWidth = 1;
     }
 
-    function drawPiece(ctx, f, now) {
+    function drawPiece(ctx, f, now, shake = 0) {
       const a = art.furniture[f.id];
       if (!a) return;
       const frame = f.animated ? Math.floor((now + f.phase) / f.ms) % a.frames.default.length : 0;
-      ctx.drawImage(picture(a, frame, cfg.palette, 'f/' + f.id), f.x * T, f.y * T);
+      ctx.drawImage(picture(a, frame, cfg.palette, 'f/' + f.id), (f.x + shake) * T, f.y * T);
     }
 
     // ---------- spots and walking ----------
@@ -672,12 +682,72 @@
       w.room = roomId; w.spot = spot.tile; w.pose = spot.pose || null; w.prop = spot.prop || null; w.wear = spot.wear || null; w.face = spot.face === 'left' ? 'left' : 'right'; w.activity = m.activity;
       w.jitter = spot.crowded ? [(hash(id + 'x') % 9) - 4, (hash(id + 'y') % 5) - 2] : [0, 0];
       if (w.x === undefined) {
-        const viaGate = w.enter && map.gate;
-        w.enter = false;
-        if (!viaGate) { Object.assign(w, feet(spot.tile)); w.path = []; w.arrivedAt = now; return; }
-        Object.assign(w, feet(map.gate.edge)); w.enteredAt = now; w.spawnAt = now - SPAWN_MS; // walks in, no puff
+        const viaGate = w.enter && map.gate, shown = w.fresh ? entranceOf(m) : null;
+        const beside = shown?.helpers === 'parent' && m.parent ? placeBeside(walkers.get(m.parent), id) : null;
+        const from = beside || (viaGate ? map.gate.edge : spot.tile);
+        w.enter = false; w.path = [];
+        Object.assign(w, feet(from)); w.arrivedAt = now;
+        if (shown) comeIn(w, m, shown, now); else if (viaGate) w.enteredAt = now; // fades in
+        if (from === spot.tile) return;
       }
       walkTo(w, m, id, spot.tile);
+    }
+
+    // How someone new comes in: the theme's `arrive`, with its own values for sessions and helpers. null: only a short fade.
+    function entranceOf(m) {
+      if (!MatesShow.on('entrance') || globalThis.MatesEffects.calm()) return null;
+      const own = theme.arrive && typeof theme.arrive === 'object' ? theme.arrive : {}, role = own[m.parent ? 'helper' : 'session'];
+      const a = { ...ENTRANCE, ...own, ...(role && typeof role === 'object' ? role : {}) };
+      return { ...a, ms: Math.min(8, Math.max(0.2, +a.seconds || ENTRANCE.seconds)) * 1000 };
+    }
+    function comeIn(w, m, how, now) {
+      w.arrive = { at: now, ms: how.ms, move: how.move };
+      if (effects.allowed(theme, how.effect)) effects.start(theme, how.effect, { from: { ...placeOf(w), up: 0 }, now });
+    }
+    // Where a worker is in tiles, from the middle of its tile.
+    const placeOf = (w) => ({ x: w.x / T, y: w.y / T - 5 / T });
+    const arriving = (w, now) => !!w.arrive && now < w.arrive.at + w.arrive.ms;
+
+    // A free tile next to someone, the nearest first and beside it rather than behind.
+    function placeBeside(p, id) {
+      if (!p || p.leaving || p.x === undefined || !p.spot) return null;
+      const taken = new Set([...walkers].filter(([other, w]) => other !== id && w.spot).map(([, w]) => w.spot.join(',')));
+      const [x, y] = p.spot, near = [];
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+        const t = map.at(x + dx, y + dy);
+        if ((dx || dy) && t?.type === 'floor' && t.room === p.room && map.reachable(x + dx, y + dy) && !taken.has(`${x + dx},${y + dy}`)) near.push({ t: [x + dx, y + dy], far: Math.hypot(dx, dy * 1.3) + (dx ? 0 : 0.8) });
+      }
+      return near.sort((a, b) => a.far - b.far)[0]?.t || null;
+    }
+
+    // ---------- handing over ----------
+
+    // A finished helper brings something to its session's character before it goes. The theme's `handover` says what.
+    const canHand = (w, m) => !!(cfg.handover && !w.gave && m.parent && MatesShow.on('handover') && !arriving(w, Date.now()) && placeBeside(walkers.get(m.parent), m.id));
+    function handOver(w, m, id, now, dt) {
+      const p = m.parent && walkers.get(m.parent), over = () => { w.gave = true; w.give = null; w.arrivedAt = now; return false; };
+      if (w.gave || (!w.give && !canHand(w, m))) return false;
+      if (!p || p.leaving || !p.spot || (w.give && now - w.give.since > HANDOVER.maxMs)) return over();
+      const place = p.spot.join(',');
+      if (!w.give || (w.give.place !== place && !w.give.at)) { // on its way, also when the other one moves on
+        const goal = placeBeside(p, id);
+        if (!goal) return over();
+        w.give = { since: w.give?.since || now, place, prop: L().handed(theme, m) };
+        Object.assign(w, { room: p.room, spot: goal, pose: null, wear: null, jitter: [0, 0] });
+        walkTo(w, m, id, goal);
+        return true;
+      }
+      if (w.path.length) { step(w, dt); return true; }
+      if (p.path?.length || arriving(p, now)) return true; // waits for the other one to stand still
+      if (!w.give.at) {
+        const ms = Math.min(10, Math.max(0.4, +cfg.handover.seconds || HANDOVER.seconds)) * 1000, keep = Math.min(30, Math.max(0, +(cfg.handover.keep ?? HANDOVER.keep))) * 1000;
+        Object.assign(w.give, { at: now, ms });
+        p.take = { at: now, half: now + ms / 2, until: now + ms + keep, busy: now + ms, prop: w.give.prop, back: p.face };
+        w.toward = [p.x - w.x, p.y - w.y]; p.toward = [w.x - p.x, w.y - p.y];
+        w.face = p.x < w.x ? 'left' : 'right'; if (!p.pose) p.face = p.x < w.x ? 'right' : 'left';
+        if (effects.allowed(theme, cfg.handover.effect)) { const a = placeOf(w), b = placeOf(p); effects.start(theme, cfg.handover.effect, { from: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, up: 0.6 }, now }); }
+      }
+      return now - w.give.at < w.give.ms || over();
     }
 
     function walkTo(w, m, id, tile) {
@@ -693,8 +763,10 @@
 
     // A worker that is gone walks to the gate's end of the path, fades out there, and is forgotten.
     function leave(w, id, now, dt) {
-      if (!map.gate || w.x === undefined) { walkers.delete(id); return; }
+      if (w.x === undefined) { walkers.delete(id); return; }
       if (frozen(id, w, now)) { w.goneAt = 0; return; } // fully visible while it is read, also halfway its fade
+      if (handOver(w, w.m, id, now, dt)) return;
+      if (!map.gate) { walkers.delete(id); return; }
       if (w.goneAt) { if (now - w.goneAt >= GATE_FADE_MS) walkers.delete(id); return; }
       if (!w.path || !w.path.length) {
         const [ex, ey] = map.gate.edge;
@@ -730,6 +802,10 @@
         if (!worldReady() || (w.wait -= dt * 1000) > 0) return;
         delete w.wait;
       }
+      if (arriving(w, now)) return;
+      if (w.take) { if (now < w.take.busy) return; if (!w.take.done) { w.take.done = true; if (!w.pose) w.face = w.take.back; } if (now >= w.take.until) w.take = null; }
+      if (m.state === 'done') { if (handOver(w, m, id, now, dt)) return; }
+      else if (w.give || w.gave) { Object.assign(w, { give: null, gave: false, room: null, path: [] }); return; } // works again
       if (!walking) {
         const next = L().station(theme, m, w.room);
         const spotWrong = w.room === next && w.activity !== m.activity && m.state === 'working' && !spotFits(w, m);
@@ -839,9 +915,12 @@
         const w = walkers.get(m.id);
         if (!w) continue;
         w.m = m;
+        const standing = w.x !== undefined && !w.path?.length && !arriving(w, now) && !w.give;
+        if (w.x !== undefined) w.at = [w.x / T, w.y / T - 5 / T];
+        if (w.at) effects.outcome(theme, map, m, w, standing, !!painter, now); // before the next work sends it elsewhere
         advance(w, m, m.id, now, dt);
         if (w.x === undefined) continue;
-        if (w.fresh && !w.spawnAt) w.spawnAt = now;
+        if (standing && m.state === 'working' && !w.path.length && !w.take) effects.work(theme, map, m, w, L().sprite(theme, m).prop, !!painter, now);
         if (w.key !== bubbleKey(m)) { const seen = w.key !== undefined || w.fresh; if (seen) w.bubbleAt = now; w.key = bubbleKey(m); w.since = seen ? now : m.last || now; }
         drawn.push({ m, w });
       }
@@ -854,7 +933,7 @@
       const allLeft = wereLeaving && !anyLeaving();
       if (following) followStep(dt);
       if (painter) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawSolid(ctx, drawn, now, dt); }
-      else { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * panX, dpr * panY); drawFlat(ctx, drawn, now); drawSky(ctx, now, dt); }
+      else { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * panX, dpr * panY); const fx = drawFlat(ctx, drawn, now); drawSky(ctx, now, dt); drawShine(ctx, fx); }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       labels.draw(ctx, { theme, bubble: cfg.bubble, drawn, rooms: Object.values(map.rooms), wallUp: painter ? painter.wall * T : 0, openRoom, following, marks, hasCard: (id, w) => hovered === id || (lingering === id && now < w.lingerUntil), view: { w: cw, h: chh, scale: scaleNow() }, now });
@@ -913,15 +992,75 @@
     }
 
     function drawFlat(ctx, drawn, now) {
+      const fx = effects.shapes(now);
       drawBeyond(ctx);
       ctx.drawImage(bg, 0, 0);
       for (const f of map.furniture) if (f.layer !== 'stand' && f.animated) drawPiece(ctx, f, now);
+      for (const r of fx.rings) if (!r.upright) drawRing(ctx, r);
       // Back to front by where things touch the floor, so a table hides the legs of a mate behind it. A piece sorts
       // a few pixels above its bottom edge, so a mate on a stool (feet 3 px above the tile's bottom) sits on top.
       const depth = drawn.map((d) => ({ y: d.w.y, mate: d }));
       for (const f of map.furniture) if (f.layer === 'stand') depth.push({ y: f.y * T + f.h - 4, piece: f });
+      for (const p of fx.pieces) depth.push({ y: p.still ? p.y * T + 6 : 1e6, show: p }); // what flies is in front of all
+      for (const r of fx.rings) if (r.upright) depth.push({ y: r.y * T, ring: r }); // behind the one that steps out of it
       depth.sort((a, b) => a.y - b.y);
-      for (const d of depth) d.mate ? drawMate(ctx, d.mate.m, d.mate.w, now) : drawPiece(ctx, d.piece, now);
+      for (const d of depth) {
+        if (d.mate) drawMate(ctx, d.mate.m, d.mate.w, now);
+        else if (d.show) drawShown(ctx, d.show);
+        else if (d.ring) drawRing(ctx, d.ring);
+        else drawPiece(ctx, d.piece, now, fx.shakes.get(d.piece));
+      }
+      drawDots(ctx, fx.dots.filter((d) => !d.glow));
+      return fx;
+    }
+
+    // ---------- effects in 2D: MatesEffects says where everything is, this draws it ----------
+
+    const flatY = (o) => (o.y + 5 / T - o.up) * T;
+    function drawDots(ctx, dots) {
+      for (const d of dots) {
+        const x = d.x * T, y = flatY(d), size = Math.max(0.7, d.size * T);
+        ctx.globalAlpha = d.alpha; ctx.fillStyle = ctx.strokeStyle = d.color;
+        if (!d.streak) { ctx.fillRect(x - size / 2, y - size / 2, size, size); continue; }
+        const vy = d.vy - d.vup, k = (d.length * T) / (Math.hypot(d.vx, vy) || 1);
+        ctx.lineWidth = size; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - d.vx * k, y - vy * k); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function drawRing(ctx, r) {
+      const x = r.x * T, y = flatY(r), half = (r.size / 2) * T;
+      ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, half * (r.upright ? 0.7 : 1)), Math.max(0.1, half * (r.upright ? 1 : 0.5)), 0, 0, Math.PI * 2);
+      if (r.fill) { ctx.globalAlpha = r.alpha * 0.55; ctx.fillStyle = r.fill; ctx.fill(); }
+      ctx.globalAlpha = r.alpha; ctx.strokeStyle = r.color; ctx.lineWidth = Math.max(1, r.width * T); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.lineWidth = 1;
+    }
+    function drawShown(ctx, p) {
+      const a = art.furniture[p.id];
+      if (!a) return;
+      const pic = picture(a, 0, cfg.palette, 'f/' + p.id), w = pic.width * p.size, h = pic.height * p.size;
+      ctx.save();
+      ctx.globalAlpha = p.alpha; ctx.translate(p.x * T, flatY(p) - h / 2);
+      if (p.spin) ctx.rotate((p.spin * Math.PI) / 180);
+      if (p.flip) ctx.scale(-1, 1);
+      ctx.drawImage(pic, -w / 2, -h / 2, w, h);
+      ctx.restore();
+    }
+    // What shines, over the shade of the night.
+    function drawShine(ctx, fx) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const l of fx.lights) {
+        const x = l.x * T, y = flatY(l), r = l.reach * T, g = ctx.createRadialGradient(x, y, 0, x, y, r), c = rgbOf(l.color), a = Math.min(0.6, l.strength * 0.35);
+        g.addColorStop(0, css(c, a)); g.addColorStop(0.4, css(c, a * 0.4)); g.addColorStop(1, css(c, 0));
+        ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      for (const b of fx.beams) {
+        const w = b.width * T, y = (b.y + 5 / T) * T, h = b.height * T, g = ctx.createLinearGradient(0, y - h, 0, y), c = rgbOf(b.color);
+        g.addColorStop(0, css(c, 0)); g.addColorStop(1, css(c, b.alpha));
+        ctx.fillStyle = g; ctx.fillRect(b.x * T - w / 2, y - h, w, h);
+      }
+      ctx.restore();
+      drawDots(ctx, fx.dots.filter((d) => d.glow));
     }
 
     // ---------- light and weather in 2D; the 3D painter does its own from the same MatesSky ----------
@@ -1003,11 +1142,11 @@
         const p = poseOf(m, w, now);
         w.size = p.role.size;
         w.box = { walking: p.walking };
-        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, float: p.float, trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha, sinceSpawn: p.sinceSpawn,
+        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, toward: p.state === 'give' ? w.toward : null, grown: p.grown, lift: p.lift, trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
           prop: p.prop,
           glow: MatesShow.on('glow') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
-      painter.draw(figures, now, dt);
+      painter.draw(figures, now, dt, effects.shapes(now));
       for (const f of figures) {
         if (f.state !== 'sleep' && f.state !== 'lie') continue;
         const z = scaleNow() * f.size, [x, y] = f.state === 'lie' ? toScreen(f.w.x, f.w.y - 4, T * 1.1) : toScreen(f.w.x, f.w.y, headUp(f.w));
@@ -1019,49 +1158,63 @@
     // What a mate does right now, for both ways of drawing: its animation, role and how visible it is.
     function poseOf(m, w, now) {
       const still = frozen(m.id, w, now);
-      const walking = !!(w.path && w.path.length > 0 && !still);
+      const coming = arriving(w, now), walking = !!(w.path && w.path.length > 0 && !still && !coming);
       let state = w.leaving ? (walking ? 'walk' : 'idle') : L().spriteState(m, walking);
       if (still && state === 'walk') state = 'idle';
       const out = !!cfg.travel && isOut(w), float = out && cfg.travel.move === 'float';
       if (float && state === 'walk') state = 'idle';
       const posed = state === 'sleep' && !!w.pose && !walking;
       if (posed) state = w.pose; // "eat" or "lie", from the theme's spot
-      const prop = state === 'work' ? L().sprite(theme, m).prop : posed ? w.prop : null;
+      let prop = state === 'work' ? L().sprite(theme, m).prop : posed ? w.prop : null, carry = false;
+      if (w.give) { // brings it, and halfway the hand-over the other one has it
+        if (!walking && w.give.at) state = 'give';
+        prop = !w.give.at || now < w.give.at + w.give.ms / 2 ? w.give.prop : null; carry = walking;
+        if (!walking && !w.give.at) { state = 'give'; w.toward = null; }
+      } else if (w.take && !walking && !posed && m.state !== 'alert') { state = 'give'; prop = now >= w.take.half ? w.take.prop : null; }
+      const k = coming ? (now - w.arrive.at) / w.arrive.ms : 1, here = coming ? Math.min(1, Math.max(0, (k - 0.3) / 0.45)) : 1, soft = 1 - (1 - here) ** 3;
       // Done workers fade, unless the world has a gate: there walking out shows they are done.
       let alpha = m.state === 'done' && !map.gate ? 0.45 : 1;
+      if (coming) alpha *= Math.min(1, here * 2);
       if (w.enteredAt) alpha *= Math.min(1, (now - w.enteredAt) / GATE_FADE_MS);
       if (w.goneAt) alpha *= Math.max(0, 1 - (now - w.goneAt) / GATE_FADE_MS);
-      return { walking, state, prop, wear: out ? L().sprite(theme, m).travel || cfg.travel.wear : posed ? w.wear : null, float, alpha, role: L().role(theme, m), sinceSpawn: w.spawnAt ? now - w.spawnAt : SPAWN_MS };
+      return { walking, state, prop, carry, tool: state === 'work' ? globalThis.MatesEffects.tool(theme, prop) : null, grown: coming && w.arrive.move === 'grow' ? 0.25 + 0.75 * soft : 1, lift: coming && w.arrive.move === 'drop' ? (1 - soft) * 3 : 0, wear: out ? L().sprite(theme, m).travel || cfg.travel.wear : posed ? w.wear : null, float, alpha, role: L().role(theme, m) };
     }
 
     function drawMate(ctx, m, w, now) {
-      const { walking, state, prop, wear, float, alpha, role, sinceSpawn } = poseOf(m, w, now);
+      const { walking, state, prop, wear, float, alpha, role, tool, grown, lift } = poseOf(m, w, now);
       const look = lookOf(m, wear);
       const facing = walking ? w.facing : w.face || 'right';
       // A session may be drawn bigger than its helpers (the theme's `roles`), its feet on the same spot.
-      const f = role.size;
-      w.size = f;
-      const x = Math.round(w.x - (T * f) / 2 + (walking ? 0 : w.jitter[0])), bob = float ? Math.sin(now / 420 + hash(m.id)) * 1.5 - 2 : 0, y = Math.round(w.y - (T - 1) * f + (walking ? 0 : w.jitter[1]) + bob);
+      const f = role.size * grown;
+      w.size = role.size;
+      const x = Math.round(w.x - (T * f) / 2 + (walking ? 0 : w.jitter[0])), bob = (float ? Math.sin(now / 420 + hash(m.id)) * 1.5 - 2 : 0) - lift * T, y = Math.round(w.y - (T - 1) * f + (walking ? 0 : w.jitter[1]) + bob);
       const ms = now + (hash(m.id) % 1000);
       if (float && walking && cfg.travel.trail && MatesShow.on('trails')) drawTrail(ctx, w, y + (T * f) / 2, f, now, alpha);
-      const spawnFrame = Math.floor(sinceSpawn / (SPAWN_MS / 4));
       ctx.globalAlpha = alpha;
-      if (role.glow && MatesShow.on('glow') && spawnFrame >= 2) drawGlow(ctx, role.glow, w.x, y + (T * f) / 2, f);
+      if (role.glow && MatesShow.on('glow')) drawGlow(ctx, role.glow, w.x, y + (T * f) / 2, f);
       if (hovered === m.id || lingering === m.id) {
         ctx.fillStyle = 'rgba(255,255,255,.25)';
         ctx.beginPath(); ctx.ellipse(w.x, w.y + 1, 8 * f, 3 * f, 0, 0, Math.PI * 2); ctx.fill();
       }
-      if (spawnFrame >= 2) {
+      if (alpha > 0.02) {
         // The pixel mates have no frames of their own for these: eating is slow work, and lying is sleep.
-        const drawn = { eat: 'work', lie: 'sleep' }[state] || state;
-        S().draw(ctx, look, { state: drawn, frame: state === 'eat' ? Math.floor(ms / 900) : S().frameAt(drawn, ms), facing, scale: f, x, y, prop });
+        const drawn = { eat: 'work', lie: 'sleep', give: 'idle' }[state] || state;
+        S().draw(ctx, look, { state: drawn, frame: state === 'eat' ? Math.floor(ms / 900) : S().frameAt(drawn, ms), facing, scale: f, x, y, prop, ...(tool?.move && handling(tool, m.id, now)) });
         if (state === 'alert') S().overlay(ctx, 'alert', { frame: S().frameAt('alert', ms), scale: f, x, y });
         if (state === 'sleep' || state === 'lie') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: f, x, y });
       }
-      if (sinceSpawn < SPAWN_MS) S().overlay(ctx, 'spawn', { frame: spawnFrame, scale: f, x, y });
-      if (marks && m.color && MatesShow.on('colors') && spawnFrame >= 2) drawFlag(ctx, m.color, x + T * f - 3, y - 2);
+      if (marks && m.color && MatesShow.on('colors') && alpha > 0.5) drawFlag(ctx, m.color, x + T * f - 3, y - 2);
       ctx.globalAlpha = 1;
       w.box = { x, y: y - 2 * f, w: T * f, h: (T + 2) * f + 1, walking };
+    }
+
+    // How a pixel mate uses its tool: which of its two working frames, and how far the tool is from the hand, in pixels.
+    function handling({ move, rate }, id, now) {
+      const E = globalThis.MatesEffects, n = E.turns(id, rate, now), k = n % 1;
+      if (move === 'swing') return k > 0.15 && k < E.STRIKE ? { frame: 0, shift: [0, k < 0.35 ? -1 : -3] } : { frame: 1, shift: [k < 0.15 ? 0 : 1, 0] };
+      if (move === 'drill') return { frame: 1, shift: [k < 0.75 ? Math.floor(now / 70) % 2 : -1, 0] };
+      if (move === 'cast') return { frame: 0, shift: [0, k > 0.5 && k < 0.9 ? -4 : -2] };
+      return { frame: Math.floor(n * (move === 'write' ? 4 : 1)), shift: [0, 0] };
     }
 
     // Puffs behind one that flies, getting smaller and fainter.
@@ -1276,6 +1429,8 @@
       destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); removeEventListener('keydown', onEscape); chip.remove(); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.
       debug: () => ({ hovered, following, arrows: labels.arrows(), labels: labels.debug(), weather: MatesSky.weather(theme, Date.now()).map((w) => [w.id, w.amount]), cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length) } : null; }).filter(Boolean),
+        effects: (({ dots, pieces, rings, beams, lights, shakes }) => ({ dots: dots.length, pieces: pieces.map((p) => p.id), rings: rings.length, beams: beams.length, lights: lights.length, shakes: shakes.size }))(effects.shapes(Date.now())),
+        giving: [...walkers].filter(([, w]) => w.give?.at).map(([id]) => id),
         leaving: [...walkers].filter(([, w]) => w.leaving).map(([id, w]) => ({ id, at: toScreen(w.x, w.y, T / 2) })),
         gate: map && map.gate, rooms: map && Object.values(map.rooms).map((r) => ({ id: r.id, x0: r.x0, y0: r.y0, w: r.w, h: r.h })) }),
     };

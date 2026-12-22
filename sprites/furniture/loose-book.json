@@ -1,0 +1,18 @@
+{
+  "size": [12, 4],
+  "colors": {
+    "r": "#8e3a2f",
+    "a": "#6a2a24",
+    "p": "#e9dfc4"
+  },
+  "frames": {
+    "default": [
+      [
+        "OOOOOOOOOOO.",
+        "OrrrrrrrrppO",
+        "OaaaaaaaappO",
+        ".OOOOOOOOOO."
+      ]
+    ]
+  }
+}

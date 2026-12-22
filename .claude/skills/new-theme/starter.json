@@ -37,6 +37,7 @@
       "x": 2,
       "y": 1,
       "about": "Writing and changing files, running and building.",
+      "reacts": [{"when": ["running", "building"], "on": "anvil", "effect": "sparks"}, {"when": "testing", "result": "ok", "effect": "cheer"}],
       "room": {
         "w": 9,
         "h": 7,
@@ -74,7 +75,7 @@
     "searching": {"verb": "looking around", "emoji": "📖", "station": "study"},
     "writing": {"verb": "writing", "emoji": "🔧", "station": "workshop", "prop": "quill"},
     "editing": {"verb": "fixing", "emoji": "🔧", "station": "workshop"},
-    "running": {"verb": "trying it out", "emoji": "🔧", "station": "workshop"},
+    "running": {"verb": "trying it out", "emoji": "🔧", "station": "workshop", "prop": "hammer"},
     "testing": {"verb": "testing", "emoji": "🔧", "station": "workshop"},
     "building": {"verb": "building", "emoji": "🔧", "station": "workshop"},
     "installing": {"verb": "unpacking", "emoji": "🔧", "station": "workshop"},
@@ -87,6 +88,13 @@
     "compacting": {"verb": "tidying up", "emoji": "📖", "station": "study"},
     "tool": {"verb": "using a tool", "emoji": "🔧", "station": "workshop"}
   },
+  "tools": {"hammer": {"move": "swing", "rate": 1.25}},
+  "effects": {
+    "sparks": {"label": "Sparks", "every": "strike", "particles": {"shape": "streak", "colors": ["#ffd27a", "#ff9a3a"], "count": 12, "speed": [1.2, 3], "spread": 75, "life": [0.2, 0.5], "gravity": 7, "size": 0.035, "length": 0.14, "glow": true}, "light": {"color": "#ff9a4a", "reach": 1.8}},
+    "cheer": {"label": "Work that goes well", "seconds": 1.4, "ring": {"color": "#ffd76a", "size": 2.4, "grow": true, "up": 0.05}}
+  },
+  "handover": {"prop": "scroll", "seconds": 1.6, "keep": 2},
+  "arrive": {"seconds": 1.4, "move": "grow", "helpers": "parent"},
   "world": {
     "cell": [11, 9],
     "outside": "grass",

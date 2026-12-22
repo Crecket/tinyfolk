@@ -16,7 +16,7 @@ const MAX_LIGHTS = 10; // every lamp makes every pixel dearer
 const BEYOND = 14; // how many tiles the land goes on around the map
 const BUILD_WAIT_MS = 120; // art arrives file by file; wait for a pause before building again
 const CLOSE = 2.4; // from this many screen pixels per art pixel a mate gets its full detail
-const SPAWN_MS = 350;
+const EFFECT_LIGHTS = 3; // lamps kept ready for effects; adding one later would stop the picture for a moment
 const SHADOW_SIZE = 4096; // pixels along a side of the shadow picture
 const DEFAULTS = {
   sky: '#a9c4d4', wall: 1.7, figures: 'models', tiles: {}, grain: {}, scatter: [],
@@ -80,14 +80,28 @@ const MOVES = {
     const drink = bump(0.05, 0.32), bite = Math.max(bump(0.45, 0.58), bump(0.66, 0.79));
     return { ...REST, torso: 0.06 - drink * 0.08, armR: -0.5 - drink * 0.65, foreR: -1.05 - drink * 0.95, armL: -0.55 - bite * 0.45, foreL: -0.8 - bite * 1.25, head: 0.1 - drink * 0.3 + bite * 0.1 + (k > 0.8 ? wave(t, 9, 0.03) : 0), turn: k > 0.8 ? 0.3 : 0, legL: -1.5, legR: -1.5, shinL: 1.4, shinR: 1.4 };
   },
+  // Holding something out, or taking it.
+  give: (t) => ({ ...REST, torso: 0.1, armL: -0.95, armR: -0.95, foreL: -0.5 + wave(t, 2, 0.05), foreR: -0.5 + wave(t, 2, 0.05), head: 0.12 }),
   lie: (t) => ({ ...REST, torso: wave(t, 1.1, 0.012), head: 0.12, armL: -0.55, armR: -0.55, foreL: -1.0, foreR: -1.0, turn: 0.25 * Math.sign(wave(t, 0.09, 1)) }),
   sleep: (t) => ({ ...REST, torso: 0.12 + wave(t, 1.2, 0.02), head: 0.42 + wave(t, 1.2, 0.05), armL: -0.35, armR: -0.35, foreL: -0.7, foreR: -0.7, legL: -1.5, legR: -1.5, shinL: 1.4, shinR: 1.4 }),
 };
-// While working, the held tool's `pose` picks the move; without a tool the mate talks with its hands.
+// While working, the move comes from the theme's `tools`, or else from the held tool's `pose`; without a tool the mate talks with its
+// hands. A move with a beat gets t in its own turns (see MatesEffects.turns), so effects can fall on the strike.
+const BEATS = new Set(['swing', 'drill', 'cast']);
 const POSES = {
   swing: (t) => {
-    const k = (t * 1.25) % 1, up = k < 0.62 ? Math.sin((k / 0.62) * Math.PI * 0.5) : Math.max(0, 1 - ((k - 0.62) / 0.16) ** 2);
+    const k = t % 1, up = k < 0.62 ? Math.sin((k / 0.62) * Math.PI * 0.5) : Math.max(0, 1 - ((k - 0.62) / 0.16) ** 2);
     return { ...REST, torso: 0.2 - up * 0.24, armR: -0.6 - up * 1.6, foreR: -0.35 - up * 0.85, armL: -0.45, foreL: -0.8, head: 0.12, legL: -0.18, legR: 0.14, shinL: 0.14, turn: 0.1 };
+  },
+  // Pushes the tool forward and shakes with it, then takes it back.
+  drill: (t) => {
+    const k = t % 1, on = k < 0.75 ? 1 : 0, shake = on * Math.sin(t * 190) * 0.025;
+    return { ...REST, torso: 0.16 + on * 0.06, armR: -0.75 - on * 0.2 + shake, foreR: -0.75 + on * 0.25, armL: -0.8 + shake, foreL: -0.95, head: 0.2, legL: -0.2, legR: 0.16, shinL: 0.16 };
+  },
+  // Lifts the tool high and holds it there for a moment.
+  cast: (t) => {
+    const k = t % 1, up = Math.sin(Math.min(1, k / 0.7) * Math.PI * 0.5) * (k > 0.9 ? (1 - k) * 10 : 1);
+    return { ...REST, torso: -0.05 * up, armR: -0.9 - up * 1.15, foreR: -0.5, armL: -0.3 - up * 0.6, foreL: -0.6, head: -0.15 * up, sway: Math.sin(t * 6) * 0.02 };
   },
   hold: (t) => ({ ...REST, armL: -0.45, armR: -0.45, foreL: -1.15, foreR: -1.15, head: 0.3 + wave(t, 0.9, 0.05), turn: wave(t, 1.4, 0.09), sway: wave(t, 0.6, 0.02) }),
   look: (t) => ({ ...REST, armR: -1.5, foreR: -0.9, armL: -0.25, foreL: -0.9, head: -0.03, twist: wave(t, 0.7, 0.4) }),
@@ -184,7 +198,9 @@ class Figure {
   }
 
   move(f, t, dt, seat) {
-    const goal = f.state === 'work' ? POSES[this.pose](t) : (MOVES[f.state] || MOVES.idle)(t);
+    const pose = POSES[f.tool?.move] ? f.tool.move : this.pose;
+    const goal = f.state === 'work' ? POSES[pose](BEATS.has(pose) ? t * (f.tool?.rate || MatesEffects.MOVES[pose]) : t) : (MOVES[f.state] || MOVES.idle)(t);
+    if (f.carry) Object.assign(goal, { armL: -0.6, armR: -0.6, foreL: -1, foreR: -1 }); // walks with it in both hands
     if (f.state === 'sleep' && seat === undefined) goal.shinL = goal.shinR = 0.08; // legs out on the ground
     const ease = 1 - Math.exp(-dt * 16), j = this.joints;
     const lying = f.state === 'lie';
@@ -285,6 +301,7 @@ function create(container, before, art) {
   const kept = new Map(); // furniture id -> joined shapes, kept while the theme's palette and the models stay the same
   const sharp = new Map(); // the same with the detail for close by, made when first needed
   let keptFor = '', queue = null, queued = 0, state = 'waiting', skyKey = ''; // state: waiting, building, compiling, ready
+  const shaken = new Map(); // furniture -> where it is in its meshes, so an effect can shake one piece
   let look = DEFAULTS, map = null, theme = {}, built = null, wanted = 0, builtModels = -1;
   let width = 1, height = 1, dressed = 0;
 
@@ -300,7 +317,7 @@ function create(container, before, art) {
     if (now !== keptFor) { keptFor = now; const old = [...kept.values()]; kept.clear(); prepare.old = [...old, ...sharp.values()]; sharp.clear(); }
     if (!queue) {
       const scattered = Array.isArray(theme.world3d?.scatter) ? theme.world3d.scatter.map((s) => s.model) : [];
-      queue = [...new Set([...map.furniture.map((f) => f.id), ...scattered, theme.world3d?.door])].filter((id) => models.furniture[id] && !kept.has(id));
+      queue = [...new Set([...map.furniture.map((f) => f.id), ...MatesEffects.pieces(theme), ...scattered, theme.world3d?.door])].filter((id) => models.furniture[id] && !kept.has(id));
       queued = queue.length;
     }
     const until = performance.now() + 10;
@@ -317,6 +334,7 @@ function create(container, before, art) {
     if (built) drop(built);
     for (const made of prepare.old || []) for (const g of Object.values(made)) g?.dispose();
     prepare.old = null;
+    clearShown(); shaken.clear();
     built = new THREE.Group();
     built.sides = []; built.pieces = []; built.lamps = []; built.seats = new Map(); built.beds = new Map();
     scene.add(built);
@@ -383,6 +401,78 @@ function create(container, before, art) {
     const area = { x: view.target.x - reach / 2, y: view.target.z - reach / 2, w: reach, h: reach };
     for (const w of list) if (w.kind.particles) drawFalling(w, area, open, now, grain);
   }
+  // ---- effects: MatesEffects says where everything is, this draws it ----
+
+  const dotMeshes = new Map(), shown = new Map(), rings = [], beams = [], lamps = [];
+  for (let i = 0; i < EFFECT_LIGHTS; i++) { const l = new THREE.PointLight('#ffffff', 0, 3, 1.6); lamps.push(l); scene.add(l); }
+  const glowing = () => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  function setEffects(fx) {
+    drawDots(fx.dots.filter((d) => !d.streak), 'dot'); drawDots(fx.dots.filter((d) => d.streak), 'streak');
+    pool(rings, fx.rings, () => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48), glowing()), new THREE.Mesh(new THREE.CircleGeometry(0.92, 40), glowing())); return g; }, (g, r) => {
+      const [edge, fill] = g.children, inner = 1 - Math.min(0.9, (r.width * 2) / Math.max(0.05, r.size));
+      if (Math.abs((edge.userData.inner || 0) - inner) > 0.02) { edge.geometry.dispose(); edge.geometry = new THREE.RingGeometry(inner, 1, 48); edge.userData.inner = inner; }
+      g.position.set(r.x, Math.max(0.03, r.up), r.y); g.scale.set((r.size / 2) * (r.upright ? 0.75 : 1), r.size / 2, 1);
+      if (r.upright) { g.rotation.set(0, view.angle, 0); g.position.x -= Math.sin(view.angle) * 0.25; g.position.z -= Math.cos(view.angle) * 0.25; } else g.rotation.set(-Math.PI / 2, 0, 0); // an upright one looks at the camera, from behind who steps out
+      edge.material.color.set(r.color); edge.material.opacity = r.alpha;
+      fill.visible = !!r.fill; if (r.fill) { fill.material.color.set(r.fill); fill.material.opacity = r.alpha * 0.55; }
+    });
+    pool(beams, fx.beams, () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 24, 1, true), glowing()); m.material.blending = THREE.AdditiveBlending; return m; }, (m, b) => {
+      m.position.set(b.x, b.height / 2, b.y); m.scale.set(b.width, b.height, b.width); m.material.color.set(b.color); m.material.opacity = b.alpha;
+    });
+    lamps.forEach((l, i) => { const o = fx.lights[i]; l.intensity = o ? o.strength * 5 : 0; if (o) { l.color.set(o.color); l.distance = o.reach * 1.6; l.position.set(o.x, o.up + 0.3, o.y); } });
+    drawShown(fx.pieces);
+    shake(fx.shakes);
+  }
+  // As many objects as there are things to show; the rest waits out of sight.
+  function pool(have, list, make, set) {
+    while (have.length < list.length) { const o = make(); have.push(o); scene.add(o); }
+    have.forEach((o, i) => { o.visible = i < list.length; if (o.visible) set(o, list[i]); });
+  }
+  const heading = new THREE.Vector3();
+  function drawDots(list, shape) {
+    let mesh = dotMeshes.get(shape);
+    if (!mesh) {
+      if (!list.length) return;
+      mesh = new THREE.InstancedMesh(shape === 'dot' ? new THREE.IcosahedronGeometry(0.5, 1) : new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), MatesEffects.MAX_DOTS);
+      mesh.frustumCulled = false; dotMeshes.set(shape, mesh); scene.add(mesh);
+    }
+    const thin = 1.3 / perUnit();
+    list.forEach((d, i) => {
+      const size = Math.max(thin, d.size) * Math.min(1, d.alpha * 1.5); // they shrink away instead of fading
+      if (shape === 'streak') turned.setFromUnitVectors(upright, heading.set(d.vx, d.vup, d.vy).normalize()); else turned.identity();
+      mesh.setMatrixAt(i, spot.compose(place.set(d.x, d.up, d.y), turned, sized.set(size, shape === 'streak' ? d.length : size, size)));
+      mesh.setColorAt(i, tint.set(d.color).multiplyScalar(d.glow ? 1.6 : 0.35 + 0.65 * light.day));
+    });
+    mesh.count = list.length; mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  }
+  function drawShown(list) {
+    const here = new Set(list.map((p) => `${p.key}|${p.id}`));
+    for (const [key, g] of shown) g.visible = here.has(key);
+    for (const [key, g] of shown) if (!g.visible && shown.size > 40) { scene.remove(g); shown.delete(key); }
+    for (const p of list) {
+      const key = `${p.key}|${p.id}`;
+      let g = shown.get(key);
+      if (!g) { // a bird that flaps is two pieces in turn, so both stay
+        const made = kept.get(p.id);
+        if (!made) continue;
+        g = new THREE.Group(); g.rotation.order = 'YXZ';
+        for (const mesh of meshesOf(made, materials)) g.add(mesh);
+        shown.set(key, g); scene.add(g);
+      }
+      g.position.set(p.x, p.up, p.y); g.rotation.set(rad(p.spin), p.turn, 0); g.scale.setScalar(p.size * Math.max(0.01, p.alpha));
+    }
+  }
+  function clearShown() { for (const g of shown.values()) scene.remove(g); shown.clear(); } // their shapes belong to `kept`
+  function shake(list) {
+    for (const [f, s] of shaken) {
+      const by = list.get(f) || 0;
+      if (!by && !s.on) continue;
+      s.on = !!by;
+      spot.makeRotationZ(by * 1.5).setPosition(s.at); // it rocks on its foot
+      for (const mesh of s.meshes) { mesh.setMatrixAt(s.i, spot); mesh.instanceMatrix.needsUpdate = true; }
+    }
+  }
+
   const along = new THREE.Vector3(), upright = new THREE.Vector3(0, 1, 0), turned = new THREE.Quaternion(), place = new THREE.Vector3(), sized = new THREE.Vector3(), spot = new THREE.Matrix4();
   function drawFalling(w, area, open, now, grain) {
     const streak = (w.kind.particles.shape || 'streak') === 'streak', key = `${w.id}|${streak}`;
@@ -547,6 +637,7 @@ function create(container, before, art) {
       const middle = (f) => new THREE.Vector3(f.x + Math.ceil(f.w / T) / 2, 0, f.y + Math.ceil(f.h / T) / 2);
       const place = (f) => new THREE.Matrix4().setPosition(middle(f));
       const meshes = model ? addModel(id, at.map(place)) : at.map((f) => addPicture(f, middle(f))).filter(Boolean);
+      if (model) at.forEach((f, i) => shaken.set(f, { meshes, i, at: middle(f), on: false }));
       if (wall) for (const mesh of meshes) built.sides.push({ x: 0, z: -1, mesh });
       for (const f of model ? at : []) {
         if (model.light) lamps.push({ f, light: model.light, at: middle(f) });
@@ -740,17 +831,19 @@ function create(container, before, art) {
     const w = f.w, [jx, jy] = f.walking || !w.jitter ? [0, 0] : w.jitter;
     const at = toWorld(w.x + jx, w.y + jy, 0);
     const next = f.walking && w.path[0];
-    const goal = next ? Math.atan2(next[0] + 0.5 - at.x, next[1] + 0.5 - at.z) : f.walking ? g.heading : f.state === 'alert' ? view.angle : f.state === 'lie' ? 0 : restHeading(w);
+    const goal = next ? Math.atan2(next[0] + 0.5 - at.x, next[1] + 0.5 - at.z) : f.walking ? g.heading : f.state === 'alert' ? view.angle : f.toward ? Math.atan2(f.toward[0], f.toward[1]) : f.state === 'lie' ? 0 : restHeading(w);
     const off = Math.atan2(Math.sin(goal - g.heading), Math.cos(goal - g.heading));
     g.heading += off * (1 - Math.exp(-dt * 10));
+    w.turn = g.heading;
     g.root.position.copy(at);
     if (!f.walking) g.root.position.y = built.beds.get((w.spot || []).join(',')) || 0; // on top of its bed
+    g.root.position.y += f.lift || 0;
     if (g instanceof Figure) {
       g.body.rotation.y = g.heading;
       g.jet.visible = !!f.trail; g.jet.rotation.y = g.heading;
       if (f.trail) { g.jet.material.color.set(f.trail); g.jet.scale.setScalar(0.85 + 0.15 * Math.sin(now / 40)); }
     }
-    const grown = clamp(f.sinceSpawn / SPAWN_MS, 0, 1) * (0.3 + 0.7 * f.alpha);
+    const grown = (f.grown ?? 1) * (0.3 + 0.7 * f.alpha) * (f.alpha > 0.01 ? 1 : 0);
     g.root.scale.setScalar(Math.max(0.001, f.size * grown));
     g.disc.visible = f.state !== 'lie' && !!(f.glow || f.lit || g instanceof Cutout);
     g.disc.material.color.set(f.lit ? '#ffffff' : f.glow || '#000000');
@@ -762,7 +855,7 @@ function create(container, before, art) {
     g.move(f, now / 1000 + (hash(f.id) % 100), dt, built.seats.get((w.spot || []).join(',')), view.angle);
   }
 
-  function draw(list, now, dt) {
+  function draw(list, now, dt, fx) {
     if (!map) return;
     resize();
     if (built && builtModels !== modelsVersion && !wanted) build(map, theme);
@@ -780,6 +873,7 @@ function create(container, before, art) {
     sharpenPieces();
     setDaylight(now, dt);
     setWeather(now);
+    if (fx) setEffects(fx);
     aimSun();
     if (sun.castShadow !== MatesShow.on('shadows')) sun.castShadow = !sun.castShadow;
     renderer.render(scene, camera);
@@ -794,7 +888,9 @@ function create(container, before, art) {
     for (const made of [...kept.values(), ...sharp.values()]) for (const g of Object.values(made)) g?.dispose();
     for (const m of Object.values(materials)) m.dispose();
     stars.geometry.dispose(); stars.material.dispose();
-    for (const mesh of falling.values()) { mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); }
+    clearShown();
+    for (const o of [...rings.flatMap((g) => g.children), ...beams]) { o.geometry.dispose(); o.material.dispose(); }
+    for (const mesh of [...falling.values(), ...dotMeshes.values()]) { mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); }
     sun.shadow.map?.dispose(); reflections?.dispose();
     renderer.dispose(); renderer.forceContextLoss();
     canvas.remove();

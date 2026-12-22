@@ -19,6 +19,11 @@
     { key: 'stars', label: 'Stars', only: '3d' },
     { key: 'trails', label: 'Trails', about: 'Behind characters that fly' },
   ];
+  const EFFECTS = [
+    { key: 'entrance', label: 'Entrances', about: 'How someone new comes in' },
+    { key: 'handover', label: 'Hand-overs', about: 'A finished helper brings its result to its session' },
+    { key: 'effects', label: 'Room effects', about: 'What happens in a room because of the work done there' },
+  ];
   const WEATHER = [
     { key: 'weather', label: 'Weather' },
     { key: 'flash', label: 'Lightning', about: 'Flashes in a storm' },
@@ -42,7 +47,7 @@
     cycle: icon('<path d="M13.5 6.5A5.8 5.8 0 0 0 3 5M2.5 9.5A5.8 5.8 0 0 0 13 11M3 2v3h3M13 14v-3h-3"/>'),
     clock: icon('<circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.4"/>'),
   };
-  const ITEMS = [...SHOWN, ...LIGHT, ...WEATHER, ...QUALITY];
+  const ITEMS = [...SHOWN, ...EFFECTS, ...LIGHT, ...WEATHER, ...QUALITY];
   const HIDDEN = 'mates-hidden', UNFOLDED = 'mates-unfolded', OPEN = 'mates-sidebar';
   const query = new URLSearchParams(location.search);
   const escape = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -67,13 +72,20 @@
   function weatherItems() {
     const kinds = Object.entries(theme.weather?.kinds || {}).filter(([, kind]) => shows(kind));
     if (!kinds.length) return [];
-    return [WEATHER[0], ...kinds.map(([id, kind]) => ({ key: weatherKey(theme, id), label: nameOf(id, kind), part: true })), ...(kinds.some(([, k]) => k.flash) ? [WEATHER[1]] : [])];
+    return [WEATHER[0], ...kinds.map(([id, kind]) => ({ key: weatherKey(theme, id), label: nameOf(id, kind), part: 'weather' })), ...(kinds.some(([, k]) => k.flash) ? [WEATHER[1]] : [])];
+  }
+
+  // The same for its effects. `"switch": false` leaves out one that is only a part of another.
+  const effectKey = (t, id) => `effect/${t.id || ''}/${id}`;
+  function effectItems() {
+    const own = Object.entries(theme.effects && typeof theme.effects === 'object' ? theme.effects : {}).filter(([, e]) => e && typeof e === 'object' && e.switch !== false);
+    return [EFFECTS[0], ...(theme.handover ? [EFFECTS[1]] : []), ...(own.length ? [EFFECTS[2], ...own.map(([id, e]) => ({ key: effectKey(theme, id), label: nameOf(id, e), part: 'effects' }))] : [])];
   }
 
   // ---------- drawing the sidebar ----------
 
   const inMode = (i) => !i.only || i.only === mode;
-  const checks = (items) => items.filter(inMode).map((i) => `<label class="row${i.part ? ' part' : ''}" title="${escape(i.about)}"><span>${escape(i.label)}</span><input class="toggle" type="checkbox" role="switch" value="${escape(i.key)}"${on(i.key) ? ' checked' : ''}${i.part && !on('weather') ? ' disabled' : ''}></label>`).join('');
+  const checks = (items) => items.filter(inMode).map((i) => `<label class="row${i.part ? ' part' : ''}" title="${escape(i.about)}"><span>${escape(i.label)}</span><input class="toggle" type="checkbox" role="switch" value="${escape(i.key)}"${on(i.key) ? ' checked' : ''}${i.part && !on(i.part) ? ' disabled' : ''}${i.part ? ` data-part="${i.part}"` : ''}></label>`).join('');
   const choice = (name) => `<label class="row"><span>${CHOICES[name].label}</span><select name="${name}">${CHOICES[name].list.map(([v, label]) => `<option value="${v}"${v === chosen[name] ? ' selected' : ''}>${label}</option>`).join('')}</select></label>`;
   const dayRow = () => `<div class="row"><span id="day-label">${CHOICES.daylight.label}</span><div class="icons" role="radiogroup" aria-labelledby="day-label">${CHOICES.daylight.list.map(([v, label]) => `<label title="${label}"><input type="radio" name="daylight" value="${v}" aria-label="${label}"${v === chosen.daylight ? ' checked' : ''}><span>${DAY_ICONS[v]}</span></label>`).join('')}</div></div>`;
 
@@ -83,15 +95,16 @@
     const world = !!theme.world;
     $('side-day').innerHTML = world && theme.day !== false ? dayRow() : '';
     $('side-shown').innerHTML = checks(SHOWN.filter((i) => world || !i.world)) + choice('number');
+    $('side-effects').innerHTML = checks(effectItems());
     $('side-light').innerHTML = checks(lights()) + checks(weatherItems());
     $('side-quality').innerHTML = (mode === '3d' ? choice('sharpness') : '') + choice('frames') + checks(QUALITY);
-    for (const id of ['d-light', 'd-quality']) $(id).hidden = !world;
+    for (const id of ['d-effects', 'd-light', 'd-quality']) $(id).hidden = !world;
     count();
   }
 
   // A closed group says how much in it is off.
   function count() {
-    for (const [id, items] of [['d-shown', SHOWN], ['d-light', [...lights(), ...weatherItems()]], ['d-quality', QUALITY]]) {
+    for (const [id, items] of [['d-shown', SHOWN], ['d-effects', effectItems()], ['d-light', [...lights(), ...weatherItems()]], ['d-quality', QUALITY]]) {
       const off = items.filter((i) => inMode(i) && !on(i.key)).length;
       $(id).querySelector('summary small').textContent = off ? `${off} off` : '';
     }
@@ -145,7 +158,7 @@
       else if (check) {
         if (e.target.checked) hidden.delete(e.target.value); else hidden.add(e.target.value);
         localStorage.setItem(HIDDEN, JSON.stringify([...hidden]));
-        if (e.target.value === 'weather') for (const part of side.querySelectorAll('.part input')) part.disabled = !e.target.checked;
+        for (const part of side.querySelectorAll(`[data-part="${CSS.escape(e.target.value)}"]`)) part.disabled = !e.target.checked;
       } else return;
       apply();
       changed();
@@ -167,7 +180,7 @@
 
   const SHARPNESS = { full: 1, half: 0.7, low: 0.45 };
   globalThis.MatesShow = {
-    on, setup, setTheme, setMode, weatherOn: (t, kind) => on(weatherKey(t, kind)),
+    on, setup, setTheme, setMode, weatherOn: (t, kind) => on(weatherKey(t, kind)), effectOn: (t, id) => on(effectKey(t, id)),
     number: () => chosen.number, daylight: () => chosen.daylight,
     sharpness: () => SHARPNESS[chosen.sharpness], frameMs: () => (chosen.frames === 'full' ? 0 : 1000 / Number(chosen.frames)),
   };

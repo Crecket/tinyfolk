@@ -1,0 +1,16 @@
+{
+  "size": [10, 3],
+  "colors": {
+    "r": "#ff5a4a",
+    "W": "#ffe6de"
+  },
+  "frames": {
+    "default": [
+      [
+        ".rrrrrrrr.",
+        "rWWWWWWWWr",
+        ".rrrrrrrr."
+      ]
+    ]
+  }
+}

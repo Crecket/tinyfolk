@@ -52,7 +52,10 @@ Ask these in two or three rounds, the first four first. Fit the options to their
 | Light: day and night? | A day and night with colours of their own, or always the same light. Lamps, fires and screens that glow at night. |
 | Weather? | Any kind that falls or drifts (rain, snow, ash, leaves, bubbles), fog, darker skies and lightning. For each: how often, how long and in which months. Or none. |
 | How do they rest? | At a table with food or a drink, in beds, on the floor, or a mix. |
-| How do they arrive? | Through a gate at the edge, in the middle of a place such as a jump gate, or they just appear. |
+| How do they arrive? | Through a gate at the edge, in the middle of a place such as a jump gate, or in their room. Someone new comes in with an effect of its own, such as a portal, a beam or a puff of smoke, and a helper can appear next to the one that called it. |
+| What are their tools, and how do they use them? | Any tool per kind of work and per kind of person, swung, drilled, lifted like a staff, written with or held. |
+| What happens in the rooms while they work? | Sparks, dust, rings and light, furniture that shakes, something that flies off or past, things that pile up, and something for work that goes well or fails. Suggest one for each room that fits. |
+| What does a helper hand over when it is done? | Any item, also another one per kind of person: a scroll, a data chip, a potion. Or nothing. |
 | The page around it? | Colours, dark or light, the style of the letters, round or square corners. |
 
 ### Step 5. Sum up and start
@@ -61,7 +64,7 @@ Sum up the theme in a few lines with the expected cost of what they chose, and a
 
 ### What a theme cannot do yet
 
-Sounds, rooms that react to the work (sparks when a file is edited), rooms on top of each other, rooms that move, and animals or vehicles that go around by themselves. Furniture can move in place, such as a fire or a turning wheel. If they ask for one of these, say so, and offer the nearest thing that works. Never promise it or build it into Tinyfolk's code.
+Sounds, rooms on top of each other, rooms that move, and animals or vehicles that go around by themselves all the time. Furniture can move in place, such as a fire or a turning wheel, and an effect can let something fly off when work happens. If they ask for one of these, say so, and offer the nearest thing that works. Never promise it or build it into Tinyfolk's code.
 
 ## Where a theme lives
 
@@ -118,6 +121,7 @@ Everything is optional; every lookup falls back to a default.
 | `stations` | Keyed by id. Each has `label`, `emoji`, `x`, `y` (grid cell, from 1) and `about` (shown under the info button). |
 | `rest` | Station where sleepy workers go. |
 | `activities` | Keyed by activity, plus `default`. Each has `verb`, `emoji`, `station`, and optionally `prop`, a held tool that replaces the class prop for that activity (a quill when writing). |
+| `tools`, `effects`, `reacts`, `handover`, `arrive` | How tools are used, what the work sets off in a room, what helpers hand over and how someone new comes in. See "Tools, effects and entrances" below. |
 | `kinds` | Emoji per file kind, plus `default`. |
 | `colors` | `bg`, `card`, `station`, `text`, `muted`, `accent`. The whole page is made from these six, in 2D, 3D and the list. `accent` fills the few things that ask for a click, with `bg` as the text on it, so those two must differ clearly. A light theme works too. |
 | `ui` | How the page around the world feels: `{ "font": "sans", "headings": "serif", "corners": 7 }`. The fonts are `sans`, `rounded`, `serif`, `narrow` and `mono`; `headings` is for titles and names, and follows `font` when left out. `corners` is 0 (square) to 16 (round) pixels, normally 8. Fantasy has serif titles, Space narrow letters and nearly square corners. |
@@ -232,6 +236,57 @@ A spot in the `rest` room may have a `pose`: `"eat"` (sitting at a table) or `"l
 { "x": 12, "y": 3, "pose": "lie", "wear": { "off": ["head", "back"], "on": ["rest/blanket"] } }
 ```
 
+## Tools, effects and entrances
+
+All of this works the same in 2D and 3D, and each has a switch in the settings. Leave out what the theme does not need. Only `arrive` has a default: a ring of light.
+
+### Tools
+
+What someone holds comes from the class for this activity (`sprite.tools`), else from the activity (`prop`), else from the class (`prop`). Each may be a list, and every worker then always takes the same one of it. `tools`, at the top of the theme, says how a tool is used:
+
+```json
+"tools": { "hammer": { "move": "swing", "rate": 1.25 }, "drill": { "move": "drill", "rate": 0.5, "effect": "filings", "every": 0.25 } }
+"activities": { "running": { "verb": "forging", "station": "forge", "prop": ["hammer", "tongs"] } }
+"classes": { "Plan": { "title": "wizard", "sprite": { "prop": "staff", "tools": { "running": "wand", "handover": "potion" } } } }
+```
+
+- `move`: `swing`, `drill`, `cast` (lifts it high), `write`, `hold`, `look` or `talk`. Left out, the tool's own model decides in 3D.
+- `rate` is how many times a second it swings, drills or lifts. `effect` plays at the hands of whoever uses the tool, wherever that is: on every strike, or as often as `every` says.
+
+### Effects
+
+`effects` holds them by name, and a room's `reacts` says when they play. `reacts` sits in the station, next to `room`; at the top of the theme it counts in every room.
+
+```json
+"effects": { "sparks": { "label": "Sparks", "every": "strike", "light": { "color": "#ff9a4a", "reach": 1.8 },
+  "particles": { "shape": "streak", "colors": ["#ffd27a", "#ff9a3a"], "count": 14, "speed": [1.4, 3.2], "spread": 75, "life": [0.2, 0.5], "gravity": 7, "glow": true } } }
+"reacts": [{ "when": ["running", "building"], "on": "anvil", "effect": "sparks" }, { "when": "testing", "result": "failed", "effect": "smoke" }]
+```
+
+A reaction: `when` (activities, or any when left out), `on` (furniture: the nearest one of these; without it, or when none is within 3.5 tiles, it happens at the worker's hands), `offset` (`[right, down, up]` in tiles from the middle of the furniture, `up` is 0.6 when left out; at the hands the first number is ahead of the worker), `result` (`"ok"` or `"failed"`: plays once when a tool call ends that way), `every` and `chance` (0 to 1).
+
+An effect: `label` (its name in the settings; `"switch": false` leaves it out there, for one that is only used by an entrance or a hand-over), `every` (seconds, `[from, to]`, or `"strike"`: when the tool lands), `seconds` (how long it takes), and any mix of these:
+
+| Part | What it does |
+|---|---|
+| `particles` | `shape` (`dot`, `streak`), `colors`, `count` (up to 80), `size`, `length`, `speed` and `life` (`[from, to]`), `spread` (0 is straight up, 90 flat, 180 all round), `gravity` (negative rises), `area` (starts within this many tiles), `over` (seconds in which they start, 0 is all at once), `swirl`, `opacity`, `glow` (shines, also at night). |
+| `ring` | A ring on the floor: `color`, `size`, `width`, `grow`, `up`. With `upright` it stands like a portal, and `fill` colours it in. |
+| `beam` | A column of light: `color`, `width`, `height`, `opacity`. |
+| `light` | `color`, `reach`, `strength`. In 3D at most three burn at once. |
+| `shake` | The furniture in `on` rocks: `amount`, `speed`. |
+| `show` | A piece of furniture that moves, such as a bird or an arrow: `piece` (a list takes turns every `ms`, for wings), `to` (`[right, down, up]`), `arc`, `spin`, `size`, `mirror` (also the other way), `fade`. With `"from": "worker", "to": "target"` it goes from the hands to the furniture. |
+| `pile` | Things that pile up while the work goes on: `piece`, `max` (up to 12), `grow` (seconds for each), `keep` (seconds before it shrinks), `high` (tiles for each). |
+
+A `piece` needs a file in `sprites/furniture/` and, for 3D, a model that looks to +z. In 2D it is drawn looking right. Effects stay off for people who asked their system for less motion.
+
+### Handing over
+
+`"handover": { "prop": "scroll", "seconds": 1.8, "keep": 2.5, "effect": "gift" }`: a finished helper walks to its session's character and gives it `prop`, which that one holds for another `keep` seconds. A class gives something else with `sprite.tools.handover`. Without `handover` helpers just leave.
+
+### Coming in
+
+`"arrive": { "seconds": 1.8, "move": "grow", "helpers": "parent", "session": { "effect": "portal" }, "helper": { "effect": "poof" } }`: how someone new appears. `move` is `grow`, `drop` (from above) or `fade`. `helpers` is `"parent"` (next to the one that called it) or `"gate"`. Everything can be set for all, or only under `session` or `helper`. Several at once come in one after another, and who is there when the page opens just stands there.
+
 ## Day, night and weather
 
 These work the same in 2D and 3D. A theme without them has plain days and no weather.
@@ -281,6 +336,7 @@ For a new theme this is step 1 of "Ask first", and again step 5 for what they ch
 
 - These are estimates for Opus 5.6, from December 2026. New tokens are input, output and cache writes together, the number Tinyfolk shows under a character. The dollars also count tokens read again from the cache. On a subscription nobody is billed this, but it counts toward the plan's limits.
 - The amount of new art and the 3D mode decide the cost, not the setting: the 3D models of Fantasy and Space are about the same size.
+- Tools, effects, hand-overs and entrances are mostly a few lines of data. They fit in the ranges above; each new piece or tool drawn for them adds a little. This part is an estimate, not measured.
 - Many rounds of changes, or a long conversation that was about other things first, make it cost more. A new session for a theme is cheaper.
 - Measured so far, each including work on Tinyfolk itself: Space fleet in 2D with mostly existing art, 120,000 new tokens and $2.40. Space in 3D, 374,000 and $4.85. The detailed Fantasy in 3D, 405,000 and $7.91, with other features in the same stretch.
 
@@ -295,7 +351,7 @@ Work in this order. Each step is checked before the next, because a mistake in t
 3. **Start from the starter.** `node scripts/new-theme.js <id> "<Name>"` makes the theme from [starter.json](starter.json), a small complete world with one of everything. Look up single fields in this guide, and single rooms in `themes/fantasy.json` (grid, paths, walls inside a room) or `themes/space.json` (outlines, no paths, travel outfits).
 4. **Lay out the rooms with art that exists**, then run `node scripts/check-theme.js <id>`. It finds missing files, activities without a room, holes in an outline and spots nobody can reach. Take a picture and get the layout right before you draw anything.
 5. **Draw its own art** with the `pixel-art` skill: tiles first (they cover most of the screen), then bodies, headgear and tools, then furniture. Run `node sprites/check.js <the theme's folder>/sprites`.
-6. **Add names, light and weather.** At least 20 names, short and easy to tell apart. Colours with enough contrast for text.
+6. **Add names, light, weather and effects.** One good effect in every room says more than three in one. At least 20 names, short and easy to tell apart. Colours with enough contrast for text.
 7. **Take pictures** of every case in the list below, and fix what you see.
 8. **3D, if wanted**, only when 2D is right: [3d.md](3d.md).
 9. Say in your report what you checked and what you did not.

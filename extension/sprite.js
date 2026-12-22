@@ -159,7 +159,7 @@
   }
 
   // One frame at 1x on a canvas of (16 + 2 * PAD) square, the body at (PAD, PAD).
-  function render(worker, state, frame, prop) {
+  function render(worker, state, frame, prop, [sx, sy] = [0, 0]) {
     const full = SIZE + PAD * 2;
     const canvas = makeCanvas(full, full);
     const ctx = canvas.getContext('2d');
@@ -178,7 +178,7 @@
     if (tool) {
       const [gx, gy] = tool.grip || [0, 0];
       const frames = framesOf(tool, state);
-      paint(img, frames[frame % frames.length], PAD + anchor.hand[0] - gx, PAD + anchor.hand[1] - gy, worker.colors);
+      paint(img, frames[frame % frames.length], PAD + anchor.hand[0] - gx + sx, PAD + anchor.hand[1] - gy + sy, worker.colors);
     }
     ctx.putImageData(img, 0, 0);
     return canvas;
@@ -193,24 +193,24 @@
     return canvas;
   }
 
-  function frameCanvas(worker, state, frame, facing, prop) {
+  function frameCanvas(worker, state, frame, facing, prop, shift) {
     const n = frameCount(worker, state);
     const f = ((frame % n) + n) % n;
-    const key = `${worker.key}|${state}|${f}|${prop || ''}|${facing}`;
+    const key = `${worker.key}|${state}|${f}|${prop || ''}|${facing}|${shift || ''}`;
     if (!cache.has(key)) {
       if (cache.size > 2000) cache.clear();
-      const right = facing === 'left' ? frameCanvas(worker, state, f, 'right', prop) : null;
-      cache.set(key, right ? mirrored(right) : render(worker, state, f, prop));
+      const right = facing === 'left' ? frameCanvas(worker, state, f, 'right', prop, shift) : null;
+      cache.set(key, right ? mirrored(right) : render(worker, state, f, prop, shift));
     }
     return cache.get(key);
   }
 
   // Draws one frame with the 16x16 body's top left at (x, y). Props may stick out by up to 4 px times scale.
-  // opts: { state, frame, facing: "right" | "left", scale, x, y, prop: "hammer" }
+  // opts: { state, frame, facing: "right" | "left", scale, x, y, prop: "hammer", shift: [right, down] } (shift moves the prop from the hand)
   // scale is pixels per art pixel; a fractional one suits a canvas that is itself scaled (the world draws sessions at 1.5).
   function draw(ctx, worker, opts = {}) {
     const scale = scaleOf(opts);
-    const canvas = frameCanvas(worker, opts.state || 'idle', opts.frame || 0, opts.facing === 'left' ? 'left' : 'right', opts.prop);
+    const canvas = frameCanvas(worker, opts.state || 'idle', opts.frame || 0, opts.facing === 'left' ? 'left' : 'right', opts.prop, opts.shift);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(canvas, (opts.x || 0) - PAD * scale, (opts.y || 0) - PAD * scale, canvas.width * scale, canvas.height * scale);
   }

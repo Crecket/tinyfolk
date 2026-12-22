@@ -400,6 +400,9 @@ function ensure(id, init = {}) {
   return m;
 }
 
+// How a tool call ended, for themes that react to it: only what kind of work it was and whether it went well.
+const outcomeOf = (e, ok) => ({ activity: describe(e).activity, ok, at: Date.now() });
+
 function set(m, patch) {
   Object.assign(m, patch, { last: Date.now() });
   broadcast({ type: 'mate', mate: m });
@@ -709,13 +712,13 @@ function handle(e) {
         if (kid && e.tool_response?.isAsync && !kid.background) set(kid, { background: true });
       }
       // Keep showing the last activity until the next one starts, so workers don't flicker between tools.
-      set(actor, { state: 'working' });
+      set(actor, { state: 'working', outcome: outcomeOf(e, true) });
       break;
     }
     case 'PostToolUseFailure':
     case 'PermissionDenied': // auto mode refused the call; a refusal by the user ends the turn with an Interrupt
       takePending(e);
-      set(actor, { state: e.is_interrupt ? 'sleepy' : 'working' });
+      set(actor, { state: e.is_interrupt ? 'sleepy' : 'working', ...(ev === 'PostToolUseFailure' && !e.is_interrupt && { outcome: outcomeOf(e, false) }) });
       break;
     case 'PermissionRequest':
       set(actor, { state: 'alert', ...describe(e) });

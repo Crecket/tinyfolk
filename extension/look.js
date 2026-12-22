@@ -224,7 +224,19 @@
     };
   }
 
-  // Parts, colours, hair styles and held prop for a worker's sprite. The prop comes from the activity first, then the class.
+  // One of a theme's list, the same one for the same worker, or the value itself when it is no list.
+  function oneOf(v, id) {
+    if (!Array.isArray(v)) return typeof v === 'string' ? v : null;
+    let h = 7;
+    for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return typeof v[h % v.length] === 'string' ? v[h % v.length] : null;
+  }
+
+  // What a helper hands over when it is done: its class's own (`sprite.tools.handover`), or the theme's `handover.prop`.
+  const handed = (theme, m) => oneOf(cls(theme, m).sprite?.tools?.handover, m.id) || oneOf(theme.handover?.prop, m.id);
+
+  // Parts, colours, hair styles and held prop for a worker's sprite. The prop is what the class uses for this activity
+  // (`sprite.tools`), then what the activity asks for, then what the class always holds. Each may be a list to pick from.
   // The role's extra parts go on after the class's own, so they draw on top within their layer.
   // Hair styles and the base body come from the class, then the theme's `hair` and `body`, so a theme never shows another theme's cast.
   function sprite(theme, m) {
@@ -236,7 +248,7 @@
       colors: s.colors && typeof s.colors === 'object' ? s.colors : {},
       hair: Array.isArray(s.hair) ? s.hair : Array.isArray(theme.hair) ? theme.hair : null,
       body: typeof s.body === 'string' ? s.body : typeof theme.body === 'string' ? theme.body : undefined,
-      prop: activity(theme, m).prop || s.prop || null,
+      prop: oneOf(s.tools?.[m.activity], m.id) || oneOf(activity(theme, m).prop, m.id) || oneOf(s.prop, m.id),
       travel: s.travel || null, // its own outfit between rooms, in place of the theme's `world.travel.wear`
     };
   }
@@ -268,5 +280,5 @@
     return fill(text) || m.activity || '';
   }
 
-  globalThis.MatesLook = { describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, dressed, spriteState, role };
+  globalThis.MatesLook = { describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, handed, dressed, spriteState, role };
 })();

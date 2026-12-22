@@ -82,6 +82,31 @@ function checkRoom(id, room, say, isRest) {
   return pieces.map((p) => p.id);
 }
 
+const many = (v) => (Array.isArray(v) ? v : [v]).filter((x) => typeof x === 'string');
+const MOVES = ['swing', 'hold', 'look', 'write', 'talk', 'drill', 'cast'], ENTRANCES = ['grow', 'drop', 'fade'];
+
+// What the work sets off: every name must exist, and an effect should be used.
+function checkEffects(theme, stations, say) {
+  const effects = isObject(theme.effects) ? theme.effects : {}, used = new Set();
+  const use = (e, where) => { if (e === undefined || isObject(e)) return; used.add(e); if (!isObject(effects[e])) say.problem(`${where}: no effect "${e}" in "effects"`); };
+  const reacts = (r, where, room) => {
+    if (!isObject(r)) return;
+    use(r.effect, where);
+    if (r.effect === undefined) say.problem(`${where}: a reaction without an effect`);
+    for (const a of many(r.when)) if (!activities.includes(a)) say.problem(`${where}: "when" names "${a}", which is no activity`);
+    if (r.result !== undefined && !['ok', 'failed'].includes(r.result)) say.problem(`${where}: "result" is "ok" or "failed"`);
+    const here = new Set([...list(room?.furniture), ...list(room?.extra).flatMap((g) => list(g?.furniture))].map((f) => f?.id));
+    for (const f of many(r.on)) if (room && !here.has(f)) say.problem(`${where}: "on" names "${f}", which is not in this room`);
+    for (const a of room ? many(r.when) : []) if (theme.activities?.[a] && theme.activities[a].station !== where) say.hint(`${where}: reacts to ${a}, but nobody does that there`);
+  };
+  for (const [s, v] of Object.entries(stations)) for (const r of list(v?.reacts)) reacts(r, s, v.room);
+  for (const r of list(theme.reacts)) reacts(r, 'reacts', null);
+  for (const [t, v] of Object.entries(isObject(theme.tools) ? theme.tools : {})) { use(v?.effect, `tool ${t}`); if (v?.move && !MOVES.includes(v.move)) say.problem(`tool ${t}: "move" is one of ${MOVES.join(', ')}`); }
+  for (const a of [theme.arrive, theme.arrive?.session, theme.arrive?.helper]) { use(a?.effect, 'arrive'); if (a?.move && !ENTRANCES.includes(a.move)) say.problem(`arrive: "move" is one of ${ENTRANCES.join(', ')}`); }
+  use(theme.handover?.effect, 'handover');
+  for (const e of Object.keys(effects)) if (!used.has(e)) say.hint(`nothing uses the effect ${e}`);
+}
+
 function checkTheme(id) {
   const problems = [], hints = [], say = { problem: (t) => problems.push(t), hint: (t) => hints.push(t) };
   const theme = themes[id];
@@ -95,18 +120,18 @@ function checkTheme(id) {
   for (const a of activities) if (!acts[a]) say[acts.default ? 'hint' : 'problem'](`activity ${a} has no entry${acts.default ? ', it uses the default' : ''}`);
   for (const [a, v] of Object.entries(acts)) {
     if (v.station && !stations[v.station]) say.problem(`activity ${a} goes to station "${v.station}", which does not exist`);
-    if (v.prop && !exists('parts/prop', v.prop)) say.problem(`activity ${a}: no prop "${v.prop}"`);
   }
   if (theme.rest && !stations[theme.rest]) say.problem(`rest is "${theme.rest}", which is no station`);
   for (const s of Object.keys(stations)) if (s !== theme.rest && !Object.values(acts).some((v) => v.station === s)) say.hint(`nothing sends anyone to station ${s}`);
   if (new Set(list(theme.names)).size < 20) say.hint(`only ${new Set(list(theme.names)).size} different names, 20 or more is better`);
 
   // Everything that can be worn or held.
-  const worn = new Set([theme.body, ...list(theme.hair)].filter(Boolean)), props = new Set(Object.values(acts).map((v) => v.prop).filter(Boolean));
+  const worn = new Set([theme.body, ...list(theme.hair)].filter(Boolean)), props = new Set([...Object.values(acts).flatMap((v) => many(v?.prop)), ...many(theme.handover?.prop), ...Object.keys(isObject(theme.tools) ? theme.tools : {})]);
   const wear = (w) => list(w?.on).forEach((p) => worn.add(p));
   for (const c of Object.values(theme.classes || {}).flat()) {
     for (const p of [c?.sprite?.body, ...list(c?.sprite?.parts), ...list(c?.sprite?.hair)].filter(Boolean)) worn.add(p);
-    if (c?.sprite?.prop) props.add(c.sprite.prop);
+    for (const p of [...many(c?.sprite?.prop), ...Object.values(c?.sprite?.tools || {}).flatMap(many)]) props.add(p);
+    for (const a of Object.keys(c?.sprite?.tools || {})) if (a !== 'handover' && !activities.includes(a)) say.problem(`class ${c.title}: tools names "${a}", which is no activity`);
     wear(c?.sprite?.travel);
   }
   for (const r of Object.values(theme.roles || {})) for (const p of list(r?.parts)) worn.add(p);
@@ -120,8 +145,10 @@ function checkTheme(id) {
 
   if (!isObject(theme.world)) return { problems, hints };
   const tiles = new Set([theme.world.outside, theme.world.corridor, theme.world.wall, theme.world.wallTop, theme.world.door, theme.world.floor, theme.world.gate?.tile].flat().filter((t) => typeof t === 'string'));
+  checkEffects(theme, stations, say);
   const pieces = new Set(list(theme.world.furniture).map((f) => f?.id).filter(Boolean));
   for (const f of pieces) if (!exists('furniture', f)) say.problem(`outside: no furniture file "${f}"`);
+  for (const e of Object.values(isObject(theme.effects) ? theme.effects : {})) for (const p of [...many(e?.show?.piece), ...many(e?.pile?.piece)]) { if (!exists('furniture', p)) say.problem(`an effect shows "${p}", and there is no such furniture file`); pieces.add(p); }
   for (const [r, room] of rooms) {
     if (!isObject(room)) { say.hint(`station ${r} has no room, so it is an empty one`); continue; }
     for (const t of [room.floor, room.wall, room.wallTop, ...list(room.areas).map((a) => a.floor), ...list(room.walls).map((w) => w.wall)]) if (t) tiles.add(t);

@@ -117,6 +117,7 @@
   }
 
   function work(m, activity, seconds, detail = null) {
+    if (m.state === 'working') m.outcome = { activity: m.activity, ok: Math.random() < 0.75, at: Date.now() }; // how the work before this ended
     const { tool = null, files, text, details } = WORK[activity];
     let target = null;
     if (files) {

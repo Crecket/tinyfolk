@@ -1,0 +1,24 @@
+{
+  "size": [12, 9],
+  "colors": {
+    "q": "#a3acbd",
+    "s": "#7a8396",
+    "t": "#535b6c",
+    "f": "#ff8a3a"
+  },
+  "frames": {
+    "default": [
+      [
+        "OOOOOOOOOOOO",
+        "OqqqqffqqqqO",
+        "OqssssssssqO",
+        "OqsttttttsqO",
+        "OqsttttttsqO",
+        "OqssssssssqO",
+        "OqqqqffqqqqO",
+        "OttttttttttO",
+        "OOOOOOOOOOOO"
+      ]
+    ]
+  }
+}
