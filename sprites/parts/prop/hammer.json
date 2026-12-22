@@ -1,16 +1,16 @@
 {
   "size": [8, 8],
-  "grip": [3,6],
+  "grip": [1, 6],
   "frames": {
     "default": [[
-      ".OOOOOO.",
-      "OMMMMMmO",
-      "OMMMMMmO",
-      ".OOAOOO.",
-      "...OAO..",
-      "...OAO..",
-      "...OaO..",
-      "....O..."
+      "...OOO..",
+      "..OMMMO.",
+      "..OMMMMO",
+      "...OMMMO",
+      "..OAOMmO",
+      ".OAO.OO.",
+      "OAO.....",
+      "OO......"
     ]]
   }
 }
