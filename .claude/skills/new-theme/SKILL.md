@@ -40,8 +40,8 @@ Everything is optional; every lookup falls back to a default.
 | `showTool` | `true` adds the raw tool name to the activity line (the Debug theme uses it). |
 | `crowd` | How stations cope with many workers; see below. A station can have its own `crowd`, which overrides the theme-wide one key by key. |
 | `world` | Draws the scene as a world of rooms the mates walk between, in place of station boxes. Needs `"renderer": "sprites"`. See "The world" below. |
-| `modes` | How the world can be drawn, the default first: `["2d"]` (when left out), `["3d"]` or `["2d", "3d"]`. With both, the page shows a 2D/3D switch. See "The 3D world" below. |
-| `world3d` | Light, ground and tile settings for 3D. |
+| `modes` | How the world can be drawn, the default first: `["2d"]` (when left out), `["3d"]` or `["2d", "3d"]`. With both, the page shows a 2D/3D switch. See [3d.md](3d.md). |
+| `world3d` | Light, ground and tile settings for 3D, see [3d.md](3d.md). |
 | `roles` | How sessions and helpers differ: `session` and `helper`, each with `size` (1.5 draws sessions half again as big, kept crisp), `parts` (extra parts on top of the class, such as `head/plume`, `back/cape-long`), `glow` (a soft glow in the project colour) and `banner` (name always shown). Leave it out and everyone looks as their class says, at one size. |
 | `bubble` | Speech bubbles in the world: `ms` (how long a new activity shows, 6000), `fade` (900), `bg`, `text`, `border` colours, `max` characters (34). |
 | `hover` | `linger`: ms a hovered worker stays frozen with its card after the mouse leaves (3000). |
@@ -172,37 +172,7 @@ These work the same in 2D and 3D. A theme without them has plain days and no wea
 
 ## The 3D world
 
-3D uses the same `world`, `stations`, rooms, furniture places and spots as 2D. Only the drawing differs, so a theme that has a 2D world needs `"modes": ["2d", "3d"]` and, for a good look, models. Without WebGL the page draws the 2D world, so a 3D-only theme should still name tiles that exist.
-
-`world3d` keys, all optional: `sky` (background colour), `wall` (wall height in tiles, 1.7), `sun` (`color`, `strength`, `from` as a direction), `ambient` (`sky`, `ground`, `strength`, `reflect` for how much metal and skin mirror the sky), `night` (the same `sky`, `sun` and `ambient` for the night, plus `lamps`, how many times brighter lamps burn), `dusk` (`sky`, `sun` colours), `tiles` (per tile id, how one tile is split and its surface: `[across, down, "wood"]` for floors, with a fourth number from 0 to 1 for how much the pieces differ in colour (0.45), `[blocks, courses, "stone"]` for walls; the colours come from the 2D tile art), `grain` (which palette letters have which surface: `{ "wood": "wvu", "stone": "st" }`), `scatter` (`[{ "model": "tree", "chance": 0.09, "beyond": 3 }]`, placed on the outside tiles, `beyond` that many tiles past the edge of the map), `figures` (`"models"`, or `"sprites"` for the pixel mates standing in the 3D world), and the keys for open space below.
-
-A world that floats in space has no ground, has stars on all sides and gives its drawn rooms a hull:
-
-```json
-"world3d": { "sky": "#060914", "wall": 1.0, "ground": false, "door": "airlock",
-  "stars": { "amount": 2600, "size": 2, "colors": ["#ffffff", "#9ec4ff"], "vary": 0.6, "always": true, "below": true },
-  "hull": { "keel": 1.0, "slope": 0.55, "under": "t", "inner": "q", "light": "l" } }
-```
-
-- `ground`: `false` leaves out the land. `scatter` still works, for pieces that drift.
-- `stars`: how many (`amount`, 700, at most 6000), `size` in pixels, `colors` to pick from, `vary` how much dimmer some are (0 to 1), `always` shows them by day too, `below` puts them under the world as well.
-- `hull`: for rooms with a `plan`. `keel` is how far it goes below the floor in tiles and `slope` how far it leans in there. `trim` (the rim), `under` and `inner` (the side you see from the room) are letters from the room's palette or `#rrggbb`; left out, they are the wall's own colour. `light` adds glowing lines in that colour.
-- `door` names a furniture model that stands on every door, its front to the outside.
-
-Shapes are in `models/furniture.json` and `models/characters.json`, under the same ids as the sprites. Furniture without a model shows its 2D picture standing up; a character part without one is left out. One tile is 1 unit, y is up, and the front is +z.
-
-- Simple shapes: `{ "box": [w, h, d] }`, `{ "cyl": [top radius, bottom radius, height] }`, `{ "ball": [rx, ry, rz] }`, `{ "ring": [radius, thickness] }`.
-- `{ "lathe": [[radius, y], ...] }` turns an outline around the y axis, listed from the bottom up: bodies, robes, hats. `squash` makes it oval, `folds` and `fold` (depth) let cloth fall in folds, `hard` keeps corners.
-- `{ "tube": [[x, y, z], ...], "r": [start, ..., end] }` is a strand along a curve: hair, horns, straps, limbs.
-- `{ "plate": [[x, y], ...], "thick": 0.02 }` is a cut-out with cut edges: blades, shields, feathers. `smooth` rounds the outline, `edge` widens the cut.
-- `{ "sheet": [top width, bottom width, length] }` is hanging cloth, with `folds`, `fold`, `wrap` (around the shoulders) and `flare`.
-- Lathes, tubes, plates and sheets are placed from their own zero, not from their bottom.
-- `at` is `[x, bottom, z]` from the middle of the piece's footprint, or from the joint for a character. `each` is a list of places instead. `mirror` adds a copy on the other side. `turn` is degrees around x, y, z.
-- `color` is a palette letter (the theme's `world.palette` for furniture, the sprite slots such as `C`, `A`, `S`, `H` for characters) or `#rrggbb`. `tone` makes it lighter or darker, `fade` darkens it towards the bottom, `bands` (`[[from y, to y, colour]]`) paints strips such as a hem. `metal` shines, `glow` ignores light, `flat` gives hard facets, `rough` makes a ball uneven, `round` sets a box's rounding, `grain` sets the surface (`plain`, `wood`, `stone`, `cloth`, `hair`, `leaf`, `skin`, `panel` for painted metal plates).
-- `glass` is see-through. `open` on a `lathe` leaves out that many degrees at the front: an open coat, a helmet. `sides` makes a big ball, lathe or cylinder rounder.
-- `fine` shapes only exist from close by. Use it for buttons, laces and other things nobody sees from far away.
-- Furniture may have `light` (`color`, `strength`, `reach`, `at`), `seat` (sitting height), `bed` (height of the mattress) and `"shadow": false` for small scenery. `"like": "thruster", "flip": true` makes it another piece's mirror image.
-- A character part lists shapes per joint: `torso`, `head`, `eyes`, `back`, `hand` for a tool, and `arm`, `fore`, `leg`, `shin`, which are made for the left side and mirrored for the right. `like` takes over another part's joints. A jetpack's `jet` is a list of places, counted from the `back` joint, where its flames come out. A hat's `brim` is the height below which hair may show. A tool's `pose` picks the work move: `swing`, `hold`, `look`, `write` or `talk`.
+Add `"modes": ["2d", "3d"]` and a `world3d` block. Rooms, places and spots are the same as in 2D; only the drawing differs, and models take the place of sprites. Everything about it is in [3d.md](3d.md), next to this file. Read that only when you make the 3D mode.
 
 ## Sprites and motion
 
@@ -214,15 +184,54 @@ A theme is its characters as much as its rooms. Every part a worker wears comes 
 
 ## Steps
 
-1. Copy `themes/fantasy.json` to `themes/<id>.json`; the file name is the theme id.
-2. Pick a setting and give every activity a station that makes sense there. Every activity in `meta.json` should land somewhere sensible, even if several share a station. Write each station's `about` in plain words: what the agent is really doing when it stands there.
-3. Write names that fit the setting, at least 20, short, easy to tell apart.
-4. Pick classes for `main` and the common subagent types, and colours with enough contrast for text.
-5. Check it: start a throwaway server on a spare port, send fake events for every activity and state (see `AGENTS.md`, Commands), switch to the theme on the page, and look at both the Scene and the List view. Open every station's info.
-6. Say in your report what you checked.
+Work in this order. Each step is checked before the next, because a mistake in the plan costs far more once the art is drawn.
+
+1. **Decide what makes it different.** Write down in a few lines: the place, what its rooms are, how people get from one to the next, what they wear, and what the outside looks like. A theme is not another theme in new colours. Space has no paths, no ground and no square rooms: ships of different shapes, small crew, spacesuits in between.
+2. **Give every activity a room.** Every activity in `meta.json` should land somewhere sensible, even if several share a room. Write each station's `about` in plain words: what the agent is really doing when it stands there.
+3. **Start from the starter.** Copy [starter.json](starter.json) to `themes/<id>.json`; the file name is the theme id. It is a small complete world with one of everything. Look up single fields in this guide, and single rooms in `themes/fantasy.json` (grid, paths, walls inside a room) or `themes/space.json` (outlines, no paths, travel outfits).
+4. **Lay out the rooms with art that exists**, then run `node scripts/check-theme.js <id>`. It finds missing files, activities without a room, holes in an outline and spots nobody can reach. Take a picture and get the layout right before you draw anything.
+5. **Draw its own art** with the `pixel-art` skill: tiles first (they cover most of the screen), then bodies, headgear and tools, then furniture. Run `node sprites/check.js`.
+6. **Add names, light and weather.** At least 20 names, short and easy to tell apart. Colours with enough contrast for text.
+7. **Take pictures** of every case in the list below, and fix what you see.
+8. **3D, if wanted**, only when 2D is right: [3d.md](3d.md).
+9. Say in your report what you checked and what you did not.
+
+## Taking pictures
+
+Start and stop the server in one command, on a spare port (not 5060 or 5061, browsers refuse those). `?demo` fills the page with about 20 made-up workers, so no events are needed.
+
+```bash
+C=$(ls -d ~/.cache/ms-playwright/chromium_headless_shell-*/*/ | tail -1)chrome-headless-shell
+MATES_TEST=1 MATES_PORT=4799 node server.js & PID=$!; sleep 1
+curl -s -X POST -H 'Content-Type: application/json' -d '{"id":"<theme>"}' localhost:4799/theme
+$C --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1000,640 --virtual-time-budget=8000 --screenshot=<scratch>/shot.png "http://127.0.0.1:4799/?demo&mode=2d&weather=clear"
+kill $PID
+```
+
+- In the address: `mode=2d` or `3d`, `daylight=day` or `night`, `weather=<kind>`, `settings` to open the sidebar. For 3D use `--virtual-time-budget=40000`, a window of about 700 by 460 and `&frames=15` in the address, which makes it draw less often; with less time you only get the loading screen.
+- Emoji show as boxes in this browser. That is not a mistake in the theme.
+- Look at: day, night, each kind of weather, the list view, a crowd (`node scripts/demo.js 50 --port 4799`), people resting, and someone on the way between two rooms.
+
+## What went wrong before
+
+- **Furniture between people and their spot.** A piece blocks all its tiles, so a spot behind it can be cut off. `check-theme.js` finds it.
+- **Pieces with a direction.** An engine or a dish has a left and a right version. Look at each one in the picture: flames on the wrong side are easy to miss in the file.
+- **Things outside that overlap** an engine flame, a sign or a neighbouring room. Keep two free tiles around rooms.
+- **The world ends too soon.** If the outside should go on, set `endless`. If something big is outside, set `size` so it is not cut off.
+- **Tools over the face.** Hold tools away from the head and tilt long ones. Check them while working, not only standing.
+- **Too much wall, too little floor.** At normal zoom a person is 16 pixels, so a room needs space for signs, names and bubbles above the heads.
+- **A crowd in one room.** The room people rest in fills up most. Give it the most spots.
+- **Names from one theme in shared places.** Text and rules in the code must fit every theme.
+
+## Keeping it cheap
+
+- Read what you need, not whole files: `themes/*.json` and `models/*.json` are long. Use `grep -n` or a line of `node -e` to print one room or one model.
+- Write a file in one go and change it with small edits. Let the two check scripts find mistakes before you spend a picture on them.
+- Take small pictures (about 900 pixels wide) and look at one that answers several questions, such as a night with a crowd.
 
 ## Good themes
 
 - A person who has never seen the theme can guess what a worker is doing from its station and verb.
 - Verbs are short (one to three words) and fit the setting without being cryptic.
+- It looks like its own place at first sight, also as a small picture: other shapes, other ground, other people.
 - No emoji outside the theme file: emoji are theme data.

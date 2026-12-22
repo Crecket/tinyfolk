@@ -260,7 +260,7 @@ function createStars() {
 
 // ---------- the painter ----------
 
-// art: { tileArt(tile), tileColors(artId, type), picture(furnitureId) } from the flat world. Throws when there is no WebGL.
+// art: { tileArt(tile), tileColors(artId, type), palette(), picture(furnitureId) } from the flat world. Throws when there is no WebGL.
 function create(container, before, art) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.shadowMap.enabled = true;
@@ -293,9 +293,9 @@ function create(container, before, art) {
   function build(newMap, newTheme) { map = newMap; theme = newTheme; wanted = performance.now(); queue = null; }
 
   // Joins the furniture's shapes a few milliseconds per frame, so the page stays smooth. Returns true when all are done.
-  const joined = (id, fine) => join(models.furniture[id].shapes, painter(theme.world?.palette || {}, theme.world3d?.grain || {}), { fine, flip: models.furniture[id].flip === true });
+  const joined = (id, fine) => join(models.furniture[id].shapes, painter(art.palette(), theme.world3d?.grain || {}), { fine, flip: models.furniture[id].flip === true });
   function prepare() {
-    const palette = theme.world?.palette || {}, grain = theme.world3d?.grain || {};
+    const palette = art.palette(), grain = theme.world3d?.grain || {};
     const now = JSON.stringify([palette, grain, modelsVersion]);
     if (now !== keptFor) { keptFor = now; const old = [...kept.values()]; kept.clear(); prepare.old = [...old, ...sharp.values()]; sharp.clear(); }
     if (!queue) {
@@ -534,7 +534,7 @@ function create(container, before, art) {
   }
 
   function addFurniture() {
-    const palette = theme.world?.palette || {};
+    const palette = art.palette();
     const groups = new Map();
     for (const f of map.furniture) {
       const wall = f.layer === 'wall' && !reachesOut(f), key = `${f.id}|${wall}`;

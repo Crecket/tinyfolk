@@ -478,7 +478,7 @@
       if (on === !!painter || (on && painterFailed)) return;
       if (painter) { painter.destroy(); painter = null; }
       if (on) {
-        try { painter = globalThis.MatesWorld3D.create(container, canvas, { tileArt, tileColors, picture: pieceStill, settled: () => !art.pending }); }
+        try { painter = globalThis.MatesWorld3D.create(container, canvas, { tileArt, tileColors, palette: () => cfg?.palette || {}, picture: pieceStill, settled: () => !art.pending }); }
         catch (err) { painterFailed = true; console.warn('[world] 3D is not available, drawing flat:', err.message); return; }
       }
       mapKey = '';

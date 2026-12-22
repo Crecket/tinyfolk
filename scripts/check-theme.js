@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+// Checks theme files for what is easy to get wrong and hard to see: names of files that do not exist, activities without a
+// room, spots nobody can reach, and in 3D what has no model. Prints problems and exits 1 if there are any; hints do not count.
+// Usage: node scripts/check-theme.js [theme id ...]
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const TILE = 16;
+const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const list = (v) => (Array.isArray(v) ? v : []);
+const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+const readOr = (file, other) => { try { return read(file); } catch { return other; } };
+const exists = (kind, id) => fs.existsSync(path.join(ROOT, 'sprites', kind, `${id}.json`));
+const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+
+const models = { characters: readOr('models/characters.json', {}).parts || {}, furniture: readOr('models/furniture.json', {}) };
+const activities = list(readOr('meta.json', {}).activities);
+
+// A room as a grid counted from its top left floor tile: which tiles are floor, door or blocked by furniture.
+function grid(room, blockers) {
+  const tiles = new Map(), key = (x, y) => `${x},${y}`;
+  if (Array.isArray(room.plan)) room.plan.forEach((row, y) => [...row].forEach((c, x) => { if (c === '.' || c === 'D') tiles.set(key(x - 1, y - 1), c); }));
+  else for (let y = 0; y < room.h - 2; y++) for (let x = 0; x < room.w - 2; x++) tiles.set(key(x, y), '.');
+  for (const w of list(room.walls)) for (let y = w.y; y < w.y + (w.h || 1); y++) for (let x = w.x; x < w.x + (w.w || 1); x++) tiles.delete(key(x, y));
+  const free = new Set([...tiles.keys()].filter((k) => !blockers.has(k)));
+  // The largest connected piece of free floor is where people walk.
+  let walk = new Set();
+  const left = new Set(free);
+  for (const start of free) {
+    if (!left.delete(start)) continue;
+    const found = new Set([start]);
+    for (const at of found) {
+      const [x, y] = at.split(',').map(Number);
+      for (const [i, j] of near) if (left.delete(key(x + i, y + j))) found.add(key(x + i, y + j));
+    }
+    if (found.size > walk.size) walk = found;
+  }
+  return { tiles, walk, key };
+}
+
+function checkRoom(id, room, say, isRest) {
+  if (Array.isArray(room.plan)) {
+    const at = (x, y) => room.plan[y]?.[x] ?? ' ';
+    room.plan.forEach((row, y) => [...row].forEach((c, x) => {
+      if (!'#.D '.includes(c)) say.problem(`room ${id}: plan has an unknown character "${c}"`);
+      if (c === '.' && near.some(([i, j]) => at(x + i, y + j) === ' ')) say.problem(`room ${id}: the floor at row ${y}, column ${x} of the plan is open to the outside`);
+    }));
+    if (!room.plan.join('').includes('D')) say.problem(`room ${id}: the plan has no door`);
+  }
+  const known = Array.isArray(room.plan) || (room.w && room.h); // without a size the grid decides, see client/world.js
+  const groups = [room, ...list(room.extra)], blockers = new Set(), pieces = [];
+  for (const f of groups.flatMap((g) => list(g.furniture))) {
+    if (!exists('furniture', f.id)) { say.problem(`room ${id}: no furniture file "${f.id}"`); continue; }
+    const art = read(`sprites/furniture/${f.id}.json`), w = Math.ceil(art.size[0] / TILE), h = Math.ceil(art.size[1] / TILE), layer = f.layer || art.layer || 'stand';
+    pieces.push({ ...f, w, h, layer });
+    if (layer === 'stand') for (let j = h - Math.min(h, f.base || art.base || h); j < h; j++) for (let i = 0; i < w; i++) blockers.add(`${f.x + i},${f.y + j}`);
+  }
+  if (!known) return pieces.map((p) => p.id);
+  const { tiles, walk, key } = grid(room, blockers);
+  for (const p of pieces) {
+    if (p.layer === 'wall') continue;
+    for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) if (!tiles.has(key(p.x + i, p.y + j))) { say.problem(`room ${id}: ${p.id} at ${p.x},${p.y} sticks out of the floor`); j = i = 99; }
+  }
+  const spots = groups.flatMap((g) => list(g.spots)), seen = new Set();
+  for (const s of spots) {
+    const k = key(s.x, s.y);
+    if (!tiles.has(k)) say.problem(`room ${id}: the spot at ${k} is not on the floor`);
+    else if (!near.some(([i, j]) => walk.has(key(s.x + i, s.y + j)))) say.problem(`room ${id}: nobody can reach the spot at ${k}`);
+    if (seen.has(k)) say.problem(`room ${id}: two spots at ${k}`);
+    seen.add(k);
+    if (s.prop && !exists('parts/prop', s.prop)) say.problem(`room ${id}: no prop "${s.prop}"`);
+  }
+  if (!spots.length && id !== 'gate') say.hint(`room ${id} has no spots, so workers stand anywhere`);
+  if (isRest && !spots.some((s) => s.pose)) say.hint(`room ${id} is where people rest, but no spot has a pose "eat" or "lie"`);
+  return pieces.map((p) => p.id);
+}
+
+function checkTheme(id) {
+  const problems = [], hints = [], say = { problem: (t) => problems.push(t), hint: (t) => hints.push(t) };
+  let theme;
+  try { theme = read(`themes/${id}.json`); } catch (err) { return { problems: [err.message], hints }; }
+  const stations = isObject(theme.stations) ? theme.stations : {}, acts = isObject(theme.activities) ? theme.activities : {};
+
+  for (const a of activities) if (!acts[a]) say[acts.default ? 'hint' : 'problem'](`activity ${a} has no entry${acts.default ? ', it uses the default' : ''}`);
+  for (const [a, v] of Object.entries(acts)) {
+    if (v.station && !stations[v.station]) say.problem(`activity ${a} goes to station "${v.station}", which does not exist`);
+    if (v.prop && !exists('parts/prop', v.prop)) say.problem(`activity ${a}: no prop "${v.prop}"`);
+  }
+  if (theme.rest && !stations[theme.rest]) say.problem(`rest is "${theme.rest}", which is no station`);
+  for (const s of Object.keys(stations)) if (s !== theme.rest && !Object.values(acts).some((v) => v.station === s)) say.hint(`nothing sends anyone to station ${s}`);
+  if (new Set(list(theme.names)).size < 20) say.hint(`only ${new Set(list(theme.names)).size} different names, 20 or more is better`);
+
+  // Everything that can be worn or held.
+  const worn = new Set([theme.body, ...list(theme.hair)].filter(Boolean)), props = new Set(Object.values(acts).map((v) => v.prop).filter(Boolean));
+  const wear = (w) => list(w?.on).forEach((p) => worn.add(p));
+  for (const c of Object.values(theme.classes || {}).flat()) {
+    for (const p of [c?.sprite?.body, ...list(c?.sprite?.parts), ...list(c?.sprite?.hair)].filter(Boolean)) worn.add(p);
+    if (c?.sprite?.prop) props.add(c.sprite.prop);
+    wear(c?.sprite?.travel);
+  }
+  for (const r of Object.values(theme.roles || {})) for (const p of list(r?.parts)) worn.add(p);
+  wear(theme.world?.travel?.wear);
+  const rooms = Object.entries(stations).map(([s, v]) => [s, v?.room]);
+  if (isObject(theme.world?.gate)) rooms.push(['gate', theme.world.gate.room]);
+  for (const [, room] of rooms) for (const s of list(room?.spots)) { wear(s.wear); if (s.prop) props.add(s.prop); }
+  const solid = list(theme.modes).includes('3d');
+  for (const p of worn) if (!exists('parts', p) && !(solid && models.characters[p])) say.problem(`no part "${p}"`);
+  for (const p of props) if (!exists('parts/prop', p)) say.problem(`no prop "${p}"`);
+
+  if (!isObject(theme.world)) return { problems, hints };
+  const tiles = new Set([theme.world.outside, theme.world.corridor, theme.world.wall, theme.world.wallTop, theme.world.door, theme.world.floor, theme.world.gate?.tile].flat().filter((t) => typeof t === 'string'));
+  const pieces = new Set(list(theme.world.furniture).map((f) => f?.id).filter(Boolean));
+  for (const f of pieces) if (!exists('furniture', f)) say.problem(`outside: no furniture file "${f}"`);
+  for (const [r, room] of rooms) {
+    if (!isObject(room)) { say.hint(`station ${r} has no room, so it is an empty one`); continue; }
+    for (const t of [room.floor, room.wall, room.wallTop, ...list(room.areas).map((a) => a.floor), ...list(room.walls).map((w) => w.wall)]) if (t) tiles.add(t);
+    for (const f of checkRoom(r, room, say, r === theme.rest)) pieces.add(f);
+  }
+  for (const t of tiles) if (!exists('tiles', t)) say.problem(`no tile "${t}"`);
+
+  if (solid) {
+    const flat = [...pieces].filter((f) => !models.furniture[f]), bare = [...worn].filter((p) => !models.characters[p]), empty = [...props].filter((p) => !models.characters[p] && !models.characters[`prop/${p}`]);
+    if (flat.length) say.hint(`3D: no model, so these show as a flat picture: ${flat.join(', ')}`);
+    if (bare.length) say.hint(`3D: no model, so these are left out: ${bare.join(', ')}`);
+    if (empty.length) say.hint(`3D: no model for these tools: ${empty.join(', ')}`);
+    for (const m of [theme.world3d?.door, ...list(theme.world3d?.scatter).map((s) => s?.model)]) if (m && !models.furniture[m]) say.problem(`world3d names the model "${m}", which does not exist`);
+  }
+  return { problems, hints };
+}
+
+const all = fs.readdirSync(path.join(ROOT, 'themes')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
+let bad = 0;
+for (const id of process.argv.length > 2 ? process.argv.slice(2) : all) {
+  const { problems, hints } = checkTheme(id);
+  bad += problems.length;
+  console.log(`${id}: ${problems.length ? `${problems.length} problem(s)` : 'looks fine'}`);
+  for (const p of problems) console.log(`  problem: ${p}`);
+  for (const h of hints) console.log(`  hint: ${h}`);
+}
+process.exit(bad ? 1 : 0);

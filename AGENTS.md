@@ -25,7 +25,7 @@ This is the point of the project: other people must be able to make their own th
 - **Leaving it out is fine.** A theme without the field still works and shows nothing odd.
 - **No names in code.** No theme, room, furniture, prop or weather name is checked for in code. If you need one, it is a missing theme field.
 - **It has a switch.** Every visual effect can be turned off in the settings sidebar. A general effect is one line in `client/show.js` plus a `MatesShow.on('<key>')` where it is drawn; what a theme adds shows up there by the theme's own names.
-- **Documented when it lands.** The field goes into `.claude/skills/new-theme/SKILL.md` in the same commit, with an example. Try it in a second theme, or in a test theme, to show it is not tied to Fantasy.
+- **Documented when it lands.** The field goes into `.claude/skills/new-theme/SKILL.md` (3D: `3d.md` next to it) in the same commit, with an example. Try it in a second theme, or in a test theme, to show it is not tied to Fantasy.
 
 ## Commands
 
@@ -33,6 +33,7 @@ This is the point of the project: other people must be able to make their own th
 - `npm start` runs the server, and `npm run dev` runs it and restarts it when its code changes. The owner runs it; see "Working with the owner".
 - Test against a throwaway server on a spare port, started and stopped in one command: `MATES_TEST=1 MATES_PORT=4799 node server.js & PID=$!`, send events with `echo '<json>' | MATES_PORT=4799 node hooks/send.js` or `node scripts/demo.js`, read `/state`, then `kill $PID`. `MATES_TEST=1` skips the scan of real sessions and keeps theme switches in memory, so the owner's sessions and saved theme stay out of it. Parallel agents each use their own port. A test server without `MATES_TEST` must set `MATES_SETTINGS` to a scratch path, so it never writes the owner's `mates.settings.json`.
 - A real run without touching any settings: `node setup.js --print-hooks > <scratch>/hooks.json`, then `MATES_PORT=4799 claude -p --settings <scratch>/hooks.json --model haiku "<prompt>"`.
+- `node scripts/check-theme.js [id]` checks theme files and `node sprites/check.js` the art: missing files, activities without a room, spots nobody can reach. Run both after changing a theme.
 - Pictures of the page: the headless Chromium in `~/.cache/ms-playwright/chromium_headless_shell-*/` with `--screenshot` and `--virtual-time-budget=8000`. It has no emoji font, so emoji show as boxes there.
 - `events.log` holds every raw event the server received, shortened, when the server runs with `MATES_LOG=1` (capped at 2 MB). Read it to see what Claude Code really sends before relying on a field.
 

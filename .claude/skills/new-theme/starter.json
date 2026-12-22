@@ -1,0 +1,125 @@
+{
+  "name": "Starter",
+  "about": "A small complete world to start a new theme from.",
+  "renderer": "sprites",
+  "motion": true,
+  "modes": ["2d", "3d"],
+  "names": ["Ada", "Bo", "Cleo", "Dag", "Eno", "Fay", "Gus", "Hal", "Ivy", "Jo", "Kit", "Lou", "Max", "Nia", "Oz", "Pip", "Quin", "Ray", "Sam", "Tess"],
+  "body": "body/base",
+  "hair": ["hair/short", "hair/long"],
+  "classes": {
+    "main": {"title": "Lead", "icon": "🧑", "sprite": {"parts": ["back/cape"], "colors": {"C": "#4a7a9c"}, "prop": "book"}},
+    "Explore": {"title": "Scout", "icon": "🔎", "sprite": {"parts": ["head/hood"], "colors": {"C": "#5c8a4a"}, "prop": "spyglass"}},
+    "default": {"title": "Helper", "icon": "🧰", "sprite": {"parts": ["head/bandana"], "colors": {"C": "#a8683c"}, "prop": "hammer"}}
+  },
+  "roles": {"session": {"size": 1.5, "glow": true, "banner": true}},
+  "states": {"sleepy": "💤", "alert": "❗", "done": "✅"},
+  "rest": "lounge",
+  "stations": {
+    "study": {
+      "label": "Study",
+      "emoji": "📚",
+      "x": 1,
+      "y": 1,
+      "about": "Reading, searching and thinking.",
+      "room": {
+        "w": 9,
+        "h": 7,
+        "floor": "floor-wood",
+        "wall": "wall-stone",
+        "furniture": [{"id": "bookshelf", "x": 0, "y": 0}, {"id": "writing-desk", "x": 3, "y": 3}],
+        "spots": [{"x": 0, "y": 3}, {"x": 3, "y": 4}, {"x": 5, "y": 2}, {"x": 6, "y": 4, "face": "left"}]
+      }
+    },
+    "workshop": {
+      "label": "Workshop",
+      "emoji": "🔨",
+      "x": 2,
+      "y": 1,
+      "about": "Writing and changing files, running and building.",
+      "room": {
+        "w": 9,
+        "h": 7,
+        "floor": "floor-cobble",
+        "wall": "wall-stone",
+        "furniture": [{"id": "anvil", "x": 2, "y": 2}, {"id": "barrel", "x": 6, "y": 0}],
+        "spots": [{"x": 1, "y": 2}, {"x": 3, "y": 2, "face": "left"}, {"x": 5, "y": 3}, {"x": 2, "y": 4}],
+        "extra": [{"furniture": [{"id": "anvil", "x": 5, "y": 1}], "spots": [{"x": 4, "y": 1}]}]
+      }
+    },
+    "lounge": {
+      "label": "Lounge",
+      "emoji": "🛋",
+      "x": 1,
+      "y": 2,
+      "about": "Waiting for you.",
+      "room": {
+        "w": 9,
+        "h": 7,
+        "floor": "floor-wood",
+        "wall": "wall-stone",
+        "furniture": [{"id": "bed", "x": 0, "y": 1}, {"id": "bed", "x": 2, "y": 1}, {"id": "tavern-table", "x": 4, "y": 3}, {"id": "stool", "x": 4, "y": 2}],
+        "spots": [
+          {"x": 0, "y": 1, "pose": "lie", "wear": {"off": ["head", "back"], "on": ["rest/blanket"]}},
+          {"x": 2, "y": 1, "pose": "lie", "wear": {"off": ["head", "back"], "on": ["rest/blanket"]}},
+          {"x": 4, "y": 2, "pose": "eat", "prop": "mug"}
+        ]
+      }
+    }
+  },
+  "activities": {
+    "default": {"verb": "working", "emoji": "⚙", "station": "workshop"},
+    "thinking": {"verb": "thinking", "emoji": "📖", "station": "study"},
+    "reading": {"verb": "reading", "emoji": "📖", "station": "study"},
+    "searching": {"verb": "looking around", "emoji": "📖", "station": "study"},
+    "writing": {"verb": "writing", "emoji": "🔧", "station": "workshop", "prop": "quill"},
+    "editing": {"verb": "fixing", "emoji": "🔧", "station": "workshop"},
+    "running": {"verb": "trying it out", "emoji": "🔧", "station": "workshop"},
+    "testing": {"verb": "testing", "emoji": "🔧", "station": "workshop"},
+    "building": {"verb": "building", "emoji": "🔧", "station": "workshop"},
+    "installing": {"verb": "unpacking", "emoji": "🔧", "station": "workshop"},
+    "git": {"verb": "packing up", "emoji": "🔧", "station": "workshop"},
+    "web": {"verb": "looking it up", "emoji": "📖", "station": "study"},
+    "delegating": {"verb": "handing out work", "emoji": "📖", "station": "study"},
+    "planning": {"verb": "planning", "emoji": "📖", "station": "study"},
+    "asking": {"verb": "asking", "emoji": "📖", "station": "study"},
+    "reporting": {"verb": "reporting", "emoji": "📖", "station": "study"},
+    "compacting": {"verb": "tidying up", "emoji": "📖", "station": "study"},
+    "tool": {"verb": "using a tool", "emoji": "🔧", "station": "workshop"}
+  },
+  "world": {
+    "cell": [11, 9],
+    "outside": "grass",
+    "corridor": "path",
+    "wall": "wall-stone",
+    "door": "door",
+    "floor": "floor-wood",
+    "gate": {
+      "x": 2,
+      "y": 2,
+      "label": "Gate",
+      "emoji": "🚪",
+      "about": "Where people come in and leave.",
+      "side": "bottom",
+      "room": {"w": 7, "h": 5, "floor": "floor-cobble", "wall": "wall-stone"}
+    },
+    "travel": {"move": "walk", "speed": 1.2, "wear": {"on": ["head/hood"]}}
+  },
+  "day": {"minutes": 10, "night": "#1a2148", "dusk": "#d07a4a"},
+  "weather": {
+    "kinds": {
+      "clear": {"chance": 5, "minutes": [10, 30]},
+      "rain": {
+        "label": "Rain",
+        "chance": 2,
+        "minutes": [5, 15],
+        "fade": 15,
+        "dim": 0.25,
+        "color": "#7d8ea3",
+        "particles": {"shape": "streak", "color": "#b8d0e8", "amount": 0.8, "fall": 9, "length": 0.35, "size": 0.03}
+      }
+    }
+  },
+  "world3d": {"sky": "#a9cbe0", "wall": 1.4, "tiles": {"floor-wood": [1, 4, "wood"], "floor-cobble": [2, 2, "stone"], "wall-stone": [2, 3, "stone"]}},
+  "colors": {"bg": "#1b1f22", "card": "#262c30", "station": "#2f363b", "text": "#e8e6df", "muted": "#98a0a4", "accent": "#e0a848"}
+}
