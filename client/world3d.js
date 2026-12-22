@@ -111,13 +111,16 @@ class Figure {
   constructor(materials) {
     this.materials = materials;
     this.root = new THREE.Group();
-    this.body = new THREE.Group();
+    this.body = new THREE.Group(); this.body.rotation.order = 'YXZ'; // turn first, then lean
     this.root.add(this.body);
     this.key = '';
     this.heading = 0;
     this.disc = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.46, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
     this.disc.position.y = 0.025;
     this.root.add(this.disc);
+    this.jet = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.5, 8).translate(0, -0.25, 0).rotateX(Math.PI * 0.75), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.75, depthWrite: false }));
+    this.jet.position.y = 0.75; this.jet.visible = false;
+    this.root.add(this.jet);
   }
 
   // Builds the joints from the mate's parts. A tool sits in the right hand. close: with full detail.
@@ -173,14 +176,14 @@ class Figure {
     to(j.torso, 'y', goal.twist || 0);
     to(j.torso, 'z', goal.sway || 0);
     if (j.eyes) j.eyes.scale.y = f.state === 'sleep' || lying || t % 3.7 < 0.13 ? 0.08 : 1;
-    this.body.rotation.x += ((lying ? -Math.PI / 2 : 0) - this.body.rotation.x) * ease;
+    this.body.rotation.x += ((lying ? -Math.PI / 2 : f.float && f.walking ? 0.6 : 0) - this.body.rotation.x) * ease; // one that flies leans into it
     const sit = f.state === 'sleep' || f.state === 'eat' ? (seat ?? FLOOR_SEAT) / f.size + SEAT - this.hip : 0;
     // In bed the head goes on the pillow, however long the mate is.
-    this.body.position.y += ((lying ? 0.1 : 0) + (goal.up || 0) + sit - this.body.position.y) * ease;
+    this.body.position.y += ((lying ? 0.1 : 0) + (f.float ? 0.45 + wave(t, 2.4, 0.06) : 0) + (goal.up || 0) + sit - this.body.position.y) * ease;
     this.body.position.z += ((lying ? 1.08 - 0.36 / f.size : 0) - this.body.position.z) * ease;
   }
 
-  dispose() { this.undress(); this.disc.geometry.dispose(); this.disc.material.dispose(); }
+  dispose() { this.undress(); for (const o of [this.disc, this.jet]) { o.geometry.dispose(); o.material.dispose(); } }
 }
 
 // The pixel mates as they are, standing in the 3D world and always facing the camera.
@@ -660,7 +663,11 @@ function create(container, before, art) {
     g.heading += off * (1 - Math.exp(-dt * 10));
     g.root.position.copy(at);
     if (!f.walking) g.root.position.y = built.beds.get((w.spot || []).join(',')) || 0; // on top of its bed
-    if (g instanceof Figure) g.body.rotation.y = g.heading;
+    if (g instanceof Figure) {
+      g.body.rotation.y = g.heading;
+      g.jet.visible = !!f.trail; g.jet.rotation.y = g.heading;
+      if (f.trail) { g.jet.material.color.set(f.trail); g.jet.scale.setScalar(0.85 + 0.15 * Math.sin(now / 40)); }
+    }
     const grown = clamp(f.sinceSpawn / SPAWN_MS, 0, 1) * (0.3 + 0.7 * f.alpha);
     g.root.scale.setScalar(Math.max(0.001, f.size * grown));
     g.disc.visible = f.state !== 'lie' && !!(f.glow || f.lit || g instanceof Cutout);

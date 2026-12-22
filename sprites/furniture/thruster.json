@@ -1,0 +1,64 @@
+{
+  "size": [24, 16],
+  "layer": "wall",
+  "ms": 110,
+  "light": {"color": "#6ce6ee", "reach": 3},
+  "frames": {
+    "default": [
+      [
+        "........................",
+        "........................",
+        "........................",
+        "................OOOOOOOO",
+        ".............bbbOtststst",
+        ".........bbbbbllOtststst",
+        "......bbllllllllOtststst",
+        "...blllllWWWWWWWOtststst",
+        "...blllllWWWWWWWOtststst",
+        "......bbllllllllOtststst",
+        ".........bbbbbllOtststst",
+        ".............bbbOtststst",
+        "................OOOOOOOO",
+        "........................",
+        "........................",
+        "........................"
+      ],
+      [
+        "........................",
+        "........................",
+        "........................",
+        "................OOOOOOOO",
+        ".............bbbOtststst",
+        "........bbbbblllOtststst",
+        "...bbbllllllllllOtststst",
+        "blllllllWWWWWWWWOtststst",
+        "blllllllWWWWWWWWOtststst",
+        "...bbbllllllllllOtststst",
+        "........bbbbblllOtststst",
+        ".............bbbOtststst",
+        "................OOOOOOOO",
+        "........................",
+        "........................",
+        "........................"
+      ],
+      [
+        "........................",
+        "........................",
+        "........................",
+        "................OOOOOOOO",
+        "..............bbOtststst",
+        "..........bbbbllOtststst",
+        ".......bblllllllOtststst",
+        ".....lllllWWWWWWOtststst",
+        ".....lllllWWWWWWOtststst",
+        ".......bblllllllOtststst",
+        "..........bbbbllOtststst",
+        "..............bbOtststst",
+        "................OOOOOOOO",
+        "........................",
+        "........................",
+        "........................"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "size": [48, 32],
+  "layer": "wall",
+  "frames": {
+    "default": [
+      [
+        "................................................",
+        "................................................",
+        "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+        "ObbbBBBBbblbOBBBbbbbBBBlObbbBBBBbbbbOBBBbbbbBBBO",
+        "OBBBbbbbBlBBObbbBBBBbblbOBBBbbbbBBBlObbbBBBBbbbO",
+        "OBBBbbbblBBBObbbBBBBblbbOBBBbbbbBBlBObbbBBBBbbbO",
+        "OBBBbbblBBBBObbbBBBBlbbbOBBBbbbbBlBBObbbBBBBbblO",
+        "OBBBbblbBBBBObbbBBBlbbbbOBBBbbbblBBBObbbBBBBblbO",
+        "ObbbBlBBbbbbOBBBbblbBBBBObbbBBBlbbbbOBBBbbbblBBO",
+        "ObbblBBBbbbbOBBBblbbBBBBObbbBBlBbbbbOBBBbbblBBBO",
+        "ObblBBBBbbbbOBBBlbbbBBBBObbbBlBBbbbbOBBBbblbBBBO",
+        "OblbBBBBbbbbOBBlbbbbBBBBObbblBBBbbbbOBBBblbbBBBO",
+        "OlBBbbbbBBBBOblbBBBBbbbbOBBlbbbbBBBBObbblBBBbbbO",
+        "OBBBbbbbBBBBOlbbBBBBbbbbOBlBbbbbBBBBObblBBBBbbbO",
+        "OBBBbbbbBBBBObbbBBBBbbbbOlBBbbbbBBBBOblbBBBBbbbO",
+        "OqqqqqqqqqqlOqqqqqqqqqqqOqqqqqqqqqqqOlqqqqqqqqqO",
+        "OqqqqqqqqqlqOqqqqqqqqqqlOqqqqqqqqqqqOqqqqqqqqqqO",
+        "ObbbBBBBblbbOBBBbbbbBBlBObbbBBBBbbblOBBBbbbbBBBO",
+        "ObbbBBBBlbbbOBBBbbbbBlBBObbbBBBBbblbOBBBbbbbBBBO",
+        "ObbbBBBlbbbbOBBBbbbblBBBObbbBBBBblbbOBBBbbbbBBlO",
+        "OBBBbblbBBBBObbbBBBlbbbbOBBBbbbblBBBObbbBBBBblbO",
+        "OBBBblbbBBBBObbbBBlBbbbbOBBBbbblBBBBObbbBBBBlbbO",
+        "OBBBlbbbBBBBObbbBlBBbbbbOBBBbblbBBBBObbbBBBlbbbO",
+        "OBBlbbbbBBBBObbblBBBbbbbOBBBblbbBBBBObbbBBlBbbbO",
+        "OblbBBBBbbbbOBBlbbbbBBBBObbblBBBbbbbOBBBblbbBBBO",
+        "OlbbBBBBbbbbOBlBbbbbBBBBObblBBBBbbbbOBBBlbbbBBBO",
+        "ObbbBBBBbbbbOlBBbbbbBBBBOblbBBBBbbbbOBBlbbbbBBBO",
+        "ObbbBBBBbbbbOBBBbbbbBBBBOlbbBBBBbbbbOBlBbbbbBBBO",
+        "OBBBbbbbBBBlObbbBBBBbbbbOBBBbbbbBBBBOlbbBBBBbbbO",
+        "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+        "................................................",
+        "................................................"
+      ]
+    ]
+  }
+}

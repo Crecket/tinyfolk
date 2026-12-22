@@ -109,6 +109,35 @@ In the world, a worker that starts something new shows a bubble with its activit
 
 A `room` may have `areas` (`[{ "x", "y", "w", "h", "floor" }]`), pieces of floor with their own tile, and `walls` (`[{ "x", "y", "w", "h", "wall" }]`), low walls inside the room. Both count from the room's top left floor tile. Leave a gap in a wall to walk through, and keep the tiles in front of doors free.
 
+### Rooms with their own outline
+
+Rooms do not have to be rectangles in a grid. Space uses this for its ships.
+
+```json
+"room": { "at": [29, 3], "palette": { "q": "#e4e8f2", "s": "#b9a8dc", "t": "#7a649e" }, "floor": "floor-comms", "wall": "ship-hull",
+  "plan": ["  #####", " ##...##", "##.....##", "#.......D", "##.....##", " ##...##", "  #####"] }
+```
+
+- `plan` draws the room, one character per tile: `#` wall, `.` floor, `D` door, a space is outside. It replaces `w`, `h` and `span`. Every floor tile needs a wall or door between it and the outside. Such a room does not grow in a crowd. In 2D its outer corners are cut off slantwise; in 3D they stay square for now.
+- `at` puts the room on that tile of the world, outside the grid. Rooms with `at` get no doors or paths by themselves, so use `plan` with doors and `world.travel.free`.
+- `palette` gives this room's tiles their own colours, so one hull tile serves every ship. 2D only for now.
+- `furniture` and `spots` still count from one tile in from the top left of the plan. Pieces with `"layer": "wall"` may reach up to 9 tiles outside it: engines, solar panels.
+
+`world` keys that go with it: `size` (`[width, height]` in tiles; as large as needed when left out), `outside` as a list of tiles to mix (name one twice to see it more often), `endless` (the outside goes on past the edge, 2D only), and `furniture`, things that are outside, counted from the top left of the world. A gate with `"arrive": "middle"` lets workers appear in its middle.
+
+### Between the rooms: travel outfits
+
+`world.travel` is what happens on the way from one room to the next. It works with paths and without.
+
+```json
+"travel": { "free": true, "move": "float", "speed": 1.5, "trail": { "color": "#8fe8ff", "length": 1.1 },
+  "wear": { "off": ["head", "back", "face"], "on": ["head/space-helmet", "back/jetpack"], "colors": { "C": "#e8edf4" } } }
+```
+
+- `wear` is the outfit they change into when they leave a room, and out of when they are in the next: spacesuits, rain cloaks, snow boots. It has the same `off`, `on` and `colors` as for resting places. A class can have its own in `sprite.travel`, in place of the shared one.
+- `free` leaves out the paths: workers cross the outside in a straight line from door to door.
+- `move` is `walk` or `float`. `speed` is compared with walking indoors. `trail` leaves puffs behind one that floats.
+
 ### Resting places
 
 A spot in the `rest` room may have a `pose`: `"eat"` (sitting at a table) or `"lie"` (asleep in a bed; the spot is the bed's top tile). Resting workers take any free one, and past those they sleep on the floor. `prop` is what they hold there, and `wear` a change of clothes: `off` takes off whole layers, `on` puts parts on, `colors` recolours. A part that only has a 3D model shows only in 3D.

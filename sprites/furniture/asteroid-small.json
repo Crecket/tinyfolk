@@ -1,0 +1,19 @@
+{
+  "size": [9, 9],
+  "layer": "floor",
+  "frames": {
+    "default": [
+      [
+        ".........",
+        "....uuV..",
+        ".uuuVVVY.",
+        ".uVTTVY..",
+        ".VVVVYY..",
+        ".VVVYYT..",
+        "...YYTT..",
+        "...YTTT..",
+        "........."
+      ]
+    ]
+  }
+}

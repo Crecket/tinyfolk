@@ -1,0 +1,42 @@
+{
+  "size": [32, 32],
+  "base": 1,
+  "frames": {
+    "default": [
+      [
+        "................................",
+        "................O...............",
+        "............OOOgGgOOO...........",
+        "...........OggGggggGgO..........",
+        "..........OgGggggGgggGO.........",
+        ".........OGggggGgggGGGGO........",
+        "........OggggGggggGGGGGGO.......",
+        "........OggGggggGGGGGGGGO.......",
+        "........OGggggGGGGGGGGGgO.......",
+        "......OOggggGgGGgGGGggGggOO.....",
+        ".....OggggGggggGggggGggggGgO....",
+        "....OgggGggggGggggGggGgGggGGO...",
+        "...OggGggggGggggGgggGGGggGGGGO..",
+        "...OGggggGggggGgggGGGGGGGGGGGO..",
+        "...ggggGGgggGggggGGGGGGGGGGGGG..",
+        "..OggGgGGgGggggGGGGGGGGGGGGGGGO.",
+        "...GgGGGGggggGgGGGGGGGGGGGGGGG..",
+        "...OGGGGgggGgGGGGGGGGGGGGGGGGO..",
+        "...OGGGGGGggGGGGGGGGGGGGGGGGGO..",
+        "....OGGGGggGGGGGGGGGGGGGGGGGO...",
+        ".....OGGGGGGGGGGGGGGGGGGGGGO....",
+        "......OOGGGGGGGGGGGGGGGGGOO.....",
+        ".........OOGGGGGGGGGGGOO........",
+        "...........OOGGGGGGGOO..........",
+        ".............OOTTOOO............",
+        "..............OTTO..............",
+        "..............OTTO..............",
+        "..............OTTO..............",
+        "..............OTTO..............",
+        "..............OTTO..............",
+        "..............OTTO..............",
+        "................................"
+      ]
+    ]
+  }
+}

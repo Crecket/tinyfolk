@@ -1,0 +1,41 @@
+{
+  "size": [31, 31],
+  "layer": "floor",
+  "frames": {
+    "default": [
+      [
+        ".............qqqqq.............",
+        "..........qqqqqqqqqqq..........",
+        "........qqqqqqqqqqqqqss........",
+        "......qqqqqqqqqqqqsqsssss......",
+        ".....qqqqqqqqqqqqsqsssssss.....",
+        "....qqqqqqqqqqqqsqsssssssss....",
+        "...qqqqqqqqqqqqsssssssssssss...",
+        "...qqqqqqqqqqqsssssstttsssss...",
+        "..qqqqqqqqqqqssssssttttsststt..",
+        "..qqqqqssstqsssssssstttststtt..",
+        ".qqqqqssstssssssssssstttsttttt.",
+        ".qqqqssststtsssssssstttttttttt.",
+        ".qqqqsstttttsssssssstttttttttt.",
+        "qqqqqqtttttsssssssssttttttttttt",
+        "qqqqqssttttsssssststttttttttttt",
+        "qqsqssstttttsssststtttttttttttt",
+        "qsqssssttttttsststttttttttttttt",
+        "sqsssssttttttsttttttttttttttttt",
+        ".sssssstttttsttttttttttttttttt.",
+        ".ssssssstttstttttttttttttttttt.",
+        ".sssssssststtttttttttttttttttt.",
+        "..sssssststtttttttttttttttttt..",
+        "..ssssststttttttttttttttttttt..",
+        "...ssstttttttttttttttttttttt...",
+        "...ssttttttttttttttttttttttt...",
+        "....ttttttttttttttttttttttt....",
+        ".....ttttttttttttttttttttt.....",
+        "......ttttttttttttttttttt......",
+        "........ttttttttttttttt........",
+        "..........ttttttttttt..........",
+        ".............ttttt............."
+      ]
+    ]
+  }
+}

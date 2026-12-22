@@ -94,7 +94,8 @@
     const b = theme.bubble || {}, hv = theme.hover || {};
     return {
       cell: [int(cell[0], WORLD.cell[0], 5, 40), int(cell[1], WORLD.cell[1], 5, 40)],
-      outside: str(w.outside, WORLD.outside), corridor: str(w.corridor, WORLD.corridor), wall: str(w.wall, WORLD.wall),
+      outside: str([w.outside].flat()[0], WORLD.outside), outsides: [w.outside].flat().filter((id) => typeof id === 'string'),
+      size: Array.isArray(w.size) ? w.size : [], endless: w.endless === true, scenery: Array.isArray(w.furniture) ? w.furniture : [], travel: w.travel && typeof w.travel === 'object' ? w.travel : null, corridor: str(w.corridor, WORLD.corridor), wall: str(w.wall, WORLD.wall),
       door: str(w.door, WORLD.door), floor: str(w.floor, WORLD.floor), wallTop: str(w.wallTop, ''), palette,
       gate: str(w.gate && w.gate.tile, str(w.door, WORLD.door)),
       colWidths: sizes(w.colWidths), rowHeights: sizes(w.rowHeights),
@@ -111,6 +112,10 @@
     const sp = Array.isArray(r && r.span) ? r.span : [];
     return [int(sp[0], 1, 1, 10), int(sp[1], 1, 1, 10)];
   }
+
+  // A room's own outline, drawn in the theme as rows of characters: # wall, . floor, D door, a space is outside.
+  const planOf = (r) => (Array.isArray(r?.plan) && r.plan.length && r.plan.every((row) => typeof row === 'string') ? r.plan.slice(0, 99).map((row) => row.slice(0, 99)) : null);
+  const PLAN = { '#': 'wall', '.': 'floor', D: 'door' };
 
   // The rooms to build: one per station, plus the gate when the theme's world has one.
   function roomDefs(theme) {
@@ -144,21 +149,23 @@
       const [sw, sh] = spanOf(r), [aw, ah] = areaOf(cfg, gx, gy, [sw, sh]);
       const w = int(r.w, aw - 2, 3, aw), h = int(r.h, ah - 2, 3, ah);
       const extra = id === GATE ? [] : extrasOf(r);
-      const level = id === GATE ? 0 : int(levels[id], 0, 0, extra.length + crowdOf(theme, id).grow);
+      const level = id === GATE ? 0 : int(levels[id], 0, 0, extra.length + crowdOf(theme, id).grow), plan = planOf(r);
       const groups = extra.slice(0, level);
       const grow = Math.max(0, level - extra.length);
-      rooms[id] = { id, gx, gy, sw, sh, w: w + grow, h: h + grow, ox: Math.floor((aw - w) / 2), oy: Math.floor((ah - h) / 2), grow, level,
+      rooms[id] = { id, gx, gy, sw, sh, plan, place: Array.isArray(r.at) ? r.at : null, palette: { ...cfg.palette, ...r.palette }, paletteKey: r.palette ? JSON.stringify(r.palette) : '',
+        w: plan ? Math.max(...plan.map((row) => row.length)) : w + grow, h: plan ? plan.length : h + grow, ox: Math.floor((aw - w) / 2), oy: Math.floor((ah - h) / 2), grow, level,
         label: s.label || id, emoji: s.emoji || '',
         floor: str(r.floor, cfg.floor), wall: str(r.wall, cfg.wall), wallTop: str(r.wallTop, cfg.wallTop || str(r.wall, cfg.wall)),
         areas: r.areas, walls: r.walls, open: r.open === true,
         furniture: [r.furniture, ...groups.map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((f) => f && typeof f.id === 'string'),
         spots: [r.spots, ...groups.map((g) => g.spots)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((p) => p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) };
+      if (rooms[id].place) return; // stands where the theme says, outside the grid
       cols = Math.max(cols, gx + sw - 1); rows = Math.max(rows, gy + sh - 1);
     });
     // A grown room widens its last grid column and row, so rooms never overlap.
     const colW = Array.from({ length: cols + 2 }, (_, i) => colWidth(cfg, i));
     const rowH = Array.from({ length: rows + 2 }, (_, i) => rowHeight(cfg, i));
-    for (const r of Object.values(rooms)) {
+    for (const r of Object.values(rooms).filter((r) => !r.place)) {
       const lc = r.gx + r.sw - 1, lr = r.gy + r.sh - 1;
       colW[lc] = Math.max(colW[lc], colWidth(cfg, lc) + r.grow); rowH[lr] = Math.max(rowH[lr], rowHeight(cfg, lr) + r.grow);
     }
@@ -166,13 +173,21 @@
     for (let i = 2; i <= cols + 1; i++) colX[i] = colX[i - 1] + colW[i - 1];
     for (let i = 2; i <= rows + 1; i++) rowY[i] = rowY[i - 1] + rowH[i - 1];
     for (const r of Object.values(rooms)) {
-      r.x0 = colX[r.gx] + r.ox; r.y0 = rowY[r.gy] + r.oy; r.x1 = r.x0 + r.w - 1; r.y1 = r.y0 + r.h - 1;
+      r.x0 = r.place ? int(r.place[0], 0, 0, 400) : colX[r.gx] + r.ox; r.y0 = r.place ? int(r.place[1], 0, 0, 400) : rowY[r.gy] + r.oy; r.x1 = r.x0 + r.w - 1; r.y1 = r.y0 + r.h - 1;
     }
-    const W = colX[cols + 1], H = rowY[rows + 1];
-    const tiles = Array.from({ length: H }, () => Array.from({ length: W }, () => ({ type: 'outside' })));
+    const all = Object.values(rooms), loose = all.every((r) => r.place);
+    const W = int(cfg.size[0], 0, 0, 400) || Math.max(loose ? 0 : colX[cols + 1], ...all.map((r) => r.x1 + 1 + (r.place ? 1 : 0)));
+    const H = int(cfg.size[1], 0, 0, 400) || Math.max(loose ? 0 : rowY[rows + 1], ...all.map((r) => r.y1 + 1 + (r.place ? 1 : 0)));
+    const outside = (x, y) => (cfg.outsides.length > 1 ? { type: 'outside', art: cfg.outsides[hash(`${x},${y}`) % cfg.outsides.length] } : { type: 'outside' });
+    const tiles = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => outside(x, y)));
     const at = (x, y) => (tiles[y] && tiles[y][x]) || null;
     for (const r of Object.values(rooms)) {
       for (let y = r.y0; y <= r.y1; y++) for (let x = r.x0; x <= r.x1; x++) {
+        if (r.plan) {
+          const type = PLAN[r.plan[y - r.y0][x - r.x0]];
+          if (type && at(x, y)) tiles[y][x] = { type, room: r.id };
+          continue;
+        }
         const edge = x === r.x0 || x === r.x1 || y === r.y0 || y === r.y1;
         if (at(x, y)) tiles[y][x] = { type: edge ? 'wall' : 'floor', room: r.id, top: y === r.y0 };
       }
@@ -198,7 +213,7 @@
       for (const f of r.furniture) {
         const a = art.furniture[f.id] || {};
         const layer = LAYERS.includes(f.layer) ? f.layer : LAYERS.includes(a.layer) ? a.layer : 'stand';
-        const min = layer === 'wall' ? -1 : 0;
+        const min = layer === 'wall' ? -9 : 0;
         const x = r.x0 + 1 + int(f.x, 0, min, 99), y = r.y0 + 1 + int(f.y, 0, min, 99);
         const [pw, ph] = a.frames ? sizeOf(a) : [T, T];
         const n = a.frames ? a.frames.default.length : 1;
@@ -212,10 +227,18 @@
         }
       }
     }
-    linkRooms(Object.values(rooms), tiles, colX, rowY);
-    const gate = rooms[GATE] ? openGate(rooms[GATE], theme.world.gate, tiles, W, H) : null;
-    const walkable = (x, y) => { const t = at(x, y); return !!t && !t.blocked && (t.type === 'floor' || t.type === 'door' || t.type === 'corridor' || t.type === 'gate'); };
-    return { rooms, tiles, furniture, W, H, at, walkable, gate, reachable: reachFrom(tiles, walkable) };
+    // What stands or floats outside, counted from the top left of the world.
+    for (const f of cfg.scenery) {
+      const a = art.furniture[f?.id];
+      if (!a?.frames) continue;
+      const [pw, ph] = sizeOf(a), n = a.frames.default.length;
+      furniture.push({ id: f.id, x: int(f.x, 0, -20, 400), y: int(f.y, 0, -20, 400), w: pw, h: ph, layer: 'floor', animated: n > 1, ms: int(f.ms, int(a.ms, FRAME_MS, 50, 60000), 50, 60000), phase: int(f.phase, 0, 0, 600000) });
+    }
+    const free = cfg.travel?.free === true; // no paths: one crosses the outside from door to door
+    if (!free) linkRooms(all.filter((r) => !r.place), tiles, colX, rowY);
+    const gate = rooms[GATE] ? openGate(rooms[GATE], theme.world.gate, tiles, W, H, free) : null;
+    const walkable = (x, y) => { const t = at(x, y); return !!t && !t.blocked && (t.type === 'floor' || t.type === 'door' || t.type === 'corridor' || t.type === 'gate' || (free && t.type === 'outside')); };
+    return { rooms, tiles, furniture, W, H, outsideArt: (x, y) => outside(x, y).art, at, walkable, gate, reachable: reachFrom(tiles, walkable) };
   }
 
   // Tells whether a tile can be walked to from any door or gate. Floor closed in by furniture, such as behind a bar, cannot.
@@ -253,7 +276,8 @@
 
   // The gate's opening in the wall on its `side` (bottom by default), with a path out to the edge of the world.
   // Returns the tile where workers appear and vanish: the end of that path, or the opening itself at the edge.
-  function openGate(room, g, tiles, W, H) {
+  function openGate(room, g, tiles, W, H, free) {
+    if (g.arrive === 'middle') { const c = [Math.floor((room.x0 + room.x1) / 2), Math.floor((room.y0 + room.y1) / 2)]; return { opening: c, edge: c }; }
     const side = SIDES[g.side] ? g.side : 'bottom';
     const [dx, dy] = SIDES[side];
     let x = dx > 0 ? room.x1 : dx < 0 ? room.x0 : Math.floor((room.x0 + room.x1) / 2);
@@ -262,7 +286,7 @@
     const opening = [x, y];
     while (x + dx >= 0 && y + dy >= 0 && x + dx < W && y + dy < H && tiles[y + dy][x + dx].type === 'outside') {
       x += dx; y += dy;
-      tiles[y][x] = { type: 'corridor' };
+      if (!free) tiles[y][x] = { type: 'corridor' };
     }
     return { opening, edge: [x, y] };
   }
@@ -275,7 +299,8 @@
   // World crowd keys from the theme's `crowd`, then the station's own `crowd`, then the defaults.
   function crowdOf(theme, id) {
     const c = { ...CROWD, ...(theme.crowd || {}), ...((theme.stations || {})[id] || {}).crowd };
-    return { stand: int(c.stand, CROWD.stand, 0, 99), grow: int(c.grow, CROWD.grow, 0, 10) };
+    const drawn = planOf((theme.stations || {})[id]?.room); // a drawn outline cannot grow
+    return { stand: int(c.stand, CROWD.stand, 0, 99), grow: drawn ? 0 : int(c.grow, CROWD.grow, 0, 10) };
   }
 
   // How far a room must go for n workers: 0 while its spots and `stand` free floor places hold them, then one step per
@@ -322,6 +347,26 @@
       }
     }
     return [to]; // no way through: walk straight there
+  }
+
+  // Across the open one goes straight: leaves out the steps between two tiles that see each other over outside tiles.
+  function straighten(map, from, path) {
+    const open = (x, y) => map.at(x, y)?.type === 'outside';
+    const sees = ([ax, ay], [bx, by]) => {
+      const n = Math.ceil(Math.hypot(bx - ax, by - ay) * 4);
+      for (let i = 1; i < n; i++) {
+        const x = ax + ((bx - ax) * i) / n, y = ay + ((by - ay) * i) / n;
+        if (!open(Math.floor(x + 0.2), Math.round(y)) || !open(Math.ceil(x - 0.2), Math.round(y))) return false;
+      }
+      return true;
+    };
+    const all = [from, ...path], out = [];
+    for (let i = 0; i < all.length - 1;) {
+      let j = i + 1;
+      if (open(...all[j]) || open(...all[i])) for (let k = all.length - 1; k > j; k--) if (sees(all[i], all[k])) { j = k; break; }
+      out.push(all[j]); i = j;
+    }
+    return out;
   }
 
   // A worker's feet stand at the lower middle of its tile.
@@ -443,6 +488,8 @@
       const key = art.version + '|' + JSON.stringify([theme.world, theme.stations, lv]);
       if (key === mapKey && map) return;
       mapKey = key;
+      for (const id of cfg.outsides) want('tiles', id, base);
+      for (const f of cfg.scenery) if (typeof f?.id === 'string') want('furniture', f.id, base);
       for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop', 'gate']) if (cfg[kind]) want('tiles', cfg[kind], base);
       for (const [, s] of roomDefs(theme)) {
         const r = (s && s.room) || {};
@@ -479,7 +526,7 @@
 
     function tileArt(t) {
       const room = t.room && map.rooms[t.room];
-      if (t.art && (t.type === 'floor' || t.type === 'wall')) return t.art;
+      if (t.art) return t.art;
       if (t.type === 'floor') return room ? room.floor : cfg.floor;
       if (t.type === 'wall') return room ? (t.top ? room.wallTop : room.wall) : cfg.wall;
       return cfg[t.type];
@@ -508,7 +555,9 @@
       for (let y = 0; y < mp.H; y++) for (let x = 0; x < mp.W; x++) {
         const t = mp.tiles[y][x];
         const id = tileArt(t), a = art.tiles[id];
-        if (a) ctx.drawImage(picture(a, 0, cfg.palette, 't/' + id), x * T, y * T);
+        const r = t.room && mp.rooms[t.room];
+        if (r?.plan && t.type === 'wall') { drawHull(ctx, mp, r, t, x, y, a, id); continue; }
+        if (a) ctx.drawImage(picture(a, 0, r ? r.palette : cfg.palette, 't/' + id + (r ? r.paletteKey : '')), x * T, y * T);
         else { ctx.fillStyle = PLAIN[t.type]; ctx.fillRect(x * T, y * T, T, T); }
       }
       // Rugs and wall pieces that do not move are part of the background; standing pieces are drawn with the mates.
@@ -517,6 +566,24 @@
         if (a && f.layer === layer && !f.animated) ctx.drawImage(picture(a, 0, cfg.palette, 'f/' + f.id), f.x * T, f.y * T);
       }
       return c;
+    }
+
+    // A wall of a drawn outline: corners towards the outside are cut off slantwise, and the outer edge gets a line.
+    function drawHull(ctx, mp, r, t, x, y, a, id) {
+      const free = (dx, dy) => { const n = mp.at(x + dx, y + dy); return !n || n.room !== r.id; };
+      const [up, right, down, left] = [free(0, -1), free(1, 0), free(0, 1), free(-1, 0)];
+      const px = x * T, py = y * T, tl = [px, py], tr = [px + T, py], br = [px + T, py + T], bl = [px, py + T];
+      const shape = up && left && !down && !right ? [tr, br, bl] : up && right && !down && !left ? [tl, br, bl] : down && left && !up && !right ? [tl, tr, br] : down && right && !up && !left ? [tl, tr, bl] : null;
+      const back = art.tiles[mp.outsideArt?.(x, y) || cfg.outside];
+      if (back) ctx.drawImage(picture(back, 0, cfg.palette, 't/' + (mp.outsideArt?.(x, y) || cfg.outside)), px, py);
+      ctx.save();
+      if (shape) { ctx.beginPath(); shape.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); ctx.clip(); }
+      if (a) ctx.drawImage(picture(a, 0, r.palette, 't/' + id + r.paletteKey), px, py); else { ctx.fillStyle = PLAIN.wall; ctx.fillRect(px, py, T, T); }
+      ctx.restore();
+      ctx.strokeStyle = r.palette.O; ctx.lineWidth = 1.5; ctx.beginPath();
+      if (shape) { const slant = up && left ? [bl, tr] : up && right ? [tl, br] : down && left ? [tl, br] : [bl, tr]; ctx.moveTo(...slant[0]); ctx.lineTo(...slant[1]); }
+      else for (const [on, p, q] of [[up, tl, tr], [right, tr, br], [down, bl, br], [left, tl, bl]]) if (on) { ctx.moveTo(...p); ctx.lineTo(...q); }
+      ctx.stroke(); ctx.lineWidth = 1;
     }
 
     function drawPiece(ctx, f, now) {
@@ -564,7 +631,7 @@
       const byDoor = (x, y) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].some(([a, b]) => (map.at(a, b) || {}).type === 'door');
       const floor = [];
       for (let y = room.y0 + 1; y < room.y1; y++) for (let x = room.x0 + 1; x < room.x1; x++) {
-        if (map.reachable(x, y) && !isSpot.has(x + ',' + y)) floor.push({ t: [x, y], rank: (byDoor(x, y) ? 2 : 0) + ((x + y) % 2) });
+        if (map.at(x, y)?.type === 'floor' && map.reachable(x, y) && !isSpot.has(x + ',' + y)) floor.push({ t: [x, y], rank: (byDoor(x, y) ? 2 : 0) + ((x + y) % 2) });
       }
       if (!floor.length) return { tile: spots.length ? spots[0].tile : [room.x0 + 1, room.y0 + 1], crowded: true };
       floor.sort((p, q) => p.rank - q.rank || dist(p.t) - dist(q.t) || hash(id + p.t) - hash(id + q.t));
@@ -590,9 +657,11 @@
     }
 
     function walkTo(w, m, id, tile) {
-      w.path = findPath(map, [Math.floor(w.x / T), Math.floor(w.y / T)], tile);
+      const from = [Math.floor(w.x / T), Math.floor(w.y / T)];
+      w.path = findPath(map, from, tile);
+      if (cfg.travel?.free) w.path = straighten(map, from, w.path);
       const pace = 0.85 + (hash(id) % 30) / 100;
-      const len = w.path.length + 1;
+      const len = w.path.reduce((sum, p, i) => sum + Math.hypot(p[0] - (w.path[i - 1] || from)[0], p[1] - (w.path[i - 1] || from)[1]), 1);
       w.speed = Math.max(WALK_SPEED * T * pace * (m.state === 'sleepy' ? 0.6 : 1), (len * T) / (MAX_WALK_MS / 1000));
     }
 
@@ -611,12 +680,16 @@
       step(w, dt);
     }
 
+    // Out of doors, or in a doorway on the way there: where the theme's `world.travel` clothes and moves count.
+    const isOut = (w) => { const t = map.at(Math.floor(w.x / T), Math.floor(w.y / T)); return !t || t.type === 'outside' || t.type === 'corridor' || (t.type === 'door' && !!cfg.travel?.free); };
+
     // Moves a worker along its path at its speed.
     function step(w, dt) {
-      let left = w.speed * dt;
+      let left = w.speed * dt * (isOut(w) ? Math.min(5, Math.max(0.2, +cfg.travel?.speed || 1)) : 1);
       while (left > 0 && w.path.length) {
         const p = feet(w.path[0]);
         const dx = p.x - w.x, dy = p.y - w.y, d = Math.hypot(dx, dy);
+        if (d > 0.5) w.heading = [dx / d, dy / d];
         if (Math.abs(dx) > 0.5) w.facing = dx < 0 ? 'left' : 'right';
         if (d <= left) { w.x = p.x; w.y = p.y; w.path.shift(); left -= d; }
         else { w.x += (dx / d) * left; w.y += (dy / d) * left; left = 0; }
@@ -775,7 +848,30 @@
       panX -= right * far; panY += ahead * far;
     }
 
+    // The part of the world in view, in pixels of the art. Without `world.endless` it stops at the edge of the map.
+    function inView() {
+      const x0 = -panX / scale, y0 = -panY / scale, x1 = x0 + container.clientWidth / scale, y1 = y0 + container.clientHeight / scale;
+      if (cfg.endless) return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+      const x = Math.max(0, x0), y = Math.max(0, y0);
+      return { x, y, w: Math.max(0, Math.min(map.W * T, x1) - x), h: Math.max(0, Math.min(map.H * T, y1) - y) };
+    }
+
+    // The outside tiles going on past the edge of the map.
+    const beyond = { key: '', canvas: null };
+    function drawBeyond(ctx) {
+      if (!cfg.endless) return;
+      const N = 24;
+      if (beyond.key !== mapKey) {
+        const c = beyond.canvas = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = N * T;
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const id = map.outsideArt(x, y) || cfg.outside, a = art.tiles[id]; if (a) g.drawImage(picture(a, 0, cfg.palette, 't/' + id), x * T, y * T); }
+        beyond.key = mapKey;
+      }
+      const v = inView();
+      ctx.fillStyle = ctx.createPattern(beyond.canvas, 'repeat'); ctx.fillRect(v.x, v.y, v.w, v.h);
+    }
+
     function drawFlat(ctx, drawn, now) {
+      drawBeyond(ctx);
       ctx.drawImage(bg, 0, 0);
       for (const f of map.furniture) if (f.layer !== 'stand' && f.animated) drawPiece(ctx, f, now);
       // Back to front by where things touch the floor, so a table hides the legs of a mate behind it. A piece sorts
@@ -801,11 +897,12 @@
       tint = between(tint, rgbOf(tints.dusk), goal.moving ? sky.low * 0.6 : 0).map((v) => v * (1 - air.dim * 0.6));
       if (Math.min(...tint) < 250) drawShade(ctx, tint, now);
       ctx.save();
-      ctx.beginPath(); ctx.rect(0, 0, map.W * T, map.H * T); ctx.clip();
+      const v = inView();
+      ctx.beginPath(); ctx.rect(v.x, v.y, v.w, v.h); ctx.clip();
       if (air.fog) { ctx.globalAlpha = air.fog * 0.7; ctx.imageSmoothingEnabled = true; ctx.drawImage(openMask(air.color || '#c8d0d4'), 0, 0, map.W * T, map.H * T); }
       if (list.length) drawFalling(ctx, list, now);
       ctx.restore();
-      if (air.flash) { ctx.fillStyle = `rgba(255,255,255,${air.flash * 0.45})`; ctx.fillRect(0, 0, map.W * T, map.H * T); }
+      if (air.flash) { ctx.fillStyle = `rgba(255,255,255,${air.flash * 0.45})`; const v = inView(); ctx.fillRect(v.x, v.y, v.w, v.h); }
     }
 
     // Colours the whole world, with holes of light around the furniture that shines (`light` in its file).
@@ -827,6 +924,7 @@
       ctx.save();
       ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true;
       ctx.drawImage(c, 0, 0, map.W * T, map.H * T);
+      if (cfg.endless) { const v = inView(); ctx.fillStyle = css(tint); ctx.beginPath(); ctx.rect(v.x, v.y, v.w, v.h); ctx.rect(0, 0, map.W * T, map.H * T); ctx.fill('evenodd'); }
       ctx.restore();
     }
 
@@ -843,8 +941,7 @@
 
     const FALL_TOP = 4; // tiles: from higher up, 2D rain would seem to fall on the room behind
     function drawFalling(ctx, list, now) {
-      const x0 = Math.max(0, -panX / scale / T), y0 = Math.max(0, -panY / scale / T);
-      const area = { x: x0, y: y0, w: Math.min(map.W, (container.clientWidth - panX) / scale / T) - x0, h: Math.min(map.H + FALL_TOP, (container.clientHeight - panY) / scale / T + FALL_TOP) - y0 };
+      const v = inView(), area = { x: v.x / T, y: v.y / T, w: v.w / T, h: v.h / T + FALL_TOP };
       if (area.w <= 0 || area.h <= 0) return;
       const open = MatesSky.openTo(map);
       MatesSky.particles(list, area, open, now, (x, y, up, alpha, p, fall) => {
@@ -864,7 +961,7 @@
         const p = poseOf(m, w, now);
         w.size = p.role.size;
         w.box = { walking: p.walking };
-        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, size: p.role.size, alpha: p.alpha, sinceSpawn: p.sinceSpawn,
+        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, float: p.float, trail: p.float && p.walking ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha, sinceSpawn: p.sinceSpawn,
           prop: p.prop,
           glow: MatesShow.on('colors') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
@@ -883,25 +980,28 @@
       const walking = !!(w.path && w.path.length > 0 && !still);
       let state = w.leaving ? (walking ? 'walk' : 'idle') : L().spriteState(m, walking);
       if (still && state === 'walk') state = 'idle';
-      const posed = state === 'sleep' && !!w.pose;
+      const out = !!cfg.travel && isOut(w), float = out && cfg.travel.move === 'float';
+      if (float && state === 'walk') state = 'idle';
+      const posed = state === 'sleep' && !!w.pose && !walking;
       if (posed) state = w.pose; // "eat" or "lie", from the theme's spot
       const prop = state === 'work' ? L().sprite(theme, m).prop : posed ? w.prop : null;
       // Done workers fade, unless the world has a gate: there walking out shows they are done.
       let alpha = m.state === 'done' && !map.gate ? 0.45 : 1;
       if (w.enteredAt) alpha *= Math.min(1, (now - w.enteredAt) / GATE_FADE_MS);
       if (w.goneAt) alpha *= Math.max(0, 1 - (now - w.goneAt) / GATE_FADE_MS);
-      return { walking, state, prop, wear: posed ? w.wear : null, alpha, role: L().role(theme, m), sinceSpawn: w.spawnAt ? now - w.spawnAt : SPAWN_MS };
+      return { walking, state, prop, wear: out ? L().sprite(theme, m).travel || cfg.travel.wear : posed ? w.wear : null, float, alpha, role: L().role(theme, m), sinceSpawn: w.spawnAt ? now - w.spawnAt : SPAWN_MS };
     }
 
     function drawMate(ctx, m, w, now) {
-      const { walking, state, prop, wear, alpha, role, sinceSpawn } = poseOf(m, w, now);
+      const { walking, state, prop, wear, float, alpha, role, sinceSpawn } = poseOf(m, w, now);
       const look = lookOf(m, wear);
       const facing = walking ? w.facing : w.face || 'right';
       // A session may be drawn bigger than its helpers (the theme's `roles`), its feet on the same spot.
       const f = role.size;
       w.size = f;
-      const x = Math.round(w.x - (T * f) / 2 + (walking ? 0 : w.jitter[0])), y = Math.round(w.y - (T - 1) * f + (walking ? 0 : w.jitter[1]));
+      const x = Math.round(w.x - (T * f) / 2 + (walking ? 0 : w.jitter[0])), bob = float ? Math.sin(now / 420 + hash(m.id)) * 1.5 - 2 : 0, y = Math.round(w.y - (T - 1) * f + (walking ? 0 : w.jitter[1]) + bob);
       const ms = now + (hash(m.id) % 1000);
+      if (float && walking && cfg.travel.trail) drawTrail(ctx, w, y + (T * f) / 2, f, now, alpha);
       const spawnFrame = Math.floor(sinceSpawn / (SPAWN_MS / 4));
       ctx.globalAlpha = alpha;
       if (role.glow && MatesShow.on('colors') && spawnFrame >= 2) drawGlow(ctx, role.glow, w.x, y + (T * f) / 2, f);
@@ -920,6 +1020,18 @@
       if (marks && m.color && MatesShow.on('colors') && spawnFrame >= 2) drawFlag(ctx, m.color, x + T * f - 3, y - 2);
       ctx.globalAlpha = 1;
       w.box = { x, y: y - 2 * f, w: T * f, h: (T + 2) * f + 1, walking };
+    }
+
+    // Puffs behind one that flies, getting smaller and fainter.
+    function drawTrail(ctx, w, y, f, now, alpha) {
+      const [hx, hy] = w.heading || [1, 0], { color = '#ffffff', length = 1.2 } = cfg.travel.trail;
+      ctx.fillStyle = str(color, '#ffffff');
+      for (let i = 0; i < 6; i++) {
+        const k = ((now / 500 + i / 6) % 1), size = 3 * f * (1 - k) + 0.6, side = Math.sin(i * 4.1) * k * 3;
+        ctx.globalAlpha = alpha * (1 - k) * 0.8;
+        ctx.fillRect(w.x - hx * (5 * f + k * length * T) - hy * side - size / 2, y - hy * (5 * f + k * length * T) + hx * side - size / 2, size, size);
+      }
+      ctx.globalAlpha = 1;
     }
 
     // A faint round glow behind a mate, in its project's colour.

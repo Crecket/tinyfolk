@@ -237,6 +237,7 @@
       hair: Array.isArray(s.hair) ? s.hair : Array.isArray(theme.hair) ? theme.hair : null,
       body: typeof s.body === 'string' ? s.body : typeof theme.body === 'string' ? theme.body : undefined,
       prop: activity(theme, m).prop || s.prop || null,
+      travel: s.travel || null, // its own outfit between rooms, in place of the theme's `world.travel.wear`
     };
   }
 
