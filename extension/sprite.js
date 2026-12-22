@@ -73,7 +73,7 @@
   function compose(id, spec = {}) {
     id = String(id);
     const listed = (spec.parts || []).filter(p => typeof p === 'string');
-    const chosen = [spec.body || 'body/base', ...listed];
+    const chosen = [store.parts[spec.body] ? spec.body : 'body/base', ...listed];
     const hidden = new Set(listed.flatMap(p => (store.parts[p] && store.parts[p].hides) || []));
     if (!listed.some(p => p.startsWith('hair/')) && !hidden.has('hair')) {
       const pool = Array.isArray(spec.hair) ? spec.hair.filter(p => store.parts[p] && p.startsWith('hair/')) : partsIn('hair');

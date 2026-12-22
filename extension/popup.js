@@ -28,7 +28,7 @@ function showMates(s) {
   const order = (m) => (m.state === 'alert' ? 0 : m.state === 'done' ? 2 : 1);
   const shown = [...mates].sort((a, b) => order(a) - order(b) || b.born - a.born).slice(0, MAX_LISTED);
   $('mates').innerHTML = shown.map((m) => `<li class="${m.state}" style="border-color:${m.color || `hsl(${m.hue} 60% 55%)`}" title="${esc(L.title(theme, m))}">
-      <span>${L.face(theme, m)}</span><span class="who">${esc(m.name)}</span><span class="what">${esc(L.doing(theme, m))}</span></li>`).join('')
+      <span>${esc(L.face(theme, m))}</span><span class="who">${esc(m.name)}</span><span class="what">${esc(L.doing(theme, m))}</span></li>`).join('')
     + (mates.length > MAX_LISTED ? `<li class="empty">and ${mates.length - MAX_LISTED} more</li>` : '');
 }
 

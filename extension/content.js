@@ -33,11 +33,12 @@
   const host = document.createElement('div');
   function place() {
     const [v, h] = settings.corner;
-    host.style.cssText = `all: initial; position: fixed; ${v === 't' ? 'top' : 'bottom'}: 12px; ${h === 'l' ? 'left' : 'right'}: 12px; z-index: 2147483647; pointer-events: none;`;
+    host.style.cssText = `all: initial; position: fixed; ${v === 't' ? 'top' : 'bottom'}: 12px; ${h === 'l' ? 'left' : 'right'}: 12px; z-index: 2147483647; pointer-events: none; --card: initial; --text: initial; --muted: initial;`; // the site may use the same names
+    for (const [k, v] of Object.entries(theme.colors || {})) host.style.setProperty(`--${k}`, v);
     wrap.style.alignItems = h === 'l' ? 'flex-start' : 'flex-end';
     wrap.style.fontSize = `${SIZES[settings.size] || SIZES.m}px`;
   }
-  const root = host.attachShadow({ mode: 'open' });
+  const root = host.attachShadow({ mode: 'closed' });
   root.innerHTML = `<style>
     .wrap { font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .mate { background: var(--card, #1b1b1f); color: var(--text, #eee); opacity: .93; border-radius: 12px; padding: 3px 9px 3px 6px; border-left: 4px solid; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
@@ -47,6 +48,7 @@
     .tool { color: var(--muted, #999); }
     .new { animation: pop .35s; }
     @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+    @media print { :host { display: none !important; } }
   </style><div class="wrap"></div>`;
   const wrap = root.querySelector('.wrap');
 
@@ -55,11 +57,11 @@
   function chip(m, kid) {
     const fresh = !seen.has(m.id); seen.add(m.id);
     const doing = ` <span class="tool">${esc(L.doing(theme, m))}</span>`;
-    return `<div class="mate ${m.state}${kid ? ' kid' : ''}${fresh ? ' new' : ''}" style="border-color:hsl(${m.hue} 60% 55%)" title="${esc(L.title(theme, m))}">${L.face(theme, m)} ${esc(m.name)}${doing}</div>`;
+    return `<div class="mate ${m.state}${kid ? ' kid' : ''}${fresh ? ' new' : ''}" style="border-color:hsl(${m.hue} 60% 55%)" title="${esc(L.title(theme, m))}">${esc(L.face(theme, m))} ${esc(m.name)}${doing}</div>`;
   }
 
   function render() {
-    const visible = settings.enabled && settings.sites.includes(site) && connected && mates.size > 0;
+    const visible = wanted() && connected && mates.size > 0;
     const walking = visible && settings.mode !== 'corner';
     if (walking) loadArt();
     // Walking needs the art; until it is there, or if the server has none, the strip shows instead.
@@ -78,27 +80,49 @@
     wrap.innerHTML = roots.map((r) => chip(r, false) + all.filter((k) => k.parent === r.id).map((k) => chip(k, true)).join('')).join('');
   }
 
+  // Only a page that shows mates gets them.
+  let port = null;
+  const wanted = () => settings.enabled && settings.sites.includes(site);
+  function clear() { connected = false; mates.clear(); render(); }
+
+  function hangUp() {
+    const old = port;
+    port = null;
+    try { old?.disconnect(); } catch {}
+  }
+
   function listen() {
-    let port;
-    try { port = chrome.runtime.connect({ name: 'mates' }); } catch { return; } // extension reloaded: this old script is orphaned
-    port.onMessage.addListener((msg) => {
+    if (port || !wanted()) return;
+    let p;
+    try { p = chrome.runtime.connect({ name: 'mates' }); } catch { clear(); return; } // extension reloaded: this old script is orphaned
+    port = p;
+    p.onMessage.addListener((msg) => {
+      if (p !== port) return;
       if (msg.type === 'snapshot') {
         theme = msg.theme || {};
         meta = msg.meta || {};
         if (art === 'failed' && msg.connected) art = 'none'; // the server is back: try the art again
-        for (const [k, v] of Object.entries(theme.colors || {})) host.style.setProperty(`--${k}`, v);
         connected = msg.connected; mates.clear(); msg.mates.forEach((m) => mates.set(m.id, m)); }
       if (msg.type === 'mate') { connected = true; mates.set(msg.mate.id, msg.mate); }
       if (msg.type === 'remove') mates.delete(msg.id);
       render();
     });
     // The background may be put to sleep; reconnecting wakes it up again.
-    port.onDisconnect.addListener(() => setTimeout(listen, 1000));
+    p.onDisconnect.addListener(() => {
+      void chrome.runtime?.lastError; // read, so Chrome does not log it
+      if (p !== port) return;
+      port = null;
+      setTimeout(listen, 1000);
+    });
   }
+
+  // The browser closes the port while a page waits behind the Back button.
+  addEventListener('pageshow', (e) => { if (e.persisted) { hangUp(); listen(); } });
 
   chrome.storage.local.get(DEFAULTS, (s) => { settings = s; render(); listen(); });
   chrome.storage.onChanged.addListener((changes) => {
     for (const k of Object.keys(DEFAULTS)) if (changes[k]) settings[k] = changes[k].newValue ?? DEFAULTS[k];
+    if (wanted()) listen(); else if (port) { hangUp(); clear(); }
     render();
   });
 })();

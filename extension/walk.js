@@ -38,8 +38,8 @@
 
   function create() {
     const host = document.createElement('div');
-    host.style.cssText = 'all: initial; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none;';
-    const root = host.attachShadow({ mode: 'open' });
+    host.style.cssText = 'all: initial; position: fixed; inset: 0; z-index: 2147483647; pointer-events: none; --card: initial; --text: initial; --muted: initial;';
+    const root = host.attachShadow({ mode: 'closed' });
     root.innerHTML = `<style>
       canvas { position: absolute; inset: 0; pointer-events: none; }
       .hit { position: absolute; pointer-events: auto; } /* takes the mouse over a mate, so the page under it is not clicked */
@@ -50,6 +50,7 @@
       .card .say { font-size: 13.5px; margin-top: 2px; }
       .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
       [hidden] { display: none !important; }
+      @media print { :host { display: none !important; } }
     </style><canvas></canvas><div class="hit" hidden></div><div class="card" hidden></div>`;
     const canvas = root.querySelector('canvas');
     const hit = root.querySelector('.hit');
@@ -224,7 +225,7 @@
         return { plat: spot, x, rest: hang ? 'hang' : 'sit', under: hang };
       }
       const parent = m.parent && walkers.get(m.parent);
-      if (parent && parent.plat && shown.includes(m.parent)) {
+      if (parent && parent.plat && usable(parent.plat) && shown.includes(m.parent)) {
         const kids = shown.filter((id) => mates.get(id)?.parent === m.parent);
         const i = kids.indexOf(m.id) + 1;
         const room = (scaleOf(mates.get(m.parent)) - scale) * 8; // keeps helpers clear of a bigger parent
@@ -487,6 +488,7 @@
       ctx.fillText(text, x + w / 2, y + h / 2 + 1);
     }
 
+    let cardHtml = '', cardW = 0, cardH = 0;
     function showCard(now) {
       const w = hovered && walkers.get(hovered), m = hovered && mates.get(hovered);
       if (!w || !m) { card.hidden = true; hit.hidden = true; return; }
@@ -499,14 +501,14 @@
         m.title ? `<i>${esc(m.title)}</i>` : '',
         [parent && `of ${esc(parent.name)}`, m.background && 'background', m.project && `<i class="swatch" style="background:${esc(m.color || '#888')}"></i>${esc(m.project)}`].filter(Boolean).join(' · '),
         `<div class="say">${esc(L().describe(meta, m) || L().doing(theme, m))}</div>`,
-        `<span class="m">for ${since(now - w.bubbleAt)}</span>`,
+        `<span class="m">for ${since(now - w.since)}</span>`,
       ].filter(Boolean);
       const html = lines.map((l) => `<div>${l}</div>`).join('');
-      if (card.innerHTML !== html) card.innerHTML = html;
       card.hidden = false;
-      const roomRight = b.x + b.w + 10 + card.offsetWidth <= innerWidth - 4;
-      card.style.left = `${Math.max(4, roomRight ? b.x + b.w + 10 : b.x - 10 - card.offsetWidth)}px`;
-      card.style.top = `${clamp(b.y + b.h / 2 - card.offsetHeight / 2, 4, innerHeight - card.offsetHeight - 4)}px`;
+      if (html !== cardHtml) { card.innerHTML = cardHtml = html; cardW = card.offsetWidth; cardH = card.offsetHeight; }
+      const roomRight = b.x + b.w + 10 + cardW <= innerWidth - 4;
+      card.style.left = `${Math.max(4, roomRight ? b.x + b.w + 10 : b.x - 10 - cardW)}px`;
+      card.style.top = `${clamp(b.y + b.h / 2 - cardH / 2, 4, innerHeight - cardH - 4)}px`;
     }
 
     function hoverAt(now) {
@@ -569,13 +571,14 @@
     }
 
     const onScroll = () => queueScan();
-    const onMove = (e) => { mouse = { x: e.clientX, y: e.clientY }; };
+    const onMove = (e) => { if (e.isTrusted) mouse = { x: e.clientX, y: e.clientY }; };
     const onLeave = () => { mouse = null; };
     const onVisible = () => (document.hidden ? stop() : shown.length && start());
     addEventListener('scroll', onScroll, { passive: true, capture: true });
     addEventListener('resize', resize, { passive: true });
     addEventListener('mousemove', onMove, { passive: true, capture: true });
     document.addEventListener('mouseleave', onLeave);
+    hit.addEventListener('mouseleave', onLeave); // into an iframe, where the page gets no mouse moves
     document.addEventListener('visibilitychange', onVisible);
 
     // Which mates get a body: needs-you first, then working, then the newest. Subagents come right after their parent.
@@ -583,7 +586,7 @@
       const order = (m) => (m.state === 'alert' ? 0 : m.state === 'working' ? 1 : m.state === 'done' ? 3 : 2);
       const ranked = [...list].sort((a, b) => order(a) - order(b) || b.born - a.born);
       const keep = new Set(shown.filter((id) => mates.has(id) && !walkers.get(id)?.gone)); // no swapping bodies every update
-      for (const m of ranked) { if (keep.size >= MAX_SHOWN) break; keep.add(m.id); }
+      for (const m of ranked) { if (keep.size >= MAX_SHOWN && order(m) > 1) break; keep.add(m.id); }
       if (keep.size > MAX_SHOWN) {
         const out = [...keep].sort((a, b) => order(mates.get(a)) - order(mates.get(b))).slice(MAX_SHOWN);
         for (const id of out) keep.delete(id);
@@ -602,13 +605,15 @@
         const nextScale = SCALES[size] || SCALES.m;
         if (nextScale !== scale) { scale = nextScale; queueScan(); }
         for (const id of [...walkers.keys()]) if (!mates.has(id)) { walkers.delete(id); looks.delete(id); }
+        // Finished and gone, then busy again: it comes back.
+        for (const [id, w] of [...walkers]) if (mates.get(id).state !== 'done' && (w.gone || w.mode === 'fly')) walkers.delete(id);
         const now = performance.now();
         shown = pick([...mates.values()].filter((m) => !walkers.get(m.id)?.gone));
         extra = [...mates.values()].filter((m) => !walkers.get(m.id)?.gone).length - shown.length;
         for (const id of shown) {
           const m = mates.get(id), w = walkerFor(m, now);
           const key = [m.state, m.activity, m.target && m.target.file, m.detail].join('|');
-          if (key !== w.bubbleKey) { w.bubbleKey = key; w.bubbleAt = now; w.until = Math.min(w.until, now); }
+          if (key !== w.bubbleKey) { w.bubbleKey = key; w.bubbleAt = w.since = now; w.until = Math.min(w.until, now); }
         }
         if (!host.isConnected) { document.documentElement.appendChild(host); resize(); }
         if (shown.length) start(); else stop();
