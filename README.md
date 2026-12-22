@@ -130,11 +130,15 @@ Settings live in `mates.settings.json` in this folder, or in the plugin data fol
 
 Projects are keyed by their full folder path. Each can have its own name, colour, theme, and be hidden. An older `.theme` file is read once and moved into the settings.
 
+## Demo
+
+The **Demo** button in the settings fills the page with about 20 made-up agents that work, call helpers and need you now and then. They exist only in that page: nothing is sent or saved about them, and your own agents are back as soon as you stop it. Adding `?demo` to the address starts it with the page.
+
 ## Notes and token counts
 
-The top of the page shows how many tokens all your sessions and helpers used today, counted from the transcripts Claude Code writes. That is new input plus output; hover over it for the tokens read again from the cache. Every character has its own count under it, and a helper says what it used when it finishes. The filter menu switches this number between tokens, dollars and off. Dollars are what the work would cost at API prices (`prices.json`), not something you are billed on a subscription.
+The top of the page shows how many tokens all your sessions and helpers used today, counted from the transcripts Claude Code writes. That is new input plus output; hover over it for the tokens read again from the cache. Every character has its own count under it, and a helper says what it used when it finishes. The settings (the button at the top left, or the `,` key) switch this number between tokens, dollars and off. Dollars are what the work would cost at API prices (`prices.json`), not something you are billed on a subscription.
 
-Click **Notes** and tick **Write notes** to let Claude Haiku write short texts on the characters:
+Open the settings, click **Notes** and tick **Write notes** to let Claude Haiku write short texts on the characters:
 
 - a session says what it is working on, refreshed at most once a minute and only when something happened;
 - a helper without a `[Name]` tag gets a name that fits its task;
@@ -142,7 +146,7 @@ Click **Notes** and tick **Write notes** to let Claude Haiku write short texts o
 
 This runs the `claude` command you already have, with the login you already have, so it needs the Claude Code CLI installed and logged in. It counts toward your plan. A text costs around $0.0001 at API prices, the panel shows the total, and it stops for the day at the limit you set ($2 by default). Nothing is asked while no page is open. To make these texts, prompts, replies and helper reports are sent to Claude; the texts stay on the local page and never reach the extension.
 
-The filter button at the top switches what is drawn on the page: summaries, results, activity bubbles, names, project colours and room signs. Hovering over a character always shows everything.
+The settings also switch everything that is drawn on the page: names, bubbles, signs, colours, light, weather and shadows, and how sharp and how often the 3D world is drawn. Hovering over a character always shows everything.
 
 ## Naming subagents
 
