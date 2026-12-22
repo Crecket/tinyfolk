@@ -11,12 +11,17 @@
   ];
   // The number under every character, at the top and in the list.
   const NUMBERS = [['off', 'Off'], ['tokens', 'Tokens'], ['dollars', 'Dollars']];
-  const STORE = 'mates-hidden', NUMBER_STORE = 'mates-number';
+  // The light in the 3D world.
+  const DAYLIGHT = [['day', 'Day'], ['night', 'Night'], ['cycle', 'Cycle', 'A whole day and night every 10 minutes'], ['clock', 'My clock', 'The same time as where you are']];
+  const STORE = 'mates-hidden', NUMBER_STORE = 'mates-number', DAYLIGHT_STORE = 'mates-daylight';
   let hidden = new Set();
   try { hidden = new Set(JSON.parse(localStorage.getItem(STORE)) || []); } catch {}
 
   let number = localStorage.getItem(NUMBER_STORE);
   if (!NUMBERS.some(([v]) => v === number)) number = 'tokens';
+
+  let daylight = new URLSearchParams(location.search).get('daylight') || localStorage.getItem(DAYLIGHT_STORE);
+  if (!DAYLIGHT.some(([v]) => v === daylight)) daylight = 'day';
 
   const on = (key) => !hidden.has(key);
   function apply() {
@@ -28,10 +33,12 @@
   function setup(onChange) {
     const box = document.getElementById('filter'), button = document.getElementById('f-open');
     box.innerHTML = `<h4>Show</h4>${ITEMS.map((i) => `<label title="${i.about || ''}"><input type="checkbox" value="${i.key}"${on(i.key) ? ' checked' : ''}> ${i.label}</label>`).join('')}
-      <h4>Number under characters</h4><div class="numbers">${NUMBERS.map(([v, label]) => `<label><input type="radio" name="number" value="${v}"${v === number ? ' checked' : ''}> ${label}</label>`).join('')}</div>`;
+      <h4>Number under characters</h4><div class="numbers">${NUMBERS.map(([v, label]) => `<label><input type="radio" name="number" value="${v}"${v === number ? ' checked' : ''}> ${label}</label>`).join('')}</div>
+      <h4>Light in 3D</h4><div class="numbers">${DAYLIGHT.map(([v, label, about]) => `<label title="${about || ''}"><input type="radio" name="daylight" value="${v}"${v === daylight ? ' checked' : ''}> ${label}</label>`).join('')}</div>`;
     button.onclick = () => { box.hidden = !box.hidden; box.style.left = `${Math.max(4, Math.min(innerWidth - 220, button.getBoundingClientRect().left))}px`; };
     box.addEventListener('change', (e) => {
       if (e.target.name === 'number') { number = e.target.value; localStorage.setItem(NUMBER_STORE, number); onChange(); return; }
+      if (e.target.name === 'daylight') { daylight = e.target.value; localStorage.setItem(DAYLIGHT_STORE, daylight); return; }
       if (e.target.checked) hidden.delete(e.target.value); else hidden.add(e.target.value);
       localStorage.setItem(STORE, JSON.stringify([...hidden]));
       apply();
@@ -43,5 +50,5 @@
     if (new URLSearchParams(location.search).has('filter')) button.click(); // ?filter opens the menu, for a screenshot
   }
 
-  globalThis.MatesShow = { on, setup, number: () => number };
+  globalThis.MatesShow = { on, setup, number: () => number, daylight: () => daylight };
 })();

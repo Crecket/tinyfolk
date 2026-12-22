@@ -1,0 +1,17 @@
+{
+  "size": [8, 8],
+  "grip": [5,4],
+  "colors": { "a": "#9a6b3f", "A": "#c9a46a" },
+  "frames": {
+    "default": [[
+      "........",
+      "OOOOO...",
+      "OWWWOOO.",
+      "OaaaO.O.",
+      "OaAaO.O.",
+      "OaaaOOO.",
+      "OaaaO...",
+      "OOOOO..."
+    ]]
+  }
+}

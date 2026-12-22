@@ -3,137 +3,117 @@
 // Shapes are data: models/furniture.json and models/characters.json, by the same ids as the sprites. Colours, light and
 // ground come from the theme's `world3d`. A piece without a model shows its flat picture, standing up.
 import * as THREE from './vendor/three/three.module.js';
+import { join, blockGeometry, rad, GRAINS, GROUPS } from './shapes3d.js';
+import { createMaterials, createReflections } from './materials3d.js';
 
 const T = 16; // art pixels in a tile; one tile is one unit here
 const FEET = 5 / T; // feet() in world.js puts a mate this far below the middle of its tile
 const FOV = 30;
 const TILT = { start: 0.86, min: 0.12, max: 1.35 }; // camera angle from straight down, in radians
-const MIN_ZOOM = 0.25, MAX_ZOOM = 12; // screen pixels per art pixel, as in the flat world
+const NEAREST = 4.5; // tiles between the camera and what it looks at when zoomed in all the way: one mate fills the view
+const ZOOM_OUT = 1.2; // how much further away than "the whole map fits" the camera may go
 const MAX_LIGHTS = 10; // every lamp makes every pixel dearer
 const BEYOND = 14; // how many tiles the land goes on around the map
 const BUILD_WAIT_MS = 120; // art arrives file by file; wait for a pause before building again
+const CLOSE = 2.4; // from this many screen pixels per art pixel a mate gets its full detail
 const SPAWN_MS = 350;
-const SHADOW_MS = 60; // shadows are redrawn this often; every frame would nearly double the work
+const SHADOW_SIZE = 4096; // pixels along a side of the shadow picture
 const DEFAULTS = {
-  sky: '#a9c4d4', wall: 1.7, figures: 'models', tiles: {}, scatter: [],
+  sky: '#a9c4d4', wall: 1.7, figures: 'models', tiles: {}, grain: {}, scatter: [],
   sun: { color: '#fff0d8', strength: 2.4, from: [-0.6, 1, 0.5] },
   ambient: { sky: '#dfe8ff', ground: '#6a6256', strength: 1.3 },
 };
 
-const models = { furniture: {}, joints: {}, parts: {} };
+const NIGHT = { sky: '#0d1530', sun: { color: '#8fb0ff', strength: 0.75 }, ambient: { sky: '#3c528f', ground: '#1a1c2c', strength: 0.55 }, lamps: 2.4 };
+const DUSK = { sky: '#e0906a', sun: '#ff9a55' };
+const DAY_MS = 10 * 60e3; // a whole day and night in the running cycle
+
+const models = { furniture: {}, joints: {}, parts: {}, grain: {}, eyes: [] };
 let modelsVersion = 0;
 async function loadModels() {
   const get = (name) => fetch(`/models/${name}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
     .catch((err) => { console.warn(`[world3d] models/${name}.json:`, err.message); return {}; });
   const [furniture, characters] = await Promise.all([get('furniture'), get('characters')]);
-  Object.assign(models, { furniture, joints: characters.joints || {}, parts: characters.parts || {} });
+  Object.assign(models, { furniture, joints: characters.joints || {}, parts: characters.parts || {}, grain: characters.grain || {}, eyes: characters.eyes || [] });
   modelsVersion++;
 }
 loadModels();
 
 const hash = (text) => globalThis.MatesSprite.hash(text);
 const chance = (text) => (hash(text) % 10000) / 10000;
-const rad = (deg) => ((+deg || 0) * Math.PI) / 180;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-// ---------- shapes: { box|cyl|ball: size, at: [x, bottom, z], color, ... } to geometry ----------
-
-// A box with softly rounded edges: the outer ring of points on each side is pulled in and its normals fan out.
-function softBox(w, h, d, r) {
-  const g = new THREE.BoxGeometry(1, 1, 1, 4, 4, 4), half = [w / 2, h / 2, d / 2];
-  const pos = g.attributes.position, nor = g.attributes.normal, n = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    const out = [], off = [];
-    for (let a = 0; a < 3; a++) {
-      const v = pos.getComponent(i, a), inner = half[a] - r;
-      const p = Math.abs(v) > 0.4 ? Math.sign(v) * half[a] : Math.abs(v) > 0.1 ? Math.sign(v) * inner : 0;
-      out[a] = clamp(p, -inner, inner); off[a] = p - out[a];
-    }
-    n.fromArray(off).normalize();
-    pos.setXYZ(i, out[0] + n.x * r, out[1] + n.y * r, out[2] + n.z * r);
-    nor.setXYZ(i, n.x, n.y, n.z);
-  }
-  return g;
-}
-
-// Small and thin shapes get less detail: their rounding would never show.
-function shapeGeometry(s) {
-  if (s.box) {
-    const [w, h, d] = s.box, small = Math.min(w, h, d);
-    if (!s.round && small < 0.2) return { geometry: new THREE.BoxGeometry(w, h, d), height: h };
-    const r = Math.min(small * 0.49, s.round ?? 0.03);
-    return { geometry: softBox(w, h, d, r), height: h };
-  }
-  if (s.cyl) { const [top, bottom, h] = s.cyl; return { geometry: new THREE.CylinderGeometry(top, bottom, h, s.sides || (Math.max(top, bottom) < 0.06 ? 6 : 12)), height: h }; }
-  if (s.ball) { const [x, y, z] = s.ball, [across, down] = Math.max(x, y, z) < 0.1 ? [8, 6] : s.flat ? [10, 7] : [16, 12]; return { geometry: new THREE.SphereGeometry(1, across, down).scale(x, y, z), height: y * 2 }; }
-  if (s.ring) { const [r, thick] = s.ring; return { geometry: new THREE.TorusGeometry(r, thick, 8, 20), height: (r + thick) * 2 }; }
-  return null;
-}
-
-// Joins shapes into at most two geometries: one that takes light and one that glows by itself.
-// color: letter -> hex. A shape that makes no sense is left out.
-function join(shapes, color) {
-  const parts = { solid: [], glow: [] };
-  const m = new THREE.Matrix4(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
-  for (const s of Array.isArray(shapes) ? shapes : []) {
-    let made = null;
-    try { made = shapeGeometry(s); } catch {}
-    if (!made) continue;
-    let g = made.geometry.index ? made.geometry.toNonIndexed() : made.geometry;
-    if (s.flat) { g.deleteAttribute('normal'); g.computeVertexNormals(); }
-    const places = Array.isArray(s.each) ? s.each : [s.at || [0, 0, 0]];
-    const all = s.mirror ? places.flatMap(([x, y, z]) => [[x, y, z, 1], [-x, y, z, -1]]) : places;
-    const c = new THREE.Color(color(s.color));
-    for (const [x, y, z, side = 1] of all) {
-      const [tx, ty, tz] = s.turn || [0, 0, 0];
-      m.compose(new THREE.Vector3(x, y + made.height / 2, z), new THREE.Quaternion().setFromEuler(e.set(rad(tx), rad(ty) * side, rad(tz) * side)), one);
-      parts[s.glow ? 'glow' : 'solid'].push({ g: g.clone().applyMatrix4(m), c });
-    }
-  }
-  return { solid: merge(parts.solid), glow: merge(parts.glow) };
-}
-
-function merge(list) {
-  if (!list.length) return null;
-  const count = list.reduce((n, p) => n + p.g.attributes.position.count, 0);
-  const position = new Float32Array(count * 3), normal = new Float32Array(count * 3), colors = new Float32Array(count * 3);
-  let at = 0;
-  for (const { g, c } of list) {
-    position.set(g.attributes.position.array, at); normal.set(g.attributes.normal.array, at);
-    for (let i = 0; i < g.attributes.position.array.length; i += 3) c.toArray(colors, at + i);
-    at += g.attributes.position.array.length;
-    g.dispose();
-  }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.BufferAttribute(position, 3));
-  out.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
-  out.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  return out;
-}
-
 const hexOf = (key, palette) => (/^#[0-9a-f]{6}$/i.test(key || '') ? key : palette[key] || '#9a8f80');
+// What a colour letter stands for: its colour, and the surface that a { wood: "wvu", stone: "st" } list gives it.
+const painter = (palette, grain) => (key) => ({ color: hexOf(key, palette), grain: Object.keys(grain).find((k) => key && String(grain[k]).includes(key)) });
+
+// A group's meshes for one set of joined shapes.
+const meshesOf = (made, materials) => GROUPS.filter((k) => made[k]).map((k) => {
+  const mesh = new THREE.Mesh(made[k], materials[k]);
+  mesh.castShadow = mesh.receiveShadow = k !== 'glow';
+  return mesh;
+});
 
 // ---------- figures ----------
 
-const REST = { head: 0, armL: 0, armR: 0, legL: 0, legR: 0, back: 0 };
-// How far each joint turns forward (minus) or back (plus), by what the mate does. t is in seconds.
+const REST = { torso: 0, head: 0, armL: 0, armR: 0, foreL: -0.18, foreR: -0.18, legL: 0, legR: 0, shinL: 0, shinR: 0, back: 0.04 };
+const wave = (t, speed, size, shift = 0) => Math.sin(t * speed + shift) * size;
+// How far each joint turns: minus is forward for arms and legs, plus is forward for the torso and head, and a knee bends with plus.
+// t is in seconds. up lifts the whole mate, turn looks aside, sway leans from side to side.
 const MOVES = {
-  idle: (t) => ({ ...REST, head: Math.sin(t * 1.3) * 0.05, armL: Math.sin(t * 1.6) * 0.05, armR: -Math.sin(t * 1.6) * 0.05 }),
-  walk: (t) => { const s = Math.sin(t * 9); return { ...REST, armL: s * 0.7, armR: -s * 0.7, legL: -s * 0.8, legR: s * 0.8, back: 0.3 + Math.abs(s) * 0.12, up: Math.abs(Math.cos(t * 9)) * 0.04 }; },
-  alert: (t) => ({ ...REST, armR: -2.8 + Math.sin(t * 12) * 0.35, armL: 0.2, up: Math.max(0, Math.sin(t * 6)) * 0.12 }),
-  done: (t) => ({ ...REST, armL: -2.7, armR: -2.7, up: Math.max(0, Math.sin(t * 7)) * 0.14 }),
-  sleep: (t) => ({ ...REST, head: 0.35 + Math.sin(t * 1.2) * 0.06, armL: -0.5, armR: -0.5, legL: -1.45, legR: -1.45 }),
+  idle: (t) => ({ ...REST, torso: wave(t, 1.5, 0.015), head: wave(t, 1.3, 0.04), armL: wave(t, 1.5, 0.05), armR: wave(t, 1.5, 0.05, 1), turn: wave(t, 0.43, 0.35) * Math.max(0, wave(t, 0.19, 1)), sway: wave(t, 0.7, 0.02), back: 0.05 + wave(t, 1.1, 0.025) }),
+  walk: (t) => {
+    const s = Math.sin(t * 9), c = Math.cos(t * 9);
+    return { ...REST, torso: 0.07, armL: s * 0.6, armR: -s * 0.6, foreL: -0.55 + s * 0.2, foreR: -0.55 - s * 0.2, legL: -s * 0.62, legR: s * 0.62,
+      shinL: 0.12 + Math.max(0, c) * 0.95, shinR: 0.12 + Math.max(0, -c) * 0.95, back: 0.3 + Math.abs(s) * 0.1, up: Math.abs(c) * 0.03, sway: s * 0.035 };
+  },
+  alert: (t) => ({ ...REST, armR: -2.75, foreR: -0.3 + wave(t, 11, 0.45), armL: 0.15, head: -0.12, legL: 0, up: Math.max(0, wave(t, 6, 0.09)) }),
+  done: (t) => ({ ...REST, armL: -2.6, armR: -2.6, foreL: -0.35 + wave(t, 7, 0.2), foreR: -0.35 + wave(t, 7, 0.2, 1), head: -0.15, up: Math.max(0, wave(t, 7, 0.11)) }),
+  // Sitting at a table: a long drink, then a few bites.
+  eat: (t) => {
+    const k = (t % 7) / 7, bump = (from, to) => (k < from || k > to ? 0 : Math.sin(((k - from) / (to - from)) * Math.PI) ** 0.6);
+    const drink = bump(0.05, 0.32), bite = Math.max(bump(0.45, 0.58), bump(0.66, 0.79));
+    return { ...REST, torso: 0.06 - drink * 0.08, armR: -0.5 - drink * 0.65, foreR: -1.05 - drink * 0.95, armL: -0.55 - bite * 0.45, foreL: -0.8 - bite * 1.25, head: 0.1 - drink * 0.3 + bite * 0.1 + (k > 0.8 ? wave(t, 9, 0.03) : 0), turn: k > 0.8 ? 0.3 : 0, legL: -1.5, legR: -1.5, shinL: 1.4, shinR: 1.4 };
+  },
+  lie: (t) => ({ ...REST, torso: wave(t, 1.1, 0.012), head: 0.12, armL: -0.55, armR: -0.55, foreL: -1.0, foreR: -1.0, turn: 0.25 * Math.sign(wave(t, 0.09, 1)) }),
+  sleep: (t) => ({ ...REST, torso: 0.12 + wave(t, 1.2, 0.02), head: 0.42 + wave(t, 1.2, 0.05), armL: -0.35, armR: -0.35, foreL: -0.7, foreR: -0.7, legL: -1.5, legR: -1.5, shinL: 1.4, shinR: 1.4 }),
 };
 // While working, the held tool's `pose` picks the move; without a tool the mate talks with its hands.
 const POSES = {
-  swing: (t) => { const s = (t * 1.5) % 1, up = s < 0.6 ? s / 0.6 : 1 - (s - 0.6) / 0.4; return { ...REST, armR: -0.8 - up * 1.7, armL: -0.4, head: 0.15 - up * 0.1 }; },
-  hold: (t) => ({ ...REST, armL: -1.15, armR: -1.15, head: 0.25 + Math.sin(t * 0.9) * 0.06 }),
-  look: (t) => ({ ...REST, armR: -1.65, armL: -0.3, head: -0.05, turn: Math.sin(t * 0.8) * 0.35 }),
-  write: (t) => ({ ...REST, armR: -1 + Math.sin(t * 11) * 0.12, armL: -0.7, head: 0.28 }),
-  talk: (t) => ({ ...REST, armR: -0.7 + Math.sin(t * 2.6) * 0.4, armL: -0.5 + Math.sin(t * 2.1 + 2) * 0.3, head: Math.sin(t * 1.7) * 0.08 }),
+  swing: (t) => {
+    const k = (t * 1.25) % 1, up = k < 0.62 ? Math.sin((k / 0.62) * Math.PI * 0.5) : Math.max(0, 1 - ((k - 0.62) / 0.16) ** 2);
+    return { ...REST, torso: 0.2 - up * 0.24, armR: -0.6 - up * 1.6, foreR: -0.35 - up * 0.85, armL: -0.45, foreL: -0.8, head: 0.12, legL: -0.18, legR: 0.14, shinL: 0.14, turn: 0.1 };
+  },
+  hold: (t) => ({ ...REST, armL: -0.45, armR: -0.45, foreL: -1.15, foreR: -1.15, head: 0.3 + wave(t, 0.9, 0.05), turn: wave(t, 1.4, 0.09), sway: wave(t, 0.6, 0.02) }),
+  look: (t) => ({ ...REST, armR: -1.5, foreR: -0.9, armL: -0.25, foreL: -0.9, head: -0.03, twist: wave(t, 0.7, 0.4) }),
+  write: (t) => ({ ...REST, torso: 0.14, armR: -0.5 + wave(t, 2.3, 0.05), foreR: -0.85 + wave(t, 13, 0.07), armL: -0.45, foreL: -0.75, head: 0.3, turn: -0.1 + wave(t, 2.3, 0.05) }),
+  talk: (t) => ({ ...REST, armR: -0.4 + wave(t, 2.6, 0.2), foreR: -1.05 + wave(t, 2.6, 0.35, 0.6), armL: -0.3 + wave(t, 2.1, 0.15, 2), foreL: -0.8 + wave(t, 2.1, 0.3, 2.5), head: wave(t, 1.7, 0.07), turn: wave(t, 0.8, 0.22), sway: wave(t, 1.1, 0.025) }),
 };
-const LEFT_RIGHT = { arm: ['armL', 'armR'], leg: ['legL', 'legR'] };
-const HIP = 0.3; // seat height a sitting figure is made for
+const SIDES = ['arm', 'fore', 'leg', 'shin']; // joints that come in a left and a right
+const SEAT = 0.05; // how far a sitting figure's hips are above the seat
+const FLOOR_SEAT = 0.03; // sitting on the ground
+
+// A part's shapes for each joint. A part can be `like` another, and take over only some of its joints.
+function shapesOf(id, seen = []) {
+  const part = models.parts[id];
+  if (!part || seen.includes(id)) return {};
+  const { like, ...own } = part;
+  return like ? { ...shapesOf(like, [...seen, id]), ...own } : own;
+}
+
+// Hair under a hat: strands that end above the brim are left out, the others start below it.
+function underHat(list, brim) {
+  if (brim === Infinity) return list;
+  return list.filter((s) => !s.tube || s.tube.at(-1)[1] < brim)
+    .map((s) => (s.tube ? { ...s, tube: s.tube.map(([x, y, z]) => [x, Math.min(y, brim), z]) } : s));
+}
+
+// In bed the hat and what is on the back come off, and a blanket goes on. A mate whose hat hid its hair has some again.
+function forBed(layers) {
+  const left = layers.filter((id) => !/^(head|back)\//.test(id));
+  if (!left.some((id) => id.startsWith('hair/'))) left.push('hair/short');
+  return [...left, 'rest/blanket'];
+}
 
 class Figure {
   constructor(materials) {
@@ -143,35 +123,47 @@ class Figure {
     this.root.add(this.body);
     this.key = '';
     this.heading = 0;
-    this.disc = new THREE.Mesh(new THREE.CircleGeometry(0.5, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+    this.disc = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.46, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
     this.disc.position.y = 0.025;
     this.root.add(this.disc);
   }
 
-  // Builds the joints from the mate's parts. A tool sits in the right hand.
-  dress(look, prop) {
-    const key = `${look.key}|${prop || ''}|${modelsVersion}`;
-    if (key === this.key) return;
-    this.key = key;
+  // Builds the joints from the mate's parts. A tool sits in the right hand. close: with full detail.
+  dress(look, prop, close, inBed) {
+    if (this.wears(look, prop, close, inBed)) return;
+    this.key = this.keyFor(look, prop, close, inBed);
+    const before = this.joints || {};
     this.undress();
     const shapes = {};
-    const layers = look.layers.map((id) => (id.startsWith('body/') && !models.parts[id] ? 'body/base' : id));
-    for (const id of layers) for (const [joint, list] of Object.entries(models.parts[id] || {})) {
-      for (const j of LEFT_RIGHT[joint] || [joint]) if (Array.isArray(list)) (shapes[j] ||= []).push(...list);
+    const worn = inBed ? forBed(look.layers) : look.layers;
+    const brim = Math.min(...worn.map((id) => models.parts[id]?.brim ?? Infinity));
+    const layers = worn.map((id) => (id.startsWith('body/') && !models.parts[id] ? 'body/base' : id));
+    for (const id of layers) for (const [joint, list] of Object.entries(shapesOf(id))) {
+      if (Array.isArray(list)) (shapes[joint] ||= []).push(...(id.startsWith('hair/') ? underHat(list, brim) : list));
     }
     const tool = models.parts[`prop/${prop}`];
     this.pose = POSES[tool?.pose] ? tool.pose : 'talk';
     if (tool) shapes.hand = tool.hand;
+    const eyes = models.eyes[hash(look.id + 'eyes') % (models.eyes.length || 1)];
+    const paint = painter({ ...look.colors, I: eyes || '#5a4630' }, models.grain);
     this.joints = {};
-    for (const [name, at] of Object.entries(models.joints)) {
-      const g = this.joints[name] = new THREE.Group();
-      g.position.fromArray(at);
-      const { solid, glow } = join(shapes[name], (c) => hexOf(c, look.colors));
-      if (solid) { const mesh = new THREE.Mesh(solid, this.materials.solid); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh); }
-      if (glow) g.add(new THREE.Mesh(glow, this.materials.glow));
-      (name === 'hand' && this.joints.armR ? this.joints.armR : this.body).add(g);
+    for (const [name, def] of Object.entries(models.joints)) {
+      const sided = SIDES.includes(name);
+      for (const side of sided ? ['L', 'R'] : ['']) {
+        const g = this.joints[name + side] = new THREE.Group(), [x, y, z] = def.at;
+        g.position.set(side === 'R' ? -x : x, y, z);
+        const old = before[name + side];
+        if (old) { g.rotation.copy(old.rotation); g.scale.copy(old.scale); }
+        for (const mesh of meshesOf(join(shapes[name], paint, { fine: close, flip: side === 'R' }), this.materials)) g.add(mesh);
+        (this.joints[def.in + side] || this.joints[def.in] || this.body).add(g);
+      }
     }
+    this.hip = models.joints.leg?.at[1] || 0.35;
+    if (this.joints.armL) { this.joints.armL.rotation.z = 0.13; this.joints.armR.rotation.z = -0.13; }
   }
+
+  keyFor(look, prop, close, inBed) { return `${look.key}|${prop || ''}|${close}|${!!inBed}|${modelsVersion}`; }
+  wears(...outfit) { return this.key === this.keyFor(...outfit); }
 
   undress() {
     this.body.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
@@ -180,14 +172,20 @@ class Figure {
 
   move(f, t, dt, seat) {
     const goal = f.state === 'work' ? POSES[this.pose](t) : (MOVES[f.state] || MOVES.idle)(t);
-    const ease = 1 - Math.exp(-dt * 16);
-    for (const name of Object.keys(REST)) {
-      const j = this.joints?.[name];
-      if (j) j.rotation.x += (goal[name] - j.rotation.x) * ease;
-    }
-    if (this.joints?.head) this.joints.head.rotation.y += ((goal.turn || 0) - this.joints.head.rotation.y) * ease;
-    const sit = f.state === 'sleep' ? (seat ?? 0.09) / f.size - HIP : 0;
-    this.body.position.y += ((goal.up || 0) + sit - this.body.position.y) * ease;
+    if (f.state === 'sleep' && seat === undefined) goal.shinL = goal.shinR = 0.08; // legs out on the ground
+    const ease = 1 - Math.exp(-dt * 16), j = this.joints;
+    const lying = f.state === 'lie';
+    const to = (joint, axis, value) => { if (joint) joint.rotation[axis] += (value - joint.rotation[axis]) * ease; };
+    for (const name of Object.keys(REST)) to(j[name], 'x', goal[name]);
+    to(j.head, 'y', goal.turn || 0);
+    to(j.torso, 'y', goal.twist || 0);
+    to(j.torso, 'z', goal.sway || 0);
+    if (j.eyes) j.eyes.scale.y = f.state === 'sleep' || lying || t % 3.7 < 0.13 ? 0.08 : 1;
+    this.body.rotation.x += ((lying ? -Math.PI / 2 : 0) - this.body.rotation.x) * ease;
+    const sit = f.state === 'sleep' || f.state === 'eat' ? (seat ?? FLOOR_SEAT) / f.size + SEAT - this.hip : 0;
+    // In bed the head goes on the pillow, however long the mate is.
+    this.body.position.y += ((lying ? 0.1 : 0) + (goal.up || 0) + sit - this.body.position.y) * ease;
+    this.body.position.z += ((lying ? 1.08 - 0.36 / f.size : 0) - this.body.position.z) * ease;
   }
 
   dispose() { this.undress(); this.disc.geometry.dispose(); this.disc.material.dispose(); }
@@ -230,33 +228,65 @@ function pixelTexture(canvas) {
   return t;
 }
 
+function createStars() {
+  const places = [];
+  for (let i = 0; i < 700; i++) {
+    const a = chance(`star${i}a`) * Math.PI * 2, up = chance(`star${i}u`) ** 1.5, flat = Math.sqrt(1 - up * up);
+    places.push(Math.cos(a) * flat * 450, up * 450 + 6, Math.sin(a) * flat * 450);
+  }
+  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(places, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color: '#dfe8ff', size: 1.6, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false }));
+}
+
 // ---------- the painter ----------
 
 // art: { tileArt(tile), tileColors(artId, type), picture(furnitureId) } from the flat world. Throws when there is no WebGL.
 function create(container, before, art) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.enabled = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   const canvas = renderer.domElement;
   Object.assign(canvas.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
   container.insertBefore(canvas, before);
 
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 600);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.2, 600);
   scene.fog = new THREE.Fog('#ffffff', 100, 300);
   const sun = new THREE.DirectionalLight(), ambient = new THREE.HemisphereLight();
-  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+  sun.castShadow = true; sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE); sun.shadow.bias = -0.0003;
   scene.add(sun, sun.target, ambient);
-  const materials = { solid: new THREE.MeshLambertMaterial({ vertexColors: true }), glow: new THREE.MeshBasicMaterial({ vertexColors: true }), tile: new THREE.MeshLambertMaterial() };
+  const materials = createMaterials();
+  let reflections = null;
 
   const view = { target: new THREE.Vector3(), dist: 60, angle: 0, tilt: TILT.start };
+  const tint = new THREE.Color(), stars = createStars();
+  scene.add(stars);
   const figures = new Map();
+  const kept = new Map(); // furniture id -> joined shapes, kept while the theme's palette and the models stay the same
+  const sharp = new Map(); // the same with the detail for close by, made when first needed
+  let keptFor = '', queue = null, queued = 0, state = 'waiting', skyKey = ''; // state: waiting, building, compiling, ready
   let look = DEFAULTS, map = null, theme = {}, built = null, wanted = 0, builtModels = -1;
-  let width = 1, height = 1, shadowAt = 0;
+  let width = 1, height = 1, dressed = 0;
 
   // ---- building the world ----
 
-  function build(newMap, newTheme) { map = newMap; theme = newTheme; wanted = performance.now(); }
+  function build(newMap, newTheme) { map = newMap; theme = newTheme; wanted = performance.now(); queue = null; }
+
+  // Joins the furniture's shapes a few milliseconds per frame, so the page stays smooth. Returns true when all are done.
+  const furniturePaint = () => painter(theme.world?.palette || {}, theme.world3d?.grain || {});
+  function prepare() {
+    const palette = theme.world?.palette || {}, grain = theme.world3d?.grain || {};
+    const now = JSON.stringify([palette, grain, modelsVersion]);
+    if (now !== keptFor) { keptFor = now; const old = [...kept.values()]; kept.clear(); prepare.old = [...old, ...sharp.values()]; sharp.clear(); }
+    if (!queue) {
+      const scattered = Array.isArray(theme.world3d?.scatter) ? theme.world3d.scatter.map((s) => s.model) : [];
+      queue = [...new Set([...map.furniture.map((f) => f.id), ...scattered])].filter((id) => models.furniture[id] && !kept.has(id));
+      queued = queue.length;
+    }
+    const until = performance.now() + 10;
+    while (queue.length && performance.now() < until) { const id = queue.shift(); kept.set(id, join(models.furniture[id].shapes, furniturePaint(), { fine: false })); }
+    return !queue.length;
+  }
 
   function rebuild() {
     wanted = 0; builtModels = modelsVersion;
@@ -265,37 +295,90 @@ function create(container, before, art) {
     const asked = new URLSearchParams(location.search).get('figures'); // ?figures=sprites compares the pixel mates
     if (asked) look.figures = asked;
     if (built) drop(built);
+    for (const made of prepare.old || []) for (const g of Object.values(made)) g?.dispose();
+    prepare.old = null;
     built = new THREE.Group();
-    built.sides = []; built.lamps = []; built.seats = new Map();
+    built.sides = []; built.pieces = []; built.lamps = []; built.seats = new Map(); built.beds = new Map();
     scene.add(built);
     setLight();
     addTiles();
     addFurniture();
     addLand();
-    for (const [id, f] of figures) { scene.remove(f.root); f.dispose(); figures.delete(id); }
+    for (const [id, f] of figures) if ((f instanceof Cutout) !== (look.figures === 'sprites')) { scene.remove(f.root); f.dispose(); figures.delete(id); }
+  }
+
+  // What time it is in the world: day and night stand still, "cycle" runs, "clock" follows the user's own time.
+  function hourNow(now) {
+    const choice = globalThis.MatesShow?.daylight?.() || 'day';
+    if (choice === 'cycle') return ((now % DAY_MS) / DAY_MS) * 24;
+    if (choice === 'clock') { const d = new Date(now); return d.getHours() + d.getMinutes() / 60; }
+    return choice === 'night' ? 0 : 12;
+  }
+
+  // Light, sky and lamps for the time of day. The same lamp in the sky is the sun by day and the moon by night.
+  const light = { day: null, low: 0, from: new THREE.Vector3() };
+  function setDaylight(now, dt) {
+    const hour = hourNow(now), height = Math.sin(((hour - 6) / 12) * Math.PI);
+    const ease = light.day === null ? 1 : 1 - Math.exp(-dt * 2.5); // a new choice fades in
+    light.day = (light.day || 0) + (THREE.MathUtils.smoothstep(height, -0.12, 0.3) - (light.day || 0)) * ease;
+    light.low += (Math.max(0, 1 - Math.abs(height - 0.08) / 0.3) - light.low) * ease;
+    const still = !['cycle', 'clock'].includes(globalThis.MatesShow?.daylight?.());
+    const across = ((((hour - 6) % 12) + 12) % 12 / 12) * Math.PI; // from one side to the other, once by day and once by night
+    const goal = still ? new THREE.Vector3(...look.sun.from) : new THREE.Vector3(-Math.cos(across), 0.35 + Math.sin(across) * 0.8, 0.55);
+    if (light.from.lengthSq() === 0) light.from.copy(goal.normalize()); else light.from.lerp(goal.normalize(), ease).normalize();
+    const night = { ...NIGHT, ...look.night, sun: { ...NIGHT.sun, ...look.night?.sun }, ambient: { ...NIGHT.ambient, ...look.night?.ambient } };
+    const mix = (target, a, b) => target.set(a).lerp(tint.set(b), light.day);
+    const at = (a, b) => a + (b - a) * light.day;
+    mix(scene.background, night.sky, look.sky).lerp(tint.set(look.dusk?.sky || DUSK.sky), light.low * 0.6);
+    scene.fog.color.copy(scene.background);
+    mix(sun.color, night.sun.color, look.sun.color).lerp(tint.set(look.dusk?.sun || DUSK.sun), light.low * 0.75);
+    // While sun and moon trade places near the horizon, their light goes down so the shadows do not jump.
+    sun.intensity = at(night.sun.strength, look.sun.strength) * (still ? 1 : clamp(Math.abs(height) * 5, 0.05, 1));
+    mix(ambient.color, night.ambient.sky, look.ambient.sky); mix(ambient.groundColor, night.ambient.ground, look.ambient.ground);
+    ambient.intensity = at(night.ambient.strength, look.ambient.strength);
+    scene.environmentIntensity = (look.ambient.reflect ?? 0.45) * at(0.3, 1);
+    stars.material.opacity = Math.max(0, 1 - light.day * 1.6);
+    stars.visible = stars.material.opacity > 0;
+    stars.position.copy(view.target);
+    for (const { lamp, strength, phase } of built.lamps) lamp.intensity = strength * at(night.lamps, 1) * (0.9 + 0.1 * Math.sin(now / 90 + phase) * Math.sin(now / 230 + phase * 2));
   }
 
   function drop(group) {
     scene.remove(group);
-    group.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } });
+    const shared = new Set([...kept.values(), ...sharp.values(), ...(prepare.old || [])].flatMap((made) => Object.values(made)));
+    group.traverse((o) => { if (!shared.has(o.geometry)) o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } });
   }
 
   function setLight() {
     scene.background = new THREE.Color(look.sky);
     scene.fog.color.set(look.sky);
-    sun.color.set(look.sun.color); sun.intensity = look.sun.strength;
-    const reach = Math.hypot(map.W, map.H) / 2 + 3;
-    sun.target.position.set(map.W / 2, 0, map.H / 2);
-    sun.position.fromArray(look.sun.from).normalize().multiplyScalar(reach * 2).add(sun.target.position);
-    Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: reach * 4 });
-    sun.shadow.camera.updateProjectionMatrix();
+
     ambient.color.set(look.ambient.sky); ambient.groundColor.set(look.ambient.ground); ambient.intensity = look.ambient.strength;
+    if (skyKey !== look.sky + look.sun.color) { skyKey = look.sky + look.sun.color; reflections?.dispose(); reflections = createReflections(renderer, look.sky, look.sun.color); }
+    scene.environment = reflections.texture; scene.environmentIntensity = look.ambient.reflect ?? 0.45;
   }
 
-  // blocks: [{ x, y, z, w, h, d, color }] as one mesh; y is the bottom.
+  // Shadows cover what is in view, so they get sharper from close by. Their area grows in steps and moves by whole shadow
+  // pixels, or every edge would shimmer while the camera moves.
+  const across = new THREE.Vector3(), upward = new THREE.Vector3();
+  function aimSun() {
+    const all = Math.hypot(map.W, map.H) / 2 + 3, needed = Math.max(3, view.dist * 0.62 * Math.max(1, width / height * 0.7));
+    const reach = Math.min(all, 3 * 1.5 ** Math.ceil(Math.log(needed / 3) / Math.log(1.5)));
+    if (reach < all) sun.target.position.copy(view.target); else sun.target.position.set(map.W / 2, 0, map.H / 2);
+    across.set(0, 1, 0).cross(light.from).normalize(); upward.crossVectors(light.from, across);
+    const pixel = (reach * 2) / SHADOW_SIZE, target = sun.target.position;
+    for (const axis of [across, upward]) { const at = target.dot(axis); target.addScaledVector(axis, Math.round(at / pixel) * pixel - at); }
+    sun.position.copy(light.from).multiplyScalar(all * 2).add(sun.target.position);
+    sun.shadow.normalBias = 0.008 + reach * 0.0007;
+    Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: all * 4 });
+    sun.shadow.camera.updateProjectionMatrix();
+  }
+
+  // blocks: [{ x, y, z, w, h, d, color, grain }] as one mesh; y is the bottom.
   function addBlocks(blocks, parent = built) {
     if (!blocks.length) return null;
-    const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), materials.tile, blocks.length);
+    const mesh = new THREE.InstancedMesh(blockGeometry(), materials.tile, blocks.length);
+    mesh.geometry.setAttribute('grain', new THREE.InstancedBufferAttribute(new Float32Array(blocks.map((b) => GRAINS[b.grain] ?? 0)), 1));
     const m = new THREE.Matrix4();
     blocks.forEach((b, i) => {
       m.makeScale(b.w, b.h, b.d).setPosition(b.x, b.y + b.h / 2, b.z);
@@ -318,25 +401,26 @@ function create(container, before, art) {
     for (let y = 0; y < map.H; y++) for (let x = 0; x < map.W; x++) {
       const t = map.tiles[y][x];
       if (t.type === 'outside') continue;
-      const id = art.tileArt(t), colors = art.tileColors(id, t.type), split = look.tiles[id];
+      const id = art.tileArt(t), colors = art.tileColors(id, t.type), split = look.tiles[id], grain = split?.[2] || 'stone';
       if (t.type !== 'wall') {
-        base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, w: 1, d: 1, h: 0.16, color: new THREE.Color(colors[0]).multiplyScalar(0.3) }); // dark joints
+        base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, w: 1.06, d: 1.06, h: 0.16, color: new THREE.Color(colors[0]).multiplyScalar(0.3), grain }); // dark joints
         const [nx, nz] = split || [1, 1], gap = nx * nz > 1 ? 0.025 : 0.012;
         for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
           const key = `${x},${y},${i},${j}`;
-          floor.push({ x: x + (i + 0.5) / nx, z: y + (j + 0.5) / nz, y: -0.2, h: 0.2 - chance(key + 'h') * 0.012, w: 1 / nx - gap, d: 1 / nz - gap, color: pieceColor(colors, key) });
+          floor.push({ x: x + (i + 0.5) / nx, z: y + (j + 0.5) / nz, y: -0.2, h: 0.2 - chance(key + 'h') * 0.012, w: 1 / nx - gap, d: 1 / nz - gap, grain, color: pieceColor(colors, key) });
         }
         continue;
       }
-      const side = sideOf(map.rooms[t.room], x, y), [n, courses] = split || [2, 4], high = look.wall / courses;
-      base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, w: 0.99, d: 0.99, h: 0.5, color: pieceColor(colors, `${x},${y}`) });
+      const side = sideOf(map.rooms[t.room], x, y), [n, whole] = split || [2, 4], high = look.wall / whole;
+      const courses = t.inner ? Math.max(1, Math.round(whole * 0.55)) : whole; // walls inside a room stay low, to look over
+      base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, w: 0.99, d: 0.99, h: 0.5, grain, color: pieceColor(colors, `${x},${y}`) });
       if (!upper.has(side.key)) upper.set(side.key, { ...side, blocks: [] });
-      const along = side.x === 0; // the wall runs from left to right
+      const along = t.inner ? map.at(x - 1, y)?.type === 'wall' || map.at(x + 1, y)?.type === 'wall' : side.x === 0; // the wall runs from left to right
       for (let c = 0; c < courses; c++) for (let i = 0; i < n; i++) {
         const shift = n > 1 && c % 2 ? 0.5 / n : 0, key = `${x},${y},${c},${i}`;
         const u = Math.min(1 - 0.5 / n, (i + 0.5) / n + shift * 0.5), deep = 0.94 + chance(key + 'd') * 0.08;
         upper.get(side.key).blocks.push({ x: x + (along ? u : 0.5), z: y + (along ? 0.5 : u), y: c * high, h: high - 0.02,
-          w: along ? 1 / n - 0.015 : deep, d: along ? deep : 1 / n - 0.015, color: pieceColor(colors, key) });
+          w: along ? 1 / n - 0.015 : deep, d: along ? deep : 1 / n - 0.015, grain, color: pieceColor(colors, key) });
       }
     }
     addBlocks(floor); addBlocks(base);
@@ -368,10 +452,11 @@ function create(container, before, art) {
       const model = models.furniture[id];
       const middle = (f) => new THREE.Vector3(f.x + Math.ceil(f.w / T) / 2, 0, f.y + Math.ceil(f.h / T) / 2);
       const place = (f) => new THREE.Matrix4().setPosition(middle(f));
-      const meshes = model ? addModel(model, palette, at.map(place)) : at.map((f) => addPicture(f, middle(f))).filter(Boolean);
+      const meshes = model ? addModel(id, at.map(place)) : at.map((f) => addPicture(f, middle(f))).filter(Boolean);
       if (wall) for (const mesh of meshes) built.sides.push({ x: 0, z: -1, mesh });
       for (const f of model ? at : []) {
         if (model.light) lamps.push({ f, light: model.light, at: middle(f) });
+        if (Number.isFinite(model.bed)) built.beds.set(`${f.x},${f.y}`, model.bed);
         if (Number.isFinite(model.seat)) built.seats.set(`${f.x},${f.y}`, model.seat);
       }
     }
@@ -379,12 +464,22 @@ function create(container, before, art) {
     for (let i = 0; i < lamps.length; i += every) addLamp(lamps[Math.floor(i)], palette);
   }
 
-  function addModel(model, palette, matrices) {
-    const made = join(model.shapes, (c) => hexOf(c, palette));
-    return ['solid', 'glow'].filter((k) => made[k]).map((k) => {
-      const mesh = new THREE.InstancedMesh(made[k], materials[k], matrices.length);
+  // From close by, furniture swaps to its full detail, one kind per frame so it does not stutter.
+  function sharpenPieces() {
+    const close = scale() > CLOSE;
+    const next = built.pieces.find((p) => p.sharp !== close);
+    if (!next) return;
+    if (close && !sharp.has(next.id)) sharp.set(next.id, join(models.furniture[next.id].shapes, furniturePaint()));
+    for (const p of built.pieces) if (p.id === next.id) { p.sharp = close; p.mesh.geometry = (close ? sharp : kept).get(p.id)[p.group]; }
+  }
+
+  function addModel(id, matrices, sharpen = true) {
+    const made = kept.get(id) || {};
+    return meshesOf(made, materials).map((one) => {
+      const mesh = new THREE.InstancedMesh(one.geometry, one.material, matrices.length);
       matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
-      mesh.castShadow = mesh.receiveShadow = k === 'solid';
+      mesh.castShadow = one.castShadow && models.furniture[id].shadow !== false; mesh.receiveShadow = one.receiveShadow;
+      if (sharpen) built.pieces.push({ mesh, id, group: GROUPS.find((k) => made[k] === one.geometry), sharp: false });
       built.add(mesh);
       return mesh;
     });
@@ -412,7 +507,11 @@ function create(container, before, art) {
   // The land around the rooms, with what the theme scatters over it.
   function addLand() {
     const id = art.tileArt({ type: 'outside' }), colors = art.tileColors(id, 'outside');
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: colors[0] }));
+    const plane = new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2), base = new THREE.Color(colors[0]);
+    plane.setAttribute('color', new THREE.Float32BufferAttribute([0, 1, 2, 3].flatMap(() => base.toArray()), 3));
+    plane.setAttribute('grain', new THREE.Float32BufferAttribute([0, 1, 2, 3].map(() => GRAINS[look.tiles[id]?.[2]] ?? GRAINS.leaf), 1));
+    plane.setAttribute('grainAt', new THREE.Float32BufferAttribute([...plane.attributes.position.array].map((v) => v * 0.45), 3));
+    const ground = new THREE.Mesh(plane, materials.solid);
     ground.position.set(map.W / 2, -0.06, map.H / 2); ground.receiveShadow = true;
     built.add(ground);
     const spots = new Map();
@@ -430,7 +529,7 @@ function create(container, before, art) {
         break;
       }
     }
-    for (const [name, list] of spots) if (models.furniture[name]) addModel(models.furniture[name], theme.world?.palette || {}, list);
+    for (const [name, list] of spots) if (models.furniture[name]) addModel(name, list, false);
   }
 
   // ---- camera ----
@@ -438,7 +537,9 @@ function create(container, before, art) {
   function aim() {
     const flat = Math.sin(view.tilt) * view.dist;
     camera.position.set(view.target.x + Math.sin(view.angle) * flat, Math.cos(view.tilt) * view.dist, view.target.z + Math.cos(view.angle) * flat);
-    camera.lookAt(view.target);
+    const lift = clamp((scale() - 4) / 10, 0, 1) * 0.5; // from close by, look at mates instead of at their feet
+    camera.position.y += lift;
+    camera.lookAt(view.target.x, lift, view.target.z);
     camera.updateMatrixWorld();
     scene.fog.near = view.dist * 1.4; scene.fog.far = view.dist * 3 + 60;
   }
@@ -455,12 +556,19 @@ function create(container, before, art) {
   // Moves back just far enough for the whole map to be in view from the current angle.
   function fit(m) {
     resize();
+    view.dist = fitDistance(m);
+    view.target.set(m.W / 2, 0, m.H / 2);
+    aim();
+  }
+  function fitDistance(m) {
+    const { dist } = view, target = view.target.clone();
     view.target.set(m.W / 2, 0, m.H / 2);
     const corners = [[0, 0], [m.W, 0], [0, m.H], [m.W, m.H]].flatMap(([x, z]) => [new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 1.5, z)]);
     const seen = () => { aim(); return corners.every((c) => { const p = c.clone().project(camera); return Math.abs(p.x) < 0.98 && Math.abs(p.y) < 0.96 && p.z < 1; }); };
     let lo = 4, hi = 400;
     for (let i = 0; i < 24; i++) { view.dist = (lo + hi) / 2; if (seen()) hi = view.dist; else lo = view.dist; }
-    view.dist = hi; aim();
+    view.dist = dist; view.target.copy(target); aim();
+    return hi;
   }
 
   const ray = new THREE.Raycaster(), floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -481,11 +589,19 @@ function create(container, before, art) {
   const perUnit = () => height / (2 * view.dist * Math.tan(rad(FOV) / 2));
   const scale = () => perUnit() / T;
   function zoomTo(z, sx, sy) {
+    if (!map) return;
     const from = groundAt(sx, sy);
-    view.dist = height / (2 * Math.tan(rad(FOV) / 2) * T * clamp(z, MIN_ZOOM, MAX_ZOOM));
+    view.dist = clamp(height / (2 * Math.tan(rad(FOV) / 2) * T * z), NEAREST, fitDistance(map) * ZOOM_OUT);
     keepGround(from, sx, sy);
   }
   function slide(x0, y0, x1, y1) { keepGround(groundAt(x0, y0), x1, y1); }
+  // Walks the camera over the ground, as seen from where it looks: right and ahead are -1, 0 or 1.
+  function walk(right, ahead, dt) {
+    const far = (view.dist * 0.6 * dt) / Math.max(1, Math.hypot(right, ahead)), s = Math.sin(view.angle), c = Math.cos(view.angle);
+    view.target.x = clamp(view.target.x + (right * c - ahead * s) * far, -5, map.W + 5);
+    view.target.z = clamp(view.target.z + (-right * s - ahead * c) * far, -5, map.H + 5);
+    aim();
+  }
   function turn(dx, dy) {
     view.angle = (view.angle - dx * 0.006) % (Math.PI * 2);
     view.tilt = clamp(view.tilt - dy * 0.005, TILT.min, TILT.max);
@@ -514,46 +630,61 @@ function create(container, before, art) {
     const w = f.w, [jx, jy] = f.walking || !w.jitter ? [0, 0] : w.jitter;
     const at = toWorld(w.x + jx, w.y + jy, 0);
     const next = f.walking && w.path[0];
-    const goal = next ? Math.atan2(next[0] + 0.5 - at.x, next[1] + 0.5 - at.z) : f.walking ? g.heading : f.state === 'alert' ? view.angle : restHeading(w);
+    const goal = next ? Math.atan2(next[0] + 0.5 - at.x, next[1] + 0.5 - at.z) : f.walking ? g.heading : f.state === 'alert' ? view.angle : f.state === 'lie' ? 0 : restHeading(w);
     const off = Math.atan2(Math.sin(goal - g.heading), Math.cos(goal - g.heading));
     g.heading += off * (1 - Math.exp(-dt * 10));
     g.root.position.copy(at);
+    if (!f.walking) g.root.position.y = built.beds.get((w.spot || []).join(',')) || 0; // on top of its bed
     if (g instanceof Figure) g.body.rotation.y = g.heading;
     const grown = clamp(f.sinceSpawn / SPAWN_MS, 0, 1) * (0.3 + 0.7 * f.alpha);
     g.root.scale.setScalar(Math.max(0.001, f.size * grown));
-    g.disc.visible = !!(f.glow || f.lit || g instanceof Cutout);
+    g.disc.visible = f.state !== 'lie' && !!(f.glow || f.lit || g instanceof Cutout);
     g.disc.material.color.set(f.lit ? '#ffffff' : f.glow || '#000000');
-    g.disc.material.opacity = f.lit ? 0.55 : f.glow ? 0.5 : 0.25;
-    g.dress(f.look, f.prop);
+    g.disc.material.opacity = f.lit ? 0.8 : f.glow ? 0.7 : 0.25;
+    const near = scale() * f.size;
+    g.close = near > CLOSE * (g.close ? 0.9 : 1); // a little slack, so it does not switch back and forth
+    // Building a mate takes a moment: with the world on screen, change at most one per frame.
+    if (g instanceof Cutout || g.wears(f.look, f.prop, g.close, f.state === 'lie') || !g.key || state !== 'ready' || !dressed++) g.dress(f.look, f.prop, g.close, f.state === 'lie');
     g.move(f, now / 1000 + (hash(f.id) % 100), dt, built.seats.get((w.spot || []).join(',')), view.angle);
   }
 
   function draw(list, now, dt) {
     if (!map) return;
     resize();
-    if ((wanted && performance.now() - wanted > BUILD_WAIT_MS) || (built && builtModels !== modelsVersion)) rebuild();
+    if (built && builtModels !== modelsVersion && !wanted) build(map, theme);
+    // The first time, everything must be there before anything shows; later changes swap in when they are done.
+    if (wanted && modelsVersion && art.settled() && performance.now() - wanted > BUILD_WAIT_MS) { if (state === 'waiting') state = 'building'; if (prepare()) rebuild(); }
     if (!built) return;
     const here = new Set(list.map((f) => f.id));
     for (const [id, g] of figures) if (!here.has(id)) { scene.remove(g.root); g.dispose(); figures.delete(id); }
+    dressed = 0;
     for (const f of list) placeFigure(f, now, dt);
-    for (const { lamp, strength, phase } of built.lamps) lamp.intensity = strength * (0.9 + 0.1 * Math.sin(now / 90 + phase) * Math.sin(now / 230 + phase * 2));
+    if (state === 'building') { state = 'compiling'; aim(); renderer.compileAsync(scene, camera).catch(() => {}).then(() => { state = 'compiled'; }); }
+    if (state === 'compiling') return;
     aim();
     openWalls();
-    if (now - shadowAt >= SHADOW_MS) { shadowAt = now; renderer.shadowMap.needsUpdate = true; }
+    sharpenPieces();
+    setDaylight(now, dt);
+    aimSun();
     renderer.render(scene, camera);
+    state = 'ready';
   }
+
+  const progress = () => ({ waiting: 0.1, building: 0.2 + 0.6 * (queued ? 1 - (queue?.length || 0) / queued : 0), compiling: 0.9, compiled: 0.95, ready: 1 })[state];
 
   function destroy() {
     for (const g of figures.values()) g.dispose();
     if (built) drop(built);
+    for (const made of [...kept.values(), ...sharp.values()]) for (const g of Object.values(made)) g?.dispose();
     for (const m of Object.values(materials)) m.dispose();
-    sun.shadow.map?.dispose();
+    stars.geometry.dispose(); stars.material.dispose();
+    sun.shadow.map?.dispose(); reflections?.dispose();
     renderer.dispose(); renderer.forceContextLoss();
     canvas.remove();
   }
 
   // tall: how high a mate's head is compared with its flat picture. wall: wall height in tiles, for the room signs.
-  return { build, draw, fit, zoomTo, slide, turn, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
+  return { build, draw, fit, zoomTo, slide, walk, turn, progress, ready: () => state === 'ready', camera, inside: { scene, sun, renderer, view }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
 }
 
 globalThis.MatesWorld3D = { create };

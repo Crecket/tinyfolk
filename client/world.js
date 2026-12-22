@@ -35,19 +35,21 @@
 
   // ---------- art: tiles and furniture, loaded on demand and shared by every world ----------
 
-  const art = { tiles: {}, furniture: {}, asked: new Set(), version: 0 };
+  const art = { tiles: {}, furniture: {}, asked: new Set(), pending: 0, version: 0 };
 
   function want(kind, id, base) {
     const key = kind + '/' + id;
     if (!/^[\w-]+$/.test(id) || art.asked.has(key)) return;
     art.asked.add(key);
+    art.pending++;
     fetch(`${base}${kind}/${id}.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
       .then((a) => {
         if (!a || !a.frames || !Array.isArray(a.frames.default) || !a.frames.default.length) throw new Error('no default frame');
         art[kind][id] = a; art.version++;
       })
-      .catch((err) => console.warn('[world]', key + ':', err.message));
+      .catch((err) => console.warn('[world]', key + ':', err.message))
+      .finally(() => { art.pending--; });
   }
 
   function sizeOf(a) {
@@ -148,6 +150,7 @@
       rooms[id] = { id, gx, gy, sw, sh, w: w + grow, h: h + grow, ox: Math.floor((aw - w) / 2), oy: Math.floor((ah - h) / 2), grow, level,
         label: s.label || id, emoji: s.emoji || '',
         floor: str(r.floor, cfg.floor), wall: str(r.wall, cfg.wall), wallTop: str(r.wallTop, cfg.wallTop || str(r.wall, cfg.wall)),
+        areas: r.areas, walls: r.walls,
         furniture: [r.furniture, ...groups.map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((f) => f && typeof f.id === 'string'),
         spots: [r.spots, ...groups.map((g) => g.spots)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((p) => p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) };
       cols = Math.max(cols, gx + sw - 1); rows = Math.max(rows, gy + sh - 1);
@@ -173,6 +176,20 @@
         const edge = x === r.x0 || x === r.x1 || y === r.y0 || y === r.y1;
         if (at(x, y)) tiles[y][x] = { type: edge ? 'wall' : 'floor', room: r.id, top: y === r.y0 };
       }
+    }
+    // Inside a room: `areas` with a floor of their own, and low `walls` that split it up. Both count from its top left floor tile.
+    const inside = (r, list, change) => {
+      for (const a of Array.isArray(list) ? list : []) {
+        const x0 = r.x0 + 1 + int(a?.x, 0, 0, 99), y0 = r.y0 + 1 + int(a?.y, 0, 0, 99);
+        for (let y = y0; y < y0 + int(a?.h, 1, 1, 99); y++) for (let x = x0; x < x0 + int(a?.w, 1, 1, 99); x++) {
+          const t = at(x, y);
+          if (t && t.room === r.id && t.type === 'floor') change(t, a);
+        }
+      }
+    };
+    for (const r of Object.values(rooms)) {
+      inside(r, r.areas, (t, a) => { t.art = str(a.floor, r.floor); });
+      inside(r, r.walls, (t, a) => { t.type = 'wall'; t.inner = true; t.art = str(a.wall, r.wall); });
     }
     // Furniture counts from the room's top left floor tile. Standing pieces block the tiles under their `base` rows;
     // rugs (layer "floor") and wall pieces (layer "wall", which may sit on the walls at -1) block nothing.
@@ -321,6 +338,16 @@
     return n(Math.floor(s / 3600), 'hour') + (m ? ` ${n(m, 'minute')}` : '');
   }
 
+  // ---------- keys: W, A, S and D move the view of the world the mouse was over last ----------
+
+  const KEYS = { KeyW: [0, 1], KeyA: [-1, 0], KeyS: [0, -1], KeyD: [1, 0] };
+  const held = new Set();
+  let keyWorld = null;
+  const typing = (e) => e.target.closest?.('input, textarea, select, [contenteditable]');
+  addEventListener('keydown', (e) => { if (KEYS[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) held.add(e.code); });
+  addEventListener('keyup', (e) => held.delete(e.code));
+  addEventListener('blur', () => held.clear());
+
   // ---------- one world ----------
 
   // opts: { onZoom(zoom), onAllLeft() once the last leaving worker is out, byId(id), zoom: number | "fit", base: "/sprites/" }
@@ -380,7 +407,7 @@
       if (on === !!painter || (on && painterFailed)) return;
       if (painter) { painter.destroy(); painter = null; }
       if (on) {
-        try { painter = globalThis.MatesWorld3D.create(container, canvas, { tileArt, tileColors, picture: pieceStill }); }
+        try { painter = globalThis.MatesWorld3D.create(container, canvas, { tileArt, tileColors, picture: pieceStill, settled: () => !art.pending }); }
         catch (err) { painterFailed = true; console.warn('[world] 3D is not available, drawing flat:', err.message); return; }
       }
       mapKey = '';
@@ -417,6 +444,7 @@
       for (const [, s] of roomDefs(theme)) {
         const r = (s && s.room) || {};
         for (const k of ['floor', 'wall', 'wallTop']) if (typeof r[k] === 'string') want('tiles', r[k], base);
+        for (const a of [r.areas, r.walls].flatMap((l) => (Array.isArray(l) ? l : []))) for (const k of ['floor', 'wall']) if (typeof a?.[k] === 'string') want('tiles', a[k], base);
         const pieces = [r.furniture, ...extrasOf(r).map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : []));
         for (const f of pieces) if (f && typeof f.id === 'string') want('furniture', f.id, base);
       }
@@ -448,6 +476,7 @@
 
     function tileArt(t) {
       const room = t.room && map.rooms[t.room];
+      if (t.art && (t.type === 'floor' || t.type === 'wall')) return t.art;
       if (t.type === 'floor') return room ? room.floor : cfg.floor;
       if (t.type === 'wall') return room ? (t.top ? room.wallTop : room.wall) : cfg.wall;
       return cfg[t.type];
@@ -517,8 +546,13 @@
       const near = parent && parent.room === room.id && parent.spot;
       const dist = (t) => (near ? Math.abs(t[0] - near[0]) + Math.abs(t[1] - near[1]) : 0);
       const byNear = (list) => (near ? [...list].sort((p, q) => dist(p.tile) - dist(q.tile)) : list);
-      const spots = room.spots.map((p) => ({ tile: spotTile(room, p), face: p.face, for: Array.isArray(p.for) ? p.for : null }));
+      const spots = room.spots.map((p) => ({ tile: spotTile(room, p), face: p.face, for: Array.isArray(p.for) ? p.for : null, pose: p.pose }));
       const free = (s) => !used(s.tile);
+      // Resting places come in kinds, such as a chair and a bed: take any that is free, so a room fills up mixed.
+      if (m.state === 'sleepy') {
+        const rest = spots.filter((s) => s.pose && free(s));
+        if (rest.length) return rest[Math.floor(Math.random() * rest.length)];
+      }
       const mine = spots.filter((s) => s.for && s.for.includes(m.activity));
       const general = spots.filter((s) => !s.for);
       const chosen = byNear(mine).find(free) || byNear(general).find(free) || byNear(spots).find(free);
@@ -541,7 +575,7 @@
       const room = map.rooms[roomId];
       if (!room) return;
       const spot = pickSpot(room, m, id);
-      w.room = roomId; w.spot = spot.tile; w.face = spot.face === 'left' ? 'left' : 'right'; w.activity = m.activity;
+      w.room = roomId; w.spot = spot.tile; w.pose = spot.pose || null; w.face = spot.face === 'left' ? 'left' : 'right'; w.activity = m.activity;
       w.jitter = spot.crowded ? [(hash(id + 'x') % 9) - 4, (hash(id + 'y') % 5) - 2] : [0, 0];
       if (w.x === undefined) {
         const viaGate = w.enter && map.gate;
@@ -612,12 +646,14 @@
 
     // ---------- drawing ----------
 
+    const fitScale = () => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min(container.clientWidth / (map.W * T), container.clientHeight / (map.H * T))));
+
     function fit() {
       if (!map) return;
       const cw = container.clientWidth, chh = container.clientHeight;
       if (!cw || !chh) return;
       if (painter) { painter.fit(map); return; }
-      scale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min(cw / (map.W * T), chh / (map.H * T))));
+      scale = fitScale();
       panX = (cw - map.W * T * scale) / 2;
       panY = (chh - map.H * T * scale) / 2;
     }
@@ -626,10 +662,16 @@
     function setZoom(z, at) {
       if (z === 'fit') { zoom = 'fit'; fit(); }
       else {
-        const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +z || 1));
         const [cx, cy] = at || [container.clientWidth / 2, container.clientHeight / 2];
+        if (painter) {
+          painter.zoomTo(+z || 1, cx, cy);
+          zoom = scaleNow(); // the painter has its own limits
+          if (opts.onZoom) opts.onZoom(zoom);
+          return;
+        }
+        // Out to a bit more than the whole map, not until it is a speck.
+        const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, map ? fitScale() / 1.2 : 0, +z || 1));
         zoom = next;
-        if (painter) { painter.zoomTo(next, cx, cy); if (opts.onZoom) opts.onZoom(zoom); return; }
         panX = cx - (cx - panX) * (next / scale); panY = cy - (cy - panY) * (next / scale);
         scale = next;
       }
@@ -655,6 +697,7 @@
         canvas.width = Math.round(cw * dpr); canvas.height = Math.round(chh * dpr);
         if (zoom === 'fit') fit();
       }
+      moveByKeys(dt);
       const ctx = canvas.getContext('2d');
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -689,6 +732,18 @@
       if (allLeft && opts.onAllLeft) opts.onAllLeft();
     }
 
+    // Moves the view while W, A, S or D is held.
+    function moveByKeys(dt) {
+      if (!held.size || (keyWorld && keyWorld !== container && keyWorld.clientWidth)) return;
+      let right = 0, ahead = 0;
+      for (const k of held) { right += KEYS[k][0]; ahead += KEYS[k][1]; }
+      if (!right && !ahead) return;
+      if (zoom === 'fit') { zoom = scaleNow(); if (opts.onZoom) opts.onZoom(zoom); }
+      if (painter) { painter.walk(right, ahead, dt); return; }
+      const far = container.clientHeight * 0.8 * dt;
+      panX -= right * far; panY += ahead * far;
+    }
+
     function drawFlat(ctx, drawn, now) {
       ctx.drawImage(bg, 0, 0);
       for (const f of map.furniture) if (f.layer !== 'stand' && f.animated) drawPiece(ctx, f, now);
@@ -707,13 +762,13 @@
         w.size = p.role.size;
         w.box = { walking: p.walking };
         return { id: m.id, w, look: lookOf(m), state: p.state, walking: p.walking, size: p.role.size, alpha: p.alpha, sinceSpawn: p.sinceSpawn,
-          prop: p.state === 'work' ? L().sprite(theme, m).prop : null,
+          prop: p.state === 'work' ? L().sprite(theme, m).prop : p.state === 'eat' ? 'mug' : null,
           glow: MatesShow.on('colors') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
       painter.draw(figures, now, dt);
       for (const f of figures) {
-        if (f.state !== 'sleep') continue;
-        const z = scaleNow() * f.size, [x, y] = toScreen(f.w.x, f.w.y, headUp(f.w));
+        if (f.state !== 'sleep' && f.state !== 'lie') continue;
+        const z = scaleNow() * f.size, [x, y] = f.state === 'lie' ? toScreen(f.w.x, f.w.y - 4, T * 1.1) : toScreen(f.w.x, f.w.y, headUp(f.w));
         const ms = now + (hash(f.id) % 1000);
         S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: z, x: x - (T / 2) * z, y: y - 2 * z });
       }
@@ -725,6 +780,7 @@
       const walking = !!(w.path && w.path.length > 0 && !still);
       let state = w.leaving ? (walking ? 'walk' : 'idle') : L().spriteState(m, walking);
       if (still && state === 'walk') state = 'idle';
+      if (state === 'sleep' && w.pose) state = w.pose; // "eat" or "lie", from the theme's spot
       // Done workers fade, unless the world has a gate: there walking out shows they are done.
       let alpha = m.state === 'done' && !map.gate ? 0.45 : 1;
       if (w.enteredAt) alpha *= Math.min(1, (now - w.enteredAt) / GATE_FADE_MS);
@@ -749,9 +805,11 @@
         ctx.beginPath(); ctx.ellipse(w.x, w.y + 1, 8 * f, 3 * f, 0, 0, Math.PI * 2); ctx.fill();
       }
       if (spawnFrame >= 2) {
-        S().draw(ctx, look, { state, frame: S().frameAt(state, ms), facing, scale: f, x, y, prop: state === 'work' ? L().sprite(theme, m).prop : null });
+        // The pixel mates have no frames of their own for these: eating is slow work with a mug, and a bed is slept in.
+        const drawn = { eat: 'work', lie: 'sleep' }[state] || state, prop = state === 'eat' ? 'mug' : state === 'work' ? L().sprite(theme, m).prop : null;
+        S().draw(ctx, look, { state: drawn, frame: state === 'eat' ? Math.floor(ms / 900) : S().frameAt(drawn, ms), facing, scale: f, x, y, prop });
         if (state === 'alert') S().overlay(ctx, 'alert', { frame: S().frameAt('alert', ms), scale: f, x, y });
-        if (state === 'sleep') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: f, x, y });
+        if (state === 'sleep' || state === 'lie') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: f, x, y });
       }
       if (sinceSpawn < SPAWN_MS) S().overlay(ctx, 'spawn', { frame: spawnFrame, scale: f, x, y });
       if (marks && m.color && MatesShow.on('colors') && spawnFrame >= 2) drawFlag(ctx, m.color, x + T * f - 3, y - 2);
@@ -1050,6 +1108,7 @@
       drag = { x, y, panX, panY, moved: false, slide: e.button === 2 || e.shiftKey, button: e.button };
     });
     canvas.addEventListener('mousemove', (e) => {
+      keyWorld = container;
       if (!e.buttons) drag = null; // let go where the page could not see it
       const [x, y] = local(e);
       if (drag) {
@@ -1093,6 +1152,9 @@
       setZoom,
       zoomBy: (f) => setZoom(scaleNow() * f),
       zoom: scaleNow,
+      ready: () => !painter || painter.ready(),
+      progress: () => (painter ? painter.progress() : 1),
+      painter: () => painter,
       anyLeaving,
       destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.

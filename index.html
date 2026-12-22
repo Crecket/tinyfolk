@@ -26,7 +26,17 @@
   header .seg button { background: none; border: 0; color: var(--muted); font: inherit; padding: 3px 10px; border-radius: 5px; cursor: pointer; }
   header .seg button:hover { color: var(--text); }
   header .seg button.on { background: var(--accent); color: #1b1710; font-weight: 600; }
-  header #z-val { min-width: 3em; font-variant-numeric: tabular-nums; }
+
+  /* loading */
+  #loading { position: fixed; inset: 92px 0 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); color: var(--muted); transition: opacity .45s; }
+  #loading.out { opacity: 0; pointer-events: none; }
+  #loading .text { font-size: 14px; }
+  #loading .bar { width: 200px; height: 5px; border-radius: 3px; background: var(--card); overflow: hidden; }
+  #loading .bar i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .25s ease-out; }
+  #loading g { animation: raise 1.5s ease-in-out infinite; }
+  #loading .top { fill: var(--accent); } #loading .left { fill: color-mix(in srgb, var(--accent) 55%, #000); } #loading .right { fill: color-mix(in srgb, var(--accent) 75%, #000); }
+  @keyframes raise { 0%, 60%, 100% { transform: none; } 28% { transform: translateY(-13px); } }
+  @media (prefers-reduced-motion: reduce) { #loading g { animation: none; } }
 
   /* scene */
   [hidden] { display: none !important; }
@@ -126,6 +136,7 @@
   #filter h4 { margin: 0 0 6px; font-size: 14px; }
   #filter label + h4 { margin-top: 10px; }
   #filter .numbers { display: flex; gap: 12px; }
+  #filter .numbers + h4 { margin-top: 10px; }
   #filter label { display: block; padding: 2px 0; cursor: pointer; }
   .hide-summaries #list .summary, .hide-results #list .finished, .hide-colors .ptag { display: none; }
   .hide-colors #list .session, .hide-colors .mate { border-left-color: var(--muted) !important; }
@@ -210,13 +221,13 @@
 <header>
   <div class="brand"><img src="/icons/icon-32.png" alt=""><b>Tinyfolk</b></div>
   <div class="pill" id="status"><i class="dot"></i><span id="status-text">Connecting</span></div>
-  <div class="spacer"></div>
   <span id="tokens" hidden></span>
+  <div class="spacer"></div>
   <button id="f-open" class="ghost" title="Choose what to show" aria-label="Choose what to show"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14l-5.5 6.5V14l-3-1.8V8.500z"/></svg></button>
   <button id="n-open" class="ghost" hidden>Notes</button>
   <div class="group">
     <span class="seg"><button id="v-scene" title="The world with walking workers">World</button><button id="v-list" title="Every worker as a card">List</button></span>
-    <span class="seg" id="modes" hidden><button id="m-2d" title="The flat pixel world">2D</button><button id="m-3d" title="Drag to turn, right-drag or Shift-drag to move, scroll to zoom">3D</button></span>
+    <span class="seg" id="modes" hidden><button id="m-2d" title="The flat pixel world">2D</button><button id="m-3d" title="Drag to turn, W A S D or right-drag to move, scroll to zoom">3D</button></span>
   </div>
   <div class="group">
     <label class="field"><span>Layout</span><select id="layout"><option value="together">Together</option><option value="split">Side by side</option><option value="focus">One project</option></select></label>
@@ -226,7 +237,6 @@
   </div>
   <div class="group zoom" title="Zoom (or scroll over the world)">
     <span class="seg"><button id="z-out" title="Zoom out">&minus;</button><button id="z-fit" title="Fit the scene in the window">Fit</button><button id="z-in" title="Zoom in">+</button></span>
-    <span id="z-val"></span>
   </div>
 </header>
 <div id="view">
@@ -246,6 +256,7 @@
 <script src="/client/notes.js"></script>
 <script src="/client/world.js"></script>
 <script src="/client/list.js"></script>
+<script src="/client/loading.js"></script>
 <script>
 const L = globalThis.MatesLook;
 const mates = new Map();
@@ -798,6 +809,7 @@ function render() {
   else if (view === 'scene') renderScene(visible); else renderList(visible);
   applyZoom();
   renderEmpty(all, visible, shown.length > 0);
+  MatesLoading.watch(loadingStage);
 }
 
 // When no worker shows, a short note says why and what to do, for people who never touched a terminal.
@@ -852,6 +864,21 @@ function solid(t) {
   }
   return world3d === 'ready';
 }
+
+// What the page still waits for, for the loading screen, or null when everything shown is complete.
+let offline = false, spritesSettled = false;
+function loadingStage() {
+  if (offline) return null;
+  if (!pageTheme.name) return { part: 0.03, text: 'Connecting' };
+  if (!spritesSettled) return { part: 0.08, text: 'Waking the characters' };
+  if (view !== 'scene') return null;
+  if (world3d === 'loading') return { part: 0.15, text: 'Loading the 3D world' };
+  const waiting = (usingWorld() ? [world] : splitWorlds()).filter((w) => w && !w.ready());
+  if (!waiting.length) return null;
+  const part = Math.min(...waiting.map((w) => w.progress()));
+  return { part: 0.2 + part * 0.8, text: part < 0.85 ? 'Building the rooms' : 'Lighting the torches' };
+}
+
 function renderModes(shownThemes) {
   document.getElementById('modes').hidden = !shownThemes.some((t) => L.modes(t).length > 1);
   const now = shownThemes.length ? modeFor(shownThemes.find((t) => L.modes(t).length > 1) || shownThemes[0]) : '';
@@ -879,14 +906,13 @@ if (zoom !== 'fit') zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(zoom) ||
 
 function showZoom() {
   if (!world || !usingWorld()) return;
-  document.getElementById('z-val').textContent = `${Math.round(world.zoom() * 100)}%`;
   document.getElementById('z-fit').classList.toggle('on', localStorage.getItem('mates-world-zoom') === 'fit');
 }
 
 function applyZoom() {
   const el = document.getElementById('view');
   if (usingWorld()) { el.style.zoom = 1; showZoom(); return 1; }
-  if (view === 'scene' && layoutNow() === 'split') { el.style.zoom = 1; document.getElementById('z-val').textContent = ''; return 1; }
+  if (view === 'scene' && layoutNow() === 'split') { el.style.zoom = 1; return 1; }
   let z = zoom === 'fit' ? 1 : zoom;
   el.style.zoom = z;
   if (zoom === 'fit' && view !== 'list') { // the list scrolls instead of shrinking
@@ -896,7 +922,6 @@ function applyZoom() {
       el.style.zoom = z;
     }
   }
-  document.getElementById('z-val').textContent = `${Math.round(z * 100)}%`;
   document.getElementById('z-fit').classList.toggle('on', zoom === 'fit');
   return z;
 }
@@ -952,8 +977,8 @@ MatesShow.setup(() => { MatesNotes.counter(); render(); });
 function connect() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
   const status = document.getElementById('status');
-  ws.onopen = () => { connected = true; status.classList.add('on'); };
-  ws.onclose = () => { connected = false; status.classList.remove('on', 'alert'); document.getElementById('status-text').textContent = 'Server not running, retrying'; render(); setTimeout(connect, 2000); };
+  ws.onopen = () => { connected = true; offline = false; status.classList.add('on'); };
+  ws.onclose = () => { connected = false; offline = true; status.classList.remove('on', 'alert'); document.getElementById('status-text').textContent = 'Server not running, retrying'; render(); setTimeout(connect, 2000); };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.type === 'reload') { location.reload(); return; }
@@ -1108,7 +1133,7 @@ function tick(nowPerf) {
 }
 
 if (globalThis.MatesSprite) {
-  MatesSprite.load('/sprites/').then(() => { spritesReady = MatesSprite.partsIn('body').length > 0; render(); });
+  MatesSprite.load('/sprites/').then(() => { spritesReady = MatesSprite.partsIn('body').length > 0; spritesSettled = true; render(); });
   requestAnimationFrame(tick);
 }
 

@@ -4,5 +4,5 @@
   "hair": ["short", "long", "spiky", "bun", "buzz", "ponytail", "curls"],
   "head": ["helmet", "hood", "wizard-hat", "cap", "wizard-wide", "wizard-bent", "antler-band", "mitre", "feather-cap", "bandana", "dwarf-helm", "plume", "space-helmet", "peaked-cap", "hard-hat", "flight-helmet", "medic-cap", "antenna-dome", "headset", "comm-light"],
   "face": ["beard-long", "beard-braid", "scarf", "visor", "goggles"],
-  "prop": ["hammer", "quill", "sword", "book", "spyglass", "staff-orb", "staff-crystal", "staff-crook", "mace", "dagger", "axe", "lute", "datapad", "scanner", "wrench", "flask", "blaster", "stylus", "medkit", "comm"]
+  "prop": ["hammer", "quill", "sword", "book", "spyglass", "staff-orb", "staff-crystal", "staff-crook", "mace", "dagger", "axe", "lute", "datapad", "scanner", "wrench", "flask", "blaster", "stylus", "medkit", "comm", "mug"]
 }

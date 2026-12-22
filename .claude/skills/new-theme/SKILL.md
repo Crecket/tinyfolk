@@ -105,19 +105,33 @@ Each station may have a `room`:
 
 In the world, a worker that starts something new shows a bubble with its activity line for `bubble.ms`; needs-you keeps its bubble until handled; sleepy workers show the floating z. When bubbles overlap, later ones shrink to the activity emoji, or are left out in a crowd. Hovering a worker freezes it and shows its card (name, class, session title, parent, project, activity, time at it); it walks on `hover.linger` ms after the mouse leaves. A room's sign carries the info button. The zoom buttons zoom the world and dragging pans it.
 
+### Parts of a room
+
+A `room` may have `areas` (`[{ "x", "y", "w", "h", "floor" }]`), pieces of floor with their own tile, and `walls` (`[{ "x", "y", "w", "h", "wall" }]`), low walls inside the room. Both count from the room's top left floor tile. Leave a gap in a wall to walk through, and keep the tiles in front of doors free.
+
+### Resting places
+
+A spot in the `rest` room may have a `pose`: `"eat"` (sitting with a mug, for a stool at a table) or `"lie"` (asleep in a bed; the spot is the bed's top tile). Resting workers take any free one, and past those they sleep on the floor.
+
 ## The 3D world
 
 3D uses the same `world`, `stations`, rooms, furniture places and spots as 2D. Only the drawing differs, so a theme that has a 2D world needs `"modes": ["2d", "3d"]` and, for a good look, models. Without WebGL the page draws the 2D world, so a 3D-only theme should still name tiles that exist.
 
-`world3d` keys, all optional: `sky` (background colour), `wall` (wall height in tiles, 1.7), `sun` (`color`, `strength`, `from` as a direction), `ambient` (`sky`, `ground`, `strength`), `tiles` (per tile id, how one tile is split: `[across, down]` for floors, `[blocks, courses]` for walls; the colours come from the 2D tile art), `scatter` (`[{ "model": "tree", "chance": 0.09, "beyond": 3 }]`, placed on the outside tiles, `beyond` that many tiles past the edge of the map), and `figures` (`"models"`, or `"sprites"` for the pixel mates standing in the 3D world).
+`world3d` keys, all optional: `sky` (background colour), `wall` (wall height in tiles, 1.7), `sun` (`color`, `strength`, `from` as a direction), `ambient` (`sky`, `ground`, `strength`, `reflect` for how much metal and skin mirror the sky), `night` (the same `sky`, `sun` and `ambient` for the night, plus `lamps`, how many times brighter lamps burn), `dusk` (`sky`, `sun` colours), `tiles` (per tile id, how one tile is split and its surface: `[across, down, "wood"]` for floors, `[blocks, courses, "stone"]` for walls; the colours come from the 2D tile art), `grain` (which palette letters have which surface: `{ "wood": "wvu", "stone": "st" }`), `scatter` (`[{ "model": "tree", "chance": 0.09, "beyond": 3 }]`, placed on the outside tiles, `beyond` that many tiles past the edge of the map), and `figures` (`"models"`, or `"sprites"` for the pixel mates standing in the 3D world).
 
 Shapes are in `models/furniture.json` and `models/characters.json`, under the same ids as the sprites. Furniture without a model shows its 2D picture standing up; a character part without one is left out. One tile is 1 unit, y is up, and the front is +z.
 
-- A shape is `{ "box": [w, h, d] }`, `{ "cyl": [top radius, bottom radius, height] }`, `{ "ball": [rx, ry, rz] }` or `{ "ring": [radius, thickness] }`.
+- Simple shapes: `{ "box": [w, h, d] }`, `{ "cyl": [top radius, bottom radius, height] }`, `{ "ball": [rx, ry, rz] }`, `{ "ring": [radius, thickness] }`.
+- `{ "lathe": [[radius, y], ...] }` turns an outline around the y axis, listed from the bottom up: bodies, robes, hats. `squash` makes it oval, `folds` and `fold` (depth) let cloth fall in folds, `hard` keeps corners.
+- `{ "tube": [[x, y, z], ...], "r": [start, ..., end] }` is a strand along a curve: hair, horns, straps, limbs.
+- `{ "plate": [[x, y], ...], "thick": 0.02 }` is a cut-out with cut edges: blades, shields, feathers. `smooth` rounds the outline, `edge` widens the cut.
+- `{ "sheet": [top width, bottom width, length] }` is hanging cloth, with `folds`, `fold`, `wrap` (around the shoulders) and `flare`.
+- Lathes, tubes, plates and sheets are placed from their own zero, not from their bottom.
 - `at` is `[x, bottom, z]` from the middle of the piece's footprint, or from the joint for a character. `each` is a list of places instead. `mirror` adds a copy on the other side. `turn` is degrees around x, y, z.
-- `color` is a palette letter (the theme's `world.palette` for furniture, the sprite slots such as `C`, `A`, `S`, `H` for characters) or `#rrggbb`. `glow` ignores light, `flat` gives hard facets, `round` sets a box's rounding.
-- Furniture may have `light` (`color`, `strength`, `reach`, `at`) and `seat` (sitting height).
-- A character part lists shapes per joint: `torso`, `head`, `back`, `arm`, `leg` (both sides), or `hand` for a tool. A tool's `pose` picks the work move: `swing`, `hold`, `look`, `write` or `talk`.
+- `color` is a palette letter (the theme's `world.palette` for furniture, the sprite slots such as `C`, `A`, `S`, `H` for characters) or `#rrggbb`. `tone` makes it lighter or darker, `fade` darkens it towards the bottom, `bands` (`[[from y, to y, colour]]`) paints strips such as a hem. `metal` shines, `glow` ignores light, `flat` gives hard facets, `rough` makes a ball uneven, `round` sets a box's rounding, `grain` sets the surface (`plain`, `wood`, `stone`, `cloth`, `hair`, `leaf`, `skin`).
+- `fine` shapes only exist from close by. Use it for buttons, laces and other things nobody sees from far away.
+- Furniture may have `light` (`color`, `strength`, `reach`, `at`), `seat` (sitting height), `bed` (height of the mattress) and `"shadow": false` for small scenery.
+- A character part lists shapes per joint: `torso`, `head`, `eyes`, `back`, `hand` for a tool, and `arm`, `fore`, `leg`, `shin`, which are made for the left side and mirrored for the right. `like` takes over another part's joints. A hat's `brim` is the height below which hair may show. A tool's `pose` picks the work move: `swing`, `hold`, `look`, `write` or `talk`.
 
 ## Sprites and motion
 
