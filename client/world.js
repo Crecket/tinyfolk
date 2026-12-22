@@ -1,6 +1,7 @@
 // The world view: rooms on a grid that pixel mates walk between, with speech bubbles and a hover card.
 // Plain script that sets globalThis.MatesWorld. Needs MatesSprite (extension/sprite.js, served at /sprites/sprite.js) and MatesLook (look.js).
 // One world draws into one container for any list of workers, so a page can show several (one per project).
+// It draws flat by itself; a theme's 3D mode puts the painter of client/world3d.js under the same labels, bubbles and cards.
 // Theme fields: .claude/skills/new-theme/SKILL.md. Tile and furniture format: .claude/skills/pixel-art/SKILL.md.
 (function () {
   'use strict';
@@ -340,14 +341,16 @@
     let scale = 1, panX = 0, panY = 0;
     let hovered = null, lingering = null, openRoom = null, signs = [];
     let drag = null, alive = true;
+    let painter = null, painterFailed = false; // draws the rooms and mates in 3D; null draws them flat
     let marks = false; // project flags on mates, for a world that holds more than one project
 
     const byId = (id) => workers.find((m) => m.id === id) || (opts.byId && opts.byId(id)) || walkers.get(id)?.m || null;
 
-    // extra: { marks } shows each mate's project colour as a small flag and on its name tag.
+    // extra: { marks } shows each mate's project colour as a small flag and on its name tag. { solid } draws in 3D.
     function update(list, t, m, extra = {}) {
       workers = list || [];
       marks = !!extra.marks;
+      setSolid(!!extra.solid);
       meta = m || {};
       if (t !== theme) {
         theme = t || {};
@@ -370,6 +373,18 @@
         if (!w) walkers.set(m.id, { fresh: !known, enter: !known });
         else if (w.leaving) Object.assign(w, { leaving: false, goneAt: 0, path: null }); // came back before it was out
       }
+    }
+
+    // Switches between flat and 3D. Without WebGL the world stays flat.
+    function setSolid(on) {
+      if (on === !!painter || (on && painterFailed)) return;
+      if (painter) { painter.destroy(); painter = null; }
+      if (on) {
+        try { painter = globalThis.MatesWorld3D.create(container, canvas, { tileArt, tileColors, picture: pieceStill }); }
+        catch (err) { painterFailed = true; console.warn('[world] 3D is not available, drawing flat:', err.message); return; }
+      }
+      mapKey = '';
+      setZoom('fit');
     }
 
     // How many workers each room should hold, and from that each room's crowd level. A level goes up at once and
@@ -407,7 +422,7 @@
       }
       const old = map;
       map = layout(theme, cfg, lv);
-      bg = drawBackground(map);
+      if (painter) painter.build(map, theme); else bg = drawBackground(map);
       if (old) keepPlaces(old);
       if (zoom === 'fit') fit();
     }
@@ -436,6 +451,22 @@
       if (t.type === 'floor') return room ? room.floor : cfg.floor;
       if (t.type === 'wall') return room ? (t.top ? room.wallTop : room.wall) : cfg.wall;
       return cfg[t.type];
+    }
+
+    // The colours a tile's art is made of, most used first, so 3D tiles match the flat ones. Outlines are left out.
+    function tileColors(id, type) {
+      const a = art.tiles[id];
+      if (!a) return [PLAIN[type] || PLAIN.floor];
+      const count = {};
+      for (const ch of a.frames.default[0].join('')) if (ch !== 'O' && cfg.palette[ch]) count[ch] = (count[ch] || 0) + 1;
+      const list = Object.keys(count).sort((p, q) => count[q] - count[p]).slice(0, 3).map((ch) => cfg.palette[ch]);
+      return list.length ? list : [PLAIN[type] || PLAIN.floor];
+    }
+
+    // A furniture piece as a still picture: what 3D shows for a piece that has no model.
+    function pieceStill(id) {
+      const a = art.furniture[id];
+      return a ? picture(a, 0, cfg.palette, 'f/' + id) : null;
     }
 
     function drawBackground(mp) {
@@ -585,6 +616,7 @@
       if (!map) return;
       const cw = container.clientWidth, chh = container.clientHeight;
       if (!cw || !chh) return;
+      if (painter) { painter.fit(map); return; }
       scale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min(cw / (map.W * T), chh / (map.H * T))));
       panX = (cw - map.W * T * scale) / 2;
       panY = (chh - map.H * T * scale) / 2;
@@ -596,13 +628,18 @@
       else {
         const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +z || 1));
         const [cx, cy] = at || [container.clientWidth / 2, container.clientHeight / 2];
+        zoom = next;
+        if (painter) { painter.zoomTo(next, cx, cy); if (opts.onZoom) opts.onZoom(zoom); return; }
         panX = cx - (cx - panX) * (next / scale); panY = cy - (cy - panY) * (next / scale);
-        zoom = scale = next;
+        scale = next;
       }
       if (opts.onZoom) opts.onZoom(zoom);
     }
 
-    const toScreen = (x, y) => [panX + x * scale, panY + y * scale];
+    // A point in the world on the screen; up is how far it is above the floor, in art pixels.
+    const toScreen = (x, y, up = 0) => (painter ? painter.project(x, y, up) : [panX + x * scale, panY + (y - up) * scale]);
+    const scaleNow = () => (painter ? painter.scale() : scale);
+    const headUp = (w) => T * (w.size || 1) * (painter ? painter.tall : 1);
 
     function frame(nowPerf) {
       if (!alive) return;
@@ -622,9 +659,6 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.imageSmoothingEnabled = false;
-      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * panX, dpr * panY);
-      ctx.drawImage(bg, 0, 0);
-      for (const f of map.furniture) if (f.layer !== 'stand' && f.animated) drawPiece(ctx, f, now);
 
       const drawn = [];
       for (const m of workers) {
@@ -644,12 +678,8 @@
         if (walkers.has(id)) drawn.push({ m: w.m, w });
       }
       const allLeft = wereLeaving && !anyLeaving();
-      // Back to front by where things touch the floor, so a table hides the legs of a mate behind it. A piece sorts
-      // a few pixels above its bottom edge, so a mate on a stool (feet 3 px above the tile's bottom) sits on top.
-      const depth = drawn.map((d) => ({ y: d.w.y, mate: d }));
-      for (const f of map.furniture) if (f.layer === 'stand') depth.push({ y: f.y * T + f.h - 4, piece: f });
-      depth.sort((a, b) => a.y - b.y);
-      for (const d of depth) d.mate ? drawMate(ctx, d.mate.m, d.mate.w, now) : drawPiece(ctx, d.piece, now);
+      if (painter) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawSolid(ctx, drawn, now, dt); }
+      else { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * panX, dpr * panY); drawFlat(ctx, drawn, now); }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawSigns(ctx);
@@ -659,23 +689,59 @@
       if (allLeft && opts.onAllLeft) opts.onAllLeft();
     }
 
-    function drawMate(ctx, m, w, now) {
-      const walking = w.path && w.path.length > 0 && !frozen(m.id, w, now);
-      const look = lookOf(m);
+    function drawFlat(ctx, drawn, now) {
+      ctx.drawImage(bg, 0, 0);
+      for (const f of map.furniture) if (f.layer !== 'stand' && f.animated) drawPiece(ctx, f, now);
+      // Back to front by where things touch the floor, so a table hides the legs of a mate behind it. A piece sorts
+      // a few pixels above its bottom edge, so a mate on a stool (feet 3 px above the tile's bottom) sits on top.
+      const depth = drawn.map((d) => ({ y: d.w.y, mate: d }));
+      for (const f of map.furniture) if (f.layer === 'stand') depth.push({ y: f.y * T + f.h - 4, piece: f });
+      depth.sort((a, b) => a.y - b.y);
+      for (const d of depth) d.mate ? drawMate(ctx, d.mate.m, d.mate.w, now) : drawPiece(ctx, d.piece, now);
+    }
+
+    // 3D: the painter draws rooms and mates; the floating z goes over the heads in the flat layer on top. Needs-you has its bubble.
+    function drawSolid(ctx, drawn, now, dt) {
+      const figures = drawn.map(({ m, w }) => {
+        const p = poseOf(m, w, now);
+        w.size = p.role.size;
+        w.box = { walking: p.walking };
+        return { id: m.id, w, look: lookOf(m), state: p.state, walking: p.walking, size: p.role.size, alpha: p.alpha, sinceSpawn: p.sinceSpawn,
+          prop: p.state === 'work' ? L().sprite(theme, m).prop : null,
+          glow: MatesShow.on('colors') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
+      });
+      painter.draw(figures, now, dt);
+      for (const f of figures) {
+        if (f.state !== 'sleep') continue;
+        const z = scaleNow() * f.size, [x, y] = toScreen(f.w.x, f.w.y, headUp(f.w));
+        const ms = now + (hash(f.id) % 1000);
+        S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: z, x: x - (T / 2) * z, y: y - 2 * z });
+      }
+    }
+
+    // What a mate does right now, for both ways of drawing: its animation, role and how visible it is.
+    function poseOf(m, w, now) {
+      const still = frozen(m.id, w, now);
+      const walking = !!(w.path && w.path.length > 0 && !still);
       let state = w.leaving ? (walking ? 'walk' : 'idle') : L().spriteState(m, walking);
-      if (frozen(m.id, w, now) && state === 'walk') state = 'idle';
-      const facing = walking ? w.facing : w.face || 'right';
-      // A session may be drawn bigger than its helpers (the theme's `roles`), its feet on the same spot.
-      const role = L().role(theme, m), f = role.size;
-      w.size = f;
-      const x = Math.round(w.x - (T * f) / 2 + (walking ? 0 : w.jitter[0])), y = Math.round(w.y - (T - 1) * f + (walking ? 0 : w.jitter[1]));
-      const ms = now + (hash(m.id) % 1000);
-      const sinceSpawn = w.spawnAt ? now - w.spawnAt : SPAWN_MS;
-      const spawnFrame = Math.floor(sinceSpawn / (SPAWN_MS / 4));
+      if (still && state === 'walk') state = 'idle';
       // Done workers fade, unless the world has a gate: there walking out shows they are done.
       let alpha = m.state === 'done' && !map.gate ? 0.45 : 1;
       if (w.enteredAt) alpha *= Math.min(1, (now - w.enteredAt) / GATE_FADE_MS);
       if (w.goneAt) alpha *= Math.max(0, 1 - (now - w.goneAt) / GATE_FADE_MS);
+      return { walking, state, alpha, role: L().role(theme, m), sinceSpawn: w.spawnAt ? now - w.spawnAt : SPAWN_MS };
+    }
+
+    function drawMate(ctx, m, w, now) {
+      const { walking, state, alpha, role, sinceSpawn } = poseOf(m, w, now);
+      const look = lookOf(m);
+      const facing = walking ? w.facing : w.face || 'right';
+      // A session may be drawn bigger than its helpers (the theme's `roles`), its feet on the same spot.
+      const f = role.size;
+      w.size = f;
+      const x = Math.round(w.x - (T * f) / 2 + (walking ? 0 : w.jitter[0])), y = Math.round(w.y - (T - 1) * f + (walking ? 0 : w.jitter[1]));
+      const ms = now + (hash(m.id) % 1000);
+      const spawnFrame = Math.floor(sinceSpawn / (SPAWN_MS / 4));
       ctx.globalAlpha = alpha;
       if (role.glow && MatesShow.on('colors') && spawnFrame >= 2) drawGlow(ctx, role.glow, w.x, y + (T * f) / 2, f);
       if (hovered === m.id || lingering === m.id) {
@@ -742,7 +808,7 @@
         const text = `${r.emoji ? r.emoji + ' ' : ''}${r.label}`;
         const tw = ctx.measureText(text).width;
         const w = tw + 30, h = 18;
-        const [cx, cy] = toScreen(((r.x0 + r.x1 + 1) / 2) * T, r.y0 * T + T / 2);
+        const [cx, cy] = toScreen(((r.x0 + r.x1 + 1) / 2) * T, r.y0 * T + T / 2, painter ? painter.wall * T : 0);
         const x = Math.round(cx - w / 2), y = Math.round(cy - h / 2);
         ctx.fillStyle = 'rgba(20,16,12,.78)';
         roundRect(ctx, x, y, w, h, 4); ctx.fill();
@@ -811,7 +877,7 @@
       for (const it of list) {
         let text = L().doing(theme, it.m);
         if (text.length > b.max) text = text.slice(0, b.max - 1) + '…';
-        const [hx, hy] = toScreen(it.w.x, it.w.y - T * (it.w.size || 1) - 3);
+        const [hx, hy] = toScreen(it.w.x, it.w.y, headUp(it.w) + 3);
         ctx.font = '12px system-ui, sans-serif';
         const lines = it.say || [text];
         let w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 12, h = lines.length * 15 + 5;
@@ -911,7 +977,7 @@
       const html = lines.join('');
       if (html !== cardHtml) card.innerHTML = cardHtml = html;
       card.hidden = false;
-      const [sx, sy] = toScreen(w.x, w.y - T * (w.size || 1));
+      const [sx, sy] = toScreen(w.x, w.y, headUp(w));
       const cw = container.clientWidth, chh = container.clientHeight;
       const room = sx + 14 + card.offsetWidth <= cw - 4;
       const left = Math.max(4, room ? sx + 14 : sx - 14 - card.offsetWidth); // right of the worker, or left when there is no room
@@ -945,7 +1011,20 @@
       return [e.clientX - r.left, e.clientY - r.top];
     }
 
+    // In 3D: the nearest mate whose outline on the screen, from feet to head, is under the pointer.
+    function hitSolid(sx, sy) {
+      let best = null, front = -Infinity;
+      for (const [id, w] of walkers) {
+        if (!w.box) continue;
+        const [fx, fy] = toScreen(w.x, w.y), [hx, hy] = toScreen(w.x, w.y, headUp(w));
+        const half = Math.max(8, scaleNow() * T * 0.35 * (w.size || 1));
+        if (Math.abs(sx - (fx + hx) / 2) <= half && sy >= hy - 4 && sy <= fy + 4 && fy > front) { best = id; front = fy; }
+      }
+      return best;
+    }
+
     function hit(sx, sy) {
+      if (painter) return hitSolid(sx, sy);
       const x = (sx - panX) / scale, y = (sy - panY) / scale;
       const pad = Math.max(0, 6 / scale - 2);
       let best = null;
@@ -966,30 +1045,36 @@
     }
 
     canvas.addEventListener('mousedown', (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 && !(painter && e.button === 2)) return;
       const [x, y] = local(e);
-      drag = { x, y, panX, panY, moved: false };
+      drag = { x, y, panX, panY, moved: false, slide: e.button === 2 || e.shiftKey, button: e.button };
     });
     canvas.addEventListener('mousemove', (e) => {
-      if (!(e.buttons & 1)) drag = null; // let go where the page could not see it
+      if (!e.buttons) drag = null; // let go where the page could not see it
       const [x, y] = local(e);
       if (drag) {
-        if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) > 4) { drag.moved = true; if (zoom === 'fit') { zoom = scale; if (opts.onZoom) opts.onZoom(zoom); } }
+        if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) > 4) { drag.moved = true; if (zoom === 'fit' && (!painter || drag.slide)) { zoom = scaleNow(); if (opts.onZoom) opts.onZoom(zoom); } }
+        if (drag.moved && painter) { // dragging turns the camera; with the right button or Shift it moves the view
+          if (drag.slide) painter.slide(drag.x, drag.y, x, y); else painter.turn(x - drag.x, y - drag.y);
+          if (zoom === 'fit') painter.fit(map); // stays whole while it turns
+          drag.x = x; drag.y = y; setHover(null); return;
+        }
         if (drag.moved) { panX = drag.panX + x - drag.x; panY = drag.panY + y - drag.y; setHover(null); return; }
       }
       setHover(hit(x, y));
     });
+    canvas.addEventListener('contextmenu', (e) => { if (painter) e.preventDefault(); });
     canvas.addEventListener('mouseleave', () => setHover(null));
     // Scrolling zooms around the mouse pointer; a trackpad's small steps give a smooth zoom.
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
       const step = Math.max(-100, Math.min(100, e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY));
-      setZoom(scale * Math.exp(-step * 0.0015), local(e));
+      setZoom(scaleNow() * Math.exp(-step * 0.0015), local(e));
     }, { passive: false });
     addEventListener('mouseup', onUp);
     function onUp(e) {
       if (!drag) return;
-      const wasDrag = drag.moved;
+      const wasDrag = drag.moved || drag.button === 2;
       drag = null;
       if (wasDrag || e.target !== canvas) return;
       const [x, y] = local(e);
@@ -1006,13 +1091,13 @@
     return {
       update,
       setZoom,
-      zoomBy: (f) => setZoom(scale * f),
-      zoom: () => scale,
+      zoomBy: (f) => setZoom(scaleNow() * f),
+      zoom: scaleNow,
       anyLeaving,
-      destroy() { alive = false; removeEventListener('mouseup', onUp); canvas.remove(); card.remove(); info.remove(); },
+      destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.
-      debug: () => ({ hovered, levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y - T / 2), walking: !!(w.path && w.path.length) } : null; }).filter(Boolean),
-        leaving: [...walkers].filter(([, w]) => w.leaving).map(([id, w]) => ({ id, at: toScreen(w.x, w.y - T / 2) })),
+      debug: () => ({ hovered, cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length) } : null; }).filter(Boolean),
+        leaving: [...walkers].filter(([, w]) => w.leaving).map(([id, w]) => ({ id, at: toScreen(w.x, w.y, T / 2) })),
         gate: map && map.gate, rooms: map && Object.values(map.rooms).map((r) => ({ id: r.id, x0: r.x0, y0: r.y0, w: r.w, h: r.h })) }),
     };
   }

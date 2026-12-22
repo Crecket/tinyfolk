@@ -91,6 +91,7 @@ const PAGE_FILES = [
   { dir: DIR, only: (f) => f === 'index.html' },
   { dir: path.join(DIR, 'client') },
   { dir: path.join(DIR, 'sprites'), recursive: true },
+  { dir: path.join(DIR, 'models') },
   { dir: path.join(DIR, 'extension'), only: (f) => f === 'look.js' || f === 'sprite.js' },
 ];
 let pageTimer = null;
@@ -969,7 +970,7 @@ function sendFile(res, file, headers) {
   stream.on('error', () => { if (res.headersSent) res.destroy(); else res.writeHead(404).end(); });
 }
 
-// Read-only files under sprites/ and client/ for the page. Anything that is not a plain path inside the folder is a 404.
+// Read-only files under sprites/, models/ and client/ for the page. Anything that is not a plain path inside the folder is a 404.
 const STATIC_TYPES = { json: 'application/json', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', png: 'image/png' };
 function serveStatic(prefix, root, url, res) {
   const rel = url.slice(prefix.length).split('?')[0];
@@ -1026,6 +1027,7 @@ const server = http.createServer((req, res) => {
   // The page uses the extension's icons, so there is one set of art.
   if (req.method === 'GET' && req.url === '/favicon.ico') { res.writeHead(301, { Location: '/icons/icon-32.png' }); res.end(); return; }
   if (req.method === 'GET' && req.url.startsWith('/icons/')) { serveStatic('/icons/', path.join(DIR, 'extension', 'icons'), req.url, res); return; }
+  if (req.method === 'GET' && req.url.startsWith('/models/')) { serveStatic('/models/', path.join(DIR, 'models'), req.url, res); return; }
   if (req.method === 'GET' && req.url.startsWith('/client/')) { serveStatic('/client/', path.join(DIR, 'client'), req.url, res); return; }
   if (req.method === 'GET' && req.url === '/themes') {
     const list = Object.entries(THEMES).map(([id, t]) => ({ id, name: t.name || id }));

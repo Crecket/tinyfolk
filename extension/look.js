@@ -183,6 +183,13 @@
 
   // ---------- sprites and motion ----------
 
+  // The ways a theme's world can be drawn, the default first: "2d", "3d" or both. A theme that says nothing is 2D.
+  const MODES = ['2d', '3d'];
+  function modes(theme) {
+    const list = (Array.isArray(theme.modes) ? theme.modes : []).filter((m, i, all) => MODES.includes(m) && all.indexOf(m) === i);
+    return list.length ? list : ['2d'];
+  }
+
   // How the scene draws workers. renderer: "sprites" (pixel mates) or "boxes" (emoji faces, the default).
   // motion: true makes sprites walk between stations; false (the default) makes them jump.
   // dwell: the least time in ms a worker stays at a station, so a fast run of tool calls doesn't make it flicker.
@@ -252,5 +259,5 @@
     return fill(text) || m.activity || '';
   }
 
-  globalThis.MatesLook = { describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, sprite, spriteState, role };
+  globalThis.MatesLook = { describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, spriteState, role };
 })();

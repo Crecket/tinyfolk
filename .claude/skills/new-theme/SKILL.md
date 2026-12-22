@@ -40,6 +40,8 @@ Everything is optional; every lookup falls back to a default.
 | `showTool` | `true` adds the raw tool name to the activity line (the Debug theme uses it). |
 | `crowd` | How stations cope with many workers; see below. A station can have its own `crowd`, which overrides the theme-wide one key by key. |
 | `world` | Draws the scene as a world of rooms the mates walk between, in place of station boxes. Needs `"renderer": "sprites"`. See "The world" below. |
+| `modes` | How the world can be drawn, the default first: `["2d"]` (when left out), `["3d"]` or `["2d", "3d"]`. With both, the page shows a 2D/3D switch. See "The 3D world" below. |
+| `world3d` | Light, ground and tile settings for 3D. |
 | `roles` | How sessions and helpers differ: `session` and `helper`, each with `size` (1.5 draws sessions half again as big, kept crisp), `parts` (extra parts on top of the class, such as `head/plume`, `back/cape-long`), `glow` (a soft glow in the project colour) and `banner` (name always shown). Leave it out and everyone looks as their class says, at one size. |
 | `bubble` | Speech bubbles in the world: `ms` (how long a new activity shows, 6000), `fade` (900), `bg`, `text`, `border` colours, `max` characters (34). |
 | `hover` | `linger`: ms a hovered worker stays frozen with its card after the mouse leaves (3000). |
@@ -102,6 +104,20 @@ Each station may have a `room`:
 - `tile` is the tile for the opening (`world.door` when left out). Fantasy's `gateway` is drawn for a wall that runs left to right, so it suits `top` and `bottom`.
 
 In the world, a worker that starts something new shows a bubble with its activity line for `bubble.ms`; needs-you keeps its bubble until handled; sleepy workers show the floating z. When bubbles overlap, later ones shrink to the activity emoji, or are left out in a crowd. Hovering a worker freezes it and shows its card (name, class, session title, parent, project, activity, time at it); it walks on `hover.linger` ms after the mouse leaves. A room's sign carries the info button. The zoom buttons zoom the world and dragging pans it.
+
+## The 3D world
+
+3D uses the same `world`, `stations`, rooms, furniture places and spots as 2D. Only the drawing differs, so a theme that has a 2D world needs `"modes": ["2d", "3d"]` and, for a good look, models. Without WebGL the page draws the 2D world, so a 3D-only theme should still name tiles that exist.
+
+`world3d` keys, all optional: `sky` (background colour), `wall` (wall height in tiles, 1.7), `sun` (`color`, `strength`, `from` as a direction), `ambient` (`sky`, `ground`, `strength`), `tiles` (per tile id, how one tile is split: `[across, down]` for floors, `[blocks, courses]` for walls; the colours come from the 2D tile art), `scatter` (`[{ "model": "tree", "chance": 0.09, "beyond": 3 }]`, placed on the outside tiles, `beyond` that many tiles past the edge of the map), and `figures` (`"models"`, or `"sprites"` for the pixel mates standing in the 3D world).
+
+Shapes are in `models/furniture.json` and `models/characters.json`, under the same ids as the sprites. Furniture without a model shows its 2D picture standing up; a character part without one is left out. One tile is 1 unit, y is up, and the front is +z.
+
+- A shape is `{ "box": [w, h, d] }`, `{ "cyl": [top radius, bottom radius, height] }`, `{ "ball": [rx, ry, rz] }` or `{ "ring": [radius, thickness] }`.
+- `at` is `[x, bottom, z]` from the middle of the piece's footprint, or from the joint for a character. `each` is a list of places instead. `mirror` adds a copy on the other side. `turn` is degrees around x, y, z.
+- `color` is a palette letter (the theme's `world.palette` for furniture, the sprite slots such as `C`, `A`, `S`, `H` for characters) or `#rrggbb`. `glow` ignores light, `flat` gives hard facets, `round` sets a box's rounding.
+- Furniture may have `light` (`color`, `strength`, `reach`, `at`) and `seat` (sitting height).
+- A character part lists shapes per joint: `torso`, `head`, `back`, `arm`, `leg` (both sides), or `hand` for a tool. A tool's `pose` picks the work move: `swing`, `hold`, `look`, `write` or `talk`.
 
 ## Sprites and motion
 

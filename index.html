@@ -216,6 +216,7 @@
   <button id="n-open" class="ghost" hidden>Notes</button>
   <div class="group">
     <span class="seg"><button id="v-scene" title="The world with walking workers">World</button><button id="v-list" title="Every worker as a card">List</button></span>
+    <span class="seg" id="modes" hidden><button id="m-2d" title="The flat pixel world">2D</button><button id="m-3d" title="Drag to turn, right-drag or Shift-drag to move, scroll to zoom">3D</button></span>
   </div>
   <div class="group">
     <label class="field"><span>Layout</span><select id="layout"><option value="together">Together</option><option value="split">Side by side</option><option value="focus">One project</option></select></label>
@@ -530,7 +531,7 @@ function renderSplit(projs, visible) {
     pan.el.querySelector('.pboxes').hidden = asWorld;
     if (asWorld) {
       pan.world ||= MatesWorld.create(pan.el.querySelector('.pworld'), { zoom: 'fit', byId: (id) => mates.get(id) });
-      pan.world.update(here, t, meta);
+      pan.world.update(here, t, meta, { solid: solid(t) });
     } else {
       pan.el.querySelector('.pboxes').innerHTML = here.map((m) => card(m, 'full', true, t)).join('') || '<p>Nobody here.</p>';
     }
@@ -791,6 +792,7 @@ function render() {
   document.getElementById('list').hidden = view !== 'list';
   document.getElementById('v-scene').classList.toggle('on', view === 'scene');
   document.getElementById('v-list').classList.toggle('on', view === 'list');
+  renderModes(split ? shown.map((p) => themeFor(p.id)) : inWorld ? [theme] : []);
   if (split) renderSplit(shown, visible);
   else if (inWorld) renderWorld(visible, lay === 'together' && new Set(visible.map(projectOf)).size > 1);
   else if (view === 'scene') renderScene(visible); else renderList(visible);
@@ -838,6 +840,25 @@ function renderEmpty(all, visible, anyShown) {
   box.hidden = !html;
 }
 
+// A theme can support a 2D world, a 3D one or both; with both, the switch in the header picks. The 3D code loads when first needed.
+let mode = new URLSearchParams(location.search).get('mode') || localStorage.getItem('mates-mode') || '';
+const modeFor = (t) => (L.modes(t).includes(mode) ? mode : L.modes(t)[0]);
+let world3d = null; // null: not asked for yet, then "loading", "ready" or "failed"
+function solid(t) {
+  if (modeFor(t) !== '3d') return false;
+  if (!world3d) {
+    world3d = 'loading';
+    import('/client/world3d.js').then(() => { world3d = 'ready'; }, (err) => { world3d = 'failed'; console.warn('3D did not load, drawing flat:', err.message); }).then(render);
+  }
+  return world3d === 'ready';
+}
+function renderModes(shownThemes) {
+  document.getElementById('modes').hidden = !shownThemes.some((t) => L.modes(t).length > 1);
+  const now = shownThemes.length ? modeFor(shownThemes.find((t) => L.modes(t).length > 1) || shownThemes[0]) : '';
+  for (const m of ['2d', '3d']) document.getElementById(`m-${m}`).classList.toggle('on', m === now);
+}
+for (const m of ['2d', '3d']) document.getElementById(`m-${m}`).onclick = () => { mode = m; localStorage.setItem('mates-mode', m); render(); };
+
 function renderWorld(all, marks) {
   if (!world) {
     world = MatesWorld.create(document.getElementById('world'), {
@@ -847,7 +868,7 @@ function renderWorld(all, marks) {
       byId: (id) => mates.get(id),
     });
   }
-  world.update(all, theme, meta, { marks });
+  world.update(all, theme, meta, { marks, solid: solid(theme) });
 }
 
 // Zoom: a number, or "fit", which shrinks the view until it fits the window (never below MIN_ZOOM, never above 100%).
