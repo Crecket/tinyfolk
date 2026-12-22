@@ -104,6 +104,12 @@ function checkEffects(theme, stations, say) {
   for (const [t, v] of Object.entries(isObject(theme.tools) ? theme.tools : {})) { use(v?.effect, `tool ${t}`); if (v?.move && !MOVES.includes(v.move)) say.problem(`tool ${t}: "move" is one of ${MOVES.join(', ')}`); }
   for (const a of [theme.arrive, theme.arrive?.session, theme.arrive?.helper]) { use(a?.effect, 'arrive'); if (a?.move && !ENTRANCES.includes(a.move)) say.problem(`arrive: "move" is one of ${ENTRANCES.join(', ')}`); }
   use(theme.handover?.effect, 'handover');
+  const still = activities.filter((a) => {
+    const v = theme.activities?.[a] || theme.activities?.default || {}, tools = [...many(v.prop), ...Object.values(theme.classes || {}).flatMap((c) => many(c?.sprite?.tools?.[a]))];
+    const seen = [...list(stations[v.station]?.reacts), ...list(theme.reacts)].some((r) => r?.result === undefined && (r?.when === undefined || many(r.when).includes(a)));
+    return a !== 'default' && !seen && !tools.some((t) => theme.tools?.[t]?.effect);
+  });
+  if (still.length && Object.keys(effects).length) say.hint(`no effect while they do this: ${still.join(', ')}`);
   for (const e of Object.keys(effects)) if (!used.has(e)) say.hint(`nothing uses the effect ${e}`);
 }
 

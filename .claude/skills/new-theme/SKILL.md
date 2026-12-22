@@ -279,7 +279,9 @@ What someone holds comes from the class for this activity (`sprite.tools`), else
 "reacts": [{ "when": ["running", "building"], "on": "anvil", "effect": "sparks" }, { "when": "testing", "result": "failed", "effect": "smoke" }]
 ```
 
-A reaction: `when` (activities, or any when left out), `on` (furniture: the nearest one of these; without it, or when none is within 3.5 tiles, it happens at the worker's hands), `offset` (`[right, down, up]` in tiles from the middle of the furniture, `up` is 0.6 when left out; at the hands the first number is ahead of the worker), `result` (`"ok"` or `"failed"`: plays once when a tool call ends that way), `every` and `chance` (0 to 1).
+A reaction: `when` (activities, or any when left out; `asking` also counts for everyone who waits for the user, in whatever room, so put that one at the top of the theme), `on` (furniture: the nearest one of these; without it, or when none is within 3.5 tiles, it happens at the worker's hands), `offset` (`[right, down, up]` in tiles from the middle of the furniture, `up` is 0.6 when left out; at the hands the first number is ahead of the worker), `result` (`"ok"` or `"failed"`: plays once when a tool call ends that way), `every` and `chance` (0 to 1).
+
+Give every activity an effect of its own, so people can see from a distance what someone is doing: `check-theme.js` lists the ones without, and `try-theme.js` shows them all on one picture. Keep the ones that play all the time small (thinking, reading) and the ones that matter bigger (a question for the user, tests that end).
 
 An effect: `label` (its name in the settings; `"switch": false` leaves it out there, for one that is only used by an entrance or a hand-over), `every` (seconds, `[from, to]`, or `"strike"`: when the tool lands), `seconds` (how long it takes), and any mix of these:
 
@@ -365,29 +367,37 @@ Work in this order. Each step is checked before the next, because a mistake in t
 1. **Ask, then decide what makes it different.** Go through the five steps of "Ask first" above. Then write down in a few lines: the place, what its rooms are, how people get from one to the next, what they wear, and what the outside looks like. A theme is not another theme in new colours. Space has no paths, no ground and no square rooms: ships of different shapes, small crew, spacesuits in between.
 2. **Give every activity a room.** Every activity in `meta.json` should land somewhere sensible, even if several share a room. Write each station's `about` in plain words: what the agent is really doing when it stands there.
 3. **Start from the starter.** `node scripts/new-theme.js <id> "<Name>"` makes the theme from [starter.json](starter.json), a small complete world with one of everything. Look up single fields in this guide, and single rooms in `themes/fantasy.json` (grid, paths, walls inside a room) or `themes/space.json` (outlines, no paths, travel outfits).
-4. **Lay out the rooms with art that exists**, then run `node scripts/check-theme.js <id>`. It finds missing files, activities without a room, holes in an outline and spots nobody can reach. Take a picture and get the layout right before you draw anything.
+4. **Lay out the rooms with art that exists**, then run `node scripts/check-theme.js <id>`. It finds missing files, activities without a room, holes in an outline and spots nobody can reach. Take a picture (`node scripts/try-theme.js <id> --only world`) and get the layout right before you draw anything.
 5. **Draw its own art** with the `pixel-art` skill: tiles first (they cover most of the screen), then bodies, headgear and tools, then furniture. Run `node sprites/check.js <the theme's folder>/sprites`.
 6. **Add names, light, weather and effects.** One good effect in every room says more than three in one. At least 20 names, short and easy to tell apart. Colours with enough contrast for text.
-7. **Take pictures** of every case in the list below, and fix what you see.
+7. **Take pictures** with `node scripts/try-theme.js <id>`, look at all of them, and fix what you see.
 8. **3D, if wanted**, only when 2D is right: [3d.md](3d.md).
 9. Say in your report what you checked and what you did not.
 
-## Taking pictures
+## Scripts for checking and pictures
 
-Start and stop the server in one command, on a spare port (not 5060 or 5061, browsers refuse those). `?demo` fills the page with about 20 made-up workers, so no events are needed.
+These come with Tinyfolk. Use them, and do not write your own server, browser or screenshot scripts: that costs tokens and these know the page. If something is missing, add an option to the script.
 
-```bash
-C=$(ls -d ~/.cache/ms-playwright/chromium_headless_shell-*/*/ | tail -1)chrome-headless-shell
-MATES_TEST=1 MATES_PORT=4799 node server.js & PID=$!; sleep 1
-curl -s -X POST -H 'Content-Type: application/json' -d '{"id":"<theme>"}' localhost:4799/theme
-$C --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1000,640 --virtual-time-budget=8000 --screenshot=<scratch>/shot.png "http://127.0.0.1:4799/?demo&mode=2d&weather=clear"
-kill $PID
-```
+| Script | What it does |
+|---|---|
+| `node scripts/new-theme.js <id> "<Name>"` | Starts a theme in the right folder. `--extends fantasy` builds on another one. |
+| `node scripts/check-theme.js <id>` | Reads the theme: missing files, wrong names, spots nobody can reach, actions without a room or an effect. Takes a second, so run it after every change. |
+| `node sprites/check.js <the theme's folder>/sprites` | Reads the drawings. |
+| `node scripts/try-theme.js <id>` | Plays the theme with made-up workers, takes pictures and says what it saw for each action. |
 
-- With the plugin, put `MATES_THEMES=<the folder that holds the themes>` in front of `node server.js`, or this server does not see someone's own themes.
-- In the address: `mode=2d` or `3d`, `daylight=day` or `night`, `weather=<kind>`, `settings` to open the sidebar. For 3D add `&loading=off&frames=15` and use `--virtual-time-budget=12000`. This browser draws 3D without a graphics card, so one picture takes about half a minute, and a large theme longer: take it in a command of its own.
-- Emoji show as boxes in this browser. That is not a mistake in the theme.
-- Look at: day, night, each kind of weather, the list view, a crowd (`node scripts/demo.js 50 --port 4799`), people resting, and someone on the way between two rooms.
+`try-theme.js` starts a server and a browser of its own, stops both, and leaves the user's sessions and graphics card alone. It prints where its pictures are; look at them with Read:
+
+- `<id>-2d-day.png` and `-night.png`: the whole world with a crowd.
+- `<id>-2d-actions.png`: someone doing each action, at the moment its effect plays. `NOTHING` in the list means there was none.
+- `<id>-2d-events.png`: work that goes well and that fails, a helper and a session coming in, the hand-over.
+- `<id>-2d-weather.png`: every kind of weather.
+
+Make it shorter with `--only world,actions,events,weather` and `--actions reading,web`; `--out <folder>` puts the pictures somewhere else. All of it takes about half a minute in 2D. **3D is slow**, because it is drawn without the graphics card: add `--mode 3d`, and do one part at a time with at most four actions, about a minute each.
+
+- It needs Chrome, Edge or Chromium, or one from Playwright. `MATES_BROWSER` names another. Without any, ask the user to look at the page instead: pick the theme and turn on the demo in the settings.
+- In the page's address, for a look of your own: `demo`, `mode=2d` or `3d`, `daylight=day` or `night`, `weather=<kind>`, `settings`.
+- Emoji may show as boxes in this browser. That is not a mistake in the theme.
+- Not in the pictures, so check it in the page: the list view, people resting, and someone on the way between two rooms.
 
 ## What went wrong before
 

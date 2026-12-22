@@ -955,7 +955,7 @@
         if (w.at) effects.outcome(theme, map, m, w, standing, !!painter, now); // before the next work sends it elsewhere
         advance(w, m, m.id, now, dt);
         if (w.x === undefined) continue;
-        if (standing && m.state === 'working' && !w.path.length && !w.take) effects.work(theme, map, m, w, L().sprite(theme, m).prop, !!painter, now);
+        if (standing && (m.state === 'working' || m.state === 'alert') && !w.path.length && !w.take) effects.work(theme, map, m, w, L().sprite(theme, m).prop, !!painter, now);
         if (w.key !== bubbleKey(m)) { const seen = w.key !== undefined || w.fresh; if (seen) w.bubbleAt = now; w.key = bubbleKey(m); w.since = seen ? now : m.last || now; }
         drawn.push({ m, w });
       }
@@ -1463,8 +1463,8 @@
       anyLeaving,
       destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); removeEventListener('keydown', onEscape); chip.remove(); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.
-      debug: () => ({ hovered, following, arrows: labels.arrows(), labels: labels.debug(), weather: MatesSky.weather(theme, Date.now()).map((w) => [w.id, w.amount]), cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length) } : null; }).filter(Boolean),
-        effects: (({ dots, pieces, rings, beams, lights, shakes }) => ({ dots: dots.length, pieces: pieces.map((p) => p.id), rings: rings.length, beams: beams.length, lights: lights.length, shakes: shakes.size }))(effects.shapes(Date.now())),
+      debug: () => ({ hovered, following, arrows: labels.arrows(), labels: labels.debug(), weather: MatesSky.weather(theme, Date.now()).map((w) => [w.id, w.amount]), cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length), tile: [w.x / T, w.y / T] } : null; }).filter(Boolean),
+        effects: effects.shapes(Date.now()),
         giving: [...walkers].filter(([, w]) => w.give?.at).map(([id]) => id),
         leaving: [...walkers].filter(([, w]) => w.leaving).map(([id, w]) => ({ id, at: toScreen(w.x, w.y, T / 2) })),
         gate: map && map.gate, rooms: map && Object.values(map.rooms).map((r) => ({ id: r.id, x0: r.x0, y0: r.y0, w: r.w, h: r.h })) }),

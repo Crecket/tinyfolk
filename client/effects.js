@@ -102,12 +102,12 @@
     const fits = (r, activity) => isObject(r) && (r.when === undefined || list(r.when).includes(activity));
     const reactionsAt = (theme, room) => [...list(theme.stations?.[room]?.reacts), ...list(theme.reacts)];
 
-    // One worker that stands at its place. prop: the tool in its hands.
+    // One worker that stands at its place. prop: the tool in its hands. One that waits for the user is asking, whatever it was doing.
     function work(theme, map, m, w, prop, solid, now) {
-      const held = tool(theme, prop);
-      if (held?.effect) repeat(theme, map, w, m, { effect: held.effect, every: held.every ?? defOf(theme, held.effect)?.every ?? 'strike' }, `${m.id}|tool`, held, solid, now);
+      const held = tool(theme, prop), waits = m.state === 'alert', doing = waits ? 'asking' : m.activity;
+      if (held?.effect && !waits) repeat(theme, map, w, m, { effect: held.effect, every: held.every ?? defOf(theme, held.effect)?.every ?? 'strike' }, `${m.id}|tool`, held, solid, now);
       reactionsAt(theme, w.room).forEach((r, i) => {
-        if (fits(r, m.activity) && r.result === undefined) repeat(theme, map, w, m, r, `${m.id}|${w.room}|${i}`, held, solid, now);
+        if (fits(r, doing) && r.result === undefined && (!waits || r.when !== undefined)) repeat(theme, map, w, m, r, `${m.id}|${w.room}|${i}`, held, solid, now);
       });
     }
 
