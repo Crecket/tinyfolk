@@ -83,7 +83,7 @@ function checkRoom(id, room, say, isRest) {
 }
 
 const many = (v) => (Array.isArray(v) ? v : [v]).filter((x) => typeof x === 'string');
-const MOVES = ['swing', 'hold', 'look', 'write', 'talk', 'drill', 'cast'], ENTRANCES = ['grow', 'drop', 'fade'], MOODS = ['busy', 'done', 'failed', 'stopped', 'waiting'];
+const MOVES = ['swing', 'hold', 'look', 'write', 'talk', 'drill', 'cast'], ENTRANCES = ['grow', 'drop', 'fade'], FEELS = ['works', 'fails', 'done', 'failed', 'stopped', 'refreshed', 'working', 'resting', 'waiting'], MOODS = ['busy', 'done', 'failed', 'stopped', 'waiting'];
 
 // What the work sets off: every name must exist, and an effect should be used.
 function checkEffects(theme, stations, say) {
@@ -106,6 +106,15 @@ function checkEffects(theme, stations, say) {
   use(theme.handover?.effect, 'handover');
   for (const [k, v] of Object.entries(isObject(theme.moods) ? theme.moods : {})) { if (!MOODS.includes(k)) say.problem(`moods: "${k}" is no mood; use ${MOODS.join(', ')}`); use(v?.effect, `moods.${k}`); if (v?.effect !== undefined && ['busy', 'waiting'].includes(k)) say.hint(`moods.${k}: "effect" only plays for done, failed and stopped; use "reacts" for this one`); }
   for (const [i, u] of list(theme.moods?.waiting?.urgent).entries()) { use(u?.effect, `moods.waiting.urgent ${i + 1}`); if (!Number.isFinite(u?.after)) say.problem(`moods.waiting.urgent ${i + 1}: "after" is a number of seconds`); }
+  const life = isObject(theme.life) ? theme.life : {};
+  for (const [i, f] of list(life.feelings).entries()) {
+    const where = `life.feelings ${i + 1}`;
+    use(f?.effect, where);
+    if (!many(f?.when).length) say.problem(`${where}: it has no "when"`);
+    for (const w of many(f?.when)) if (!FEELS.includes(w)) say.problem(`${where}: "when" names "${w}"; use ${FEELS.join(', ')}`);
+    for (const a of many(f?.activity)) if (!activities.includes(a)) say.problem(`${where}: "${a}" is no activity`);
+  }
+  for (const [i, t] of list(life.tired).entries()) { use(t?.effect, `life.tired ${i + 1}`); if (!Number.isFinite(t?.at)) say.problem(`life.tired ${i + 1}: "at" is a number, 0.8 for a context that is 80% full`); }
   const still = activities.filter((a) => {
     const v = theme.activities?.[a] || theme.activities?.default || {}, tools = [...many(v.prop), ...Object.values(theme.classes || {}).flatMap((c) => many(c?.sprite?.tools?.[a]))];
     const seen = [...list(stations[v.station]?.reacts), ...list(theme.reacts)].some((r) => r?.result === undefined && (r?.when === undefined || many(r.when).includes(a)));

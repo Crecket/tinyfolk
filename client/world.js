@@ -442,6 +442,7 @@
     let first = true;
     const walkers = new Map();
     const effects = globalThis.MatesEffects.create();
+    const life = globalThis.MatesLife.create({ effects });
     const levels = {}; // room id -> { level, lowSince }: how far past its spots a crowded room has gone
     let zoom = opts.zoom === 'fit' || !Number.isFinite(+opts.zoom) ? 'fit' : +opts.zoom;
     let scale = 1, panX = 0, panY = 0;
@@ -817,9 +818,13 @@
     // Out of doors, or in a doorway on the way there: where the theme's `world.travel` clothes and moves count.
     const isOut = (w) => { const t = map.at(Math.floor(w.x / T), Math.floor(w.y / T)); return !t || t.type === 'outside' || t.type === 'corridor' || (t.type === 'door' && !!cfg.travel?.free); };
 
+    // Tired people walk slower.
+    const tiredness = (m) => (MatesShow.on('tired') ? L().tiredness(theme, m) : null);
+    const tempo = (w) => Math.min(2, Math.max(0.3, +tiredness(w.m)?.pace || 1));
+
     // Moves a worker along its path at its speed.
     function step(w, dt) {
-      let left = w.speed * dt * (isOut(w) ? Math.min(5, Math.max(0.2, +cfg.travel?.speed || 1)) : 1);
+      let left = w.speed * dt * tempo(w) * (isOut(w) ? Math.min(5, Math.max(0.2, +cfg.travel?.speed || 1)) : 1);
       while (left > 0 && w.path.length) {
         const p = feet(w.path[0]);
         const dx = p.x - w.x, dy = p.y - w.y, d = Math.hypot(dx, dy);
@@ -851,6 +856,7 @@
         if (w.room === next && !spotWrong) w.activity = m.activity; // a wrong spot stays noted until it may move
         return;
       }
+      if (now < (w.pausedUntil || 0)) return; // stops to greet someone
       step(w, dt);
       if (!w.path.length) w.arrivedAt = now; // the least stay counts from arrival
     }
@@ -971,6 +977,7 @@
         if (walkers.has(id)) drawn.push({ m: w.m, w });
       }
       const allLeft = wereLeaving && !anyLeaving();
+      life.update(theme, drawn, now);
       if (following) followStep(dt);
       pointAt(now);
       if (painter) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawSolid(ctx, drawn, now, dt); }
@@ -1183,7 +1190,7 @@
         const p = poseOf(m, w, now);
         w.size = p.role.size;
         w.box = { walking: p.walking };
-        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, toward: p.state === 'give' ? w.toward : null, grown: p.grown, lift: p.lift, haste: p.haste, trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
+        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, toward: p.state === 'give' ? w.toward : p.glance, grown: p.grown, lift: p.lift, haste: p.haste, droop: p.droop, trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
           prop: p.prop,
           glow: MatesShow.on('glow') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
@@ -1199,7 +1206,7 @@
     // What a mate does right now, for both ways of drawing: its animation, role and how visible it is.
     function poseOf(m, w, now) {
       const still = frozen(m.id, w, now);
-      const coming = arriving(w, now), walking = !!(w.path && w.path.length > 0 && !still && !coming);
+      const coming = arriving(w, now), walking = !!(w.path && w.path.length > 0 && !still && !coming && now >= (w.pausedUntil || 0));
       let state = w.leaving ? (walking ? 'walk' : 'idle') : L().spriteState(m, walking);
       if (still && state === 'walk') state = 'idle';
       const out = !!cfg.travel && isOut(w), float = out && cfg.travel.move === 'float';
@@ -1212,20 +1219,20 @@
         prop = !w.give.at || now < w.give.at + w.give.ms / 2 ? w.give.prop : null; carry = walking;
         if (!walking && !w.give.at) { state = 'give'; w.toward = null; }
       } else if (w.take && !walking && !posed && m.state !== 'alert') { state = 'give'; prop = now >= w.take.half ? w.take.prop : null; }
-      const step = state === 'alert' && MatesShow.on('urgent') ? L().urgency(theme, m, now) : null; // waits for you, longer and longer
+      const step = state === 'alert' && MatesShow.on('urgent') ? L().urgency(theme, m, now) : null, tired = tiredness(m); // waits for you, longer and longer
       const k = coming ? (now - w.arrive.at) / w.arrive.ms : 1, here = coming ? Math.min(1, Math.max(0, (k - 0.3) / 0.45)) : 1, soft = 1 - (1 - here) ** 3;
       // Done workers fade, unless the world has a gate: there walking out shows they are done.
       let alpha = m.state === 'done' && !map.gate ? 0.45 : 1;
       if (coming) alpha *= Math.min(1, here * 2);
       if (w.enteredAt) alpha *= Math.min(1, (now - w.enteredAt) / GATE_FADE_MS);
       if (w.goneAt) alpha *= Math.max(0, 1 - (now - w.goneAt) / GATE_FADE_MS);
-      return { walking, state, prop, carry, tool: state === 'work' ? globalThis.MatesEffects.tool(theme, prop) : null, grown: coming && w.arrive.move === 'grow' ? 0.25 + 0.75 * soft : 1, lift: coming && w.arrive.move === 'drop' ? (1 - soft) * 3 : L().hop(step, m.id, now), haste: L().haste(step), wear: out ? L().sprite(theme, m).travel || cfg.travel.wear : posed ? w.wear : null, float, alpha, role: L().role(theme, m) };
+      return { walking, state, prop, carry, tool: state === 'work' ? globalThis.MatesEffects.tool(theme, prop) : null, grown: coming && w.arrive.move === 'grow' ? 0.25 + 0.75 * soft : 1, lift: coming && w.arrive.move === 'drop' ? (1 - soft) * 3 : L().hop(step, m.id, now) + globalThis.MatesLife.joy(w, now), haste: state === 'work' ? 1 : L().haste(step || { haste: tired?.pace }), droop: tired ? Math.min(1, Math.max(0, +tired.droop || 0)) : 0, glance: now < (w.glance?.until || 0) ? w.glance.to : null, wear: out ? L().sprite(theme, m).travel || cfg.travel.wear : posed ? w.wear : null, float, alpha, role: L().role(theme, m) };
     }
 
     function drawMate(ctx, m, w, now) {
-      const { walking, state, prop, wear, float, alpha, role, tool, grown, lift, haste } = poseOf(m, w, now);
+      const { walking, state, prop, wear, float, alpha, role, tool, grown, lift, haste, droop, glance } = poseOf(m, w, now);
       const look = lookOf(m, wear);
-      const facing = walking ? w.facing : w.face || 'right';
+      const facing = glance && Math.abs(glance[0]) > 2 ? (glance[0] < 0 ? 'left' : 'right') : walking ? w.facing : w.face || 'right';
       // A session may be drawn bigger than its helpers (the theme's `roles`), its feet on the same spot.
       const f = role.size * grown;
       w.size = role.size;
@@ -1482,7 +1489,7 @@
       destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); removeEventListener('keydown', onEscape); chip.remove(); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.
       debug: () => ({ hovered, following, arrows: labels.arrows(), labels: labels.debug(), weather: MatesSky.weather(theme, Date.now()).map((w) => [w.id, w.amount]), cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length), tile: [w.x / T, w.y / T] } : null; }).filter(Boolean),
-        effects: effects.shapes(Date.now()),
+        effects: effects.shapes(Date.now()), signs: [...walkers.values()].filter((w) => w.sign && Date.now() >= w.sign.at && Date.now() < w.sign.until).map((w) => w.sign.text),
         giving: [...walkers].filter(([, w]) => w.give?.at).map(([id]) => id),
         leaving: [...walkers].filter(([, w]) => w.leaving).map(([id, w]) => ({ id, at: toScreen(w.x, w.y, T / 2) })),
         gate: map && map.gate, rooms: map && Object.values(map.rooms).map((r) => ({ id: r.id, x0: r.x0, y0: r.y0, w: r.w, h: r.h })) }),

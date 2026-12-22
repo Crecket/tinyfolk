@@ -10,7 +10,7 @@
 
   // ---------- placing ----------
 
-  const RANK = { needsYou: 0, followed: 1, sign: 2, session: 3, say: 4, helper: 5, activity: 6 };
+  const RANK = { needsYou: 0, followed: 1, sign: 2, session: 3, say: 4, helper: 5, feeling: 6, activity: 7 };
   const TOUCH = 1; // free pixels a label needs to stay where it is
   const SLACK = 5; // free pixels it needs to go somewhere new, so it does not have to leave again at once
   const AHEAD = [0, 0.3, 0.6, 0.9, 1.2]; // seconds from now at which a new place must be free, at the speed everything moves now
@@ -250,7 +250,7 @@
         if (arrow) { if (MatesShow.on('arrows')) labels.push(arrow); continue; }
         // The hover card shows all of this. The labels keep their places, so the ones around them stay put.
         const hidden = scene.hasCard(it.m.id, it.w);
-        for (const label of [bubbleLabel(ctx, scene, it), nameLabel(ctx, scene, it)]) if (label) labels.push(Object.assign(label, { hidden }));
+        for (const label of [bubbleLabel(ctx, scene, it), nameLabel(ctx, scene, it), feelingLabel(ctx, scene, it)]) if (label) labels.push(Object.assign(label, { hidden }));
       }
       placed = place(labels.filter((l) => l.must || touches(l.forms[0], scene.view)), scene.view, scene.now);
       for (let i = placed.length - 1; i >= 0; i--) if (placed[i].box && !placed[i].hidden) placed[i].draw(ctx, placed[i].box, placed[i].forms[placed[i].form]);
@@ -335,6 +335,25 @@
         if (marked) L().drawMark(ctx, mood, r.x + (f.lines[0] ? 5 + L().MARK / 2 : r.w / 2), top + h / 2);
         f.lines.forEach((l, i) => write(ctx, 'bubble', mood.text, l, r.x + (r.w + marked) / 2, top + 11 + i * 15));
         ctx.globalAlpha = 1;
+      } };
+    }
+
+    // What someone feels or says to another, for a moment: a small sign beside the head that pops up and floats away.
+    function feelingLabel(ctx, { bubble: b, now, view }, { m, w }) {
+      const s = w.sign;
+      if (!s || now < s.at || now > s.until || w.goneAt) return null;
+      const size = Math.min(26, Math.max(13, view.scale * 7)), [hx, hy] = toScreen(w.x, w.y, headUp(w)), k = (now - s.at) / (s.until - s.at);
+      ctx.font = `${Math.round(size)}px system-ui, sans-serif`;
+      const tw = ctx.measureText(s.text).width, bw = Math.max(tw, size) + 8, h = size + 8, side = m.state === 'alert' ? -1 : 1;
+      const form = { x: hx + side * (size * 0.6 + bw / 2) - bw / 2, y: hy - h * 0.7, w: bw, h, spots: SPOTS.icon };
+      return { key: `feeling/${m.id}`, rank: RANK.feeling, brief: true, walking: w.box?.walking, forms: [form], draw(ctx, r) {
+        const pop = Math.min(1, k * 9), grow = pop < 1 ? pop * (2.2 - 1.2 * pop) : 1, cx = r.x + r.w / 2, cy = r.y + r.h / 2 - k * size * 0.5;
+        ctx.save(); ctx.globalAlpha = Math.min(1, (1 - k) * 5); ctx.translate(cx, cy); ctx.scale(grow, grow);
+        ctx.fillStyle = b.bg; ctx.strokeStyle = b.border; ctx.lineWidth = 1;
+        roundRect(ctx, -r.w / 2, -r.h / 2, r.w, r.h, r.h / 2); ctx.fill(); ctx.stroke();
+        ctx.font = `${Math.round(size)}px system-ui, sans-serif`; ctx.fillStyle = b.text; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(s.text, 0, size * 0.06);
+        ctx.restore();
       } };
     }
 

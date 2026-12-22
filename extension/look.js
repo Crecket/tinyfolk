@@ -326,6 +326,14 @@
     return t < 0.9 ? high * Math.abs(Math.sin((t / 0.9) * 2 * Math.PI)) : 0;
   }
 
+  // How tired someone is whose context fills up: the last of the theme's `life.tired` steps it has reached, or null.
+  // m.context is { used, limit, share }, where a share of 1 is the moment it compacts by itself.
+  function tiredness(theme, m) {
+    const steps = theme.life?.tired, share = m.context?.share;
+    if (!Array.isArray(steps) || !Number.isFinite(share)) return null;
+    return steps.reduce((best, s) => (Number.isFinite(s?.at) && share >= s.at && (!best || s.at >= best.at) ? s : best), null);
+  }
+
   // The fonts a theme can pick by name, all from the reader's own computer.
   const FONTS = {
     sans: 'system-ui, sans-serif',
@@ -364,5 +372,5 @@
     ctx.restore();
   }
 
-  globalThis.MatesLook = { mood, ending, urgency, haste, hop, paint, drawMark, MARK, describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, handed, dressed, spriteState, role };
+  globalThis.MatesLook = { mood, ending, tiredness, urgency, haste, hop, paint, drawMark, MARK, describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, handed, dressed, spriteState, role };
 })();

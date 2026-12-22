@@ -58,6 +58,7 @@ Ask these in two or three rounds, the first four first. Fit the options to their
 | What happens in the rooms while they work? | Sparks, dust, rings and light, furniture that shakes, something that flies off or past, things that pile up, and something for work that goes well or fails. Suggest one for each room that fits. |
 | How do you see that someone is done? | The bubble changes colour and gets a mark, with words of the theme ("Quest complete") and an effect such as confetti. Also for work that went wrong or was stopped. |
 | What do they do when you let them wait long? | They wave faster, hop, their bubble glows, and an effect such as a signal flare or a beacon. Or they stay calm. |
+| How lively are they? | They greet in passing, chat at the table, cheer when tests pass, sigh when something fails, and yawn when their context is nearly full. With signs that fit the theme, or none of it. |
 | What does a helper hand over when it is done? | Any item, also another one per kind of person: a scroll, a data chip, a potion. Or nothing. |
 | The page around it? | Colours, dark or light, the style of the letters, round or square corners. |
 
@@ -134,6 +135,7 @@ Everything is optional; every lookup falls back to a default.
 | `modes` | How the world can be drawn, the default first: `["2d"]` (when left out), `["3d"]` or `["2d", "3d"]`. With both, the page shows a 2D/3D switch. See [3d.md](3d.md). |
 | `world3d` | Light, ground and tile settings for 3D, see [3d.md](3d.md). |
 | `roles` | How sessions and helpers differ: `session` and `helper`, each with `size` (1.5 draws sessions half again as big, kept crisp), `parts` (extra parts on top of the class, such as `head/plume`, `back/cape-long`), `glow` (a soft glow in the project colour) and `banner` (name always shown). Leave it out and everyone looks as their class says, at one size. |
+| `life` | Greetings, chats, feelings and getting tired. See "Life". |
 | `bubble` | Speech bubbles in the world: `ms` (how long a new activity shows, 6000), `fade` (900), `bg`, `text`, `border` colours, `max` characters (34). How they look when work is done or went wrong: `moods`. |
 | `moods` | How a bubble looks, on the page and in the extension, for each way someone can be: `busy`, `done`, `failed`, `stopped` (you pressed Esc) and `waiting` (needs you). See "Moods". |
 | `hover` | `linger`: ms a hovered worker stays frozen with its card after the mouse leaves (300). |
@@ -222,6 +224,35 @@ A bubble shows at a glance whether someone is still at work or finished. Every m
 - `effect` is a name in `effects`. It plays once, where the worker stands, for `done`, `failed` and `stopped`. Make `done` bigger than what they do all day. For `waiting`, use a reaction to `asking`.
 - `urgent` belongs to `waiting`: how someone tries harder to be seen the longer you let them wait. Each step starts `after` so many seconds and replaces the one before: `hop` is how high they jump in tiles, `haste` how much faster they wave, `pulse` makes the bubble glow, `effect` plays again and again, as often as `every` says. Without it there are two mild steps; `[]` keeps them calm. **More urgent over time** in the settings turns it off.
 - It is the same in 2D and 3D. The extension shows the colours, mark and words, but plays no effects. **Done and failed** in the settings turns it off.
+
+### Life
+
+`life` holds the small things that make people feel alive: signs over their heads, little jumps, a look at each other. A theme without it shows none of them.
+
+```json
+"life": {
+  "meet": { "show": ["👋", "🫡"], "chance": 0.7, "again": 90, "near": 1.8, "stop": 0.8 },
+  "chat": { "show": ["🍺", "🐉"], "reply": ["😂", "👍"], "every": [6, 16], "near": 3 },
+  "feelings": [
+    { "when": "done", "show": ["🎉", "🏆"], "hop": 0.5, "seconds": 2.4 },
+    { "when": "fails", "show": ["😖"], "chance": 0.7 },
+    { "when": "working", "activity": "thinking", "show": ["💡"], "every": [15, 40] },
+    { "when": "resting", "pose": "lie", "show": ["💭"], "every": [20, 60] }
+  ],
+  "tired": [
+    { "at": 0.7, "show": ["🥱"], "every": [25, 50], "pace": 0.85, "droop": 0.35 },
+    { "at": 0.88, "show": ["🥱", "😵‍💫"], "every": [10, 20], "pace": 0.65, "droop": 0.9, "effect": "weary" }
+  ]
+}
+```
+
+- `show` is a list; one of it is picked each time. Emoji work best, very short words are fine ("hm?"). `reply` is what the other one answers. `seconds` is how long a sign stays (1.8).
+- `meet`: two people who pass each other. `near` in tiles, `again` in seconds before the same two greet again, `stop` how long who walks stands still for it.
+- `chat`: two people who rest close to each other and do not lie down, such as at a table in an inn. Put the seats within `near` tiles of each other.
+- `feelings`: `when` is one or more of `works` and `fails` (one command or tool), `done`, `failed` and `stopped` (the whole turn), `refreshed` (the context was just compacted), or something that goes on: `working`, `resting`, `waiting`. Those that go on come back as often as `every` says. `activity` and `pose` narrow it down, `chance` leaves some out, `hop` is a jump for joy in tiles, `effect` a name in `effects`.
+- `tired`: how full the context is. `at` 1 is the moment Claude Code compacts by itself; the last step someone has reached counts. `pace` below 1 makes them slower, `droop` (0 to 1) lets the head hang, which only 3D can show.
+- Keep it rare. People who show something all the time are noise; a sign every half minute per person is plenty.
+- Each part has its own switch in the settings: **Greetings and chats**, **Feelings** and **Tiredness**. The extension does not show them.
 
 ### Outdoor places
 

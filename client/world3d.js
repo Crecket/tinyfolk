@@ -205,6 +205,7 @@ class Figure {
     const ease = 1 - Math.exp(-dt * 16), j = this.joints;
     const lying = f.state === 'lie';
     const to = (joint, axis, value) => { if (joint) joint.rotation[axis] += (value - joint.rotation[axis]) * ease; };
+    if (f.droop && f.state !== 'lie') { goal.head = (goal.head || 0) + 0.45 * f.droop; goal.torso = (goal.torso || 0) + 0.16 * f.droop; } // tired: hangs its head
     for (const name of Object.keys(REST)) to(j[name], 'x', goal[name]);
     to(j.head, 'y', goal.turn || 0);
     to(j.torso, 'y', goal.twist || 0);

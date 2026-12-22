@@ -70,6 +70,7 @@
   "tools": { "hammer": { "move": "swing", "rate": 1.25 }, "axe": { "move": "swing", "rate": 1 }, "sword": { "move": "swing", "rate": 1.4 }, "mace": { "move": "swing", "rate": 1 }, "dagger": { "move": "swing", "rate": 1.8 }, "staff-orb": { "move": "cast", "rate": 0.4, "effect": "magic" }, "staff-crystal": { "move": "cast", "rate": 0.45, "effect": "magic" }, "staff-crook": { "move": "cast", "rate": 0.35, "effect": "leaves" } },
   "reacts": [{"when": "asking", "offset": [-0.4, 0, 0], "effect": "call"}],
   "effects": {
+    "weary": {"label": "Tired out", "seconds": 1.2, "particles": {"colors": ["#8fd0ff", "#cfeaff"], "count": 6, "speed": [0.5, 1], "spread": 70, "life": [0.4, 0.8], "gravity": 4, "size": 0.05}},
     "flare": {"label": "Signal flares", "seconds": 2, "particles": {"colors": ["#ff5a3a", "#ffb03a", "#fff0c0"], "count": 26, "speed": [2.6, 4.2], "spread": 10, "life": [0.7, 1.4], "over": 0.5, "gravity": 2.4, "size": 0.06, "glow": true}, "light": {"color": "#ff6a3a", "reach": 3.5}},
     "triumph": {"label": "Finished work", "seconds": 1.8, "ring": {"color": "#8fd46a", "size": 2.4, "grow": true, "up": 0.05}, "particles": {"colors": ["#ffd76a", "#8fd46a", "#d0452f", "#6ca0ff", "#fff3c4"], "count": 34, "speed": [1.8, 3.2], "spread": 28, "life": [0.9, 1.7], "gravity": 3, "size": 0.065}, "light": {"color": "#ffe08a", "reach": 2.6}},
     "musing": {"label": "Thoughts", "every": [1.4, 2.4], "seconds": 1.9, "particles": {"colors": ["#cfe0ff", "#a9c4ff", "#ffffff"], "count": 8, "speed": [0.15, 0.4], "spread": 50, "life": [0.9, 1.7], "gravity": -0.2, "size": 0.05, "area": 0.2, "over": 0.4, "swirl": 2.5, "glow": true}},
@@ -98,6 +99,26 @@
     "gift": { "switch": false, "seconds": 1.2, "particles": { "colors": ["#ffd76a", "#fff3c4"], "count": 12, "speed": [0.3, 0.9], "spread": 110, "life": [0.5, 1], "gravity": 0.5, "size": 0.05, "glow": true }, "light": { "color": "#ffd76a", "reach": 1.6 } }
   },
   "bubble": { "ms": 6000, "fade": 900, "bg": "#fff7e6", "text": "#1d1724", "border": "#1d1724" },
+  "life": {
+    "meet": { "show": ["👋", "🫡", "🍀", "⚔️"], "chance": 0.7, "again": 90, "stop": 0.8 },
+    "chat": { "show": ["🍺", "😂", "🐉", "🗡️", "💰", "🎶"], "reply": ["😂", "😮", "🍻", "🙄", "👍"], "every": [6, 16] },
+    "feelings": [
+      { "when": "works", "activity": ["testing", "building"], "show": ["💪", "😄", "🎯"], "hop": 0.25 },
+      { "when": "fails", "show": ["😖", "😤", "💢"], "chance": 0.7 },
+      { "when": "done", "show": ["🎉", "🏆", "🥳"], "hop": 0.5, "seconds": 2.4 },
+      { "when": "failed", "show": ["😱", "💀"], "seconds": 2.4 },
+      { "when": "stopped", "show": ["🤷", "👌"] },
+      { "when": "working", "activity": "thinking", "show": ["💡", "🧐", "❓"], "every": [15, 40] },
+      { "when": "working", "activity": ["reading", "searching"], "show": ["🤓", "😲", "📌"], "every": [30, 80] },
+      { "when": "working", "activity": ["writing", "editing", "running"], "show": ["🎵", "😌", "💦"], "every": [40, 90] },
+      { "when": "resting", "pose": "lie", "show": ["💭", "🐑", "🌙"], "every": [20, 60] },
+      { "when": "refreshed", "show": ["✨", "☀️"], "hop": 0.4, "seconds": 2.4 }
+    ],
+    "tired": [
+      { "at": 0.7, "show": ["🥱"], "every": [25, 50], "pace": 0.85, "droop": 0.35 },
+      { "at": 0.88, "show": ["🥱", "😵‍💫", "🥵"], "every": [10, 20], "pace": 0.65, "droop": 0.9, "effect": "weary" }
+    ]
+  },
   "moods": {
     "done": { "say": "Quest complete", "color": "#3f8f3a", "bg": "#eef8dc", "effect": "triumph" },
     "failed": { "say": "The quest went wrong", "color": "#b8431f", "bg": "#ffe9da", "effect": "smoke" },
