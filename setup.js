@@ -60,10 +60,20 @@ function loadSettings() {
 function saveSettings(settings) {
   fs.mkdirSync(path.dirname(SETTINGS), { recursive: true });
   const backup = `${SETTINGS}.mates-backup`;
-  if (fs.existsSync(SETTINGS) && !fs.existsSync(backup)) fs.copyFileSync(SETTINGS, backup);
-  const tmp = `${SETTINGS}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(settings, null, 2) + '\n');
-  fs.renameSync(tmp, SETTINGS);
+  const exists = fs.existsSync(SETTINGS);
+  if (exists && !fs.existsSync(backup)) fs.copyFileSync(SETTINGS, backup);
+  // Write to the real file when settings.json is a link, and keep its permissions: it can hold keys.
+  writeWhole(exists ? fs.realpathSync(SETTINGS) : SETTINGS, settings);
+}
+
+// Through a temporary file, so a crash never leaves half a file.
+function writeWhole(file, value) {
+  let mode = 0o600;
+  try { mode = fs.statSync(file).mode & 0o777; } catch {}
+  const tmp = `${file}.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(value, null, 2) + '\n', { mode: 0o600 });
+  fs.chmodSync(tmp, mode);
+  fs.renameSync(tmp, file);
 }
 
 const hookEntry = (event) => {
@@ -79,15 +89,18 @@ const oursHook = (h) => {
   if (mine(command) && command.endsWith('hook.sh')) return true;
   return mine(script) && /[\\/]hooks[\\/]send\.js$/.test(script);
 };
-const ours = (entry) => (entry?.hooks || []).some(oursHook);
-
-// Takes our entries out of settings.hooks and returns how many there were.
+// Takes our hooks out of settings.hooks and returns how many there were. Other hooks in the same entry stay.
 function removeOurs(settings) {
   let removed = 0;
   for (const [event, list] of Object.entries(settings.hooks || {})) {
     if (!Array.isArray(list)) continue;
-    const kept = list.filter((e) => !ours(e));
-    removed += list.length - kept.length;
+    const kept = list.flatMap((entry) => {
+      if (!Array.isArray(entry?.hooks)) return [entry];
+      const others = entry.hooks.filter((h) => !oursHook(h));
+      if (others.length === entry.hooks.length) return [entry];
+      removed += entry.hooks.length - others.length;
+      return others.length ? [{ ...entry, hooks: others }] : [];
+    });
     if (kept.length) settings.hooks[event] = kept; else delete settings.hooks[event];
   }
   return removed;
@@ -114,20 +127,24 @@ function uninstallHooks() {
 
 // ---------- naming skill ----------
 
+const samePath = (a, b) => path.resolve(a) === path.resolve(b);
+
 function linkSkill() {
   let current = null;
   try { current = fs.readlinkSync(SKILL_LINK); } catch (err) {
     if (err.code === 'EINVAL') { console.log(`  ${SKILL_LINK} exists and is not a link; left it alone.`); return; }
   }
-  if (current === SKILL) { console.log('  Naming skill already linked.'); return; }
-  if (current) fs.unlinkSync(SKILL_LINK);
-  fs.mkdirSync(path.dirname(SKILL_LINK), { recursive: true });
-  fs.symlinkSync(SKILL, SKILL_LINK);
+  if (current && samePath(current, SKILL)) { console.log('  Naming skill already linked.'); return; }
+  try {
+    if (current) fs.unlinkSync(SKILL_LINK);
+    fs.mkdirSync(path.dirname(SKILL_LINK), { recursive: true });
+    fs.symlinkSync(SKILL, SKILL_LINK, process.platform === 'win32' ? 'junction' : 'dir'); // a junction needs no admin rights
+  } catch (err) { console.log(`  Could not link the naming skill: ${err.message}`); return; }
   console.log(`  Linked the mates-naming skill into ${path.dirname(SKILL_LINK)}`);
 }
 
 function unlinkSkill() {
-  try { if (fs.readlinkSync(SKILL_LINK) === SKILL) { fs.unlinkSync(SKILL_LINK); console.log('Removed the mates-naming skill link.'); } } catch {}
+  try { if (samePath(fs.readlinkSync(SKILL_LINK), SKILL)) { fs.unlinkSync(SKILL_LINK); console.log('Removed the mates-naming skill link.'); } } catch {}
 }
 
 // ---------- the plugin ----------
@@ -180,6 +197,11 @@ if (args.includes('--uninstall')) {
   process.exit(0);
 }
 
+if (!yes && !process.stdin.isTTY) {
+  console.log('Setup asks questions and needs a terminal for that. Run node setup.js --yes to accept the defaults.');
+  process.exit(1);
+}
+
 console.log('tinyfolk setup\n');
 console.log('The easy way is the Claude Code plugin, which also starts the server for you. Inside Claude Code run:');
 console.log('  /plugin marketplace add Crecket/tinyfolk');
@@ -213,7 +235,7 @@ if (list.length > 1) {
 }
 // A broken settings file is left alone: the server keeps its last good settings and the theme can be switched on the page.
 if (saved === undefined) console.log(`  ${MATES_SETTINGS} is not valid JSON, theme not saved.`);
-else fs.writeFileSync(MATES_SETTINGS, JSON.stringify({ layout: 'together', projects: {}, ...saved, theme: chosen.id }, null, 2) + '\n');
+else writeWhole(MATES_SETTINGS, { layout: 'together', projects: {}, ...saved, theme: chosen.id });
 
 // 3. Naming skill
 if (plugin.length) console.log('\n3. Naming skill: skipped, the plugin brings it.');
