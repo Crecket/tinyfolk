@@ -210,10 +210,10 @@ const projectOf = (m) => m.projectId || '';
 const folderName = (id) => id.split(/[\\/]/).filter(Boolean).pop() || id || 'no folder';
 const themeFor = (id) => themes[settings.projects?.[id]?.theme] || pageTheme;
 
-// Every project that has workers or settings: { id, name, color, theme, hidden }. Projects in the saved order
+// Every project that has workers now: { id, name, color, theme, hidden }. Projects in the saved order
 // (set by dragging side by side panels) come first, the rest follow in order of their first worker.
-// A project with no workers stays on screen this long, then goes until a worker shows up again.
-// The Projects panel still lists it, so its name, colour and theme can be changed.
+// A project with no workers stays on screen and in the Projects panel this long, then goes until a worker shows up again.
+// Its name, colour and theme stay saved.
 const EMPTY_MS = 20000;
 const lastBusy = new Map();
 let emptyTimer = null;
@@ -235,7 +235,6 @@ function projectList(all) {
   }
   for (const [id, seen] of lastBusy) if (!out.has(id) && seen.p) out.set(id, seen.p); // just emptied: kept for EMPTY_MS
   for (const p of out.values()) if (all.some((m) => projectOf(m) === p.id)) lastBusy.set(p.id, { at: Date.now(), p });
-  for (const id of Object.keys(settings.projects || {})) if (!out.has(id)) out.set(id, { id, name: own(id).name || folderName(id), color: own(id).color || '#888888' });
   const order = Array.isArray(settings.order) ? settings.order : [];
   const rank = (id) => (order.includes(id) ? order.indexOf(id) : order.length);
   return [...out.values()].map((p) => ({ ...p, theme: own(p.id).theme || '', hidden: own(p.id).hidden === true }))
@@ -279,14 +278,14 @@ function renderSettings(projs, force = false) {
   if (!force && (key === settingsKey || box.contains(document.activeElement))) return;
   settingsKey = key;
   box.innerHTML = `<div class="title"><h3>Projects</h3><button class="icon close" title="Close (Esc)" aria-label="Close">${CLOSE_ICON}</button></div>
-    <p>A project is the folder a session runs in. Switch one off to hide its workers.</p>
+    <p>A project is the folder a session runs in. Only projects with agents in them right now are listed. Switch one off to hide its workers.</p>
     ${list.length ? `<ul>${list.map((p) => `
       <li data-p="${esc(p.id)}" title="${esc(p.id)}"${p.hidden ? ' class="off"' : ''}>
         <input type="color" data-k="color" value="${esc(p.color)}" aria-label="Colour of ${esc(p.name)}">
         <input data-k="name" value="${esc(settings.projects?.[p.id]?.name || '')}" placeholder="${esc(folderName(p.id))}" aria-label="Name of ${esc(p.name)}">
         <select data-k="theme" aria-label="Theme of ${esc(p.name)}">${themeOptions(p.theme)}</select>
         <input class="toggle" type="checkbox" role="switch" data-k="hidden"${p.hidden ? '' : ' checked'} aria-label="Show ${esc(p.name)}">
-      </li>`).join('')}</ul>` : '<p>No projects yet.</p>'}`;
+      </li>`).join('')}</ul>` : '<p>No agents in any project right now.</p>'}`;
   box.querySelector('.close').onclick = () => { box.hidden = true; };
 }
 document.getElementById('settings').addEventListener('change', (e) => {
@@ -299,7 +298,8 @@ document.getElementById('settings').addEventListener('change', (e) => {
 document.getElementById('s-open').onclick = () => {
   const box = document.getElementById('settings');
   box.hidden = !box.hidden;
-  renderSettings(projectList([...mates.values()]), true);
+  const all = [...mates.values()];
+  renderSettings(projectList(all).filter((p) => stillBusy(p.id, all)), true);
 };
 // A click anywhere outside the panel, or Escape, closes it. The Projects button toggles it itself.
 document.addEventListener('pointerdown', (e) => {
@@ -611,7 +611,7 @@ function render() {
   showTheme(lay === 'focus' ? themeFor(focusId) : pageTheme);
   renderControls(active, lay);
   document.getElementById('demo-open').checked = !!globalThis.MatesDemo?.running();
-  renderSettings(projs);
+  renderSettings(active);
   const split = view === 'scene' && lay === 'split';
   const inWorld = usingWorld();
   document.getElementById('scene').hidden = view !== 'scene' || inWorld || split;
