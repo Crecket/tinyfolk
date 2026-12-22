@@ -13,7 +13,7 @@ Works the same in the Claude Code desktop app and the CLI, on Windows, macOS and
 1. Add the marketplace once. In the CLI, inside Claude Code: `/plugin marketplace add Crecket/tinyfolk`. The desktop app has no button for this, so run it once in any terminal: `claude plugin marketplace add Crecket/tinyfolk`.
 2. Install the plugin. In the desktop app: the **+** next to the message box > Add plugins > Tinyfolk. In the CLI: `/plugin install tinyfolk@tinyfolk`.
 
-That is all. The next session starts the server in the background and shows the page link, http://localhost:4747. When a session starts and the server is not running, the plugin starts it again; after a plugin update it replaces the old server with the new one. A server that is already running is reused, so sessions on Windows and in WSL can share one page. Your theme and project settings are kept in Claude Code's plugin data folder, so updates keep them. The plugin also adds the naming skill, `tinyfolk:mates-naming`.
+That is all. The next session starts the server in the background and shows the page link, http://localhost:4747. When a session starts and the server is not running, the plugin starts it again; after a plugin update it replaces the old server with the new one. A server that is already running is reused, so sessions on Windows and in WSL can share one page. Your theme and project settings are kept in Claude Code's plugin data folder, so updates keep them. The plugin also adds the naming skill, `tinyfolk:mates-naming`, and the two skills for making your own theme.
 
 Plugins from this marketplace do not update by themselves: turn on auto-update for it under `/plugin` > Marketplaces, or run `claude plugin update tinyfolk@tinyfolk`.
 
@@ -111,7 +111,15 @@ A theme file in `themes/` sets, all optional:
 - `kinds`: an emoji per file kind, shown next to the file name.
 - `colors`: `bg`, `card`, `station`, `text`, `muted`, `accent`.
 
-There are two themes for now, Fantasy and Debug. To make another, follow the `new-theme` skill, or copy `themes/fantasy.json`, change it, and pick it on the page or in the extension popup.
+Tinyfolk comes with Fantasy, Space and Debug.
+
+### Your own theme
+
+Click the **+** next to the theme list in the settings. It gives you a sentence to paste into Claude Code on your computer (in a terminal, or in the Code tab of the Claude desktop app), and Claude makes the theme.
+
+Your themes are kept in `my-themes/`, in the plugin data folder or in this folder when you run Tinyfolk from it. Each theme is one folder with its `theme.json` and its own art, and updates never touch it. For a backup, copy the folder. The + shows where it is; set `MATES_THEMES` to keep it elsewhere.
+
+To use someone else's theme, put its folder in there. To share yours, put it on GitHub with the topic `tinyfolk-theme`. By hand, `node scripts/new-theme.js <id> "<Name>"` starts a theme, and with `--extends fantasy` one that only changes a few things.
 
 The page has two views: **Scene** puts workers at their stations, **List** shows them as a tree under their main agent.
 
@@ -157,7 +165,7 @@ A subagent is named from a `[Name]` tag at the start of its Agent call's descrip
 ## Files
 
 - `setup.js`: the one setup script.
-- `.claude/skills/`: `mates-naming` (for agents in any project), `pixel-art` and `new-theme` (for working on this project).
+- `.claude/skills/`: `mates-naming` (for agents in any project), `pixel-art` and `new-theme` (for making themes).
 - `AGENTS.md`: how we work on the project, for people and agents.
 - `server.js`: receives hook events, keeps state, pushes it to pages over WebSocket. No dependencies.
 - `hooks/`: `send.js` forwards each hook event to the server, `start.js` starts the server when a session starts, `hooks.json` lists them for the plugin. Every hook runs `node` directly, with no shell, so they work the same on Windows, macOS and Linux.
@@ -165,7 +173,7 @@ A subagent is named from a `[Name]` tag at the start of its Agent call's descrip
 - `extension/`: the Chrome/Firefox extension. `node scripts/icons.js` redraws its icons.
 - `prices.json`: API prices per model, for the cost under each character.
 - `meta.json`: how hook events become worker metadata.
-- `themes/`: one JSON file per theme.
+- `themes/`: one JSON file per theme that comes with Tinyfolk. `themes.js` loads them, and people's own from `my-themes/`.
 - `extension/look.js`: turns metadata and a theme into what to show; used by both the page and the extension.
 - `haiku.js`, `notes.js` and `tokens.js`: the Haiku calls and their cost, the prompts, and the token counts.
 - `haiku-spend.json`, `haiku-history.jsonl`, `haiku-cache.json` and `tokens.json`: what Notes cost and wrote, the texts to show again after a restart, and tokens per day. They stay local and are ignored by git.

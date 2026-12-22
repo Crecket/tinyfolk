@@ -12,6 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { createThemes, OWN_FOLDER } from './themes.js';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 // The same hooks as the plugin's hooks/hooks.json, with an absolute path: exec form runs node with no shell.
@@ -173,11 +174,8 @@ function readSettings() {
 }
 
 function themes() {
-  return fs.readdirSync(path.join(DIR, 'themes')).filter((f) => f.endsWith('.json')).map((f) => {
-    const id = f.slice(0, -5);
-    try { return { id, name: JSON.parse(fs.readFileSync(path.join(DIR, 'themes', f), 'utf8')).name || id }; }
-    catch { return { id, name: id }; }
-  });
+  const own = process.env.MATES_THEMES || path.join(path.dirname(MATES_SETTINGS), OWN_FOLDER);
+  return Object.entries(createThemes({ dir: DIR, own }).load()).map(([id, t]) => ({ id, name: t.name || id }));
 }
 
 // ---------- main ----------

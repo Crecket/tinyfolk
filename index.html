@@ -38,6 +38,24 @@
   @keyframes raise { 0%, 60%, 100% { transform: none; } 28% { transform: translateY(-13px); } }
   @media (prefers-reduced-motion: reduce) { #loading g { animation: none; } }
 
+  #side .with-button { display: flex; gap: 6px; min-width: 0; }
+  #side .with-button select { flex: 1; min-width: 0; }
+  #own-themes { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); box-sizing: border-box; overflow-y: auto; background: var(--card); color: var(--text); border: 1px solid color-mix(in srgb, var(--muted) 40%, transparent); border-radius: 12px; padding: 18px 22px; font-size: 14px; line-height: 1.5; }
+  #own-themes::backdrop { background: rgba(0, 0, 0, .55); }
+  #own-themes h3 { margin: 20px 0 6px; font-size: 16px; }
+  #own-themes form + h3 { margin-top: 0; }
+  #own-themes p { margin: 6px 0; }
+  #own-themes .small { color: var(--muted); font-size: 13px; }
+  #own-themes a { color: var(--accent); }
+  #own-themes label { display: block; margin-top: 10px; }
+  #own-themes input { width: 100%; box-sizing: border-box; margin: 4px 0 6px; padding: 8px 10px; background: var(--bg); color: var(--text); border: 1px solid color-mix(in srgb, var(--muted) 45%, transparent); border-radius: 7px; font: inherit; }
+  #own-themes code { overflow-wrap: anywhere; font-size: 13px; }
+  #own-themes .say { display: flex; gap: 10px; align-items: center; background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+  #own-themes .say code { flex: 1; }
+  #own-themes .say button { background: var(--accent); color: #1b1710; border: 0; border-radius: 7px; padding: 6px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  #own-themes .close { float: right; background: none; border: 0; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+  #own-themes :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
   /* scene */
   [hidden] { display: none !important; }
   #view { transform-origin: top left; }
@@ -135,7 +153,7 @@
   #side { position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; width: 300px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--card); border-right: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); font-size: 13px; transform: translateX(-101%); visibility: hidden; }
   #side.slides { transition: transform .2s ease-out, visibility .2s; }
   .side-open #side { transform: none; visibility: visible; box-shadow: 0 0 24px rgba(0, 0, 0, .35); }
-  @media (min-width: 1100px) { .side-open { --side: 300px; } .side-open #side { box-shadow: none; } }
+  @media (min-width: 1300px) { .side-open { --side: 300px; } .side-open #side { box-shadow: none; } }
   body { padding-left: var(--side); }
   @media (prefers-reduced-motion: reduce) { #side.slides { transition: none; } }
   #side > .top { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; }
@@ -164,6 +182,8 @@
   #side .seg span { display: block; padding: 4px 2px; border-radius: 5px; color: var(--muted); white-space: nowrap; }
   #side .seg span:hover { color: var(--text); }
   #side .seg :checked + span { background: var(--accent); color: #1b1710; font-weight: 600; }
+  #side .seg.icons span { display: flex; justify-content: center; padding: 5px 2px; }
+  #side .seg.icons svg { display: block; }
   #side :focus-visible, #side .seg :focus-visible + span, header :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   #side-open { display: inline-flex; position: relative; padding: 5px 7px !important; }
   .side-open #side-open { border-color: var(--accent); }
@@ -270,12 +290,13 @@
 <div id="split" hidden></div>
 <div id="settings" hidden></div>
 <div id="notes" hidden></div>
+<dialog id="own-themes" aria-label="Your own themes"></dialog>
 <aside id="side" aria-label="Settings" inert>
   <div class="top"><h2>Settings</h2><button id="side-close" title="Close (Esc)" aria-label="Close settings">&times;</button></div>
   <div class="scroll">
     <details id="d-page" open><summary>Theme and layout</summary>
-      <label class="field"><span>Theme</span><select id="theme"></select></label>
-      <label class="field"><span>Layout</span><select id="layout"><option value="together">Together</option><option value="split">Side by side</option><option value="focus">One project</option></select></label>
+      <div class="field"><label for="theme">Theme</label><span class="with-button"><select id="theme"></select><button id="own-open" title="Make or add your own theme" aria-label="Make or add your own theme">+</button></span></div>
+      <div class="field"><span id="layout-label">Layout</span><div class="seg icons" id="layout" role="radiogroup" aria-labelledby="layout-label"><label title="All projects together in one world"><input type="radio" name="layout" value="together" aria-label="All projects together in one world"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="13" rx="2"/><g fill="currentColor" stroke="none"><circle cx="7" cy="6" r="1.5"/><circle cx="14.5" cy="5.5" r="1.5"/><circle cx="8.5" cy="10.8" r="1.5"/><circle cx="15" cy="10.5" r="1.5"/></g></svg></span></label><label title="Projects side by side"><input type="radio" name="layout" value="split" aria-label="Projects side by side"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="8.5" height="13" rx="2"/><rect x="12" y="1.5" width="8.5" height="13" rx="2"/><g fill="currentColor" stroke="none"><circle cx="5.75" cy="8" r="1.5"/><circle cx="16.25" cy="8" r="1.5"/></g></svg></span></label><label title="One project only"><input type="radio" name="layout" value="focus" aria-label="One project only"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M1.5 5V3.5a2 2 0 0 1 2-2H6M16 1.5h2.5a2 2 0 0 1 2 2V5M20.5 11v1.5a2 2 0 0 1-2 2H16M6 14.5H3.5a2 2 0 0 1-2-2V11"/><circle cx="11" cy="8" r="2.6" fill="currentColor" stroke="none"/></svg></span></label></div></div>
       <label class="field" id="focus-field" hidden><span>Project</span><select id="focus"></select></label>
       <div class="buttons"><button id="s-open" title="Project names, colours and themes">Projects</button><button id="n-open" hidden>Notes</button><button id="demo-open" title="Fill the world with made-up agents, on this page only" hidden>Demo</button></div>
     </details>
@@ -299,6 +320,7 @@
 <script src="/client/list.js"></script>
 <script src="/client/loading.js"></script>
 <script src="/client/demo.js"></script>
+<script src="/client/own-themes.js"></script>
 <script>
 const L = globalThis.MatesLook;
 let mates = new Map(); // the workers on screen: the real ones, or the made-up ones while the demo runs (client/demo.js)
@@ -496,7 +518,7 @@ function saveSettings(change) {
 
 // The header's layout and focus pickers.
 function renderControls(projs, lay) {
-  document.getElementById('layout').value = lay;
+  for (const input of document.querySelectorAll('#layout input')) input.checked = input.value === lay;
   const sel = document.getElementById('focus');
   document.getElementById('focus-field').hidden = lay !== 'focus';
   const html = projs.filter((p) => !p.hidden).map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
@@ -1017,6 +1039,7 @@ function showThemes() {
 }
 
 MatesNotes.setup();
+MatesOwnThemes.setup();
 if (globalThis.MatesDemo) { const b = document.getElementById('demo-open'); b.hidden = false; b.onclick = () => (MatesDemo.running() ? MatesDemo.stop() : MatesDemo.start()); }
 MatesShow.setup(() => { MatesNotes.counter(); render(); });
 
@@ -1038,6 +1061,7 @@ function connect() {
       meta = msg.meta || {};
       pageTheme = msg.theme || {};
       themes = msg.themes || {};
+      MatesOwnThemes.set(msg.ownThemes);
       settings = { layout: 'together', projects: {}, ...msg.settings };
       stats = msg.stats || null;
       sawEvent = false; // stats now say whether it heard anything

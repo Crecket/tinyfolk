@@ -1,0 +1,134 @@
+// Loads the themes: ours from themes/, and people's own from a folder that updates never touch, each with its art next to it:
+// <own>/<id>/theme.json, sprites/{parts/<layer>,tiles,furniture}/*.json and models/{furniture,characters}.json.
+// A theme's own art gets a private name, "<id>--<name>", in the theme and on the server. So it can never clash with ours or with
+// another theme's, and the page and the extension need to know nothing about it.
+import fs from 'node:fs';
+import path from 'node:path';
+
+export const FORMAT = 1; // goes up when a theme written for the old format needs a change; say what in the theme guide
+export const OWN_FOLDER = 'my-themes';
+export const THEME_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/i; // no double dash: that splits a private name
+const NAME = /^[\w-]+$/;
+const COLOR = /^(#[0-9a-f]{3,8}|[a-z]+|(rgb|hsl)a?\([\d\s.,%/]+\))$/i; // never url(...): a theme may come from a stranger
+const TILE_KEYS = new Set(['outside', 'corridor', 'wall', 'wallTop', 'door', 'floor', 'tile']);
+
+const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const privateName = (id, name) => `${id}--${name}`;
+
+// Objects are merged key by key, null takes a key away, and anything else replaces what was there.
+function merge(base, change) {
+  const out = { ...base };
+  for (const [k, v] of Object.entries(change)) {
+    if (k === '__proto__') continue;
+    if (v === null) delete out[k];
+    else out[k] = isObject(v) && isObject(out[k]) ? merge(out[k], v) : v;
+  }
+  return out;
+}
+
+const jsonNames = (dir) => {
+  try { return fs.readdirSync(dir).filter((f) => f.endsWith('.json') && NAME.test(f.slice(0, -5))).map((f) => f.slice(0, -5)); } catch { return []; }
+};
+
+export function createThemes({ dir, own, log = console.error }) {
+  const read = (file) => {
+    try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
+    catch (err) { log(`could not read ${file}: ${err.message}`); return null; }
+  };
+  const readIf = (file) => { const v = fs.existsSync(file) ? read(file) : null; return isObject(v) ? v : {}; };
+  const spriteIn = (root, rel) => fs.existsSync(path.join(root, 'sprites', `${rel}.json`));
+  let extra = new Map(); // own theme id -> what is in its folder
+
+  function artOf(id) {
+    const home = path.join(own, id), sprites = path.join(home, 'sprites');
+    const characters = readIf(path.join(home, 'models', 'characters.json')).parts, models = { furniture: readIf(path.join(home, 'models', 'furniture.json')), parts: isObject(characters) ? characters : {} };
+    let layers = [];
+    try { layers = fs.readdirSync(path.join(sprites, 'parts')).filter((l) => NAME.test(l)); } catch {}
+    return { home, models,
+      tiles: new Set(jsonNames(path.join(sprites, 'tiles'))),
+      furniture: new Set([...jsonNames(path.join(sprites, 'furniture')), ...Object.keys(models.furniture)]),
+      parts: new Set([...layers.flatMap((l) => jsonNames(path.join(sprites, 'parts', l)).map((n) => `${l}/${n}`)), ...Object.keys(models.parts)]) };
+  }
+
+  const partName = (id, art, v) => { if (!art.parts.has(v)) return v; const [layer, name] = v.split('/'); return `${layer}/${privateName(id, name)}`; };
+
+  // The theme with the private name of every piece of its own art.
+  function withPrivateNames(theme, id, art) {
+    const mine = (set, v) => (set.has(v) ? privateName(id, v) : v);
+    const walk = (v, key, parent, solid) => {
+      if (Array.isArray(v)) return v.map((x) => walk(x, key, parent, solid));
+      if (isObject(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [solid && key === 'tiles' ? mine(art.tiles, k) : k, walk(x, k, key, solid || k === 'world3d')]));
+      if (typeof v !== 'string') return v;
+      if (key === 'prop') return art.parts.has(`prop/${v}`) ? privateName(id, v) : v;
+      if (solid ? key === 'door' || key === 'model' : key === 'id' && parent === 'furniture') return mine(art.furniture, v);
+      if (!solid && TILE_KEYS.has(key)) return mine(art.tiles, v);
+      return partName(id, art, v);
+    };
+    return walk(theme, '', '', false);
+  }
+
+  function clean(theme) {
+    if (!isObject(theme.colors)) return theme;
+    return { ...theme, colors: Object.fromEntries(Object.entries(theme.colors).filter(([, v]) => COLOR.test(v))) };
+  }
+
+  // All themes by id. last: the themes from before, to keep the good version of one that is broken or half saved now.
+  function load(last = {}) {
+    const ours = {};
+    for (const id of jsonNames(path.join(dir, 'themes'))) {
+      const t = read(path.join(dir, 'themes', `${id}.json`));
+      if (isObject(t)) ours[id] = clean(t); else if (last[id]) ours[id] = last[id];
+    }
+    let ids = [];
+    try { ids = fs.readdirSync(own).filter((id) => THEME_ID.test(id) && fs.existsSync(path.join(own, id, 'theme.json'))); } catch {}
+    const raw = new Map(ids.map((id) => [id, read(path.join(own, id, 'theme.json'))]));
+    extra = new Map(ids.map((id) => [id, artOf(id)]));
+    const done = {};
+    const finish = (id, busy = []) => {
+      if (done[id]) return done[id];
+      const t = raw.get(id);
+      if (!isObject(t)) { if (last[id]) done[id] = last[id]; return last[id] || null; }
+      if (t.format > FORMAT) log(`theme ${id} is made for a newer Tinyfolk, so parts of it may not work until you update`);
+      let whole = t;
+      if (typeof t.extends === 'string') {
+        const base = t.extends !== id && raw.has(t.extends) && !busy.includes(t.extends) ? finish(t.extends, [...busy, id]) : ours[t.extends];
+        if (base) whole = merge({ ...base, name: id }, t); else log(`theme ${id} extends "${t.extends}", which does not exist`);
+      }
+      return (done[id] = clean(withPrivateNames(whole, id, extra.get(id))));
+    };
+    for (const id of ids) finish(id);
+    return { ...ours, ...done }; // someone's own theme wins, also when we add one of that name later
+  }
+
+  // Where a file under /sprites/ is: { root, rel }, for a private name in its theme's folder, or ours when only its model is their own.
+  function sprite(rel) {
+    const [, folder, id, name] = /^((?:[\w-]+\/)+)([a-z0-9-]+?)--([\w-]+)\.json$/i.exec(rel) || [];
+    const art = id && extra.get(id);
+    const ours = path.join(dir, 'sprites');
+    if (!art) return { root: ours, rel };
+    return spriteIn(art.home, folder + name) ? { root: path.join(art.home, 'sprites'), rel: `${folder}${name}.json` } : { root: ours, rel: `${folder}${name}.json` };
+  }
+
+  // sprites/parts/index.json with everyone's own parts added.
+  function partsIndex() {
+    const index = { ...readIf(path.join(dir, 'sprites', 'parts', 'index.json')) };
+    for (const [id, art] of extra) for (const part of art.parts) {
+      const [layer, name] = part.split('/');
+      if (spriteIn(art.home, `parts/${part}`) || spriteIn(dir, `parts/${part}`)) index[layer] = [...(index[layer] || []), privateName(id, name)];
+    }
+    return index;
+  }
+
+  // models/furniture.json or models/characters.json with everyone's own models added. kind: "furniture" or "characters".
+  function models(kind) {
+    const all = readIf(path.join(dir, 'models', `${kind}.json`)), out = kind === 'furniture' ? { ...all } : { ...all, parts: { ...all.parts } };
+    for (const [id, art] of extra) {
+      const list = kind === 'furniture' ? art.models.furniture : art.models.parts, to = kind === 'furniture' ? out : out.parts;
+      const named = (n) => (kind === 'furniture' ? (art.furniture.has(n) ? privateName(id, n) : n) : partName(id, art, n));
+      for (const [n, m] of Object.entries(list)) if (isObject(m)) to[named(n)] = typeof m.like === 'string' ? { ...m, like: m.like !== n && Object.hasOwn(list, m.like) ? named(m.like) : m.like } : m;
+    }
+    return out;
+  }
+
+  return { load, sprite, partsIndex, models, isOwn: (id) => extra.has(id), hasOwn: () => extra.size > 0 };
+}

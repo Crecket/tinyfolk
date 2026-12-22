@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Checks the sprite files: palettes, the part index and every part's grid. Prints problems and exits 1 if there are any.
-// Usage: node sprites/check.js
+// Usage: node sprites/check.js [the sprites folder of someone's own theme]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const OURS = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = process.argv[2] ? path.resolve(process.argv[2]) : OURS;
 const SLOTS = new Set('.OSsHhCcAaMmEW');
 const LAYERS = ['back', 'body', 'hair', 'head', 'face', 'prop'];
 const BODY_STATES = { idle: 2, walk: 4, work: 2, sleep: 2, alert: 2, done: 2 };
@@ -75,6 +76,35 @@ function checkBody(where, part) {
   }
 }
 
+// A theme of someone's own has no list of parts: every file in its folder counts.
+function checkOwnParts() {
+  for (const layer of LAYERS) {
+    const dir = path.join(ROOT, 'parts', layer);
+    for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')) : []) {
+      const part = readJson(path.join(dir, f));
+      if (part) checkPart(layer, f.slice(0, -5), part);
+    }
+  }
+}
+
+// Tiles and furniture: every row as wide as the size says. Their colours belong to the theme.
+function checkPictures() {
+  for (const kind of ['tiles', 'furniture']) {
+    const dir = path.join(ROOT, kind);
+    for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')) : []) {
+      const a = readJson(path.join(dir, f)), where = `${kind}/${f}`;
+      if (!a) continue;
+      if (!isPoint(a.size) || a.size.some((v) => v < 1)) { problem(where, 'size should be [width, height]'); continue; }
+      const frames = a.frames?.default;
+      if (!Array.isArray(frames) || !frames.length) { problem(where, 'has no default frames'); continue; }
+      frames.forEach((rows, i) => {
+        if (!Array.isArray(rows) || rows.length !== a.size[1]) problem(where, `frame ${i} has ${rows?.length} rows, expected ${a.size[1]}`);
+        else rows.forEach((row, y) => { if (row?.length !== a.size[0]) problem(where, `frame ${i} row ${y} has ${row?.length} characters, expected ${a.size[0]}`); });
+      });
+    }
+  }
+}
+
 function checkParts() {
   const index = readJson(path.join(ROOT, 'parts', 'index.json'));
   if (!index) return;
@@ -93,8 +123,8 @@ function checkParts() {
   }
 }
 
-checkPalettes();
-checkParts();
+if (ROOT === OURS) { checkPalettes(); checkParts(); } else checkOwnParts();
+checkPictures();
 if (problems.length) {
   console.log(problems.join('\n'));
   console.log(`\n${problems.length} problem(s).`);

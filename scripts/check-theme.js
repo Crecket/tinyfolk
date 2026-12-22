@@ -1,21 +1,26 @@
 #!/usr/bin/env node
 // Checks theme files for what is easy to get wrong and hard to see: names of files that do not exist, activities without a
 // room, spots nobody can reach, and in 3D what has no model. Prints problems and exits 1 if there are any; hints do not count.
-// Usage: node scripts/check-theme.js [theme id ...]
+// Usage: node scripts/check-theme.js [theme id ...], also for people's own themes
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createThemes, FORMAT } from '../themes.js';
+import { ownFolder } from './own-folder.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TILE = 16;
 const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const list = (v) => (Array.isArray(v) ? v : []);
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+const broken = [];
+const own = await ownFolder(), files = createThemes({ dir: ROOT, own, log: (text) => broken.push(text) }), themes = files.load();
+const art = (kind, id) => { const { root, rel } = files.sprite(`${kind}/${id}.json`); return path.join(root, rel); };
 const readOr = (file, other) => { try { return read(file); } catch { return other; } };
-const exists = (kind, id) => fs.existsSync(path.join(ROOT, 'sprites', kind, `${id}.json`));
+const exists = (kind, id) => fs.existsSync(art(kind, id));
 const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
 
-const models = { characters: readOr('models/characters.json', {}).parts || {}, furniture: readOr('models/furniture.json', {}) };
+const models = { characters: files.models('characters').parts || {}, furniture: files.models('furniture') };
 const activities = list(readOr('meta.json', {}).activities);
 
 // A room as a grid counted from its top left floor tile: which tiles are floor, door or blocked by furniture.
@@ -53,9 +58,9 @@ function checkRoom(id, room, say, isRest) {
   const groups = [room, ...list(room.extra)], blockers = new Set(), pieces = [];
   for (const f of groups.flatMap((g) => list(g.furniture))) {
     if (!exists('furniture', f.id)) { say.problem(`room ${id}: no furniture file "${f.id}"`); continue; }
-    const art = read(`sprites/furniture/${f.id}.json`), w = Math.ceil(art.size[0] / TILE), h = Math.ceil(art.size[1] / TILE), layer = f.layer || art.layer || 'stand';
+    const piece = JSON.parse(fs.readFileSync(art('furniture', f.id), 'utf8')), w = Math.ceil(piece.size[0] / TILE), h = Math.ceil(piece.size[1] / TILE), layer = f.layer || piece.layer || 'stand';
     pieces.push({ ...f, w, h, layer });
-    if (layer === 'stand') for (let j = h - Math.min(h, f.base || art.base || h); j < h; j++) for (let i = 0; i < w; i++) blockers.add(`${f.x + i},${f.y + j}`);
+    if (layer === 'stand') for (let j = h - Math.min(h, f.base || piece.base || h); j < h; j++) for (let i = 0; i < w; i++) blockers.add(`${f.x + i},${f.y + j}`);
   }
   if (!known) return pieces.map((p) => p.id);
   const { tiles, walk, key } = grid(room, blockers);
@@ -79,8 +84,12 @@ function checkRoom(id, room, say, isRest) {
 
 function checkTheme(id) {
   const problems = [], hints = [], say = { problem: (t) => problems.push(t), hint: (t) => hints.push(t) };
-  let theme;
-  try { theme = read(`themes/${id}.json`); } catch (err) { return { problems: [err.message], hints }; }
+  const theme = themes[id];
+  if (!theme) return { problems: [`there is no theme "${id}", or its file is broken`], hints };
+  if (files.isOwn(id)) {
+    if (theme.format > FORMAT) say.problem(`it is made for format ${theme.format} and this Tinyfolk knows ${FORMAT}: update Tinyfolk`);
+    else if (theme.format !== FORMAT) say.hint(`"format" should be ${FORMAT}, so a later version can tell what to change`);
+  }
   const stations = isObject(theme.stations) ? theme.stations : {}, acts = isObject(theme.activities) ? theme.activities : {};
 
   for (const a of activities) if (!acts[a]) say[acts.default ? 'hint' : 'problem'](`activity ${a} has no entry${acts.default ? ', it uses the default' : ''}`);
@@ -130,13 +139,14 @@ function checkTheme(id) {
   return { problems, hints };
 }
 
-const all = fs.readdirSync(path.join(ROOT, 'themes')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
 let bad = 0;
-for (const id of process.argv.length > 2 ? process.argv.slice(2) : all) {
+for (const text of broken) console.log(text);
+for (const id of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(themes)) {
   const { problems, hints } = checkTheme(id);
   bad += problems.length;
   console.log(`${id}: ${problems.length ? `${problems.length} problem(s)` : 'looks fine'}`);
-  for (const p of problems) console.log(`  problem: ${p}`);
-  for (const h of hints) console.log(`  hint: ${h}`);
+  const plain = (text) => text.replaceAll(`${id}--`, ''); // the private names of its own art, see themes.js
+  for (const p of problems) console.log(`  problem: ${plain(p)}`);
+  for (const h of hints) console.log(`  hint: ${plain(h)}`);
 }
 process.exit(bad ? 1 : 0);

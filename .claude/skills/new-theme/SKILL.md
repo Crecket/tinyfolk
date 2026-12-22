@@ -5,9 +5,37 @@ description: Create or change a tinyfolk theme (themes/*.json): names, classes, 
 
 # Making a tinyfolk theme
 
-A theme is one JSON file in `themes/`. It decides only how workers look. What a worker is doing comes from the server as neutral metadata (see `meta.json`), and the theme maps that metadata onto a setting. The server reloads themes while it runs, so save the file and the page updates.
+A theme is one JSON file, with art of its own next to it if it has any. It decides only how workers look. What a worker is doing comes from the server as neutral metadata (see `meta.json`), and the theme maps that metadata onto a setting. The server reloads themes while it runs, so save the file and the page updates.
 
 Never add code for a theme. If a theme needs something the format cannot express, that is a format change for everyone: describe it in an issue.
+
+## Where a theme lives
+
+This guide is in Tinyfolk's own folder, at `.claude/skills/new-theme/`. Run every command below from that folder, three levels up from this file.
+
+**Someone's own theme** has a folder for itself that updates never touch. Start it with the script, which finds the right place and prints it:
+
+```bash
+node scripts/new-theme.js pirates "Pirates"
+```
+
+```
+my-themes/pirates/
+  theme.json
+  sprites/tiles/*.json, sprites/furniture/*.json, sprites/parts/<layer>/*.json
+  models/furniture.json, models/characters.json
+```
+
+- **Never put someone's own theme or art in `themes/`, `sprites/` or `models/`.** An update would clash with it or, with the plugin, leave it behind. Do not edit Tinyfolk's own files for it either.
+- In `theme.json` use the plain names, such as `"id": "anvil"`. A file in the theme's folder comes before ours of the same name, only in this theme. Everything else in Tinyfolk can be used too. There is no list of parts to keep up to date.
+- The two model files look like the ones in `models/`, with only the theme's own pieces: `{ "anchor": { "shapes": [...] } }` for furniture and `{ "parts": { "head/tricorn": { "head": [...] } } }` for people. A piece drawn anew needs its own model as well, or 3D shows its picture.
+- **A small change to a theme we have**, such as other names or colours: add `--extends fantasy`. The file then holds only what is different, and improvements to Fantasy keep coming in. Objects are merged key by key, lists are replaced, and `null` takes something out: `"weather": null`.
+- `format` is the version of this format, 1 now. Leave it as the script wrote it.
+- The page reloads by itself when a file changes. Pick the theme in the settings on the page.
+
+**When it is done**, tell them in plain words where the folder is, that it is the only copy, and offer to make a backup. A copy or zip in a place they choose is enough. Only when they already use git or GitHub, offer that instead, do the work for them, and ask before anything goes online.
+
+**A theme that ships with Tinyfolk**, only when you work on Tinyfolk itself: `themes/<id>.json`, with its art in `sprites/` and `models/`.
 
 ## What the server sends per worker
 
@@ -22,6 +50,7 @@ Everything is optional; every lookup falls back to a default.
 
 | Field | What it does |
 |---|---|
+| `format`, `extends` | For someone's own theme, see above. |
 | `name`, `about` | Shown in the theme picker and info. |
 | `names` | Pool of worker names, picked by a hash of the worker id, so a worker keeps its name. Agents can override it with a `[Name]` tag. |
 | `renderer` | `"sprites"` draws pixel mates; `"boxes"` (the default) shows the class icon emoji. The page falls back to boxes if the sprite files do not load. |
@@ -207,9 +236,9 @@ Work in this order. Each step is checked before the next, because a mistake in t
 
 1. **Decide what makes it different.** Write down in a few lines: the place, what its rooms are, how people get from one to the next, what they wear, and what the outside looks like. A theme is not another theme in new colours. Space has no paths, no ground and no square rooms: ships of different shapes, small crew, spacesuits in between.
 2. **Give every activity a room.** Every activity in `meta.json` should land somewhere sensible, even if several share a room. Write each station's `about` in plain words: what the agent is really doing when it stands there.
-3. **Start from the starter.** Copy [starter.json](starter.json) to `themes/<id>.json`; the file name is the theme id. It is a small complete world with one of everything. Look up single fields in this guide, and single rooms in `themes/fantasy.json` (grid, paths, walls inside a room) or `themes/space.json` (outlines, no paths, travel outfits).
+3. **Start from the starter.** `node scripts/new-theme.js <id> "<Name>"` makes the theme from [starter.json](starter.json), a small complete world with one of everything. Look up single fields in this guide, and single rooms in `themes/fantasy.json` (grid, paths, walls inside a room) or `themes/space.json` (outlines, no paths, travel outfits).
 4. **Lay out the rooms with art that exists**, then run `node scripts/check-theme.js <id>`. It finds missing files, activities without a room, holes in an outline and spots nobody can reach. Take a picture and get the layout right before you draw anything.
-5. **Draw its own art** with the `pixel-art` skill: tiles first (they cover most of the screen), then bodies, headgear and tools, then furniture. Run `node sprites/check.js`.
+5. **Draw its own art** with the `pixel-art` skill: tiles first (they cover most of the screen), then bodies, headgear and tools, then furniture. Run `node sprites/check.js <the theme's folder>/sprites`.
 6. **Add names, light and weather.** At least 20 names, short and easy to tell apart. Colours with enough contrast for text.
 7. **Take pictures** of every case in the list below, and fix what you see.
 8. **3D, if wanted**, only when 2D is right: [3d.md](3d.md).
@@ -227,6 +256,7 @@ $C --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1000,640 --
 kill $PID
 ```
 
+- With the plugin, put `MATES_THEMES=<the folder that holds the themes>` in front of `node server.js`, or this server does not see someone's own themes.
 - In the address: `mode=2d` or `3d`, `daylight=day` or `night`, `weather=<kind>`, `settings` to open the sidebar. For 3D add `&loading=off&frames=15` and use `--virtual-time-budget=12000`. This browser draws 3D without a graphics card, so one picture takes about half a minute, and a large theme longer: take it in a command of its own.
 - Emoji show as boxes in this browser. That is not a mistake in the theme.
 - Look at: day, night, each kind of weather, the list view, a crowd (`node scripts/demo.js 50 --port 4799`), people resting, and someone on the way between two rooms.

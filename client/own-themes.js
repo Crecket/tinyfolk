@@ -1,0 +1,42 @@
+// The + next to the theme list: how to make your own theme with Claude Code, and where to look for other people's.
+(() => {
+  const SHARED = 'https://github.com/search?q=topic%3Atinyfolk-theme&type=repositories';
+  const $ = (id) => document.getElementById(id);
+  let paths = { folder: '', guide: '' };
+
+  const sentence = () => `Make a Tinyfolk theme about ${$('own-idea').value.trim() || '...'}. Follow the guide in ${paths.guide}`;
+  function write() {
+    $('own-say').textContent = sentence();
+    $('own-folder').textContent = paths.folder;
+    $('own-copy').textContent = 'Copy';
+  }
+
+  async function copy() {
+    try { await navigator.clipboard.writeText(sentence()); $('own-copy').textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren($('own-say')); $('own-copy').textContent = 'Press Ctrl+C'; } // no clipboard here: select it instead
+  }
+
+  function setup() {
+    const box = $('own-themes');
+    box.innerHTML = `<form method="dialog"><button class="close" aria-label="Close" title="Close (Esc)">&times;</button></form>
+      <h3>Make your own theme</h3>
+      <p>Claude Code can make one for you: the rooms, the characters, the weather, in 2D and 3D.</p>
+      <label for="own-idea">What should it be about?</label>
+      <input id="own-idea" maxlength="120" placeholder="pirates on a tropical island" autocomplete="off">
+      <p>Copy this and paste it into <b>Claude Code on this computer</b>: in a terminal, or in the <b>Code</b> tab of the Claude desktop app.</p>
+      <div class="say"><code id="own-say"></code><button id="own-copy" type="button">Copy</button></div>
+      <p class="small">The normal Claude chat and Claude Code on the web cannot do this, because they cannot reach the files on this computer. A theme uses quite some of your Claude limit; Claude tells you how much before it starts.</p>
+      <h3>Use someone else's theme</h3>
+      <p>Look for <a href="${SHARED}" target="_blank" rel="noopener noreferrer">themes on GitHub</a> that carry the topic <code>tinyfolk-theme</code>. Download one and put its folder in the folder below. It then shows up in the list by itself. Made one yourself? Give its GitHub repository that topic, and others can find it.</p>
+      <h3>Where your themes are</h3>
+      <p><code id="own-folder"></code></p>
+      <p class="small">Every theme is one folder in there. Updates of Tinyfolk never touch it. To keep a backup, copy the folder.</p>`;
+    $('own-idea').oninput = write;
+    $('own-copy').onclick = copy;
+    $('own-open').onclick = () => { write(); box.showModal(); $('own-idea').focus(); };
+    box.addEventListener('click', (e) => { if (e.target === box) box.close(); }); // a click next to it
+    if (new URLSearchParams(location.search).has('own-themes')) $('own-open').click();
+  }
+
+  globalThis.MatesOwnThemes = { setup, set: (p) => { if (p?.folder) { paths = p; write(); } } };
+})();

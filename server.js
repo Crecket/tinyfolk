@@ -10,6 +10,7 @@ import { createTokens, pricer } from './tokens.js';
 import { createHaiku } from './haiku.js';
 import { createCache } from './haiku-cache.js';
 import { askSummary, askRecap, askName } from './notes.js';
+import { createThemes, OWN_FOLDER } from './themes.js';
 
 const PORT = Number(process.env.MATES_PORT || 4747);
 const HOST = '127.0.0.1';
@@ -44,6 +45,14 @@ const hash = (s) => crypto.createHash('sha1').update(String(s)).digest().readUIn
 // ---------- config: meta.json (how events become metadata) and themes/*.json (how metadata looks) ----------
 // Both reload live when their files change.
 
+// People's own themes: next to the settings, so an update never touches them. See themes.js.
+const OWN_THEMES = path.resolve(process.env.MATES_THEMES || path.join(DATA, OWN_FOLDER));
+if (KEEP_FILES) try { fs.mkdirSync(OWN_THEMES, { recursive: true }); } catch (err) { console.error(`could not create ${OWN_THEMES}: ${err.message}`); }
+const themeFiles = createThemes({ dir: DIR, own: OWN_THEMES });
+// In WSL people open folders from Windows, which knows them by another path.
+const openable = (p) => (process.env.WSL_DISTRO_NAME && p.startsWith('/') && !p.startsWith('/mnt/') ? `\\\\wsl.localhost\\${process.env.WSL_DISTRO_NAME}${p.replaceAll('/', '\\')}` : p);
+const THEME_GUIDE = path.join(DIR, '.claude', 'skills', 'new-theme', 'SKILL.md');
+
 let META = {};
 let THEMES = {};
 let themeId = null;
@@ -65,16 +74,7 @@ const hasTheme = (id) => typeof id === 'string' && Object.hasOwn(THEMES, id);
 function loadConfig() {
   const meta = readJson(path.join(DIR, 'meta.json'));
   if (meta) META = { ...meta, toolPatterns: compile(meta.toolPatterns), commands: compile(meta.commands), kinds: compile(meta.kinds) };
-  const themes = {};
-  let files = [];
-  try { files = fs.readdirSync(path.join(DIR, 'themes')).filter((f) => f.endsWith('.json')); }
-  catch (err) { console.error(`could not read themes/: ${err.message}`); }
-  for (const f of files) {
-    const t = readJson(path.join(DIR, 'themes', f));
-    const id = f.slice(0, -5);
-    if (t && typeof t === 'object' && !Array.isArray(t)) themes[id] = t;
-    else if (hasTheme(id)) themes[id] = THEMES[id]; // broken or half saved: keep the last good version
-  }
+  const themes = themeFiles.load(THEMES);
   if (Object.keys(themes).length) THEMES = themes;
   pickTheme();
 }
@@ -95,13 +95,16 @@ const PAGE_FILES = [
   { dir: path.join(DIR, 'extension'), only: (f) => f === 'look.js' || f === 'sprite.js' },
 ];
 let pageTimer = null;
+function pageReload(ms) {
+  clearTimeout(pageTimer);
+  pageTimer = setTimeout(() => { broadcast({ type: 'reload' }); console.log('page files changed: pages reload'); }, ms);
+}
 function watchPage() {
   for (const { dir, only, recursive } of PAGE_FILES) {
     try {
       fs.watch(dir, { recursive: !!recursive }, (_, file) => {
         if (!file || (only && !only(String(file)))) return;
-        clearTimeout(pageTimer);
-        pageTimer = setTimeout(() => { broadcast({ type: 'reload' }); console.log('page files changed: pages reload'); }, 300);
+        pageReload(300);
       }).on('error', () => {});
     } catch (err) { console.error(`not watching ${path.relative(DIR, dir) || '.'} for page changes: ${err.message}`); }
   }
@@ -121,6 +124,13 @@ function watchConfig() {
       fs.watch(target, (_, file) => { if (target !== DIR || file === 'meta.json') reload(); }).on('error', () => {});
     } catch (err) { console.error(`not watching ${path.relative(DIR, target) || '.'}: ${err.message}`); }
   }
+  try {
+    fs.watch(OWN_THEMES, { recursive: true }, (_, file) => {
+      if (String(file || '').split(/[\\/]/).some((part) => part.startsWith('.'))) return; // a backup with git changes files in .git all the time
+      reload();
+      if (path.basename(String(file || '')) !== 'theme.json') pageReload(500); // pages keep art, so new art needs a fresh page
+    }).on('error', () => {});
+  } catch (err) { if (err.code !== 'ENOENT') console.error(`not watching ${OWN_THEMES}: ${err.message}`); }
   if (TEST) return;
   let settingsTimer = null;
   try {
@@ -370,6 +380,7 @@ const snapshot = () => ({
   theme: theme(),
   themes: Object.fromEntries(Object.entries(THEMES).map(([id, t]) => [id, { id, ...t }])),
   settings,
+  ownThemes: { folder: openable(OWN_THEMES), guide: THEME_GUIDE }, // for the dialog that explains how to make one
   meta: { tools: META.tools || {}, activities: META.activities || [], describe: META.describe || {} },
   mates: [...mates.values()],
   stats,
@@ -1023,7 +1034,15 @@ const server = http.createServer((req, res) => {
     sendFile(res, path.join(DIR, 'extension', 'sprite.js'), { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
     return;
   }
-  if (req.method === 'GET' && req.url.startsWith('/sprites/')) { serveStatic('/sprites/', path.join(DIR, 'sprites'), req.url, res); return; }
+  if (req.method === 'GET' && themeFiles.hasOwn()) { // the lists with people's own art added
+    const url = req.url.split('?')[0], list = url === '/sprites/parts/index.json' ? themeFiles.partsIndex() : url === '/models/furniture.json' ? themeFiles.models('furniture') : url === '/models/characters.json' ? themeFiles.models('characters') : null;
+    if (list) { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' }).end(JSON.stringify(list)); return; }
+  }
+  if (req.method === 'GET' && req.url.startsWith('/sprites/')) {
+    const { root, rel } = themeFiles.sprite(req.url.slice('/sprites/'.length).split('?')[0]);
+    serveStatic('/sprites/', root, `/sprites/${rel}`, res);
+    return;
+  }
   // The page uses the extension's icons, so there is one set of art.
   if (req.method === 'GET' && req.url === '/favicon.ico') { res.writeHead(301, { Location: '/icons/icon-32.png' }); res.end(); return; }
   if (req.method === 'GET' && req.url.startsWith('/icons/')) { serveStatic('/icons/', path.join(DIR, 'extension', 'icons'), req.url, res); return; }
@@ -1031,7 +1050,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && req.url.startsWith('/client/')) { serveStatic('/client/', path.join(DIR, 'client'), req.url, res); return; }
   if (req.method === 'GET' && req.url === '/themes') {
     const list = Object.entries(THEMES).map(([id, t]) => ({ id, name: t.name || id }));
-    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ current: themeId, themes: list }));
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ current: themeId, themes: list, folder: OWN_THEMES }));
     return;
   }
   if (req.method === 'POST' && req.url === '/theme') {
