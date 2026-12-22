@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   let paths = { folder: '', guide: '' };
 
-  const sentence = () => `Help me make a Tinyfolk theme. Follow the guide in ${paths.guide} and start with its questions.`;
+  const sentence = () => `Help me make a Tinyfolk theme. Follow the guide in ${paths.guide} and take me through its steps, starting with what I get and what it costs.`;
   function write() {
     const known = !!(paths.guide && paths.folder);
     $('own-old').hidden = known; // the page can be newer than the server that is still running
@@ -22,7 +22,7 @@
     const box = $('own-themes');
     box.innerHTML = `<form method="dialog" class="title"><h3>Make your own theme</h3><button class="icon" aria-label="Close" title="Close (Esc)">${$('side-close').innerHTML}</button></form>
       <p id="own-old"><b>Restart Tinyfolk first.</b> It was updated while it was running.</p>
-      <div id="own-ready"><p>Paste this into <b>Claude Code</b> on this computer. It asks what you want and makes the theme.</p>
+      <div id="own-ready"><p>Paste this into <b>Claude Code</b> on this computer. It tells you what a theme costs, asks what you want and makes it.</p>
       <div class="say"><code id="own-say"></code><button id="own-copy" class="main-button" type="button">Copy</button></div>
       <p>Use a terminal or the Code tab of the Claude app, not the normal chat.</p></div>
       <div id="own-where"><h4>Your themes folder</h4>

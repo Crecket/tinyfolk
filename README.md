@@ -115,7 +115,7 @@ Tinyfolk comes with two themes, Fantasy and Space.
 
 ### Your own theme
 
-Click **Make or add a theme** under the theme list in the settings. It gives you a prompt to paste into Claude Code on your computer (in a terminal, or in the Code tab of the Claude desktop app). Claude asks what the theme should be about and what you want in it, and then makes it.
+Click **Make or add a theme** under the theme list in the settings. It gives you a prompt to paste into Claude Code on your computer (in a terminal, or in the Code tab of the Claude desktop app). Claude tells you what it costs, asks what you want in it, and then makes it.
 
 Your themes are kept in `my-themes/`, in the plugin data folder or in this folder when you run Tinyfolk from it. Each theme is one folder with its `theme.json` and its own art, and updates never touch it. For a backup, copy the folder. That same dialog shows where it is; set `MATES_THEMES` to keep it elsewhere.
 

@@ -9,27 +9,44 @@ A theme is one JSON file, with art of its own next to it if it has any. It decid
 
 Never add code for a theme. If a theme needs something the format cannot express, that is a format change for everyone: describe it in an issue.
 
-## Ask first
+## Ask first: the flow for a new theme
 
-For a new theme, ask before you make any file. For a change to a theme that exists, ask only what is unclear.
+Go through these five steps in this order, one at a time, and wait for the answer before the next. Make no file before step 5. **Do not open with "what should it be about?"**: people first need to know what they get and what it costs. For a change to a theme that exists, skip the flow and ask only what is unclear.
 
-Ask in plain words, without field names, and with the question tool if you have one (it takes up to four questions at a time). Give each question a few options that fit their idea, with your suggestion first, and always let them leave it to you. Skip what they already said, and what their answers rule out: no rain in space. If they say "you decide", decide and go on.
+Use plain words, no field names. Use the question tool if you have one (up to four questions at a time), with your suggestion first and a way to leave it to you. Skip what they already said, and what their answers rule out: no rain in space. If they say "you decide", decide and go on.
 
-**First, on its own: what should the theme be about?** Offer a few very different ideas and let them type their own. Ask here too whether it is a new world, or Fantasy or Space with other names and colours, which is far cheaper and needs hardly any of the questions below.
+### Step 1. Tell them what to expect
 
-**Then the big choices:**
+A short message, before any question, in the same turn as step 2. It says:
+
+- **What they get:** a world of their own for their Claude agents, with its rooms, characters, light and weather. It appears in Tinyfolk's theme list and stays theirs when Tinyfolk updates.
+- **What it costs:** the four kinds from step 2 with their tokens, from the table in "What it costs". Say that it is an estimate and that on a subscription it counts toward their limit. Name the dollars only as what it would be at API prices.
+- **What it cannot do yet:** the list at the end of this section, in one sentence.
+- **What comes next:** a few questions, then a summary, and nothing is made before they say yes.
+
+### Step 2. Which kind of theme?
+
+One question, with the cost in every option:
+
+1. **A new look for Fantasy or Space:** other names, colours and small changes. By far the cheapest.
+2. **2D with art that exists:** a new world and layout, with furniture and people Tinyfolk already has.
+3. **2D with its own art:** it looks like its own place.
+4. **2D and 3D with its own art:** the most work and the most tokens. They can also start with 2D and add 3D later.
+
+If they want only 3D, that is possible too: it costs about the same as both, because the rooms are worked out in 2D first.
+
+### Step 3. What should it be about?
+
+Offer a few very different ideas that suit the kind they picked, and let them type their own. For a new look, ask which of the two themes to start from and what should change, then go to step 5.
+
+### Step 4. The details
+
+Ask these in two or three rounds, the first four first. Fit the options to their idea.
 
 | Ask | What is possible |
 |---|---|
-| 2D, 3D or both? | Say what each costs, from "What it costs" below. 3D can be added later. |
-| Its own art, or art that exists in new colours? | Its own art makes it look like its own place and costs more. A mix works: new people, existing furniture. |
 | How are the rooms connected? | Rooms in a grid with doors and paths between them, or separate places that people cross the open to reach, such as ships or islands. Rooms can be rectangles or have any outline. |
 | What is outside, between the rooms? | Any ground, water, sky or stars, ending at an edge or going on. People can walk or float there, and change clothes on the way: a spacesuit, a rain cloak. |
-
-**Then the details:**
-
-| Ask | What is possible |
-|---|---|
 | Who lives there? | The kinds of people, their clothes, headgear and tools, and how the main agents differ from their helpers: bigger, a cape, a glow. |
 | Which rooms, and is there one they really want? | Suggest a list from their idea that covers every activity, and let them change it. |
 | Light: day and night? | A day and night with colours of their own, or always the same light. Lamps, fires and screens that glow at night. |
@@ -38,9 +55,13 @@ Ask in plain words, without field names, and with the question tool if you have 
 | How do they arrive? | Through a gate at the edge, in the middle of a place such as a jump gate, or they just appear. |
 | The page around it? | Colours, dark or light, the style of the letters, round or square corners. |
 
-**What a theme cannot do yet:** sounds, rooms that react to the work (sparks when a file is edited), rooms on top of each other, rooms that move, and animals or vehicles that go around by themselves. Furniture can move in place, such as a fire or a turning wheel. If they ask for one of these, say so, and offer the nearest thing that works. Never promise it or build it into Tinyfolk's code.
+### Step 5. Sum up and start
 
-When you know enough, sum up the theme in a few lines with the expected cost, and start.
+Sum up the theme in a few lines with the expected cost of what they chose, and ask whether to start. Begin only on their yes; until then they can still change anything.
+
+### What a theme cannot do yet
+
+Sounds, rooms that react to the work (sparks when a file is edited), rooms on top of each other, rooms that move, and animals or vehicles that go around by themselves. Furniture can move in place, such as a fire or a turning wheel. If they ask for one of these, say so, and offer the nearest thing that works. Never promise it or build it into Tinyfolk's code.
 
 ## Where a theme lives
 
@@ -248,10 +269,11 @@ A theme is its characters as much as its rooms. Every part a worker wears comes 
 
 ## What it costs: tell the user first
 
-Say what it will roughly cost when you ask about 2D, 3D and art (see "Ask first"), and which choice makes it cheaper. Say it again for what they chose, in one sentence, before you start. Do the same before you add a 3D mode. For a small change to a theme, leave this out.
+For a new theme this is step 1 of "Ask first", and again step 5 for what they chose. Before you add a 3D mode to a theme that exists, say in one sentence what that costs. For a small change to a theme, leave this out.
 
 | Theme | New tokens | At API prices |
 |---|---|---|
+| A new look for a theme we have, no new art | not measured, well below the next line | under $1 |
 | 2D with art that exists | about 100,000 | $1 to $2 |
 | 2D with its own art | 200,000 to 350,000 | $3 to $5 |
 | Adding 3D to a 2D theme | 250,000 to 400,000 | $3 to $5 |
@@ -268,7 +290,7 @@ When the theme is done, say what it really used if you can see it, next to the e
 
 Work in this order. Each step is checked before the next, because a mistake in the plan costs far more once the art is drawn.
 
-1. **Ask, then decide what makes it different.** Go through "Ask first" above. Then write down in a few lines: the place, what its rooms are, how people get from one to the next, what they wear, and what the outside looks like. A theme is not another theme in new colours. Space has no paths, no ground and no square rooms: ships of different shapes, small crew, spacesuits in between.
+1. **Ask, then decide what makes it different.** Go through the five steps of "Ask first" above. Then write down in a few lines: the place, what its rooms are, how people get from one to the next, what they wear, and what the outside looks like. A theme is not another theme in new colours. Space has no paths, no ground and no square rooms: ships of different shapes, small crew, spacesuits in between.
 2. **Give every activity a room.** Every activity in `meta.json` should land somewhere sensible, even if several share a room. Write each station's `about` in plain words: what the agent is really doing when it stands there.
 3. **Start from the starter.** `node scripts/new-theme.js <id> "<Name>"` makes the theme from [starter.json](starter.json), a small complete world with one of everything. Look up single fields in this guide, and single rooms in `themes/fantasy.json` (grid, paths, walls inside a room) or `themes/space.json` (outlines, no paths, travel outfits).
 4. **Lay out the rooms with art that exists**, then run `node scripts/check-theme.js <id>`. It finds missing files, activities without a room, holes in an outline and spots nobody can reach. Take a picture and get the layout right before you draw anything.
