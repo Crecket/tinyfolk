@@ -124,6 +124,26 @@ function checkEffects(theme, stations, say) {
   for (const e of Object.keys(effects)) if (!used.has(e)) say.hint(`nothing uses the effect ${e}`);
 }
 
+// The small differences between workers of one class, for the whole theme or for a class of its own.
+function checkVariety(theme, worn, say) {
+  const each = [['variety', theme.variety], ...Object.values(theme.classes || {}).flat().map((c) => [`class ${c?.title}: variety`, c?.sprite?.variety])];
+  for (const [where, v] of each) {
+    if (v === undefined || v === false) continue;
+    if (!isObject(v)) { say.problem(`${where} is an object, or false for a class without it`); continue; }
+    for (const key of ['height', 'build']) {
+      if (v[key] === undefined) continue;
+      if (!Array.isArray(v[key]) || v[key].length !== 2 || !v[key].every(Number.isFinite)) say.problem(`${where}: "${key}" is two numbers, such as [0.95, 1.05]`);
+      else if (v[key].some((n) => n < 0.9 || n > 1.1)) say.hint(`${where}: "${key}" stays between 0.9 and 1.1`);
+    }
+    for (const [i, group] of list(v.parts).entries()) {
+      if (!list(group?.of).length) say.problem(`${where}: parts ${i + 1} has no "of", the list to pick from`);
+      if (group?.chance !== undefined && !(group.chance >= 0 && group.chance <= 1)) say.problem(`${where}: parts ${i + 1}: "chance" is a number from 0 to 1`);
+      for (const p of list(group?.of)) worn.add(p);
+    }
+    for (const [slot, from] of Object.entries(isObject(v.colors) ? v.colors : {})) if (!list(from).length || !from.every((c) => /^#[0-9a-f]{6}$/i.test(c))) say.problem(`${where}: colors.${slot} is a list of #rrggbb colours`);
+  }
+}
+
 function checkTheme(id) {
   const problems = [], hints = [], say = { problem: (t) => problems.push(t), hint: (t) => hints.push(t) };
   const theme = themes[id];
@@ -151,6 +171,7 @@ function checkTheme(id) {
     for (const a of Object.keys(c?.sprite?.tools || {})) if (a !== 'handover' && !activities.includes(a)) say.problem(`class ${c.title}: tools names "${a}", which is no activity`);
     wear(c?.sprite?.travel);
   }
+  checkVariety(theme, worn, say);
   for (const r of Object.values(theme.roles || {})) for (const p of list(r?.parts)) worn.add(p);
   wear(theme.world?.travel?.wear);
   const rooms = Object.entries(stations).map(([s, v]) => [s, v?.room]);
