@@ -819,16 +819,15 @@
         else ctx.fillText(text, hx, r.y + r.h / 2 + 1);
         ctx.globalAlpha = 1; ctx.lineWidth = 1;
       }
-      // Helpers carry their number, and while walking their name, unless it would cover a bubble or another tag.
+      // Helpers carry their name and number, or only the name where both would cover a bubble or another tag.
       ctx.font = '600 11px system-ui, sans-serif';
       for (const { m, w } of drawn) {
         if (!w.box || w.goneAt || hovered === m.id || L().role(theme, m).banner) continue;
-        const label = tagText(m, w.box.walking);
-        if (!label) continue;
         const [sx, sy] = toScreen(w.x, w.y);
-        const tw = ctx.measureText(label).width + 8;
-        const tag = { x: sx - tw / 2, y: sy + 3, w: tw, h: 14 };
-        if (placed.some((p) => overlaps(p, tag))) continue;
+        const tagFor = (label) => { const tw = ctx.measureText(label).width + 8; return { label, x: sx - tw / 2, y: sy + 3, w: tw, h: 14 }; };
+        const tag = [tagText(m), MatesShow.on('names') && m.name].filter(Boolean).map(tagFor).find((t) => !placed.some((p) => overlaps(p, t)));
+        if (!tag) continue;
+        const { label, w: tw } = tag;
         placed.push(tag);
         ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(sx - tw / 2, sy + 3, tw, 14);
         if (marks && m.color && MatesShow.on('colors')) { ctx.fillStyle = m.color; ctx.fillRect(sx - tw / 2, sy + 3, 3, 14); }
@@ -845,7 +844,7 @@
         if (!w.box || hovered === m.id || !L().role(theme, m).banner) continue;
         const [sx, sy] = toScreen(w.x, w.y);
         const stripe = m.color && MatesShow.on('colors') ? 4 : 0;
-        const label = tagText(m, true);
+        const label = tagText(m);
         if (!label) continue;
         const tw = ctx.measureText(label).width + 10 + stripe;
         const tag = { x: Math.round(sx - tw / 2), y: Math.round(sy + 3), w: Math.round(tw), h: 15 };
@@ -860,7 +859,7 @@
     }
 
     // The tag under a worker: its name and the number picked in the filter menu, each only when shown.
-    const tagText = (m, named) => [named && MatesShow.on('names') && m.name, MatesNotes.onScreen(m.tokens).replace(' tokens', '')].filter(Boolean).join('  ');
+    const tagText = (m) => [MatesShow.on('names') && m.name, MatesNotes.onScreen(m.tokens).replace(' tokens', '')].filter(Boolean).join('  ');
 
     const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
