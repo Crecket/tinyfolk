@@ -428,11 +428,13 @@
       setSolid(!!extra.solid);
       meta = m || {};
       if (t !== theme) {
+        const other = !!theme.id && t?.id !== theme.id; // not when a file of the same theme was edited
         theme = t || {};
         cfg = settings(theme);
         pics.clear();
         mapKey = '';
         for (const k of Object.keys(levels)) delete levels[k];
+        if (other) enterAgain();
       }
       const known = first; first = false;
       const ids = new Set(workers.map((w) => w.id));
@@ -449,6 +451,19 @@
         else if (w.leaving) Object.assign(w, { leaving: false, goneAt: 0, path: null }); // came back before it was out
       }
     }
+
+    // In another theme the old places mean nothing: everyone comes in through its gate, one after another. Without a gate
+    // they stand in their rooms at once.
+    function enterAgain() {
+      setZoom('fit');
+      const step = Math.min(150, 2500 / (walkers.size || 1));
+      let i = 0;
+      for (const [id, w] of [...walkers]) {
+        if (w.leaving) walkers.delete(id);
+        else walkers.set(id, { enter: true, wait: step * i++ });
+      }
+    }
+    const worldReady = () => !art.pending && (!painter || painter.upToDate());
 
     // Switches between flat and 3D. Without WebGL the world stays flat.
     function setSolid(on) {
@@ -702,6 +717,10 @@
       const dwell = L().scene(theme).dwell;
       const walking = w.path && w.path.length > 0;
       if (frozen(id, w, now)) return;
+      if (w.wait !== undefined) { // its new world comes first, then its turn
+        if (!worldReady() || (w.wait -= dt * 1000) > 0) return;
+        delete w.wait;
+      }
       if (!walking) {
         const next = L().station(theme, m, w.room);
         const spotWrong = w.room === next && w.activity !== m.activity && m.state === 'working' && !spotFits(w, m);

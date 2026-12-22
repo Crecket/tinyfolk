@@ -719,7 +719,7 @@ function create(container, before, art) {
   }
 
   // tall: how high a mate's head is compared with its flat picture. wall: wall height in tiles, for the room signs.
-  return { build, draw, fit, zoomTo, slide, walk, turn, look: lookTo, progress, ready: () => state === 'ready', camera, inside: { scene, sun, renderer, view }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
+  return { build, draw, fit, zoomTo, slide, walk, turn, look: lookTo, progress, ready: () => state === 'ready', upToDate: () => state === 'ready' && !wanted, camera, inside: { scene, sun, renderer, view }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
 }
 
 globalThis.MatesWorld3D = { create };
