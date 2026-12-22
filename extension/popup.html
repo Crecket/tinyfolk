@@ -62,7 +62,6 @@
   .row > span:first-child { flex: 1; min-width: 0; }
   label.row { cursor: pointer; }
   .row:has(:disabled) > span:first-child { opacity: .5; }
-  #whenHint { margin: -3px 0 4px; }
   .choices { display: flex; gap: 2px; }
   .choices label { position: relative; cursor: pointer; }
   .choices input { position: absolute; opacity: 0; margin: 0; pointer-events: none; }
@@ -119,11 +118,10 @@
   </section>
 
   <section class="block settings" aria-label="Settings">
-    <div class="row"><span id="when-label">Show</span><div class="choices" role="radiogroup" aria-labelledby="when-label" aria-describedby="whenHint"><label><input type="radio" name="when" value="always"><span>Always</span></label><label><input type="radio" name="when" value="needed"><span>Only when needed</span></label></div></div>
-    <div class="hint" id="whenHint">Only when needed: they come in and wave when they need you.</div>
-    <div class="row"><span id="mode-label">Show as</span><div class="choices" role="radiogroup" aria-labelledby="mode-label"><label><input type="radio" name="mode" value="walk"><span>Walking</span></label><label><input type="radio" name="mode" value="corner"><span>In a corner</span></label></div></div>
-    <label class="row" id="jumpingRow" title="Off: they stay on the bottom of the window"><span>Jump around the page</span><input id="jumping" class="toggle" type="checkbox" role="switch"></label>
-    <div class="row" id="cornerRow"><span id="corner-label">Corner</span><div class="choices corners" role="radiogroup" aria-labelledby="corner-label"><label title="Top left"><input type="radio" name="corner" value="tl" aria-label="Top left"><span></span></label><label title="Top right"><input type="radio" name="corner" value="tr" aria-label="Top right"><span></span></label><label title="Bottom left"><input type="radio" name="corner" value="bl" aria-label="Bottom left"><span></span></label><label title="Bottom right"><input type="radio" name="corner" value="br" aria-label="Bottom right"><span></span></label></div></div>
+    <div class="row"><span id="when-label">Show</span><div class="choices" role="radiogroup" aria-labelledby="when-label"><label><input type="radio" name="when" value="always"><span>Always</span></label><label title="They come in and wave when they need you"><input type="radio" name="when" value="needed"><span>Only when needed</span></label></div></div>
+    <label class="row"><span>Behaviour</span><select id="behaviour"><option value="jump">Jump around the page</option><option value="walk">Walk along the bottom</option><option value="list">List, no characters</option></select></label>
+    <div class="row" id="areaRow"><span id="area-label">Where</span><div class="choices" role="radiogroup" aria-labelledby="area-label"><label><input type="radio" name="area" value="left"><span>Left</span></label><label><input type="radio" name="area" value="full"><span>Full width</span></label><label><input type="radio" name="area" value="right"><span>Right</span></label></div></div>
+    <div class="row" id="cornerRow"><span id="corner-label">Where</span><div class="choices corners" role="radiogroup" aria-labelledby="corner-label"><label title="Top left"><input type="radio" name="corner" value="tl" aria-label="Top left"><span></span></label><label title="Top right"><input type="radio" name="corner" value="tr" aria-label="Top right"><span></span></label><label title="Bottom left"><input type="radio" name="corner" value="bl" aria-label="Bottom left"><span></span></label><label title="Bottom right"><input type="radio" name="corner" value="br" aria-label="Bottom right"><span></span></label></div></div>
     <div class="row"><span id="size-label">Size</span><div class="choices" role="radiogroup" aria-labelledby="size-label"><label><input type="radio" name="size" value="s" aria-label="Small"><span>S</span></label><label><input type="radio" name="size" value="m" aria-label="Medium"><span>M</span></label><label><input type="radio" name="size" value="l" aria-label="Large"><span>L</span></label></div></div>
     <label class="row"><span>Theme</span><select id="theme" disabled></select></label>
     <label class="row"><span>Pause everywhere</span><input id="paused" class="toggle" type="checkbox" role="switch"></label>

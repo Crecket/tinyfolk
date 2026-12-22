@@ -3,8 +3,10 @@ const L = globalThis.MatesLook;
 const SERVER = 'http://127.0.0.1:4747';
 const PAGE = 'http://localhost:4747';
 // Sites are opt in: mates only show on hosts listed in `sites`.
-const DEFAULTS = { enabled: true, sites: [], corner: 'br', size: 'm', mode: 'walk', jumping: true, when: 'always' };
-const CHOICES = ['when', 'mode', 'corner', 'size'];
+const DEFAULTS = { enabled: true, sites: [], corner: 'br', size: 'm', mode: 'walk', area: 'full', jumping: true, when: 'always' };
+const CHOICES = ['when', 'area', 'corner', 'size'];
+// One choice for the user, two settings underneath.
+const BEHAVIOURS = { jump: { mode: 'walk', jumping: true }, walk: { mode: 'walk', jumping: false }, list: { mode: 'corner' } };
 const MAX_LISTED = 6;
 const REFRESH_MS = 2000;
 
@@ -109,9 +111,10 @@ function render() {
   $('siteOn').disabled = !site;
   setHtml($('siteSub'), esc(siteLine()) + (site && shortcut ? ` · <kbd>${esc(shortcut)}</kbd>` : ''));
   for (const name of CHOICES) for (const input of document.getElementsByName(name)) input.checked = input.value === settings[name];
-  $('jumping').checked = settings.jumping;
-  $('jumpingRow').hidden = settings.mode !== 'walk';
-  $('cornerRow').hidden = settings.mode !== 'corner';
+  const list = settings.mode === 'corner';
+  $('behaviour').value = list ? 'list' : settings.jumping ? 'jump' : 'walk';
+  $('areaRow').hidden = list;
+  $('cornerRow').hidden = !list;
   $('paused').checked = !settings.enabled;
   $('sitesBox').hidden = settings.sites.length === 0;
   setText($('siteCount'), String(settings.sites.length));
@@ -123,7 +126,7 @@ $('siteOn').onchange = () => {
   save({ sites: $('siteOn').checked ? [...rest, site] : rest });
 };
 $('paused').onchange = () => save({ enabled: !$('paused').checked });
-$('jumping').onchange = () => save({ jumping: $('jumping').checked });
+$('behaviour').onchange = () => save(BEHAVIOURS[$('behaviour').value]);
 for (const name of CHOICES) for (const input of document.getElementsByName(name)) input.onchange = () => save({ [name]: input.value });
 $('sites').onclick = (e) => {
   const button = e.target.closest('button[data-host]');

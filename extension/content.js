@@ -1,4 +1,4 @@
-// Shows the mates on the sites you picked: walking on the page (walk.js) or as a strip in a corner, both inside a
+// Shows the mates on the sites you picked: walking on the page (walk.js) or as a list in a corner, both inside a
 // shadow root so site CSS can't touch them.
 (() => {
   if (window.top !== window) return;
@@ -9,7 +9,7 @@
   const seen = new Set();
   const site = location.hostname;
   // Sites are opt in: nothing shows unless this host is in `sites`.
-  const DEFAULTS = { enabled: true, sites: [], corner: 'br', size: 'm', mode: 'walk', jumping: true, when: 'always' };
+  const DEFAULTS = { enabled: true, sites: [], corner: 'br', size: 'm', mode: 'walk', area: 'full', jumping: true, when: 'always' };
   const SIZES = { s: 11, m: 12, l: 14 };
   let settings = { ...DEFAULTS };
   let connected = false;

@@ -19,6 +19,7 @@
   const REACH = { up: 400, side: 320, walk: 320 }; // how far one jump goes
   const BUBBLE = { ms: 6000, fade: 600, max: 34, again: 20000 }; // a working mate says again what it does every so often
   const OFFSCREEN_MS = 500; // a mate holds on this long when its edge scrolls away, then drops back in
+  const SIDE = { least: 340, share: 0.35 }; // how wide the left or right side is, in pixels and as a share of the window
   const HOP = { near: 30, cooldown: 1500 };
   const CHEER_MS = 1500, FADE_MS = 600;
   const LOOKS = { bg: '#fff7e6', text: '#1d1724', border: '#1d1724', alert: '#e0453a' };
@@ -63,6 +64,7 @@
     let scale = SCALES.m;
     let onlyWaiting = false; // on: only those that need you come in, and they leave when that is over
     let jumping = true; // off: everyone stays on the bottom of the window
+    let area = 'full'; // the part of the window they use: 'left', 'right' or 'full'
     let platforms = [];
     let byEl = new Map();
     const floor = { el: null, kind: 'floor', fixed: true, left: 0, right: 0, top: 0, bottom: 0 };
@@ -71,6 +73,12 @@
     let shown = [], extra = 0;
     let mouse = null, hovered = null;
     let running = false, raf = 0, lastFrame = 0, lastScan = 0, scanQueued = false;
+
+    // From where to where they may go, in pixels.
+    function zone() {
+      const width = area === 'full' ? innerWidth : Math.min(innerWidth, Math.max(SIDE.least, innerWidth * SIDE.share));
+      return area === 'right' ? [innerWidth - width, innerWidth] : [0, width];
+    }
 
     const mateW = () => 16 * scale;
     const mateH = () => 16 * scale;
@@ -101,8 +109,8 @@
       lastScan = performance.now();
       scanQueued = false;
       const vw = innerWidth, vh = innerHeight;
-      const found = [];
-      if (jumping) readPage(found, vw, vh);
+      const found = [], [from, to] = zone();
+      if (jumping) readPage(found, vw, vh, from, to);
       const rank = { head: 0, box: 1, card: 2 };
       platforms = found.sort((a, b) => rank[a.kind] - rank[b.kind] || (b.right - b.left) - (a.right - a.left)).slice(0, MAX_PLATFORMS);
       byEl = new Map(platforms.map((p) => [p.el, p]));
@@ -114,13 +122,13 @@
       }
     }
     // Every edge on the page that could hold a mate.
-    function readPage(found, vw, vh) {
+    function readPage(found, vw, vh, from, to) {
       let cardChecks = 0;
       const consider = (el, kind) => {
         const r = el.getBoundingClientRect();
         if (r.width < 48 || r.height < 12 || r.bottom < -200 || r.top > vh + 200 || r.right < 0 || r.left > vw) return;
         if (r.width > vw * 0.95 && r.height > vh * 0.8) return; // page-sized wrappers
-        const left = Math.max(0, r.left), right = Math.min(vw, r.right);
+        const left = Math.max(from, r.left), right = Math.min(to, r.right);
         if (right - left < 48) return;
         if (found.some((p) => Math.abs(p.top - r.top) < 4 && Math.abs(p.left - left) < 8 && Math.abs(p.right - right) < 8)) return; // nested wrappers
         if (kind === 'card' && ++cardChecks > MAX_CARD_CHECKS) return;
@@ -136,7 +144,10 @@
     }
 
     function placeFloor() {
-      floor.left = 0; floor.right = innerWidth; floor.top = innerHeight; floor.bottom = innerHeight;
+      const before = floor.left;
+      [floor.left, floor.right] = zone();
+      for (const w of walkers.values()) if (w.plat === floor) w.off += before - floor.left; // stays where it is, and walks over from there
+      floor.top = innerHeight; floor.bottom = innerHeight;
     }
 
     const dy = (p) => (p.fixed ? 0 : scrollY - p.sy);
@@ -174,7 +185,7 @@
     const standY = (p, under) => (under ? bottomOf(p) + mateH() - 2 * scale : topOf(p));
 
     function land(w, p, off, under) {
-      w.plat = p; w.off = clampOff(p, off); w.jump = null; w.vy = 0; w.under = !!under;
+      w.plat = p; w.off = p === floor ? off : clampOff(p, off); w.jump = null; w.vy = 0; w.under = !!under;
       w.mode = 'idle'; w.until = performance.now() + rand(300, 1200); w.target = null;
     }
 
@@ -227,7 +238,7 @@
         // Waves where it stands (the bubble and glow already catch the eye); only a mate in the air picks the nearest edge.
         if (w.plat === floor) {
           // Not halfway out of the window: next to the others that wait on that side.
-          const side = w.x < innerWidth / 2 ? 1 : -1, edge = side > 0 ? 0 : innerWidth, inside = Math.abs(w.x - edge) >= mateW() * 1.4;
+          const side = area === 'left' || (area === 'full' && w.x < innerWidth / 2) ? 1 : -1, edge = side > 0 ? 0 : innerWidth, inside = Math.abs(w.x - edge) >= mateW() * 1.4;
           if (!inside && w.post === undefined) w.post = shown.filter((id) => id !== w.id && walkers.get(id)?.post !== undefined && walkers.get(id).side === side).length;
           if (w.post !== undefined) { w.side ??= side; return { plat: floor, x: clamp((w.side > 0 ? 0 : innerWidth) + w.side * mateW() * (1.6 + w.post * 2.4), mateW(), innerWidth - mateW()), rest: 'wave' }; }
         }
@@ -243,7 +254,7 @@
         const hang = bars.length > 0 && !L().ending(theme, m) && S().hash(m.id + 'hang') % 3 === 0;
         const pickHead = heads.length && S().hash(m.id + 'floor') % 3 !== 0;
         const spot = hang ? bars[0] : pickHead ? heads[S().hash(m.id + 'head') % heads.length] : floor;
-        if (spot === floor) return { plat: floor, x: innerWidth * (0.1 + (0.8 * (napPlace(w) + 0.5)) / MAX_SHOWN), rest: 'sit' };
+        if (spot === floor) return { plat: floor, x: floor.left + (floor.right - floor.left) * (0.1 + (0.8 * (napPlace(w) + 0.5)) / MAX_SHOWN), rest: 'sit' };
         const width = rightOf(spot) - leftOf(spot);
         const x = leftOf(spot) + width * (0.15 + (S().hash(m.id + 'nap') % 70) / 100);
         return { plat: spot, x, rest: hang ? 'hang' : 'sit', under: hang };
@@ -324,7 +335,7 @@
         if (w.mode === 'fly') { if (w.x < -mateW() * 2 || w.x > innerWidth + mateW() * 2 || w.y > innerHeight + mateH() * 2) w.gone = true; return; }
         const hitP = platforms.find((p) => usable(p) && w.x >= leftOf(p) && w.x <= rightOf(p) && prev <= topOf(p) && w.y >= topOf(p));
         if (hitP) land(w, hitP, w.x - leftOf(hitP));
-        else if (w.y >= floor.top) land(w, floor, w.x);
+        else if (w.y >= floor.top) land(w, floor, w.x - floor.left);
         return;
       }
       if (!w.plat) { fall(w); return; }
@@ -346,7 +357,7 @@
         w.off += Math.sign(d) * Math.min(Math.abs(d), speed * dt);
         if (Math.abs(w.target - w.off) < 1) { w.mode = 'idle'; w.target = null; w.until = now + rand(600, 2500); }
       }
-      w.off = w.plat === floor ? clamp(w.off, -mateW(), innerWidth + mateW()) : w.off;
+      w.off = w.plat === floor ? clamp(w.off, -floor.left - mateW(), innerWidth - floor.left + mateW()) : w.off;
       w.x = leftOf(w.plat) + w.off;
       w.y = w.plat === floor ? floor.top : standY(w.plat, w.under);
     }
@@ -365,12 +376,12 @@
       let w = walkers.get(m.id);
       if (w) return w;
       // New mates peek in from a side of the window and walk in along the bottom.
-      const fromLeft = S().hash(m.id) % 2 === 0;
+      const fromLeft = area === 'full' ? S().hash(m.id) % 2 === 0 : area === 'left';
       placeFloor();
-      w = { id: m.id, plat: floor, off: fromLeft ? -halfW() : innerWidth + halfW(), x: 0, y: floor.top, facing: fromLeft ? 'right' : 'left',
-        mode: 'walk', target: rand(innerWidth * 0.1, innerWidth * 0.9), until: 0, hopCool: 0, pace: 0.85 + (S().hash(m.id + 'pace') % 30) / 100,
+      w = { id: m.id, plat: floor, off: (fromLeft ? -halfW() : innerWidth + halfW()) - floor.left, x: 0, y: floor.top, facing: fromLeft ? 'right' : 'left',
+        mode: 'walk', target: rand(0.1, 0.9) * (floor.right - floor.left), until: 0, hopCool: 0, pace: 0.85 + (S().hash(m.id + 'pace') % 30) / 100,
         bubbleKey: null, bubbleAt: 0, since: now };
-      w.x = w.off;
+      w.x = floor.left + w.off;
       walkers.set(m.id, w);
       return w;
     }
@@ -522,7 +533,7 @@
       if (!extra) return;
       const text = `+${extra}`;
       ctx.font = '600 12px system-ui, sans-serif';
-      const w = ctx.measureText(text).width + 14, h = 20, x = innerWidth - w - 8, y = innerHeight - h - 8;
+      const w = ctx.measureText(text).width + 14, h = 20, x = area === 'left' ? 8 : innerWidth - w - 8, y = innerHeight - h - 8;
       ctx.globalAlpha = 0.85; ctx.fillStyle = '#1d1724'; roundRect(x, y, w, h, 10); ctx.fill(); ctx.globalAlpha = 1;
       ctx.fillStyle = '#fff7e6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(text, x + w / 2, y + h / 2 + 1);
@@ -641,7 +652,7 @@
 
     return {
       host,
-      // Called with every update: the theme, meta.json phrases, all workers by id and the settings: size, jumping and when.
+      // Called with every update: the theme, meta.json phrases, all workers by id and the settings: size, area, jumping and when.
       update(nextTheme, nextMeta, all, settings) {
         const { size, jumping: mayJump = true } = settings;
         onlyWaiting = settings.when === 'needed';
@@ -650,6 +661,12 @@
         for (const [k, v] of Object.entries(theme.colors || {})) host.style.setProperty(`--${k}`, v);
         mates = all;
         if (mayJump !== jumping) { jumping = mayJump; queueScan(); } // the scan lets everyone up on the page drop down
+        const nextArea = ['left', 'right'].includes(settings.area) ? settings.area : 'full';
+        if (nextArea !== area) { // everyone comes down and walks over
+          area = nextArea;
+          for (const w of walkers.values()) if (w.plat !== floor) fall(w); else if (w.mode === 'walk') { w.mode = 'idle'; w.target = null; }
+          placeFloor(); queueScan();
+        }
         const nextScale = SCALES[size] || SCALES.m;
         if (nextScale !== scale) { scale = nextScale; queueScan(); }
         for (const id of [...walkers.keys()]) if (!mates.has(id)) { walkers.delete(id); looks.delete(id); }
