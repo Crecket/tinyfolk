@@ -342,7 +342,7 @@
     let drag = null, alive = true;
     let marks = false; // project flags on mates, for a world that holds more than one project
 
-    const byId = (id) => workers.find((m) => m.id === id) || (opts.byId && opts.byId(id)) || null;
+    const byId = (id) => workers.find((m) => m.id === id) || (opts.byId && opts.byId(id)) || walkers.get(id)?.m || null;
 
     // extra: { marks } shows each mate's project colour as a small flag and on its name tag.
     function update(list, t, m, extra = {}) {
@@ -531,6 +531,7 @@
     // A worker that is gone walks to the gate's end of the path, fades out there, and is forgotten.
     function leave(w, id, now, dt) {
       if (!map.gate || w.x === undefined) { walkers.delete(id); return; }
+      if (frozen(id, w, now)) { w.goneAt = 0; return; } // fully visible while it is read, also halfway its fade
       if (w.goneAt) { if (now - w.goneAt >= GATE_FADE_MS) walkers.delete(id); return; }
       if (!w.path || !w.path.length) {
         const [ex, ey] = map.gate.edge;
@@ -552,7 +553,7 @@
       }
     }
 
-    const frozen = (id, w, now) => !w.leaving && hovered === id || (lingering === id && now < w.lingerUntil);
+    const frozen = (id, w, now) => hovered === id || (lingering === id && now < w.lingerUntil);
 
     function advance(w, m, id, now, dt) {
       const dwell = L().scene(theme).dwell;
@@ -886,7 +887,7 @@
       if (!it) { card.hidden = true; if (!hovered) lingering = null; return; }
       const { m, w } = it;
       const parent = m.parent && byId(m.parent);
-      const who = parent ? `Helper of ${esc(parent.name)}` : 'Main session';
+      const who = parent ? `Helper of ${esc(parent.name)}` : m.parent ? 'Helper' : 'Main session';
       const lines = [
         `<div class="head"><b>${esc(m.name)}</b> <span>${esc(L().title(theme, m))}</span></div>`,
         m.summary ? `<div class="say">${esc(m.summary.text)}</div>` : '',
@@ -943,10 +944,10 @@
       const x = (sx - panX) / scale, y = (sy - panY) / scale;
       const pad = Math.max(0, 6 / scale - 2);
       let best = null;
-      for (const m of workers) {
-        const b = walkers.get(m.id)?.box;
+      for (const [id, w] of walkers) { // also the ones on their way out
+        const b = w.box;
         if (b && x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad) {
-          if (!best || walkers.get(m.id).y > walkers.get(best).y) best = m.id;
+          if (!best || w.y > walkers.get(best).y) best = id;
         }
       }
       return best;
