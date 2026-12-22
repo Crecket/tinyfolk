@@ -85,6 +85,7 @@ function sessionCard(s, helpers, state) {
   </article>`;
 }
 
+let lastList = null;
 function renderList(all) {
   // Sprite sizes for the list grow with the text on big screens (the sprite layer draws at these scales).
   const big = innerWidth >= 2400;
@@ -104,6 +105,8 @@ function renderList(all) {
       <h2>${esc(g.title)} <small>${groups[g.key].length}</small></h2>
       <div class="cards">${groups[g.key].join('')}</div>
     </section>`).join('');
+  if (html === lastList) return; // keeps a text selection alive while nothing changed
+  lastList = html;
   document.getElementById('list').innerHTML = html;
 }
 

@@ -197,7 +197,17 @@
     linkRooms(Object.values(rooms), tiles, colX, rowY);
     const gate = rooms[GATE] ? openGate(rooms[GATE], theme.world.gate, tiles, W, H) : null;
     const walkable = (x, y) => { const t = at(x, y); return !!t && !t.blocked && (t.type === 'floor' || t.type === 'door' || t.type === 'corridor' || t.type === 'gate'); };
-    return { rooms, tiles, furniture, W, H, at, walkable, gate };
+    return { rooms, tiles, furniture, W, H, at, walkable, gate, reachable: reachFrom(tiles, walkable) };
+  }
+
+  // Tells whether a tile can be walked to from any door or gate. Floor closed in by furniture, such as behind a bar, cannot.
+  function reachFrom(tiles, walkable) {
+    const seen = new Set(), queue = [];
+    const visit = (x, y) => { const k = x + ',' + y; if (!seen.has(k) && walkable(x, y)) { seen.add(k); queue.push([x, y]); } };
+    tiles.forEach((row, y) => row.forEach((t, x) => { if (t.type === 'door' || t.type === 'gate') visit(x, y); }));
+    if (!queue.length) return walkable; // a single room without doors
+    while (queue.length) { const [x, y] = queue.pop(); visit(x + 1, y); visit(x - 1, y); visit(x, y + 1); visit(x, y - 1); }
+    return (x, y) => seen.has(x + ',' + y);
   }
 
   // Each room links to its nearest rooms to the right and below whose grid cells line up with its own: doors in both
@@ -238,6 +248,9 @@
     }
     return { opening, edge: [x, y] };
   }
+
+  const spotTile = (room, p) => [room.x0 + 1 + int(p.x, 0, 0, 99), room.y0 + 1 + int(p.y, 0, 0, 99)];
+  const sameTile = (a, b) => a[0] === b[0] && a[1] === b[1];
 
   const extrasOf = (r) => (Array.isArray(r.extra) ? r.extra.filter((g) => g && typeof g === 'object') : []);
 
@@ -351,6 +364,7 @@
         if (map && map.gate && w.x !== undefined && w.m) Object.assign(w, { leaving: true, room: null, spot: null, path: null });
         else walkers.delete(id);
       }
+      for (const id of looks.keys()) if (!ids.has(id) && !walkers.has(id)) looks.delete(id);
       for (const m of workers) {
         const w = walkers.get(m.id);
         if (!w) walkers.set(m.id, { fresh: !known, enter: !known });
@@ -410,7 +424,8 @@
           w.x += dx; w.y += dy;
           if (w.spot) w.spot = [w.spot[0] + dx / T, w.spot[1] + dy / T];
         }
-        const kept = is && (is.level === was.level || (w.spot && map.walkable(w.spot[0], w.spot[1])));
+        // A stool stands on a blocked tile, so the room's own spots count too.
+        const kept = is && w.spot && (map.walkable(w.spot[0], w.spot[1]) || is.spots.some((p) => sameTile(spotTile(is, p), w.spot)));
         const settled = kept && w.room === was.id && !(w.path && w.path.length);
         if (!settled) { w.room = null; w.path = null; }
       }
@@ -471,7 +486,7 @@
       const near = parent && parent.room === room.id && parent.spot;
       const dist = (t) => (near ? Math.abs(t[0] - near[0]) + Math.abs(t[1] - near[1]) : 0);
       const byNear = (list) => (near ? [...list].sort((p, q) => dist(p.tile) - dist(q.tile)) : list);
-      const spots = room.spots.map((p) => ({ tile: [room.x0 + 1 + int(p.x, 0, 0, 99), room.y0 + 1 + int(p.y, 0, 0, 99)], face: p.face, for: Array.isArray(p.for) ? p.for : null }));
+      const spots = room.spots.map((p) => ({ tile: spotTile(room, p), face: p.face, for: Array.isArray(p.for) ? p.for : null }));
       const free = (s) => !used(s.tile);
       const mine = spots.filter((s) => s.for && s.for.includes(m.activity));
       const general = spots.filter((s) => !s.for);
@@ -481,7 +496,7 @@
       const byDoor = (x, y) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].some(([a, b]) => (map.at(a, b) || {}).type === 'door');
       const floor = [];
       for (let y = room.y0 + 1; y < room.y1; y++) for (let x = room.x0 + 1; x < room.x1; x++) {
-        if (map.walkable(x, y) && !isSpot.has(x + ',' + y)) floor.push({ t: [x, y], rank: (byDoor(x, y) ? 2 : 0) + ((x + y) % 2) });
+        if (map.reachable(x, y) && !isSpot.has(x + ',' + y)) floor.push({ t: [x, y], rank: (byDoor(x, y) ? 2 : 0) + ((x + y) % 2) });
       }
       if (!floor.length) return { tile: spots.length ? spots[0].tile : [room.x0 + 1, room.y0 + 1], crowded: true };
       floor.sort((p, q) => p.rank - q.rank || dist(p.t) - dist(q.t) || hash(id + p.t) - hash(id + q.t));
@@ -547,7 +562,7 @@
         const next = L().station(theme, m, w.room);
         const spotWrong = w.room === next && w.activity !== m.activity && m.state === 'working' && !spotFits(w, m);
         if (!w.room || ((next !== w.room || spotWrong) && now - w.arrivedAt >= dwell)) moveTo(w, m, id, next, now);
-        if (w.room === next) w.activity = m.activity;
+        if (w.room === next && !spotWrong) w.activity = m.activity; // a wrong spot stays noted until it may move
         return;
       }
       step(w, dt);
@@ -557,7 +572,7 @@
     // Whether the spot the worker stands at still suits its activity (spots without a `for` suit everything).
     function spotFits(w, m) {
       const room = map.rooms[w.room];
-      const s = room && room.spots.find((p) => room.x0 + 1 + int(p.x, 0, 0, 99) === w.spot[0] && room.y0 + 1 + int(p.y, 0, 0, 99) === w.spot[1]);
+      const s = room && room.spots.find((p) => sameTile(spotTile(room, p), w.spot));
       return !s || !Array.isArray(s.for) || s.for.includes(m.activity);
     }
 
@@ -616,7 +631,7 @@
         advance(w, m, m.id, now, dt);
         if (w.x === undefined) continue;
         if (w.fresh && !w.spawnAt) w.spawnAt = now;
-        if (w.key !== bubbleKey(m)) { if (w.key !== undefined || w.fresh) w.bubbleAt = now; w.key = bubbleKey(m); w.since = now; }
+        if (w.key !== bubbleKey(m)) { const seen = w.key !== undefined || w.fresh; if (seen) w.bubbleAt = now; w.key = bubbleKey(m); w.since = seen ? now : m.last || now; }
         drawn.push({ m, w });
       }
       for (const [id, w] of walkers) {
@@ -864,6 +879,7 @@
     const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
     // The hovered (or just left) worker's card: who it is and what it is doing.
+    let cardHtml = '';
     function showCard(drawn, now) {
       const id = hovered || (lingering && walkers.get(lingering) && now < walkers.get(lingering).lingerUntil ? lingering : null);
       const it = id && drawn.find((d) => d.m.id === id);
@@ -887,7 +903,7 @@
         `</dl>`,
       ];
       const html = lines.join('');
-      if (card.innerHTML !== html) card.innerHTML = html;
+      if (html !== cardHtml) card.innerHTML = cardHtml = html;
       card.hidden = false;
       const [sx, sy] = toScreen(w.x, w.y - T * (w.size || 1));
       const cw = container.clientWidth, chh = container.clientHeight;
@@ -944,10 +960,12 @@
     }
 
     canvas.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
       const [x, y] = local(e);
       drag = { x, y, panX, panY, moved: false };
     });
     canvas.addEventListener('mousemove', (e) => {
+      if (!(e.buttons & 1)) drag = null; // let go where the page could not see it
       const [x, y] = local(e);
       if (drag) {
         if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) > 4) { drag.moved = true; if (zoom === 'fit') { zoom = scale; if (opts.onZoom) opts.onZoom(zoom); } }

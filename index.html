@@ -9,7 +9,7 @@
 <style>
   :root { --bg: #1b1b1f; --card: #2a2a30; --station: #232328; --text: #ddd; --muted: #999; --accent: #f5a623; }
   body { font: 14px system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0 20px 20px; }
-  header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 12.5px; color: var(--muted); margin: 0 -20px 16px; padding: 10px 20px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid color-mix(in srgb, var(--muted) 25%, transparent); }
+  header { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 12.5px; color: var(--muted); margin: 0 -20px 16px; padding: 10px 20px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid color-mix(in srgb, var(--muted) 25%, transparent); }
   header .brand { display: flex; align-items: center; gap: 8px; color: var(--text); }
   header .brand img { width: 24px; height: 24px; image-rendering: pixelated; }
   header .brand b { font-size: 15px; letter-spacing: .01em; }
@@ -289,7 +289,7 @@ const saysOf = (m) => (m.said ? MatesShow.on('results') && m.said : MatesShow.on
 
 // The emoji face, or with the sprite renderer an empty slot the sprite layer draws into.
 function faceOf(m, size, t = theme) {
-  if (t !== theme || !usingSprites()) return `<span class="face">${L.face(t, m)}</span>`;
+  if (t !== theme || !usingSprites()) return `<span class="face">${esc(L.face(t, m))}</span>`;
   const px = MatesSprite.SIZE * SPRITE_SCALE[size];
   const room = MatesSprite.PAD * SPRITE_SCALE[size]; // props and hats stick out past the 16x16 body
   return `<span class="slot" data-mate="${esc(m.id)}" data-scale="${SPRITE_SCALE[size]}" style="width:${px}px;height:${px}px;margin:${room / 2}px ${room}px 0 0"></span>`;
@@ -307,12 +307,13 @@ function renderScene(all) {
     (at[id] ||= []).push(m);
   }
   const byId = (id) => mates.get(id);
-  el.innerHTML = Object.entries(stations).map(([id, s]) => {
+  el.innerHTML = Object.entries(stations).map(([id, station]) => {
+    const s = station || {};
     const here = at[id] || [];
     const copies = L.arrange(theme, id, here, byId, openStack.has(id));
     const c = L.crowd(theme, id);
     const canFold = c.overflow === 'stack' && here.length > c.capacity && openStack.has(id);
-    return `<div class="cell" style="grid-column:${s.x || 'auto'};grid-row:${s.y || 'auto'}">${copies.map((copy, i) => `
+    return `<div class="cell" style="grid-column:${Number(s.x) || 'auto'};grid-row:${Number(s.y) || 'auto'}">${copies.map((copy, i) => `
       <div class="station${i ? ' copy' : ''}">
         <h3>${esc(s.emoji)} ${esc(copy.label)}${here.length > c.capacity && !i ? ` <span title="Workers here">(${here.length})</span>` : ''}${i ? '' : ` <button class="i${openInfo.has(id) ? ' on' : ''}" data-info="${esc(id)}" title="What happens here">i</button>`}</h3>
         ${!i && openInfo.has(id) ? info(id, s) : ''}
@@ -520,7 +521,7 @@ function renderSplit(projs, visible) {
     pan.el.style.setProperty('--pc', p.color);
     const head = `<span class="ptag"></span>${esc(p.name)} <small>${here.length}</small>`;
     const title = pan.el.querySelector('.ptitle');
-    if (title.innerHTML !== head) title.innerHTML = head;
+    if (pan.head !== head) title.innerHTML = pan.head = head;
     const sel = pan.el.querySelector('.ptheme');
     const opts = themeOptions(p.theme);
     if (sel.dataset.html !== opts && document.activeElement !== sel) { sel.innerHTML = opts; sel.dataset.html = opts; sel.value = p.theme; }
@@ -760,7 +761,7 @@ const splitWorlds = () => [...panels.values()].map((p) => p.world).filter((w) =>
 function render() {
   const all = [...mates.values()].sort((a, b) => a.born - b.born);
   // The tab shows how many workers need you, so it can be spotted among other tabs.
-  const waiting = all.filter((m) => m.state === 'alert').length;
+  const waiting = connected ? all.filter((m) => m.state === 'alert').length : 0;
   document.title = waiting ? `(${waiting}) Tinyfolk` : 'Tinyfolk';
   if (connected) {
     const sessions = all.filter((m) => !m.parent).length, helpers = all.length - sessions;
@@ -794,17 +795,18 @@ function render() {
   else if (inWorld) renderWorld(visible, lay === 'together' && new Set(visible.map(projectOf)).size > 1);
   else if (view === 'scene') renderScene(visible); else renderList(visible);
   applyZoom();
-  renderEmpty(all, visible);
+  renderEmpty(all, visible, shown.length > 0);
 }
 
 // When no worker shows, a short note says why and what to do, for people who never touched a terminal.
-function emptyNote(all, visible) {
+function emptyNote(all, visible, anyShown) {
   const code = (c) => `<code>${esc(c)}</code>`;
   if (!connected) return `<h2>Tinyfolk is not running</h2>
     <p>This page gets its workers from a small program on this computer, and it cannot reach it right now. It will connect again by itself once that program runs.</p>
     <p>If you installed the Tinyfolk plugin, it starts when a Claude Code session starts, so start or continue one.</p>
     <p>If you use it from its folder instead, start it there with ${code('npm start')}</p>`;
   if (visible.length) return '';
+  if (all.length && anyShown) return ''; // the focused project just went quiet; others still run
   if (all.length) return `<h2>Every worker is hidden</h2>
     <p>${all.length} ${all.length === 1 ? 'worker is' : 'workers are'} running, but only in projects you chose to hide.</p>
     <p>Click <b>Projects</b> at the top and untick <b>Hidden</b> for a project to show it again.</p>`;
@@ -826,8 +828,8 @@ function emptyNote(all, visible) {
 }
 
 let lastNote = null;
-function renderEmpty(all, visible) {
-  const html = emptyNote(all, visible);
+function renderEmpty(all, visible, anyShown) {
+  const html = emptyNote(all, visible, anyShown);
   if (html === lastNote) return; // keep a text selection alive while nothing changed
   lastNote = html;
   const box = document.getElementById('empty');
@@ -906,16 +908,18 @@ for (const v of ['scene', 'list']) {
 // The theme the single view shows: the page theme, or in focus layout the focused project's own.
 function showTheme(t) {
   if (t === theme) return;
+  for (const k of Object.keys(theme.colors || {})) document.documentElement.style.removeProperty(`--${k}`);
   theme = t || {};
   looks.clear();
   for (const [k, v] of Object.entries(theme.colors || {})) document.documentElement.style.setProperty(`--${k}`, v);
 }
 
-async function loadThemes() {
-  const { current, themes } = await (await fetch('/themes')).json();
+let themeList = null;
+function showThemes() {
   const sel = document.getElementById('theme');
-  sel.innerHTML = themes.map((t) => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
-  sel.value = current;
+  const html = Object.values(themes).map((t) => `<option value="${esc(t.id)}">${esc(t.name || t.id)}</option>`).join('');
+  if (html !== themeList) sel.innerHTML = themeList = html;
+  sel.value = pageTheme.id;
   sel.onchange = () => fetch('/theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: sel.value }) });
 }
 
@@ -925,13 +929,13 @@ MatesShow.setup(() => { MatesNotes.counter(); render(); });
 function connect() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
   const status = document.getElementById('status');
-  ws.onopen = () => { connected = true; status.classList.add('on'); loadThemes(); };
+  ws.onopen = () => { connected = true; status.classList.add('on'); };
   ws.onclose = () => { connected = false; status.classList.remove('on', 'alert'); document.getElementById('status-text').textContent = 'Server not running, retrying'; render(); setTimeout(connect, 2000); };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.type === 'reload') { location.reload(); return; }
     if (msg.type === 'snapshot' || msg.type === 'totals') MatesNotes.header(msg);
-    if (msg.type === 'totals') return;
+    if (msg.type === 'totals' || msg.type === 'ping') return;
     if (msg.type === 'snapshot') {
       mates.clear(); msg.mates.forEach((m) => { mates.set(m.id, m); known.add(m.id); });
       meta = msg.meta || {};
@@ -939,10 +943,11 @@ function connect() {
       themes = msg.themes || {};
       settings = { layout: 'together', projects: {}, ...msg.settings };
       stats = msg.stats || null;
-      document.getElementById('theme').value = pageTheme.id;
+      sawEvent = false; // stats now say whether it heard anything
+      showThemes();
     }
     if (msg.type === 'mate') { mates.set(msg.mate.id, msg.mate); sawEvent = true; }
-    if (msg.type === 'remove') { mates.delete(msg.id); lastStation.delete(msg.id); movedAt.delete(msg.id); }
+    if (msg.type === 'remove') { mates.delete(msg.id); lastStation.delete(msg.id); movedAt.delete(msg.id); known.delete(msg.id); looks.delete(msg.id); }
     render();
   };
 }

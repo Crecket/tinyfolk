@@ -71,8 +71,10 @@
     if (html === shown) return;
     shown = html;
     const at = box.querySelector('.log')?.scrollTop || 0;
+    const focused = box.contains(document.activeElement) && document.activeElement.dataset.n;
     box.innerHTML = html;
     box.querySelector('.log').scrollTop = at;
+    if (focused) box.querySelector(`[data-n="${focused}"]`)?.focus();
   }
 
   function costs(d) {
@@ -117,7 +119,7 @@
   }
 
   const save = (haiku) => fetch('/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ haiku }) })
-    .then(load).catch((err) => console.error('could not save settings', err));
+    .then(() => { shown = ''; return load(); }).catch((err) => console.error('could not save settings', err));
 
   function setup() {
     const box = $('notes');
