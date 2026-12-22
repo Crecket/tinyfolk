@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { discover, recentWords } from './discover.js';
 import { createTokens, pricer } from './tokens.js';
 import { createHaiku } from './haiku.js';
+import { createCache } from './haiku-cache.js';
 import { askSummary, askRecap, askName } from './notes.js';
 
 const PORT = Number(process.env.MATES_PORT || 4747);
@@ -285,7 +286,8 @@ function namesOf(id) {
 function nameFor(m, keep = m.name) {
   if (m.tag) return m.tag;
   const tid = nameThemeOf(m);
-  if (nicks.get(m.id)?.theme === tid) return nicks.get(m.id).name;
+  const nick = written.get('names', m.id);
+  if (nick?.theme === tid && nick.name) return nick.name;
   const list = namesOf(tid);
   const uses = new Map();
   for (const o of mates.values()) if (o !== m && o.name && nameThemeOf(o) === tid) uses.set(o.name, (uses.get(o.name) || 0) + 1);
@@ -379,7 +381,7 @@ const TAG = /^\s*\[([^\]\n]{1,24})\]/;
 function ensure(id, init = {}) {
   let m = mates.get(id);
   if (!m) {
-    m = { id, parent: null, role: init.parent ? 'sub' : 'main', tag: null, name: null, title: null, type: null, background: false, projectId: null, project: null, color: null, cwd: null, host: null, state: 'sleepy', ...IDLE, hue: hash(id) % 360, born: Date.now(), last: Date.now(), ...init };
+    m = { id, parent: null, role: init.parent ? 'sub' : 'main', tag: null, name: null, title: null, type: null, background: false, projectId: null, project: null, color: null, cwd: null, host: null, state: 'sleepy', ...IDLE, hue: hash(id) % 360, born: Date.now(), last: Date.now(), ...(init.parent ? {} : textsOf(id)), ...init };
     m.name = nameFor(m);
     mates.set(id, m);
   }
@@ -486,9 +488,16 @@ const FINISHED_SHOWN = 5;
 const pageOpen = () => [...clients].some((s) => !s.isExtension);
 const haiku = createHaiku({ dir: DATA, persist: KEEP_FILES, config: () => settings.haiku, watched: pageOpen, onChange: sendTotals });
 const journals = new Map(); // session id -> what happened since its last summary
-const nicks = new Map();    // helper id -> { theme, name } from Haiku
+// What Haiku wrote, kept over a restart. sessions: id -> { askedAt, summary, finished }. names: helper id -> { theme, name }.
+const written = createCache(KEEP_FILES ? path.join(DATA, 'haiku-cache.json') : null);
 const tasks = new Map();    // helper id -> what it was asked to do
 const finishedAt = new Map(); // helper id -> when it last finished, because a finish can be reported twice
+
+// The texts a session had before a restart.
+function textsOf(id) {
+  const { summary, finished } = written.get('sessions', id) || {};
+  return { ...(typeof summary?.text === 'string' ? { summary } : {}), ...(Array.isArray(finished) ? { finished } : {}) };
+}
 
 const taskText = (description) => (typeof description === 'string' ? description.replace(TAG, '').trim() : '') || null;
 
@@ -507,7 +516,7 @@ function stepText(e) {
 // Notes what a session did, for its next summary. Helpers' own steps are left out: they get a recap when they finish.
 function keepJournal(e) {
   if (e.agent_id) return;
-  const j = journals.get(e.session_id) || { request: null, steps: [], said: null, transcript: null, dirty: false, at: 0, busy: false };
+  const j = journals.get(e.session_id) || { request: null, steps: [], said: null, transcript: null, dirty: false, at: written.get('sessions', e.session_id)?.askedAt || 0, busy: false };
   journals.set(e.session_id, j);
   if (typeof e.transcript_path === 'string' && e.transcript_path.endsWith('.jsonl')) j.transcript = e.transcript_path;
   const ev = e.hook_event_name;
@@ -519,6 +528,7 @@ function keepJournal(e) {
 
 async function summarise(main, j) {
   j.busy = true; j.dirty = false; j.at = Date.now();
+  written.put('sessions', main.id, { askedAt: j.at });
   const steps = j.steps;
   j.steps = [];
   try {
@@ -527,6 +537,7 @@ async function summarise(main, j) {
     if (!text) { j.steps = [...steps, ...j.steps].slice(-MAX_STEPS); return; }
     if (text === main.summary?.text) return;
     show(main, { summary: { text, at: Date.now() } });
+    written.put('sessions', main.id, { summary: main.summary });
     haiku.note({ t: Date.now(), kind: 'summary', id: main.id, name: main.name, session: main.title, project: main.project, text });
   } finally { j.busy = false; }
 }
@@ -546,7 +557,7 @@ async function giveTaskName(kid, description) {
   const task = taskText(description);
   if (!task || tasks.has(kid.id)) return;
   tasks.set(kid.id, task);
-  if (kid.tag) return;
+  if (kid.tag || written.get('names', kid.id)) return; // it has a name, maybe from before a restart
   const themeOfName = nameThemeOf(kid);
   const themeName = THEMES[themeOfName]?.name;
   const names = namesOf(themeOfName);
@@ -554,7 +565,7 @@ async function giveTaskName(kid, description) {
   const start = hash(kid.id) % Math.max(1, names.length - 8); // other examples per helper, so names don't all sound alike
   const name = await askName(haiku, { task, themeName: themeName || themeOfName, examples: names.slice(start, start + 8), taken: taken() });
   if (!name || kid.tag || taken().some((n) => n.toLowerCase() === name.toLowerCase())) return;
-  nicks.set(kid.id, { theme: themeOfName, name });
+  written.put('names', kid.id, { theme: themeOfName, name });
   show(kid, { name: nameFor(kid) });
 }
 
@@ -564,7 +575,11 @@ async function finishHelper(kid, report, file) {
   finishedAt.set(kid.id, Date.now());
   const parent = mates.get(kid.parent);
   const entry = { id: kid.id, name: kid.name, at: Date.now(), tokens: null, text: null };
-  const showEntry = () => parent && show(parent, { finished: [entry, ...(parent.finished || []).filter((f) => f.id !== kid.id)].sort((a, b) => b.at - a.at).slice(0, FINISHED_SHOWN) });
+  const showEntry = () => {
+    if (!parent) return;
+    show(parent, { finished: [entry, ...(parent.finished || []).filter((f) => f.id !== kid.id)].sort((a, b) => b.at - a.at).slice(0, FINISHED_SHOWN) });
+    written.put('sessions', parent.id, { finished: parent.finished });
+  };
   const count = async () => { await tokens.refresh(kid.id, file, false); entry.tokens = tokens.of(kid.id); showEntry(); };
   await count();
   const recap = report ? askRecap(haiku, { task: tasks.get(kid.id), report }) : null;
@@ -1085,6 +1100,9 @@ server.on('upgrade', (req, socket) => {
   socket.on('close', drop);
   socket.on('error', drop);
 });
+
+// Ctrl+C, or a restart by npm run dev: save the token counts that were still waiting.
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { tokens.flush(); process.exit(0); });
 
 // A text heartbeat every 20 s keeps connections alive; Chrome only keeps an extension's background awake for real messages.
 setInterval(() => broadcast({ type: 'ping' }), 20e3);

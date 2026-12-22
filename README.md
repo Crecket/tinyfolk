@@ -45,6 +45,8 @@ npm start
 
 Open http://localhost:4747. Set `MATES_PORT` to use another port (the plugin hooks read it too). If the server is already running, `npm start` says so and exits.
 
+When you work on Tinyfolk itself, use `npm run dev` instead: the server restarts by itself when its code changes. Themes, `meta.json`, the page and the art never need a restart.
+
 Either way, each event is posted to the server with a 1 second timeout and the hook always exits cleanly, so Claude is never slowed or blocked when the server is off.
 
 ## Browser extension
@@ -162,5 +164,5 @@ A subagent is named from a `[Name]` tag at the start of its Agent call's descrip
 - `themes/`: one JSON file per theme.
 - `extension/look.js`: turns metadata and a theme into what to show; used by both the page and the extension.
 - `haiku.js`, `notes.js` and `tokens.js`: the Haiku calls and their cost, the prompts, and the token counts.
-- `haiku-spend.json`, `haiku-history.jsonl` and `tokens.json`: what Notes cost and wrote, and tokens per day. They stay local and are ignored by git.
+- `haiku-spend.json`, `haiku-history.jsonl`, `haiku-cache.json` and `tokens.json`: what Notes cost and wrote, the texts to show again after a restart, and tokens per day. They stay local and are ignored by git.
 - `events.log`: every raw event received, for checking what Claude sends, with prompts, commands and file contents replaced by their length. It stays local and is ignored by git. Delete it whenever you like.
