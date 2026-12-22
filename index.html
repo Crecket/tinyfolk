@@ -167,6 +167,18 @@
   #side select:hover, #side button:hover { border-color: var(--accent); }
   #side .keys { color: var(--muted); line-height: 1.8; }
   #side kbd { font: inherit; font-size: 12px; color: var(--text); background: var(--bg); border-radius: 4px; padding: 1px 6px; }
+  #side .switch { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 8px; text-align: left; }
+  #side .switch span { flex: 1; }
+  #side .switch b { font-weight: 600; color: var(--muted); }
+  #side .switch b::after { content: "Off"; }
+  #side .switch i { position: relative; width: 32px; height: 18px; border-radius: 9px; background: color-mix(in srgb, var(--muted) 45%, transparent); transition: background .15s; }
+  #side .switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--text); transition: transform .15s; }
+  #side .switch[aria-checked=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
+  #side .switch[aria-checked=true] b { color: var(--accent); }
+  #side .switch[aria-checked=true] b::after { content: "On"; }
+  #side .switch[aria-checked=true] i { background: var(--accent); }
+  #side .switch[aria-checked=true] i::after { transform: translateX(14px); background: #1b1710; }
+  @media (prefers-reduced-motion: reduce) { #side .switch i, #side .switch i::after { transition: none; } }
   #side .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
   #side .check { display: flex; align-items: center; gap: 9px; padding: 4px 0; cursor: pointer; }
   #side .check.part { padding-left: 24px; }
@@ -298,7 +310,8 @@
       <div class="field"><label for="theme">Theme</label><span class="with-button"><select id="theme"></select><button id="own-open" title="Make or add your own theme" aria-label="Make or add your own theme">+</button></span></div>
       <div class="field"><span id="layout-label">Layout</span><div class="seg icons" id="layout" role="radiogroup" aria-labelledby="layout-label"><label title="All projects together in one world"><input type="radio" name="layout" value="together" aria-label="All projects together in one world"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="13" rx="2"/><g fill="currentColor" stroke="none"><circle cx="7" cy="6" r="1.5"/><circle cx="14.5" cy="5.5" r="1.5"/><circle cx="8.5" cy="10.8" r="1.5"/><circle cx="15" cy="10.5" r="1.5"/></g></svg></span></label><label title="Projects side by side"><input type="radio" name="layout" value="split" aria-label="Projects side by side"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="8.5" height="13" rx="2"/><rect x="12" y="1.5" width="8.5" height="13" rx="2"/><g fill="currentColor" stroke="none"><circle cx="5.75" cy="8" r="1.5"/><circle cx="16.25" cy="8" r="1.5"/></g></svg></span></label><label title="One project only"><input type="radio" name="layout" value="focus" aria-label="One project only"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M1.5 5V3.5a2 2 0 0 1 2-2H6M16 1.5h2.5a2 2 0 0 1 2 2V5M20.5 11v1.5a2 2 0 0 1-2 2H16M6 14.5H3.5a2 2 0 0 1-2-2V11"/><circle cx="11" cy="8" r="2.6" fill="currentColor" stroke="none"/></svg></span></label></div></div>
       <label class="field" id="focus-field" hidden><span>Project</span><select id="focus"></select></label>
-      <div class="buttons"><button id="s-open" title="Project names, colours and themes">Projects</button><button id="n-open" hidden>Notes</button><button id="demo-open" title="Fill the world with made-up agents, on this page only" hidden>Demo</button></div>
+      <div class="buttons"><button id="s-open" title="Project names, colours and themes">Projects</button><button id="n-open" hidden>Notes</button></div>
+      <button id="demo-open" class="switch" role="switch" aria-checked="false" title="Fill the world with made-up agents, on this page only" hidden><span>Demo with made-up agents</span><b></b><i></i></button>
     </details>
     <details id="d-shown" open><summary>Shown in the world</summary><div id="side-shown"></div></details>
     <details id="d-light" open><summary>Light and effects</summary><div id="side-light"></div></details>
@@ -860,6 +873,7 @@ function render() {
   }
   showTheme(lay === 'focus' ? themeFor(focusId) : pageTheme);
   renderControls(active, lay);
+  document.getElementById('demo-open').setAttribute('aria-checked', !!globalThis.MatesDemo?.running());
   renderSettings(projs);
   const split = view === 'scene' && lay === 'split';
   const inWorld = usingWorld();
