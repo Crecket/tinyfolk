@@ -26,7 +26,6 @@ const DEFAULTS = {
 
 const NIGHT = { sky: '#0d1530', sun: { color: '#8fb0ff', strength: 0.75 }, ambient: { sky: '#3c528f', ground: '#1a1c2c', strength: 0.55 }, lamps: 2.4 };
 const DUSK = { sky: '#e0906a', sun: '#ff9a55' };
-const DAY_MS = 10 * 60e3; // a whole day and night in the running cycle
 
 const models = { furniture: {}, joints: {}, parts: {}, grain: {}, eyes: [] };
 let modelsVersion = 0;
@@ -108,13 +107,6 @@ function underHat(list, brim) {
     .map((s) => (s.tube ? { ...s, tube: s.tube.map(([x, y, z]) => [x, Math.min(y, brim), z]) } : s));
 }
 
-// In bed the hat and what is on the back come off, and a blanket goes on. A mate whose hat hid its hair has some again.
-function forBed(layers) {
-  const left = layers.filter((id) => !/^(head|back)\//.test(id));
-  if (!left.some((id) => id.startsWith('hair/'))) left.push('hair/short');
-  return [...left, 'rest/blanket'];
-}
-
 class Figure {
   constructor(materials) {
     this.materials = materials;
@@ -129,13 +121,13 @@ class Figure {
   }
 
   // Builds the joints from the mate's parts. A tool sits in the right hand. close: with full detail.
-  dress(look, prop, close, inBed) {
-    if (this.wears(look, prop, close, inBed)) return;
-    this.key = this.keyFor(look, prop, close, inBed);
+  dress(look, prop, close) {
+    if (this.wears(look, prop, close)) return;
+    this.key = this.keyFor(look, prop, close);
     const before = this.joints || {};
     this.undress();
     const shapes = {};
-    const worn = inBed ? forBed(look.layers) : look.layers;
+    const worn = [...look.layers, ...(look.also || [])];
     const brim = Math.min(...worn.map((id) => models.parts[id]?.brim ?? Infinity));
     const layers = worn.map((id) => (id.startsWith('body/') && !models.parts[id] ? 'body/base' : id));
     for (const id of layers) for (const [joint, list] of Object.entries(shapesOf(id))) {
@@ -162,7 +154,7 @@ class Figure {
     if (this.joints.armL) { this.joints.armL.rotation.z = 0.13; this.joints.armR.rotation.z = -0.13; }
   }
 
-  keyFor(look, prop, close, inBed) { return `${look.key}|${prop || ''}|${close}|${!!inBed}|${modelsVersion}`; }
+  keyFor(look, prop, close) { return `${look.key}|${prop || ''}|${close}|${modelsVersion}`; }
   wears(...outfit) { return this.key === this.keyFor(...outfit); }
 
   undress() {
@@ -307,22 +299,13 @@ function create(container, before, art) {
     for (const [id, f] of figures) if ((f instanceof Cutout) !== (look.figures === 'sprites')) { scene.remove(f.root); f.dispose(); figures.delete(id); }
   }
 
-  // What time it is in the world: day and night stand still, "cycle" runs, "clock" follows the user's own time.
-  function hourNow(now) {
-    const choice = globalThis.MatesShow?.daylight?.() || 'day';
-    if (choice === 'cycle') return ((now % DAY_MS) / DAY_MS) * 24;
-    if (choice === 'clock') { const d = new Date(now); return d.getHours() + d.getMinutes() / 60; }
-    return choice === 'night' ? 0 : 12;
-  }
-
   // Light, sky and lamps for the time of day. The same lamp in the sky is the sun by day and the moon by night.
   const light = { day: null, low: 0, from: new THREE.Vector3() };
   function setDaylight(now, dt) {
-    const hour = hourNow(now), height = Math.sin(((hour - 6) / 12) * Math.PI);
+    const { hour, height, day, low, moving } = MatesSky.light(theme, now), still = !moving;
     const ease = light.day === null ? 1 : 1 - Math.exp(-dt * 2.5); // a new choice fades in
-    light.day = (light.day || 0) + (THREE.MathUtils.smoothstep(height, -0.12, 0.3) - (light.day || 0)) * ease;
-    light.low += (Math.max(0, 1 - Math.abs(height - 0.08) / 0.3) - light.low) * ease;
-    const still = !['cycle', 'clock'].includes(globalThis.MatesShow?.daylight?.());
+    light.day = (light.day || 0) + (day - (light.day || 0)) * ease;
+    light.low += (low - light.low) * ease;
     const across = ((((hour - 6) % 12) + 12) % 12 / 12) * Math.PI; // from one side to the other, once by day and once by night
     const goal = still ? new THREE.Vector3(...look.sun.from) : new THREE.Vector3(-Math.cos(across), 0.35 + Math.sin(across) * 0.8, 0.55);
     if (light.from.lengthSq() === 0) light.from.copy(goal.normalize()); else light.from.lerp(goal.normalize(), ease).normalize();
@@ -341,6 +324,42 @@ function create(container, before, art) {
     stars.visible = stars.material.opacity > 0;
     stars.position.copy(view.target);
     for (const { lamp, strength, phase } of built.lamps) lamp.intensity = strength * at(night.lamps, 1) * (0.9 + 0.1 * Math.sin(now / 90 + phase) * Math.sin(now / 230 + phase * 2));
+  }
+
+  // The weather, on top of the time of day: less light, coloured air, and what falls. MatesSky decides, this draws.
+  const falling = new Map(); // one instanced mesh per kind on screen
+  function setWeather(now) {
+    const list = MatesSky.weather(theme, now), air = MatesSky.air(list, now);
+    sun.intensity *= 1 - air.dim; ambient.intensity = ambient.intensity * (1 - air.dim * 0.35) + air.flash * 3;
+    if (air.color) scene.background.lerp(tint.set(air.color).multiplyScalar(0.15 + 0.85 * light.day), Math.max(air.dim, air.fog) * 0.8);
+    scene.fog.color.copy(scene.background);
+    scene.fog.near *= 1 - air.fog * 0.65; scene.fog.far *= 1 - air.fog * 0.5;
+    stars.material.opacity *= 1 - Math.max(air.dim, air.fog);
+    for (const mesh of falling.values()) mesh.count = 0;
+    const open = MatesSky.openTo(map), grain = 1.3 / perUnit(); // never thinner than a pixel or so
+    const reach = 8 * 1.5 ** Math.ceil(Math.log(clamp(view.dist * 1.3, 8, Math.hypot(map.W, map.H) + BEYOND) / 8) / Math.log(1.5));
+    const area = { x: view.target.x - reach / 2, y: view.target.z - reach / 2, w: reach, h: reach };
+    for (const w of list) if (w.kind.particles) drawFalling(w, area, open, now, grain);
+  }
+  const along = new THREE.Vector3(), upright = new THREE.Vector3(0, 1, 0), turned = new THREE.Quaternion(), place = new THREE.Vector3(), sized = new THREE.Vector3(), spot = new THREE.Matrix4();
+  function drawFalling(w, area, open, now, grain) {
+    const streak = (w.kind.particles.shape || 'streak') === 'streak', key = `${w.id}|${streak}`;
+    let mesh = falling.get(key);
+    if (!mesh) {
+      mesh = new THREE.InstancedMesh(streak ? new THREE.BoxGeometry(1, 1, 1) : new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), MatesSky.MAX);
+      mesh.frustumCulled = false;
+      falling.set(key, mesh); scene.add(mesh);
+    }
+    let n = 0;
+    MatesSky.particles([w], area, open, now, (x, y, up, alpha, p, fall) => {
+      if (!n) {
+        mesh.material.color.set(p.color).multiplyScalar(0.4 + 0.6 * light.day); mesh.material.opacity = p.opacity;
+        along.set(+p.drift?.[0] || 0, -fall, +p.drift?.[1] || 0).normalize(); if (along.lengthSq()) turned.setFromUnitVectors(upright, along); else turned.identity();
+      }
+      const size = Math.max(grain, p.size) * (alpha / (p.opacity || 1));
+      mesh.setMatrixAt(n++, spot.compose(place.set(x, up, y), turned, sized.set(size, streak ? p.length : size, size)));
+    });
+    mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
   }
 
   function drop(group) {
@@ -602,6 +621,11 @@ function create(container, before, art) {
     view.target.z = clamp(view.target.z + (-right * s - ahead * c) * far, -5, map.H + 5);
     aim();
   }
+  // Moves what the camera looks at a part of the way to a place, in art pixels: for following a mate.
+  function lookTo(x, y, part) {
+    view.target.x += (x / T - view.target.x) * part; view.target.z += (y / T - FEET - view.target.z) * part;
+    aim();
+  }
   function turn(dx, dy) {
     view.angle = (view.angle - dx * 0.006) % (Math.PI * 2);
     view.tilt = clamp(view.tilt - dy * 0.005, TILT.min, TILT.max);
@@ -610,7 +634,8 @@ function create(container, before, art) {
   const toWorld = (x, y, up) => new THREE.Vector3(x / T, up / T, y / T - FEET);
   function project(x, y, up) {
     const p = toWorld(x, y, up).project(camera);
-    return [((p.x + 1) / 2) * width, ((1 - p.y) / 2) * height];
+    const behind = p.z > 1, side = behind ? -1 : 1; // behind the camera everything is mirrored
+    return [((p.x * side + 1) / 2) * width, ((1 - p.y * side) / 2) * height, behind];
   }
 
   // ---- mates ----
@@ -644,7 +669,7 @@ function create(container, before, art) {
     const near = scale() * f.size;
     g.close = near > CLOSE * (g.close ? 0.9 : 1); // a little slack, so it does not switch back and forth
     // Building a mate takes a moment: with the world on screen, change at most one per frame.
-    if (g instanceof Cutout || g.wears(f.look, f.prop, g.close, f.state === 'lie') || !g.key || state !== 'ready' || !dressed++) g.dress(f.look, f.prop, g.close, f.state === 'lie');
+    if (g instanceof Cutout || g.wears(f.look, f.prop, g.close) || !g.key || state !== 'ready' || !dressed++) g.dress(f.look, f.prop, g.close);
     g.move(f, now / 1000 + (hash(f.id) % 100), dt, built.seats.get((w.spot || []).join(',')), view.angle);
   }
 
@@ -665,6 +690,7 @@ function create(container, before, art) {
     openWalls();
     sharpenPieces();
     setDaylight(now, dt);
+    setWeather(now);
     aimSun();
     renderer.render(scene, camera);
     state = 'ready';
@@ -678,13 +704,14 @@ function create(container, before, art) {
     for (const made of [...kept.values(), ...sharp.values()]) for (const g of Object.values(made)) g?.dispose();
     for (const m of Object.values(materials)) m.dispose();
     stars.geometry.dispose(); stars.material.dispose();
+    for (const mesh of falling.values()) { mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); }
     sun.shadow.map?.dispose(); reflections?.dispose();
     renderer.dispose(); renderer.forceContextLoss();
     canvas.remove();
   }
 
   // tall: how high a mate's head is compared with its flat picture. wall: wall height in tiles, for the room signs.
-  return { build, draw, fit, zoomTo, slide, walk, turn, progress, ready: () => state === 'ready', camera, inside: { scene, sun, renderer, view }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
+  return { build, draw, fit, zoomTo, slide, walk, turn, look: lookTo, progress, ready: () => state === 'ready', camera, inside: { scene, sun, renderer, view }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
 }
 
 globalThis.MatesWorld3D = { create };

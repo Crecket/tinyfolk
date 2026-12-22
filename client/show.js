@@ -8,11 +8,12 @@
     { key: 'names', label: 'Names', about: 'Name tags in the world' },
     { key: 'colors', label: 'Project colours', about: 'Flags, stripes and glow' },
     { key: 'rooms', label: 'Room signs' },
+    { key: 'weather', label: 'Weather', about: 'In themes that have it' },
   ];
   // The number under every character, at the top and in the list.
   const NUMBERS = [['off', 'Off'], ['tokens', 'Tokens'], ['dollars', 'Dollars']];
-  // The light in the 3D world.
-  const DAYLIGHT = [['day', 'Day'], ['night', 'Night'], ['cycle', 'Cycle', 'A whole day and night every 10 minutes'], ['clock', 'My clock', 'The same time as where you are']];
+  // The light in the world. A theme decides how long the cycle takes, or that it has no nights.
+  const DAYLIGHT = [['day', 'Day'], ['night', 'Night'], ['cycle', 'Cycle', 'Day and night in turn, as fast as the theme says'], ['clock', 'My clock', 'The same time as where you are']];
   const STORE = 'mates-hidden', NUMBER_STORE = 'mates-number', DAYLIGHT_STORE = 'mates-daylight';
   let hidden = new Set();
   try { hidden = new Set(JSON.parse(localStorage.getItem(STORE)) || []); } catch {}
@@ -34,7 +35,7 @@
     const box = document.getElementById('filter'), button = document.getElementById('f-open');
     box.innerHTML = `<h4>Show</h4>${ITEMS.map((i) => `<label title="${i.about || ''}"><input type="checkbox" value="${i.key}"${on(i.key) ? ' checked' : ''}> ${i.label}</label>`).join('')}
       <h4>Number under characters</h4><div class="numbers">${NUMBERS.map(([v, label]) => `<label><input type="radio" name="number" value="${v}"${v === number ? ' checked' : ''}> ${label}</label>`).join('')}</div>
-      <h4>Light in 3D</h4><div class="numbers">${DAYLIGHT.map(([v, label, about]) => `<label title="${about || ''}"><input type="radio" name="daylight" value="${v}"${v === daylight ? ' checked' : ''}> ${label}</label>`).join('')}</div>`;
+      <h4>Light</h4><div class="numbers">${DAYLIGHT.map(([v, label, about]) => `<label title="${about || ''}"><input type="radio" name="daylight" value="${v}"${v === daylight ? ' checked' : ''}> ${label}</label>`).join('')}</div>`;
     button.onclick = () => { box.hidden = !box.hidden; box.style.left = `${Math.max(4, Math.min(innerWidth - 220, button.getBoundingClientRect().left))}px`; };
     box.addEventListener('change', (e) => {
       if (e.target.name === 'number') { number = e.target.value; localStorage.setItem(NUMBER_STORE, number); onChange(); return; }

@@ -240,6 +240,14 @@
     };
   }
 
+  // A change of clothes from the theme: `off` takes off whole layers ("head"), `on` puts parts on, `colors` recolours.
+  function dressed(spec, wear) {
+    if (!wear || typeof wear !== 'object') return spec;
+    const list = (v) => (Array.isArray(v) ? v.filter((p) => typeof p === 'string') : []);
+    const off = list(wear.off);
+    return { ...spec, parts: [...spec.parts.filter((p) => !off.includes(p.split('/')[0])), ...list(wear.on)], colors: { ...spec.colors, ...wear.colors } };
+  }
+
   // Which animation a sprite plays: walking wins, then the worker's state.
   const SPRITE_STATES = { working: 'work', sleepy: 'sleep', alert: 'alert', done: 'done' };
   function spriteState(m, walking) {
@@ -259,5 +267,5 @@
     return fill(text) || m.activity || '';
   }
 
-  globalThis.MatesLook = { describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, spriteState, role };
+  globalThis.MatesLook = { describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, dressed, spriteState, role };
 })();

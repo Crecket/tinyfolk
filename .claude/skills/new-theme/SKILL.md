@@ -111,7 +111,34 @@ A `room` may have `areas` (`[{ "x", "y", "w", "h", "floor" }]`), pieces of floor
 
 ### Resting places
 
-A spot in the `rest` room may have a `pose`: `"eat"` (sitting with a mug, for a stool at a table) or `"lie"` (asleep in a bed; the spot is the bed's top tile). Resting workers take any free one, and past those they sleep on the floor.
+A spot in the `rest` room may have a `pose`: `"eat"` (sitting at a table) or `"lie"` (asleep in a bed; the spot is the bed's top tile). Resting workers take any free one, and past those they sleep on the floor. `prop` is what they hold there, and `wear` a change of clothes: `off` takes off whole layers, `on` puts parts on, `colors` recolours. A part that only has a 3D model shows only in 3D.
+
+```json
+{ "x": 2, "y": 3, "pose": "eat", "prop": "mug" }
+{ "x": 12, "y": 3, "pose": "lie", "wear": { "off": ["head", "back"], "on": ["rest/blanket"] } }
+```
+
+## Day, night and weather
+
+These work the same in 2D and 3D. A theme without them has plain days and no weather.
+
+`day`: `minutes` is how long a whole day takes when the user picks Cycle (10), `night` and `dusk` the colours laid over the 2D world. `"day": false` means there is no night, for a place where that makes no sense. In 3D the night's light comes from `world3d.night` and `world3d.dusk`. Furniture that shines at night has a `light` (`color`, `reach` in tiles) in its file in `sprites/furniture/`, and a `light` in its 3D model.
+
+`weather.kinds` names every kind of weather, under any id you like. The page draws up each day's weather from the date, so all tabs show the same.
+
+```json
+"weather": { "kinds": {
+  "clear": { "chance": 6, "minutes": [10, 35] },
+  "snow": { "chance": 5, "months": [12, 1, 2], "minutes": [8, 30], "fade": 20, "dim": 0.15, "fog": 0.2, "color": "#cfd8e2",
+    "particles": { "shape": "dot", "color": "#ffffff", "amount": 0.7, "fall": 1.4, "drift": [0.4, 0.1], "sway": 0.15, "size": 0.07 } }
+} }
+```
+
+- `chance` is how likely it is compared with the other kinds. `minutes` is how long it lasts, from and to. `months` keeps it to those months. `fade` is how many seconds it takes to come and go. The same kind never follows itself when there is another.
+- `dim` takes light away and `fog` thickens the air (both 0 to 1), in the colour `color`. `flash` (`every` seconds, `strength`) is lightning; it stays off for people who asked their system for less motion.
+- `particles` is what falls or drifts: `shape` (`streak` or `dot`), `color`, `opacity`, `amount` (per tile), `size` and `length` in tiles, `fall` and `drift` (`[right, down]`) in tiles per second, `sway`, and `height` it falls from. With `fall` 0 it only drifts, for `life` seconds.
+- Weather stays out of rooms, unless a `room` has `"open": true`, for a yard without a roof.
+- `?weather=snow` in the page's address holds one kind, and `?daylight=night` the night, to see how they look.
 
 ## The 3D world
 

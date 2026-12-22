@@ -1,4 +1,5 @@
 {
+  "light": { "color": "#ff9a4a", "reach": 6 },
   "size": [32, 32],
   "colors": {"E": "#383943", "W": "#fff4d0", "x": "#4e3420"},
   "frames": {

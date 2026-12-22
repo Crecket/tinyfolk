@@ -10,11 +10,21 @@ Little live characters for Claude Code agents and subagents, shown on a local we
 - `haiku.js` runs the `claude -p` calls and tracks what they cost, `haiku-cache.js` keeps its texts over a restart, `notes.js` holds the prompts, and `tokens.js` counts every agent's tokens from its transcript. Haiku is only asked while a page is open. A test server uses Haiku only after `POST /settings {"haiku":{"on":true}}`, and those calls are real: keep them few.
 - `meta.json` turns events into neutral worker metadata: activity, target file and kind, detail. It knows nothing about looks.
 - `themes/*.json` decide how metadata looks. A theme is the characters and the world together: its own cast (bodies, outfits, hats, props, session and helper looks), its own rooms, tiles and furniture, plus names, verbs and colours. A theme's characters show only in that theme, unless another theme links them on purpose. `extension/look.js` applies a theme to a worker and is shared by `index.html` and the extension. The server serves the page's own files from `client/` and the art from `sprites/`.
-- A theme's world can be 2D, 3D or both (`modes`). `client/world.js` moves the workers and draws the 2D world, names, bubbles and cards; `client/world3d.js` draws the 3D world under them, from the shapes in `models/*.json` (`client/shapes3d.js` builds them, `client/materials3d.js` holds the surfaces). The extension is always 2D.
+- A theme's world can be 2D, 3D or both (`modes`). `client/world.js` moves the workers and draws the 2D world, names, bubbles and cards; `client/world3d.js` draws the 3D world under them, from the shapes in `models/*.json` (`client/shapes3d.js` builds them, `client/materials3d.js` holds the surfaces). `client/sky.js` decides the time of day and the weather for both. The extension is always 2D.
 - `extension/` is loaded by browsers straight from this folder. `setup.js` installs the hooks into `~/.claude/settings.json`.
 - No dependencies: Node 20 or newer, no `npm install`. The one library is a copy of Three.js in `client/vendor/three/`, loaded only when a page shows 3D. Keep it that way unless the owner agrees to a package.
 - Open work is tracked as GitHub issues on Crecket/tinyfolk.
 - Issues labelled `on hold` wait until the owner picks them up.
+
+## Everything visual belongs to the theme
+
+This is the point of the project: other people must be able to make their own theme by writing data, without touching the code. It holds for every change to rooms, characters, furniture, light, weather, effects and sound.
+
+- **The theme decides.** What it is, how it looks, how often it happens, how long it lasts and how random it is are fields in the theme (or in the sprite and model files it uses). The code only holds the general mechanism and the defaults.
+- **2D and 3D.** A feature works in both modes before it is done. The timing and rules are shared code; each mode only draws them its own way. If something cannot exist in one mode, say so in the theme guide.
+- **Leaving it out is fine.** A theme without the field still works and shows nothing odd.
+- **No names in code.** No theme, room, furniture, prop or weather name is checked for in code. If you need one, it is a missing theme field.
+- **Documented when it lands.** The field goes into `.claude/skills/new-theme/SKILL.md` in the same commit, with an example. Try it in a second theme, or in a test theme, to show it is not tied to Fantasy.
 
 ## Commands
 

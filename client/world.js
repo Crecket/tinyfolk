@@ -150,7 +150,7 @@
       rooms[id] = { id, gx, gy, sw, sh, w: w + grow, h: h + grow, ox: Math.floor((aw - w) / 2), oy: Math.floor((ah - h) / 2), grow, level,
         label: s.label || id, emoji: s.emoji || '',
         floor: str(r.floor, cfg.floor), wall: str(r.wall, cfg.wall), wallTop: str(r.wallTop, cfg.wallTop || str(r.wall, cfg.wall)),
-        areas: r.areas, walls: r.walls,
+        areas: r.areas, walls: r.walls, open: r.open === true,
         furniture: [r.furniture, ...groups.map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((f) => f && typeof f.id === 'string'),
         spots: [r.spots, ...groups.map((g) => g.spots)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((p) => p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) };
       cols = Math.max(cols, gx + sw - 1); rows = Math.max(rows, gy + sh - 1);
@@ -357,7 +357,9 @@
     canvas.className = 'world-canvas';
     const card = document.createElement('div'); card.className = 'world-card'; card.hidden = true;
     const info = document.createElement('div'); info.className = 'world-info'; info.hidden = true;
-    container.append(canvas, card, info);
+    const chip = document.createElement('button'); chip.className = 'world-follow'; chip.hidden = true; chip.title = 'Stop following (Esc)';
+    chip.onclick = () => follow(null);
+    container.append(canvas, card, info, chip);
 
     let theme = {}, meta = {}, cfg = settings({}), map = null, mapKey = '', bg = null;
     let workers = [];
@@ -369,6 +371,7 @@
     let hovered = null, lingering = null, openRoom = null, signs = [];
     let drag = null, alive = true;
     let painter = null, painterFailed = false; // draws the rooms and mates in 3D; null draws them flat
+    let following = null, followZoom = null, arrows = []; // the mate the view stays with, and the arrows to those that need you
     let marks = false; // project flags on mates, for a world that holds more than one project
 
     const byId = (id) => workers.find((m) => m.id === id) || (opts.byId && opts.byId(id)) || walkers.get(id)?.m || null;
@@ -546,7 +549,7 @@
       const near = parent && parent.room === room.id && parent.spot;
       const dist = (t) => (near ? Math.abs(t[0] - near[0]) + Math.abs(t[1] - near[1]) : 0);
       const byNear = (list) => (near ? [...list].sort((p, q) => dist(p.tile) - dist(q.tile)) : list);
-      const spots = room.spots.map((p) => ({ tile: spotTile(room, p), face: p.face, for: Array.isArray(p.for) ? p.for : null, pose: p.pose }));
+      const spots = room.spots.map((p) => ({ tile: spotTile(room, p), face: p.face, for: Array.isArray(p.for) ? p.for : null, pose: p.pose, prop: p.prop, wear: p.wear }));
       const free = (s) => !used(s.tile);
       // Resting places come in kinds, such as a chair and a bed: take any that is free, so a room fills up mixed.
       if (m.state === 'sleepy') {
@@ -575,7 +578,7 @@
       const room = map.rooms[roomId];
       if (!room) return;
       const spot = pickSpot(room, m, id);
-      w.room = roomId; w.spot = spot.tile; w.pose = spot.pose || null; w.face = spot.face === 'left' ? 'left' : 'right'; w.activity = m.activity;
+      w.room = roomId; w.spot = spot.tile; w.pose = spot.pose || null; w.prop = spot.prop || null; w.wear = spot.wear || null; w.face = spot.face === 'left' ? 'left' : 'right'; w.activity = m.activity;
       w.jitter = spot.crowded ? [(hash(id + 'x') % 9) - 4, (hash(id + 'y') % 5) - 2] : [0, 0];
       if (w.x === undefined) {
         const viaGate = w.enter && map.gate;
@@ -660,7 +663,7 @@
 
     // Zooms around a point on screen (the middle by default), so that point stays put.
     function setZoom(z, at) {
-      if (z === 'fit') { zoom = 'fit'; fit(); }
+      if (z === 'fit') { follow(null); zoom = 'fit'; fit(); }
       else {
         const [cx, cy] = at || [container.clientWidth / 2, container.clientHeight / 2];
         if (painter) {
@@ -676,6 +679,31 @@
         scale = next;
       }
       if (opts.onZoom) opts.onZoom(zoom);
+    }
+
+    // Keeps the view on one mate until something else moves the view. null lets go.
+    const FOLLOW_SCALE = 2.6; // comes at least this close
+    function follow(id) {
+      if (id === following) return;
+      following = id && walkers.has(id) ? id : null;
+      chip.hidden = !following;
+      if (!following) return;
+      chip.textContent = `Following ${byId(id)?.name || 'a character'} ✕`;
+      setHover(null); lingering = null; // it walks on, also with the mouse still on it
+      followZoom = scaleNow() < FOLLOW_SCALE ? FOLLOW_SCALE : null;
+    }
+    function followStep(dt) {
+      const w = following && walkers.get(following);
+      if (!w || w.goneAt || w.x === undefined) { follow(null); return; }
+      const ease = 1 - Math.exp(-dt * 4), cw = container.clientWidth, chh = container.clientHeight;
+      if (followZoom) {
+        const next = scaleNow() * (followZoom / scaleNow()) ** ease;
+        setZoom(next);
+        if (Math.abs(next / followZoom - 1) < 0.02 || Math.abs(scaleNow() / next - 1) > 0.02) followZoom = null; // there, or at the limit
+      }
+      if (painter) { painter.look(w.x, w.y, ease); return; }
+      panX += (cw / 2 - w.x * scale - panX) * ease;
+      panY += (chh / 2 - (w.y - T / 2) * scale - panY) * ease;
     }
 
     // A point in the world on the screen; up is how far it is above the floor, in art pixels.
@@ -721,12 +749,14 @@
         if (walkers.has(id)) drawn.push({ m: w.m, w });
       }
       const allLeft = wereLeaving && !anyLeaving();
+      if (following) followStep(dt);
       if (painter) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawSolid(ctx, drawn, now, dt); }
-      else { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * panX, dpr * panY); drawFlat(ctx, drawn, now); }
+      else { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * panX, dpr * panY); drawFlat(ctx, drawn, now); drawSky(ctx, now, dt); }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawSigns(ctx);
       drawBubbles(ctx, drawn, now);
+      drawArrows(ctx, drawn);
       showCard(drawn, now);
       placeInfo();
       if (allLeft && opts.onAllLeft) opts.onAllLeft();
@@ -738,6 +768,7 @@
       let right = 0, ahead = 0;
       for (const k of held) { right += KEYS[k][0]; ahead += KEYS[k][1]; }
       if (!right && !ahead) return;
+      follow(null);
       if (zoom === 'fit') { zoom = scaleNow(); if (opts.onZoom) opts.onZoom(zoom); }
       if (painter) { painter.walk(right, ahead, dt); return; }
       const far = container.clientHeight * 0.8 * dt;
@@ -755,14 +786,86 @@
       for (const d of depth) d.mate ? drawMate(ctx, d.mate.m, d.mate.w, now) : drawPiece(ctx, d.piece, now);
     }
 
+    // ---------- light and weather in 2D; the 3D painter does its own from the same MatesSky ----------
+
+    const sky = { day: null, low: 0, layer: null, mask: null, maskKey: '' };
+    const rgbOf = (hex) => { const n = parseInt(/^#[0-9a-f]{6}$/i.test(hex) ? hex.slice(1) : 'ffffff', 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+    const between = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+    const css = (c, alpha = 1) => `rgba(${c.map(Math.round)},${alpha})`;
+
+    function drawSky(ctx, now, dt) {
+      const goal = MatesSky.light(theme, now), list = MatesSky.weather(theme, now), air = MatesSky.air(list, now), tints = MatesSky.tints(theme);
+      const ease = sky.day === null ? 1 : 1 - Math.exp(-dt * 2.5);
+      sky.day = (sky.day || 0) + (goal.day - (sky.day || 0)) * ease; sky.low += (goal.low - sky.low) * ease;
+      let tint = between(rgbOf(tints.night), [255, 255, 255], sky.day);
+      tint = between(tint, rgbOf(tints.dusk), goal.moving ? sky.low * 0.6 : 0).map((v) => v * (1 - air.dim * 0.6));
+      if (Math.min(...tint) < 250) drawShade(ctx, tint, now);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, map.W * T, map.H * T); ctx.clip();
+      if (air.fog) { ctx.globalAlpha = air.fog * 0.7; ctx.imageSmoothingEnabled = true; ctx.drawImage(openMask(air.color || '#c8d0d4'), 0, 0, map.W * T, map.H * T); }
+      if (list.length) drawFalling(ctx, list, now);
+      ctx.restore();
+      if (air.flash) { ctx.fillStyle = `rgba(255,255,255,${air.flash * 0.45})`; ctx.fillRect(0, 0, map.W * T, map.H * T); }
+    }
+
+    // Colours the whole world, with holes of light around the furniture that shines (`light` in its file).
+    function drawShade(ctx, tint, now) {
+      const c = sky.layer ||= document.createElement('canvas');
+      if (c.width !== map.W * 4 || c.height !== map.H * 4) { c.width = map.W * 4; c.height = map.H * 4; }
+      const g = c.getContext('2d'), dark = 1 - Math.min(...tint) / 255;
+      g.globalCompositeOperation = 'source-over'; g.fillStyle = css(tint); g.fillRect(0, 0, c.width, c.height);
+      g.globalCompositeOperation = 'lighter';
+      for (const f of map.furniture) {
+        const lamp = art.furniture[f.id]?.light;
+        if (!lamp) continue;
+        const flicker = 0.92 + 0.08 * Math.sin(now / 90 + f.x * 7) * Math.sin(now / 230 + f.y * 5);
+        const x = (f.x + f.w / T / 2) * 4, y = (f.y + f.h / T / 2) * 4, r = Math.min(20, Math.max(1, +lamp.reach || 4)) * 4 * flicker;
+        const glow = g.createRadialGradient(x, y, 0, x, y, r), color = rgbOf(lamp.color || '#ffc070');
+        glow.addColorStop(0, css(color, Math.min(1, dark * 1.3))); glow.addColorStop(0.5, css(color, dark * 0.45)); glow.addColorStop(1, css(color, 0));
+        g.fillStyle = glow; g.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(c, 0, 0, map.W * T, map.H * T);
+      ctx.restore();
+    }
+
+    // The tiles under the open sky as a picture of one pixel per tile; drawn large it gives fog a soft edge.
+    function openMask(color) {
+      const key = mapKey + color;
+      if (sky.maskKey === key) return sky.mask;
+      const c = document.createElement('canvas'), open = MatesSky.openTo(map); c.width = map.W; c.height = map.H;
+      const g = c.getContext('2d'); g.fillStyle = color;
+      for (let y = 0; y < map.H; y++) for (let x = 0; x < map.W; x++) if (open(x, y)) g.fillRect(x, y, 1, 1);
+      sky.maskKey = key; sky.mask = c;
+      return c;
+    }
+
+    const FALL_TOP = 4; // tiles: from higher up, 2D rain would seem to fall on the room behind
+    function drawFalling(ctx, list, now) {
+      const x0 = Math.max(0, -panX / scale / T), y0 = Math.max(0, -panY / scale / T);
+      const area = { x: x0, y: y0, w: Math.min(map.W, (container.clientWidth - panX) / scale / T) - x0, h: Math.min(map.H + FALL_TOP, (container.clientHeight - panY) / scale / T + FALL_TOP) - y0 };
+      if (area.w <= 0 || area.h <= 0) return;
+      const open = MatesSky.openTo(map);
+      MatesSky.particles(list, area, open, now, (x, y, up, alpha, p, fall) => {
+        if (!open(Math.floor(x), Math.floor(y - up))) return;
+        const px = x * T, py = (y - up) * T, size = Math.max(0.6, p.size * T);
+        ctx.globalAlpha = alpha;
+        if (p.shape !== 'streak') { ctx.fillStyle = p.color; ctx.fillRect(px - size / 2, py - size / 2, size, size); return; }
+        const dx = +p.drift?.[0] || 0, dy = (+p.drift?.[1] || 0) + fall, len = (p.length * T) / (Math.hypot(dx, dy) || 1);
+        ctx.strokeStyle = p.color; ctx.lineWidth = size;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - dx * len, py - dy * len); ctx.stroke();
+      }, FALL_TOP);
+    }
+
     // 3D: the painter draws rooms and mates; the floating z goes over the heads in the flat layer on top. Needs-you has its bubble.
     function drawSolid(ctx, drawn, now, dt) {
       const figures = drawn.map(({ m, w }) => {
         const p = poseOf(m, w, now);
         w.size = p.role.size;
         w.box = { walking: p.walking };
-        return { id: m.id, w, look: lookOf(m), state: p.state, walking: p.walking, size: p.role.size, alpha: p.alpha, sinceSpawn: p.sinceSpawn,
-          prop: p.state === 'work' ? L().sprite(theme, m).prop : p.state === 'eat' ? 'mug' : null,
+        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, size: p.role.size, alpha: p.alpha, sinceSpawn: p.sinceSpawn,
+          prop: p.prop,
           glow: MatesShow.on('colors') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
       painter.draw(figures, now, dt);
@@ -780,17 +883,19 @@
       const walking = !!(w.path && w.path.length > 0 && !still);
       let state = w.leaving ? (walking ? 'walk' : 'idle') : L().spriteState(m, walking);
       if (still && state === 'walk') state = 'idle';
-      if (state === 'sleep' && w.pose) state = w.pose; // "eat" or "lie", from the theme's spot
+      const posed = state === 'sleep' && !!w.pose;
+      if (posed) state = w.pose; // "eat" or "lie", from the theme's spot
+      const prop = state === 'work' ? L().sprite(theme, m).prop : posed ? w.prop : null;
       // Done workers fade, unless the world has a gate: there walking out shows they are done.
       let alpha = m.state === 'done' && !map.gate ? 0.45 : 1;
       if (w.enteredAt) alpha *= Math.min(1, (now - w.enteredAt) / GATE_FADE_MS);
       if (w.goneAt) alpha *= Math.max(0, 1 - (now - w.goneAt) / GATE_FADE_MS);
-      return { walking, state, alpha, role: L().role(theme, m), sinceSpawn: w.spawnAt ? now - w.spawnAt : SPAWN_MS };
+      return { walking, state, prop, wear: posed ? w.wear : null, alpha, role: L().role(theme, m), sinceSpawn: w.spawnAt ? now - w.spawnAt : SPAWN_MS };
     }
 
     function drawMate(ctx, m, w, now) {
-      const { walking, state, alpha, role, sinceSpawn } = poseOf(m, w, now);
-      const look = lookOf(m);
+      const { walking, state, prop, wear, alpha, role, sinceSpawn } = poseOf(m, w, now);
+      const look = lookOf(m, wear);
       const facing = walking ? w.facing : w.face || 'right';
       // A session may be drawn bigger than its helpers (the theme's `roles`), its feet on the same spot.
       const f = role.size;
@@ -805,8 +910,8 @@
         ctx.beginPath(); ctx.ellipse(w.x, w.y + 1, 8 * f, 3 * f, 0, 0, Math.PI * 2); ctx.fill();
       }
       if (spawnFrame >= 2) {
-        // The pixel mates have no frames of their own for these: eating is slow work with a mug, and a bed is slept in.
-        const drawn = { eat: 'work', lie: 'sleep' }[state] || state, prop = state === 'eat' ? 'mug' : state === 'work' ? L().sprite(theme, m).prop : null;
+        // The pixel mates have no frames of their own for these: eating is slow work, and lying is sleep.
+        const drawn = { eat: 'work', lie: 'sleep' }[state] || state;
         S().draw(ctx, look, { state: drawn, frame: state === 'eat' ? Math.floor(ms / 900) : S().frameAt(drawn, ms), facing, scale: f, x, y, prop });
         if (state === 'alert') S().overlay(ctx, 'alert', { frame: S().frameAt('alert', ms), scale: f, x, y });
         if (state === 'sleep' || state === 'lie') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: f, x, y });
@@ -838,11 +943,17 @@
     }
 
     const looks = new Map();
-    function lookOf(m) {
-      const spec = L().sprite(theme, m);
+    // wear: a change of clothes from the theme, such as for in bed.
+    function lookOf(m, wear) {
+      const spec = L().dressed(L().sprite(theme, m), wear);
       const key = JSON.stringify([spec.parts, spec.colors, spec.hair, spec.body]);
       let l = looks.get(m.id);
-      if (!l || l.key !== key) { l = { key, look: S().compose(m.id, spec) }; looks.set(m.id, l); }
+      if (!l || l.key !== key) { 
+        const look = S().compose(m.id, spec);
+        look.also = (wear?.on || []).filter((p) => !look.layers.includes(p)); // parts that only 3D has
+        look.key += look.also;
+        l = { key, look }; looks.set(m.id, l);
+      }
       return l.look;
     }
 
@@ -1008,6 +1119,31 @@
 
     const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
+    // An arrow at the edge of the view to each mate that needs you and is out of sight. A click goes there.
+    function drawArrows(ctx, drawn) {
+      arrows = [];
+      const cw = container.clientWidth, chh = container.clientHeight, b = cfg.bubble;
+      ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (const { m, w } of drawn) {
+        if (m.state !== 'alert') continue;
+        const [x, y, behind] = toScreen(w.x, w.y, headUp(w) / 2);
+        if (!behind && x > 0 && y > 0 && x < cw && y < chh) continue;
+        const dx = x - cw / 2 || 1, dy = y - chh / 2 || 1, tw = ctx.measureText(m.name).width + 18, h = 22;
+        const k = Math.min((cw / 2 - tw / 2 - 16) / Math.abs(dx), (chh / 2 - h / 2 - 16) / Math.abs(dy));
+        const r = { id: m.id, x: cw / 2 + dx * k - tw / 2, y: chh / 2 + dy * k - h / 2, w: tw, h };
+        for (let i = 0; i < 20 && arrows.some((a) => overlaps(a, r)); i++) r.y += dy > 0 ? -(h + 4) : h + 4;
+        arrows.push(r);
+        const cx = r.x + tw / 2, cy = r.y + h / 2, a = Math.atan2(dy, dx), out = Math.min((tw / 2 + 2) / Math.abs(Math.cos(a)), (h / 2 + 2) / Math.abs(Math.sin(a)));
+        ctx.fillStyle = '#e0453a';
+        ctx.save(); ctx.translate(cx + Math.cos(a) * out, cy + Math.sin(a) * out); ctx.rotate(a);
+        ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-2, -7); ctx.lineTo(-2, 7); ctx.fill(); ctx.restore();
+        ctx.fillStyle = b.bg; ctx.strokeStyle = '#e0453a'; ctx.lineWidth = 2;
+        roundRect(ctx, r.x, r.y, r.w, r.h, 8); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1;
+        ctx.fillStyle = b.text; ctx.fillText(m.name, cx, cy + 1);
+      }
+    }
+    const arrowAt = (x, y) => arrows.find((a) => x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h);
+
     // The hovered (or just left) worker's card: who it is and what it is doing.
     let cardHtml = '';
     function showCard(drawn, now) {
@@ -1099,7 +1235,7 @@
       if (id === hovered) return;
       if (hovered) { const w = walkers.get(hovered); if (w) { w.lingerUntil = Date.now() + cfg.hover.linger; lingering = hovered; } }
       hovered = id;
-      canvas.style.cursor = drag ? 'grabbing' : 'grab';
+      canvas.style.cursor = drag ? 'grabbing' : id ? 'pointer' : 'grab';
     }
 
     canvas.addEventListener('mousedown', (e) => {
@@ -1112,7 +1248,7 @@
       if (!e.buttons) drag = null; // let go where the page could not see it
       const [x, y] = local(e);
       if (drag) {
-        if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) > 4) { drag.moved = true; if (zoom === 'fit' && (!painter || drag.slide)) { zoom = scaleNow(); if (opts.onZoom) opts.onZoom(zoom); } }
+        if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) > 4) { drag.moved = true; if (!painter || drag.slide) follow(null); if (zoom === 'fit' && (!painter || drag.slide)) { zoom = scaleNow(); if (opts.onZoom) opts.onZoom(zoom); } }
         if (drag.moved && painter) { // dragging turns the camera; with the right button or Shift it moves the view
           if (drag.slide) painter.slide(drag.x, drag.y, x, y); else painter.turn(x - drag.x, y - drag.y);
           if (zoom === 'fit') painter.fit(map); // stays whole while it turns
@@ -1121,12 +1257,14 @@
         if (drag.moved) { panX = drag.panX + x - drag.x; panY = drag.panY + y - drag.y; setHover(null); return; }
       }
       setHover(hit(x, y));
+      if (arrowAt(x, y)) canvas.style.cursor = 'pointer'; else if (!hovered) canvas.style.cursor = 'grab';
     });
     canvas.addEventListener('contextmenu', (e) => { if (painter) e.preventDefault(); });
     canvas.addEventListener('mouseleave', () => setHover(null));
     // Scrolling zooms around the mouse pointer; a trackpad's small steps give a smooth zoom.
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
+      followZoom = null;
       const step = Math.max(-100, Math.min(100, e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY));
       setZoom(scaleNow() * Math.exp(-step * 0.0015), local(e));
     }, { passive: false });
@@ -1137,13 +1275,19 @@
       drag = null;
       if (wasDrag || e.target !== canvas) return;
       const [x, y] = local(e);
+      const arrow = arrowAt(x, y);
+      if (arrow) { follow(arrow.id); return; }
       const sign = signs.find((s) => x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h);
       if (sign) { openInfo(sign.id); return; }
       const id = hit(x, y);
-      if (id) return;
+      if (id) { follow(id); return; }
+      follow(null);
       openRoom = null;
       lingering = null; // a click on empty ground lets a just-left worker walk on right away
     }
+
+    const onEscape = (e) => { if (e.key === 'Escape') follow(null); };
+    addEventListener('keydown', onEscape);
 
     requestAnimationFrame(frame);
 
@@ -1156,9 +1300,9 @@
       progress: () => (painter ? painter.progress() : 1),
       painter: () => painter,
       anyLeaving,
-      destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); canvas.remove(); card.remove(); info.remove(); },
+      destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); removeEventListener('keydown', onEscape); chip.remove(); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.
-      debug: () => ({ hovered, cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length) } : null; }).filter(Boolean),
+      debug: () => ({ hovered, following, arrows, weather: MatesSky.weather(theme, Date.now()).map((w) => [w.id, w.amount]), cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length) } : null; }).filter(Boolean),
         leaving: [...walkers].filter(([, w]) => w.leaving).map(([id, w]) => ({ id, at: toScreen(w.x, w.y, T / 2) })),
         gate: map && map.gate, rooms: map && Object.values(map.rooms).map((r) => ({ id: r.id, x0: r.x0, y0: r.y0, w: r.w, h: r.h })) }),
     };
