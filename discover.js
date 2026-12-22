@@ -5,6 +5,7 @@
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { CALL_DIR } from './haiku.js';
 
 const CONFIG = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 const SESSIONS = path.join(CONFIG, 'sessions');
@@ -55,8 +56,8 @@ async function readSessions() {
 // Claude Code stores transcripts under the cwd with every non-alphanumeric character turned into '-'.
 const projectDir = (cwd) => path.join(PROJECTS, cwd.replace(/[^a-zA-Z0-9]/g, '-'));
 
-// The latest tool call in a transcript, as { tool_name, tool_input }, or null. Reads only the end of the file.
-async function lastToolUse(file) {
+// The last lines of a transcript. The first one is usually cut off.
+async function tailLines(file) {
   let fh;
   try {
     fh = await fs.open(file, 'r');
@@ -64,17 +65,39 @@ async function lastToolUse(file) {
     const len = Math.min(size, TAIL_BYTES);
     const buf = Buffer.alloc(len);
     await fh.read(buf, 0, len, size - len);
-    const lines = buf.toString('utf8').split('\n');
-    for (let i = lines.length - 1; i >= 0; i--) {
-      if (!lines[i].includes('"tool_use"')) continue;
-      let entry;
-      try { entry = JSON.parse(lines[i]); } catch { continue; } // the first line is usually cut off
-      const content = entry?.type === 'assistant' && entry.message?.content;
-      const use = Array.isArray(content) && content.findLast((c) => c?.type === 'tool_use');
-      if (use) return { tool_name: use.name, tool_input: use.input || {} };
-    }
-  } catch {} finally { await fh?.close(); }
+    return buf.toString('utf8').split('\n');
+  } catch { return []; } finally { await fh?.close(); }
+}
+
+const parseLine = (line) => { try { return JSON.parse(line); } catch { return null; } };
+
+// The latest tool call in a transcript, as { tool_name, tool_input }, or null. Reads only the end of the file.
+async function lastToolUse(file) {
+  const lines = await tailLines(file);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (!lines[i].includes('"tool_use"')) continue;
+    const entry = parseLine(lines[i]);
+    const content = entry?.type === 'assistant' && entry.message?.content;
+    const use = Array.isArray(content) && content.findLast((c) => c?.type === 'tool_use');
+    if (use) return { tool_name: use.name, tool_input: use.input || {} };
+  }
   return null;
+}
+
+// The last things the user and the agent said in a session, for its summary: { request, said }, each null when not found.
+export async function recentWords(file) {
+  let request = null, said = null;
+  const lines = await tailLines(file);
+  for (let i = lines.length - 1; i >= 0 && !(request && said); i--) {
+    const entry = parseLine(lines[i]);
+    const content = entry?.message?.content;
+    if (!content || entry.isMeta || entry.isSidechain) continue;
+    const text = typeof content === 'string' ? content : Array.isArray(content) ? content.filter((c) => c?.type === 'text').map((c) => c.text).join('\n') : '';
+    if (!text.trim()) continue;
+    if (entry.type === 'assistant') said ||= text;
+    else if (entry.type === 'user' && !text.startsWith('<')) request ||= text; // text in <tags> comes from Claude Code itself
+  }
+  return { request, said };
 }
 
 // <session>/subagents/agent-<id>.meta.json without "finished": true, with a transcript written to recently.
@@ -97,6 +120,7 @@ async function runningSubagents(sessionDir) {
       type: meta.agentType || null,
       description: typeof meta.description === 'string' ? meta.description : null,
       background: meta.requestShape === 'background',
+      transcript,
       lastTool: await lastToolUse(transcript),
     });
   }
@@ -110,6 +134,7 @@ export async function discover() {
   for (const s of await readSessions()) {
     if (s.liveness === 'dead') { dead.add(s.sessionId); continue; }
     if (s.liveness !== 'alive' || typeof s.cwd !== 'string') continue;
+    if (path.basename(s.cwd) === CALL_DIR) continue; // our own Haiku calls
     const sessionDir = path.join(projectDir(s.cwd), s.sessionId);
     live.push({
       sessionId: s.sessionId,
@@ -118,6 +143,7 @@ export async function discover() {
       // Seen: entrypoint "claude-desktop" for sessions the desktop app started; other values are taken as a terminal.
       host: s.entrypoint === 'claude-desktop' ? 'desktop' : typeof s.entrypoint === 'string' ? 'terminal' : null,
       status: s.status || null, // seen: busy, idle, waiting
+      transcript: `${sessionDir}.jsonl`,
       statusAt: Number(s.statusUpdatedAt || s.updatedAt) || 0,
       lastTool: s.status === 'busy' ? await lastToolUse(`${sessionDir}.jsonl`) : null,
       subagents: await runningSubagents(sessionDir),

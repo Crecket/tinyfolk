@@ -7,6 +7,7 @@ The one file with rules for this project, for people and agents. `CLAUDE.md` onl
 Little live characters for Claude Code agents and subagents, shown on a local web page and, through a browser extension, on the websites the user turns on.
 
 - Claude Code hooks run `node hooks/send.js` (no shell, so the same on Windows, macOS and Linux), which posts each event to `server.js` on `127.0.0.1:4747`. The server keeps every worker's state and pushes it to the page and the extension over WebSocket.
+- `haiku.js` runs the `claude -p` calls and tracks what they cost, `notes.js` holds the prompts, and `tokens.js` counts every agent's tokens from its transcript. Haiku is only asked while a page is open. A test server uses Haiku only after `POST /settings {"haiku":{"on":true}}`, and those calls are real: keep them few.
 - `meta.json` turns events into neutral worker metadata: activity, target file and kind, detail. It knows nothing about looks.
 - `themes/*.json` decide how metadata looks. A theme is the characters and the world together: its own cast (bodies, outfits, hats, props, session and helper looks), its own rooms, tiles and furniture, plus names, verbs and colours. A theme's characters show only in that theme, unless another theme links them on purpose. `extension/look.js` applies a theme to a worker and is shared by `index.html` and the extension. The server serves the page's own files from `client/` and the art from `sprites/`.
 - `extension/` is loaded by browsers straight from this folder. `setup.js` installs the hooks into `~/.claude/settings.json`.
@@ -29,8 +30,8 @@ Little live characters for Claude Code agents and subagents, shown on a local we
 - Behaviour comes from data. A new tool, command or file type is a rule in `meta.json`; a new look is a theme. No theme names or theme-specific cases in code, and every lookup falls back to a default, so a theme can leave anything out.
 - The server never crashes on bad input: a broken theme, a broken `meta.json`, a missing folder or an odd event is logged and the last good state stays.
 - Never slow down or block Claude: the hook has a short timeout and always exits 0.
-- Only names and paths leave the server: file names, folder paths, the first words of a command, a host name. Never file contents, full commands or prompts. The server binds to 127.0.0.1 and refuses requests from other websites.
-- Claude Code's own files (`~/.claude/sessions`, subagent `meta.json`) are undocumented: use them as a first guess, keep a fallback, and say so in a comment.
+- Only names and paths leave the server: file names, folder paths, the first words of a command, a host name. Never file contents, full commands or prompts. One exception, off by default: with Notes on, prompts, replies and helper reports go to Claude Haiku through the user's own `claude` login to make short texts. Those texts and the token counts show only on the local page; `forExtension` in `server.js` keeps them from the extension. The server binds to 127.0.0.1 and refuses requests from other websites.
+- Claude Code's own files (`~/.claude/sessions`, transcripts, subagent `meta.json`) are undocumented: use them as a first guess, keep a fallback, and say so in a comment.
 - Visuals stay very basic until the feature behind them works. One theme, Fantasy, plus Debug, until Fantasy is right.
 - Take ideas from other projects and pictures, never their art, names or code.
 

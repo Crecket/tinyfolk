@@ -5,7 +5,10 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { discover } from './discover.js';
+import { discover, recentWords } from './discover.js';
+import { createTokens, pricer } from './tokens.js';
+import { createHaiku } from './haiku.js';
+import { askSummary, askRecap, askName } from './notes.js';
 
 const PORT = Number(process.env.MATES_PORT || 4747);
 const HOST = '127.0.0.1';
@@ -22,6 +25,7 @@ const stats = { events: 0, lastEventAt: null, startedAt: Date.now() }; // events
 // Test mode (MATES_TEST=1) is for throwaway servers: no session scan, so only events sent to it show,
 // and settings stay in memory, so changing them never writes mates.settings.json.
 const TEST = /^(1|true|yes|on)$/i.test(process.env.MATES_TEST || '');
+const KEEP_FILES = !TEST || !!process.env.MATES_DATA; // a test server only writes counts and history to a folder it was given
 
 const NAMES = ['Pip', 'Wren', 'Moss', 'Bean', 'Fig', 'Juno', 'Kiwi', 'Nori', 'Olive', 'Pebble', 'Quill', 'Rue', 'Sprout', 'Tansy', 'Umi', 'Vale', 'Willow', 'Yuzu', 'Zinnia', 'Basil', 'Clover', 'Dot', 'Ember', 'Fern', 'Gus', 'Hazel', 'Iris', 'Jinx', 'Lark', 'Maple', 'Nib', 'Poppy'];
 
@@ -127,14 +131,14 @@ function watchConfig() {
 const theme = () => ({ id: themeId, ...THEMES[themeId] });
 
 // ---------- settings: mates.settings.json, editable by hand and through POST /settings ----------
-// Holds the theme, the layout, the order of the side by side panels, the panels snapped to a half or quarter
+// Holds the theme, the layout, whether Haiku writes summaries and its daily limit in dollars, the order of the side by side panels, the panels snapped to a half or quarter
 // of the window, and per-project name, colour, theme and hidden flag.
 // Projects are keyed by folder.
 // A broken file is logged and the last good settings stay. The old .theme file is read once, when there is no settings file yet.
 
 const SETTINGS_FILE = path.resolve(process.env.MATES_SETTINGS || path.join(DATA, 'mates.settings.json'));
 const OLD_THEME_FILE = path.join(DIR, '.theme');
-const DEFAULT_SETTINGS = { theme: null, layout: 'together', order: [], snaps: {}, projects: {} };
+const DEFAULT_SETTINGS = { theme: null, layout: 'together', order: [], snaps: {}, projects: {}, haiku: { on: false, dailyLimit: 2 } };
 const SNAP_PLACES = ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
 let settings = DEFAULT_SETTINGS;
 let savedText = null; // what we last wrote or read, so our own write does not count as a change
@@ -173,6 +177,12 @@ function mergeSettings(base, change) {
     const ok = Array.isArray(change.order) && change.order.length <= 500 && change.order.every((id) => typeof id === 'string' && id.length <= 500);
     if (ok) next.order = [...new Set(change.order)];
     else console.error('settings: order must be a list of project folders, ignored');
+  }
+  if (change.haiku && typeof change.haiku === 'object') {
+    const { on, dailyLimit } = change.haiku;
+    next.haiku = { ...next.haiku };
+    if (typeof on === 'boolean') next.haiku.on = on;
+    if (Number.isFinite(dailyLimit) && dailyLimit >= 0) next.haiku.dailyLimit = dailyLimit;
   }
   if ('snaps' in change) next.snaps = cleanSnaps(change.snaps) || next.snaps || {};
   if (change.projects && typeof change.projects === 'object') {
@@ -245,12 +255,13 @@ function nameThemeOf(m) {
   return own && THEMES[own] ? own : themeId;
 }
 
-// An explicit [Name] tag wins. Otherwise a name from its theme's list that no other worker of that theme has: the
+// An explicit [Name] tag wins, then a name Haiku gave it in this theme. Otherwise a name from its theme's list that no other worker of that theme has: the
 // worker's current name if it is still free, else the one at a stable hash of the id, else the next free one after it.
 // Once the list runs out, the least used names repeat.
 function nameFor(m, keep = m.name) {
   if (m.tag) return m.tag;
   const tid = nameThemeOf(m);
+  if (nicks.get(m.id)?.theme === tid) return nicks.get(m.id).name;
   const list = THEMES[tid]?.names?.length ? THEMES[tid].names : NAMES;
   const uses = new Map();
   for (const o of mates.values()) if (o !== m && o.name && nameThemeOf(o) === tid) uses.set(o.name, (uses.get(o.name) || 0) + 1);
@@ -326,6 +337,7 @@ const snapshot = () => ({
   meta: { tools: META.tools || {}, activities: META.activities || [], describe: META.describe || {} },
   mates: [...mates.values()],
   stats,
+  ...totals(),
 });
 const TAG = /^\s*\[([^\]\n]{1,24})\]/;
 
@@ -363,6 +375,9 @@ const endsWork = (tool) => (META.endTools || []).includes(tool);
 
 function forget(id) {
   mates.delete(id);
+  journals.delete(id);
+  transcripts.delete(id);
+  tokens.forget(id);
   hooked.delete(id);
   stopped.delete(id);
   broadcast({ type: 'remove', id });
@@ -396,6 +411,146 @@ function readMeta(transcriptPath, agentId, tries = 10) {
   });
 }
 
+// ---------- tokens: what every agent used, counted from its transcript ----------
+
+const transcripts = new Map(); // agent id -> { file, main }: transcripts that may have grown since they were counted
+const tokens = createTokens({
+  price: pricer(readJson(path.join(DIR, 'prices.json'))?.models),
+  file: KEEP_FILES ? path.join(DATA, 'tokens.json') : null,
+  onChange: (id) => {
+    const m = mates.get(id);
+    if (m) { m.tokens = tokens.of(id); broadcast({ type: 'mate', mate: m }); }
+    sendTotals();
+  },
+});
+setInterval(() => {
+  for (const [id, t] of transcripts) tokens.refresh(id, t.file, t.main);
+  transcripts.clear();
+}, 5e3);
+
+const subagentFile = (transcriptPath, agentId) => (typeof transcriptPath === 'string' && transcriptPath.endsWith('.jsonl') && /^[\w-]+$/.test(agentId)
+  ? path.join(transcriptPath.slice(0, -6), 'subagents', `agent-${agentId}.jsonl`) : null);
+
+function countLater(e) {
+  if (e.agent_id) transcripts.set(e.agent_id, { file: e.agent_transcript_path || subagentFile(e.transcript_path, e.agent_id), main: false });
+  else if (e.transcript_path) transcripts.set(e.session_id, { file: e.transcript_path, main: true });
+}
+
+// The numbers at the top of the page.
+const totals = () => ({ tokensToday: tokens.onDay(), haiku: haiku.info() });
+let totalsTimer = null;
+function sendTotals() {
+  totalsTimer ||= setTimeout(() => { totalsTimer = null; broadcast({ type: 'totals', ...totals() }); }, 1000);
+}
+
+// ---------- texts by Haiku: session summaries, helper names and recaps (off unless settings.haiku.on) ----------
+
+const SUMMARY_MS = 60e3;
+const MAX_STEPS = 25;
+const FINISHED_SHOWN = 5;
+// The extension does not count: it stays connected all day and never shows these texts.
+const pageOpen = () => [...clients].some((s) => !s.isExtension);
+const haiku = createHaiku({ dir: DATA, persist: KEEP_FILES, config: () => settings.haiku, watched: pageOpen, onChange: sendTotals });
+const journals = new Map(); // session id -> what happened since its last summary
+const nicks = new Map();    // helper id -> { theme, name } from Haiku
+const tasks = new Map();    // helper id -> what it was asked to do
+const finishedAt = new Map(); // helper id -> when it last finished, because a finish can be reported twice
+
+const taskText = (description) => (typeof description === 'string' ? description.replace(TAG, '').trim() : '') || null;
+
+// Change what a page shows about a mate without counting it as activity, so timers based on m.last are not disturbed.
+function show(m, patch) {
+  Object.assign(m, patch);
+  if (mates.get(m.id) === m) broadcast({ type: 'mate', mate: m });
+}
+
+function stepText(e) {
+  const d = describe(e);
+  const what = str(e.tool_input?.description, 160) || [d.target?.dir, d.target?.file].filter(Boolean).join('/') || d.detail || e.tool_name;
+  return `${d.activity}: ${what}`;
+}
+
+// Notes what a session did, for its next summary. Helpers' own steps are left out: they get a recap when they finish.
+function keepJournal(e) {
+  if (e.agent_id) return;
+  const j = journals.get(e.session_id) || { request: null, steps: [], said: null, transcript: null, dirty: false, at: 0, busy: false };
+  journals.set(e.session_id, j);
+  if (typeof e.transcript_path === 'string' && e.transcript_path.endsWith('.jsonl')) j.transcript = e.transcript_path;
+  const ev = e.hook_event_name;
+  if (ev === 'UserPromptSubmit' && typeof e.prompt === 'string' && !e.prompt.startsWith('<')) j.request = e.prompt; // <tags> are Claude Code's own messages
+  if (ev === 'PreToolUse') j.steps = [...j.steps, stepText(e)].slice(-MAX_STEPS);
+  j.said = ev === 'Stop' ? str(e.last_assistant_message, 20000) : null;
+  if (['UserPromptSubmit', 'PreToolUse', 'PermissionRequest', 'Stop'].includes(ev)) j.dirty = true;
+}
+
+async function summarise(main, j) {
+  j.busy = true; j.dirty = false; j.at = Date.now();
+  const steps = j.steps;
+  j.steps = [];
+  try {
+    const words = j.transcript ? await recentWords(j.transcript) : {};
+    const text = await askSummary(haiku, { request: j.request || words.request, previous: main.summary?.text, steps, said: j.said || words.said, state: main.state });
+    if (!text) { j.steps = [...steps, ...j.steps].slice(-MAX_STEPS); return; }
+    if (text === main.summary?.text) return;
+    show(main, { summary: { text, at: Date.now() } });
+    haiku.note({ t: Date.now(), kind: 'summary', id: main.id, name: main.name, session: main.title, project: main.project, text });
+  } finally { j.busy = false; }
+}
+
+setInterval(() => {
+  if (!haiku.ready()) return;
+  for (const [id, j] of journals) {
+    const main = mates.get(id);
+    if (!main || main.state === 'done' || !j.dirty || j.busy || Date.now() - j.at < SUMMARY_MS) continue;
+    summarise(main, j).catch((err) => console.error(`summary failed: ${err.message}`));
+  }
+}, 5e3);
+
+// Remember a helper's task and, unless it has a [Name] tag, swap its list name for one that fits the task.
+async function nameByTask(kid, description) {
+  const task = taskText(description);
+  if (!task || tasks.has(kid.id)) return;
+  tasks.set(kid.id, task);
+  if (kid.tag) return;
+  const themeOfName = nameThemeOf(kid);
+  const { name: themeName, names = NAMES } = THEMES[themeOfName] || {};
+  const taken = () => [...mates.values()].filter((m) => m !== kid).map((m) => m.name);
+  const start = hash(kid.id) % Math.max(1, names.length - 8); // other examples per helper, so names don't all sound alike
+  const name = await askName(haiku, { task, themeName: themeName || themeOfName, examples: names.slice(start, start + 8), taken: taken() });
+  if (!name || kid.tag || taken().some((n) => n.toLowerCase() === name.toLowerCase())) return;
+  nicks.set(kid.id, { theme: themeOfName, name });
+  show(kid, { name: nameFor(kid) });
+}
+
+// A helper is done: count its tokens, list it on its session's card and ask for a recap of its report.
+async function finishHelper(kid, report, file) {
+  if (Date.now() - (finishedAt.get(kid.id) || 0) < 60e3) return;
+  finishedAt.set(kid.id, Date.now());
+  const parent = mates.get(kid.parent);
+  const entry = { id: kid.id, name: kid.name, at: Date.now(), tokens: null, text: null };
+  const showEntry = () => parent && show(parent, { finished: [entry, ...(parent.finished || []).filter((f) => f.id !== kid.id)].sort((a, b) => b.at - a.at).slice(0, FINISHED_SHOWN) });
+  const count = async () => { await tokens.refresh(kid.id, file, false); entry.tokens = tokens.of(kid.id); showEntry(); };
+  await count();
+  const recap = report ? askRecap(haiku, { task: tasks.get(kid.id), report }) : null;
+  entry.text = await recap;
+  entry.name = kid.name;
+  if (entry.text) show(kid, { said: entry.text }); // the helper says its result while it waves and walks out
+  showEntry();
+  // The last reply can reach the transcript seconds after the hook, so count again before writing it down.
+  for (const wait of [1500, 5000]) { await new Promise((r) => setTimeout(r, wait)); await count(); }
+  haiku.note({ t: entry.at, kind: 'recap', id: kid.id, name: kid.name, session: parent?.title || parent?.name || null, project: kid.project, text: entry.text, tokens: entry.tokens });
+}
+
+// A finished helper stays a little longer when it has a result to say.
+const waveMs = () => (haiku.ready() ? 9000 : 4000);
+
+const longestText = (input) => Object.values(input || {}).filter((v) => typeof v === 'string').sort((a, b) => b.length - a.length)[0] || null;
+
+function helperFinished(kid, e, report) {
+  const file = e.agent_transcript_path || subagentFile(e.transcript_path, kid.id);
+  finishHelper(kid, report, file).catch((err) => console.error(`could not finish ${kid.name}: ${err.message}`));
+}
+
 function handle(e) {
   const ev = e.hook_event_name;
   const sid = e.session_id;
@@ -414,7 +569,9 @@ function handle(e) {
   // The folder the session runs in, for the resume command on the page. The session scan has the folder the session
   // started in, which is what `claude --resume` needs, so it wins; this is only the first guess.
   if (!main.cwd && typeof e.cwd === 'string' && path.isAbsolute(e.cwd)) main.cwd = e.cwd;
-  if (isNew && ev !== 'SubagentStart') readMeta(e.transcript_path, e.agent_id).then((meta) => applyMeta(actor, meta));
+  if (isNew && ev !== 'SubagentStart') readMeta(e.transcript_path, e.agent_id).then((meta) => { applyMeta(actor, meta); nameByTask(actor, meta?.description); });
+  countLater(e);
+  keepJournal(e);
 
   switch (ev) {
     case 'SessionStart':
@@ -424,18 +581,23 @@ function handle(e) {
       set(main, { state: 'working', ...IDLE });
       break;
     case 'PreToolUse': {
-      if (endsWork(e.tool_name)) { set(actor, { state: 'done', ...describe(e) }); remove(actor.id, 4000, false); break; }
+      if (endsWork(e.tool_name)) {
+        set(actor, { state: 'done', ...describe(e) });
+        remove(actor.id, waveMs(), false);
+        if (actor.parent) helperFinished(actor, e, longestText(e.tool_input)); // the report is in the input, under a field we do not know
+        break;
+      }
       if (e.tool_name === 'Agent' || e.tool_name === 'Task') {
         const input = e.tool_input || {};
         const list = pending.get(sid) || [];
-        list.push({ toolUseId: e.tool_use_id, name: tagName(input.description) || tagName(input.prompt), type: input.subagent_type || null });
+        list.push({ toolUseId: e.tool_use_id, name: tagName(input.description) || tagName(input.prompt), type: input.subagent_type || null, task: input.description });
         pending.set(sid, list);
       }
       set(actor, { state: 'working', ...describe(e) });
       break;
     }
     case 'PostToolUse': {
-      if (endsWork(e.tool_name)) { set(actor, { state: 'done' }); remove(actor.id, 4000, false); break; }
+      if (endsWork(e.tool_name)) { set(actor, { state: 'done' }); remove(actor.id, waveMs(), false); break; }
       if (e.tool_name === 'Agent' || e.tool_name === 'Task') {
         // The response names the subagent that ran this call: fix the name if the first guess was wrong.
         const list = pending.get(sid) || [];
@@ -475,17 +637,19 @@ function handle(e) {
       set(actor, { state: 'working', ...IDLE, type: e.agent_type || guess?.type || null });
       // Better: the meta file says exactly which Agent call this is.
       readMeta(e.transcript_path, e.agent_id).then((meta) => {
-        if (!meta || !mates.has(actor.id)) return;
-        const exact = list.find((p) => p.toolUseId === meta.toolUseId);
+        if (!mates.has(actor.id)) return;
+        const exact = meta && list.find((p) => p.toolUseId === meta.toolUseId);
         if (exact && guess && exact !== guess) { guess.claimed = false; exact.claimed = true; }
         applyMeta(actor, meta, exact?.name);
+        nameByTask(actor, meta?.description || exact?.task || guess?.task);
       });
       break;
     }
     case 'SubagentStop':
       stopped.add(e.agent_id);
       set(actor, { state: 'done' });
-      remove(actor.id);
+      remove(actor.id, waveMs());
+      if (actor.parent) helperFinished(actor, e, str(e.last_assistant_message, 100000));
       break;
     case 'Stop':
       set(main, { state: 'sleepy' });
@@ -534,6 +698,7 @@ function applySession(s) {
   const project = projectInfo(s.cwd);
   const main = ensure(s.sessionId, project);
   if (s.title) update(main, { title: s.title });
+  transcripts.set(main.id, { file: s.transcript, main: true });
   // The folder the session started in is a better project id than the first hook's cwd.
   update(main, { cwd: s.cwd, ...project, ...(s.host ? { host: s.host } : {}) });
   update(main, { name: nameFor(main) }); // the project may have changed, and with it the theme names come from
@@ -552,6 +717,8 @@ function applySession(s) {
     running.add(a.agentId);
     const kid = ensure(a.agentId, { parent: s.sessionId, type: a.type, ...project });
     update(kid, project);
+    transcripts.set(kid.id, { file: a.transcript, main: false });
+    if (tagName(a.description) === null) nameByTask(kid, a.description);
     if (a.background) update(kid, { background: true });
     if (hooked.has(kid.id)) continue;
     const name = tagName(a.description);
@@ -638,9 +805,24 @@ function frame(str) {
   return Buffer.concat([head, data]);
 }
 
+// Texts made from prompts and replies, and token counts, stay on the local page: the extension draws on other websites.
+const forWebsites = ({ summary, finished, said, tokens: _, ...m }) => m;
+function forExtension(msg) {
+  if (msg.type === 'totals') return null;
+  if (msg.type === 'mate') return { ...msg, mate: forWebsites(msg.mate) };
+  if (msg.type !== 'snapshot') return msg;
+  const { tokensToday, haiku: _, ...rest } = msg;
+  return { ...rest, mates: msg.mates.map(forWebsites) };
+}
+
 function broadcast(msg) {
-  const f = frame(JSON.stringify({ v: 1, ...msg }));
-  for (const s of clients) s.write(f);
+  for (const extension of [false, true]) {
+    const to = [...clients].filter((s) => !!s.isExtension === extension);
+    const own = to.length && (extension ? forExtension(msg) : msg);
+    if (!own) continue;
+    const f = frame(JSON.stringify({ v: 1, ...own }));
+    for (const s of to) s.write(f);
+  }
 }
 
 function allowedOrigin(origin) {
@@ -731,7 +913,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(settings));
     return;
   }
-  // A partial change: { theme?, layout?, order?: ["<folder>", ...], snaps?: { "<folder>": "<place>" }, projects?: { "<folder>": { name?, color?, theme?, hidden? } | null } }.
+  // A partial change: { theme?, layout?, haiku?: { on?, dailyLimit? }, order?: ["<folder>", ...], snaps?: { "<folder>": "<place>" }, projects?: { "<folder>": { name?, color?, theme?, hidden? } | null } }.
   if (req.method === 'POST' && req.url === '/settings') {
     if (!allowedOrigin(req.headers.origin)) { res.writeHead(403).end(); return; }
     let body = '';
@@ -760,6 +942,11 @@ const server = http.createServer((req, res) => {
     setTimeout(() => process.exit(0), 100);
     return;
   }
+  // What Haiku wrote and cost, for the panel on the page: { on, dailyLimit, today, total, problem, kinds, days, history }.
+  if (req.method === 'GET' && req.url === '/haiku') {
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(haiku.details()));
+    return;
+  }
   if (req.method === 'GET' && req.url === '/state') {
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([...mates.values()]));
     return;
@@ -772,8 +959,9 @@ server.on('upgrade', (req, socket) => {
   if (req.url !== '/ws' || !key || !allowedOrigin(req.headers.origin)) { socket.destroy(); return; }
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+  socket.isExtension = /-extension:/.test(req.headers.origin || '');
   clients.add(socket);
-  socket.write(frame(JSON.stringify({ v: 1, ...snapshot() })));
+  socket.write(frame(JSON.stringify({ v: 1, ...(socket.isExtension ? forExtension(snapshot()) : snapshot()) })));
   // Clients never send data; any close frame (opcode 8) ends the connection.
   socket.on('data', (d) => { if ((d[0] & 0x0f) === 8) socket.end(); });
   const drop = () => clients.delete(socket);

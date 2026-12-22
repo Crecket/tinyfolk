@@ -84,7 +84,7 @@ Every worker the server sends looks like this:
 - `target`: the file being worked on, when there is one. `kind` comes from `meta.json` (`code`, `test`, `docs`, `config`, `style`, …).
 - `detail`: a short hint when there is no file: a command's first words (`npm test`), a web host, a search pattern or a subagent's name.
 
-Only names leave the hook data this way: file names, the first words of a command, a host name. File contents and full commands are never sent to the page.
+Only names leave the hook data this way: file names, the first words of a command, a host name. File contents and full commands are never sent to the page. Notes, below, is the one exception for prompts and replies, and it is off until you turn it on.
 
 ### meta.json
 
@@ -121,11 +121,26 @@ Settings live in `mates.settings.json` in this folder, or in the plugin data fol
 {
   "theme": "fantasy",
   "layout": "together",
+  "haiku": { "on": false, "dailyLimit": 2 },
   "projects": { "/home/me/Projects/gta7": { "name": "gta7", "color": "#d4a64a", "theme": "debug", "hidden": false } }
 }
 ```
 
 Projects are keyed by their full folder path. Each can have its own name, colour, theme, and be hidden. An older `.theme` file is read once and moved into the settings.
+
+## Notes and token counts
+
+The top of the page shows how many tokens all your sessions and helpers used today, counted from the transcripts Claude Code writes. That is new input plus output; hover over it for the tokens read again from the cache. Every character has its own count under it, and a helper says what it used when it finishes. The filter menu switches this number between tokens, dollars and off. Dollars are what the work would cost at API prices (`prices.json`), not something you are billed on a subscription.
+
+Click **Notes** and tick **Write notes** to let Claude Haiku write short texts on the characters:
+
+- a session says what it is working on, refreshed at most once a minute and only when something happened;
+- a helper without a `[Name]` tag gets a name that fits its task;
+- a finished helper says its result before it leaves.
+
+This runs the `claude` command you already have, with the login you already have, so it needs the Claude Code CLI installed and logged in. It counts toward your plan. A text costs around $0.0001 at API prices, the panel shows the total, and it stops for the day at the limit you set ($2 by default). Nothing is asked while no page is open. To make these texts, prompts, replies and helper reports are sent to Claude; the texts stay on the local page and never reach the extension.
+
+The filter button at the top switches what is drawn on the page: summaries, results, activity bubbles, names, project colours and room signs. Hovering over a character always shows everything.
 
 ## Naming subagents
 
@@ -142,7 +157,10 @@ A subagent is named from a `[Name]` tag at the start of its Agent call's descrip
 - `hooks/`: `send.js` forwards each hook event to the server, `start.js` starts the server when a session starts, `hooks.json` lists them for the plugin. Every hook runs `node` directly, with no shell, so they work the same on Windows, macOS and Linux.
 - `index.html`: the page.
 - `extension/`: the Chrome/Firefox extension. `node scripts/icons.js` redraws its icons.
+- `prices.json`: API prices per model, for the cost under each character.
 - `meta.json`: how hook events become worker metadata.
 - `themes/`: one JSON file per theme.
 - `extension/look.js`: turns metadata and a theme into what to show; used by both the page and the extension.
+- `haiku.js`, `notes.js` and `tokens.js`: the Haiku calls and their cost, the prompts, and the token counts.
+- `haiku-spend.json`, `haiku-history.jsonl` and `tokens.json`: what Notes cost and wrote, and tokens per day. They stay local and are ignored by git.
 - `events.log`: every raw event received, shortened, for checking what Claude sends. It contains prompt text and tool inputs, stays local and is ignored by git. Delete it whenever you like.

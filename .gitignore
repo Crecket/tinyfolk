@@ -6,3 +6,7 @@ events.log
 .theme
 mates.settings.json
 mates.settings.json.tmp
+.haiku/
+haiku-spend.json*
+haiku-history.jsonl
+tokens.json*

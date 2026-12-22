@@ -119,6 +119,39 @@
   #settings input[type=color] { width: 30px; height: 20px; padding: 0; }
   #settings .close { float: right; cursor: pointer; }
 
+  /* filter menu and what it hides */
+  #f-open { display: inline-flex; padding: 4px 7px !important; }
+  #f-open.warn { border-color: var(--accent); color: var(--accent); }
+  #filter { position: fixed; top: 50px; z-index: 11; background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: 10px 14px 10px 12px; font-size: 13px; }
+  #filter h4 { margin: 0 0 6px; font-size: 14px; }
+  #filter label + h4 { margin-top: 10px; }
+  #filter .numbers { display: flex; gap: 12px; }
+  #filter label { display: block; padding: 2px 0; cursor: pointer; }
+  .hide-summaries #list .summary, .hide-results #list .finished, .hide-colors .ptag { display: none; }
+  .hide-colors #list .session, .hide-colors .mate { border-left-color: var(--muted) !important; }
+  .hide-colors .panel { border-top-color: var(--muted); }
+
+  /* tokens and notes */
+  #tokens { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #n-open.warn { border-color: var(--accent); color: var(--accent); }
+  #notes { position: fixed; right: 20px; top: 50px; z-index: 11; width: min(620px, calc(100vw - 40px)); max-height: calc(100vh - 80px); box-sizing: border-box; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  #notes h4 { margin: 0 0 6px; font-size: 14px; }
+  #notes p { margin: 0 0 8px; color: var(--muted); }
+  #notes .row { display: flex; gap: 16px; align-items: center; color: var(--text); }
+  #notes .problem { color: var(--accent); }
+  #notes input, #notes select, #notes button { background: var(--bg); color: var(--text); border: 1px solid var(--muted); border-radius: 4px; font: inherit; }
+  #notes input[type=number] { width: 4.5em; }
+  #notes .close { position: absolute; right: 10px; top: 8px; cursor: pointer; }
+  #notes table { align-self: flex-start; margin-bottom: 10px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  #notes th { text-align: left; font-weight: 400; color: var(--muted); padding: 1px 16px 1px 0; }
+  #notes td { padding: 1px 16px 1px 0; }
+  #notes .sum td { font-weight: 600; }
+  #notes .log { overflow-y: auto; min-height: 80px; }
+  #notes .note { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--muted) 25%, transparent); }
+  #notes .note > div { min-width: 0; overflow-wrap: anywhere; }
+  #notes time { flex: none; width: 5.5em; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #notes small { color: var(--muted); }
+
   /* why the page is empty */
   #empty { position: fixed; z-index: 4; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 40px)); box-sizing: border-box; background: var(--card); border-radius: 12px; padding: 18px 22px; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); line-height: 1.5; }
   #empty h2 { margin: 0 0 8px; font-size: 16px; }
@@ -149,6 +182,13 @@
   #list .badge.b-working { color: var(--ok); }
   #list .badge.b-sleepy { color: var(--rest); }
   #list .now { margin-top: .2em; font-size: 1.15em; overflow-wrap: anywhere; }
+  #list .summary { margin-top: .25em; font-size: 1.1em; overflow-wrap: anywhere; }
+  #list .summary + .now { font-size: .95em; color: var(--muted); }
+  #list .used { color: var(--muted); font-size: .8em; }
+  #list .finished { margin-top: .7em; padding-top: .6em; border-top: 1px solid color-mix(in srgb, var(--muted) 20%, transparent); }
+  #list .finished .count { color: var(--muted); font-size: .85em; margin-bottom: .3em; }
+  #list .finished ul { list-style: none; margin: 0; padding: 0; }
+  #list .finished li { margin-bottom: .35em; font-size: .92em; overflow-wrap: anywhere; }
   #list .side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: .4em; }
   #list .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   #list .when { flex: none; color: var(--muted); font-size: .8em; font-variant-numeric: tabular-nums; }
@@ -171,6 +211,9 @@
   <div class="brand"><img src="/icons/icon-32.png" alt=""><b>Tinyfolk</b></div>
   <div class="pill" id="status"><i class="dot"></i><span id="status-text">Connecting</span></div>
   <div class="spacer"></div>
+  <span id="tokens" hidden></span>
+  <button id="f-open" class="ghost" title="Choose what to show" aria-label="Choose what to show"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14l-5.5 6.5V14l-3-1.8V8.500z"/></svg></button>
+  <button id="n-open" class="ghost" hidden>Notes</button>
   <div class="group">
     <span class="seg"><button id="v-scene" title="The world with walking workers">World</button><button id="v-list" title="Every worker as a card">List</button></span>
   </div>
@@ -192,10 +235,14 @@
 <div id="world" hidden></div>
 <div id="split" hidden></div>
 <div id="settings" hidden></div>
+<div id="notes" hidden></div>
+<div id="filter" hidden></div>
 <div id="empty" hidden></div>
 <canvas id="sprites"></canvas>
 <script src="/look.js"></script>
 <script src="/sprites/sprite.js"></script>
+<script src="/client/show.js"></script>
+<script src="/client/notes.js"></script>
 <script src="/client/world.js"></script>
 <script src="/client/list.js"></script>
 <script>
@@ -233,8 +280,12 @@ function card(m, size = 'full', inList = false, t = theme) {
   return `<div class="${cls}" style="${color}" title="${tip}">
     ${face} <span class="name">${esc(m.name)}</span>
     ${inList && m.title ? `<div class="session">${esc(m.title)}</div>` : ''}<div class="title">${esc(sub)}</div>
+    ${saysOf(m) ? `<div>${esc(saysOf(m))}</div>` : ''}
     <div class="info" title="${esc(L.doing(t, m))}">${esc(L.doing(t, m))}</div></div>`;
 }
+
+// A helper's result or a session's summary, unless the filter menu hides it.
+const saysOf = (m) => (m.said ? MatesShow.on('results') && m.said : MatesShow.on('summaries') && m.summary?.text) || '';
 
 // The emoji face, or with the sprite renderer an empty slot the sprite layer draws into.
 function faceOf(m, size, t = theme) {
@@ -868,6 +919,9 @@ async function loadThemes() {
   sel.onchange = () => fetch('/theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: sel.value }) });
 }
 
+MatesNotes.setup();
+MatesShow.setup(() => { MatesNotes.counter(); render(); });
+
 function connect() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
   const status = document.getElementById('status');
@@ -876,6 +930,8 @@ function connect() {
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.type === 'reload') { location.reload(); return; }
+    if (msg.type === 'snapshot' || msg.type === 'totals') MatesNotes.header(msg);
+    if (msg.type === 'totals') return;
     if (msg.type === 'snapshot') {
       mates.clear(); msg.mates.forEach((m) => { mates.set(m.id, m); known.add(m.id); });
       meta = msg.meta || {};

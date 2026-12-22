@@ -1,0 +1,20 @@
+{
+  "about": "What tokens cost at API prices, in dollars per million, to show what an agent's work would cost. The first match on the model name wins; a model without a match counts as free. Cache writes cost 1.25 times the input price, or 2 times when kept for an hour. 'long' replaces the prices for prompts over that many tokens. Fast mode costs double. Checked against the source on 22 December 2026. Restart the server after a change.",
+  "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+  "models": [
+    { "match": "fable-5-2|mythos-5-2", "input": 8, "output": 40, "cacheRead": 0.2 },
+    { "match": "fable-5-1|mythos-5-1", "input": 10, "output": 50, "cacheRead": 0.25 },
+    { "match": "fable-5$|mythos-5$", "input": 10, "output": 50, "cacheRead": 1 },
+    { "match": "fable|mythos", "input": 8, "output": 40, "cacheRead": 0.2 },
+    { "match": "opus-5-[56]", "input": 4, "output": 20, "cacheRead": 0.2 },
+    { "match": "opus-(5$|4-[5678])", "input": 5, "output": 25, "cacheRead": 0.5 },
+    { "match": "opus-4", "input": 15, "output": 75, "cacheRead": 1.5 },
+    { "match": "opus", "input": 4, "output": 20, "cacheRead": 0.2 },
+    { "match": "sonnet-5-[56]", "input": 2, "output": 10, "cacheRead": 0.1 },
+    { "match": "sonnet-5$", "input": 2, "output": 10, "cacheRead": 0.2 },
+    { "match": "sonnet-4", "input": 3, "output": 15, "cacheRead": 0.3 },
+    { "match": "sonnet", "input": 2, "output": 10, "cacheRead": 0.1 },
+    { "match": "haiku-4", "input": 1, "output": 5, "cacheRead": 0.1 },
+    { "match": "haiku", "input": 0.1, "output": 0.5, "cacheRead": 0.01, "long": { "over": 100000, "input": 0.5, "output": 2.5, "cacheRead": 0.05 } }
+  ]
+}

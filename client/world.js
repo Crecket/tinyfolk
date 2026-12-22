@@ -656,7 +656,7 @@
       if (w.enteredAt) alpha *= Math.min(1, (now - w.enteredAt) / GATE_FADE_MS);
       if (w.goneAt) alpha *= Math.max(0, 1 - (now - w.goneAt) / GATE_FADE_MS);
       ctx.globalAlpha = alpha;
-      if (role.glow && spawnFrame >= 2) drawGlow(ctx, role.glow, w.x, y + (T * f) / 2, f);
+      if (role.glow && MatesShow.on('colors') && spawnFrame >= 2) drawGlow(ctx, role.glow, w.x, y + (T * f) / 2, f);
       if (hovered === m.id || lingering === m.id) {
         ctx.fillStyle = 'rgba(255,255,255,.25)';
         ctx.beginPath(); ctx.ellipse(w.x, w.y + 1, 8 * f, 3 * f, 0, 0, Math.PI * 2); ctx.fill();
@@ -667,7 +667,7 @@
         if (state === 'sleep') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: f, x, y });
       }
       if (sinceSpawn < SPAWN_MS) S().overlay(ctx, 'spawn', { frame: spawnFrame, scale: f, x, y });
-      if (marks && m.color && spawnFrame >= 2) drawFlag(ctx, m.color, x + T * f - 3, y - 2);
+      if (marks && m.color && MatesShow.on('colors') && spawnFrame >= 2) drawFlag(ctx, m.color, x + T * f - 3, y - 2);
       ctx.globalAlpha = 1;
       w.box = { x, y: y - 2 * f, w: T * f, h: (T + 2) * f + 1, walking };
     }
@@ -714,6 +714,7 @@
     // A room's sign on its top wall: emoji, name and an i that opens what happens there.
     function drawSigns(ctx) {
       signs = [];
+      if (!MatesShow.on('rooms')) return;
       ctx.font = '600 12px system-ui, sans-serif';
       ctx.textBaseline = 'middle';
       for (const r of Object.values(map.rooms)) {
@@ -735,7 +736,40 @@
       }
     }
 
-    // Short bubbles over the heads: new activity for a few seconds, needs-you until handled. Overlaps shrink to an icon.
+    // What a worker keeps saying, as lines, or null: a session its summary, a finished helper its result and what it used.
+    const SAY_WIDTH = 26, RESTING_SAYS_MS = 10 * 60e3;
+    function sayLines(m) {
+      if (m.state === 'alert') return null;
+      const used = MatesNotes.onScreen(m.tokens);
+      if (m.state === 'done') return m.said && MatesShow.on('results') ? [...wrap(m.said), used].filter(Boolean) : used ? [`Done, ${used}`] : null;
+      if (!m.summary || !MatesShow.on('summaries') || (m.state === 'sleepy' && Date.now() - m.summary.at > RESTING_SAYS_MS)) return null;
+      return wrap(m.summary.text);
+    }
+
+    function wrap(text) {
+      const lines = [''];
+      for (const word of text.split(' ')) {
+        const last = lines.length - 1;
+        if (lines[last] && lines[last].length + word.length >= SAY_WIDTH) lines.push(word);
+        else lines[last] += (lines[last] ? ' ' : '') + word;
+      }
+      return lines;
+    }
+
+    // Where a bubble that must be readable goes: over the head, else the nearest free place above, beside or below it.
+    const TRIES = [0, -12, -24, -36, -48, -60, 62, 74, 86].flatMap((dy) => [0, 30, -30, 60, -60, 90, -90].map((dx) => [dx, dy]))
+      .sort(([ax, ay], [bx, by]) => Math.hypot(ax, ay) - Math.hypot(bx, by));
+    function freePlace(r, placed, cw, chh) {
+      for (const [dx, dy] of TRIES) {
+        const q = { ...r, x: r.x + dx, y: r.y + dy + (dy > 0 ? r.h : 0) };
+        const fits = q.x >= 2 && q.y >= 2 && q.x + q.w <= cw - 2 && q.y + q.h <= chh - 2;
+        if (fits && !placed.some((p) => overlaps(p, q))) return q;
+      }
+      return { ...r, y: Math.max(2, r.y) };
+    }
+
+    // Short bubbles over the heads: new activity for a few seconds, needs-you until handled, a summary or result for as
+    // long as it holds. An overlapping activity shrinks to an icon; a summary or result moves to where there is room.
     function drawBubbles(ctx, drawn, now) {
       const b = cfg.bubble;
       const list = [];
@@ -743,11 +777,14 @@
         if (hovered === m.id || lingering === m.id && now < w.lingerUntil) continue;
         const alert = m.state === 'alert';
         const age = now - (w.bubbleAt || -1e12);
-        if (!alert && (m.state === 'sleepy' || age > b.ms + b.fade)) continue; // sleepy shows the floating z instead
-        const alpha = alert ? 1 : Math.min(1, Math.max(0, (b.ms + b.fade - age) / (b.fade || 1)));
-        list.push({ m, w, alert, alpha, age });
+        const say = sayLines(m);
+        if (say && w.goneAt) continue;
+        if (!alert && !say && !MatesShow.on('activity')) continue;
+        if (!alert && !say && (m.state === 'sleepy' || age > b.ms + b.fade)) continue; // sleepy shows the floating z instead
+        const alpha = alert || say ? 1 : Math.min(1, Math.max(0, (b.ms + b.fade - age) / (b.fade || 1)));
+        list.push({ m, w, alert, say, alpha, age });
       }
-      list.sort((p, q) => (q.alert - p.alert) || (p.age - q.age));
+      list.sort((p, q) => (q.alert - p.alert) || (!!q.say - !!p.say) || (p.age - q.age));
       ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
       const placed = drawBanners(ctx, drawn); // bubbles and walking names keep clear of them
       for (const it of list) {
@@ -755,12 +792,15 @@
         if (text.length > b.max) text = text.slice(0, b.max - 1) + '…';
         const [hx, hy] = toScreen(it.w.x, it.w.y - T * (it.w.size || 1) - 3);
         ctx.font = '12px system-ui, sans-serif';
-        let w = ctx.measureText(text).width + 12, h = 20;
+        const lines = it.say || [text];
+        let w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 12, h = lines.length * 15 + 5;
         let r = { x: hx - w / 2, y: hy - h - 6, w, h };
         const cw = container.clientWidth;
         const inside = (q) => ({ ...q, x: Math.min(cw - q.w - 2, Math.max(2, q.x)) }); // keep bubbles at the edges readable
         r = inside(r);
-        if (placed.some((p) => overlaps(p, r))) {
+        if (it.say) r = freePlace(r, placed, cw, container.clientHeight);
+        const below = r.y > hy; // then the pointer goes on top
+        if (!it.say && placed.some((p) => overlaps(p, r))) {
           text = it.alert ? '!' : L().activity(theme, it.m).emoji || L().face(theme, it.m) || '…';
           w = ctx.measureText(text).width + 10; h = 18;
           r = inside({ x: hx - w / 2, y: hy - h - 6, w, h });
@@ -772,23 +812,27 @@
         roundRect(ctx, r.x, r.y, r.w, r.h, 6);
         ctx.fill(); ctx.stroke();
         const tx = Math.min(r.x + r.w - 6, Math.max(r.x + 6, hx));
-        ctx.beginPath(); ctx.moveTo(tx - 4, r.y + r.h); ctx.lineTo(tx, r.y + r.h + 5); ctx.lineTo(tx + 4, r.y + r.h); ctx.fill();
+        const base = below ? r.y : r.y + r.h, tip = below ? r.y - 5 : r.y + r.h + 5;
+        ctx.beginPath(); ctx.moveTo(tx - 4, base); ctx.lineTo(tx, tip); ctx.lineTo(tx + 4, base); ctx.fill();
         ctx.fillStyle = b.text;
-        ctx.fillText(text, hx, r.y + r.h / 2 + 1);
+        if (it.say) lines.forEach((l, i) => ctx.fillText(l, r.x + r.w / 2, r.y + 11 + i * 15));
+        else ctx.fillText(text, hx, r.y + r.h / 2 + 1);
         ctx.globalAlpha = 1; ctx.lineWidth = 1;
       }
-      // Walking mates carry their name, as in the card scene, unless it would cover a bubble or another name.
+      // Helpers carry their number, and while walking their name, unless it would cover a bubble or another tag.
       ctx.font = '600 11px system-ui, sans-serif';
       for (const { m, w } of drawn) {
-        if (!w.box || !w.box.walking || L().role(theme, m).banner) continue;
+        if (!w.box || w.goneAt || hovered === m.id || L().role(theme, m).banner) continue;
+        const label = tagText(m, w.box.walking);
+        if (!label) continue;
         const [sx, sy] = toScreen(w.x, w.y);
-        const tw = ctx.measureText(m.name).width + 8;
+        const tw = ctx.measureText(label).width + 8;
         const tag = { x: sx - tw / 2, y: sy + 3, w: tw, h: 14 };
         if (placed.some((p) => overlaps(p, tag))) continue;
         placed.push(tag);
         ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(sx - tw / 2, sy + 3, tw, 14);
-        if (marks && m.color) { ctx.fillStyle = m.color; ctx.fillRect(sx - tw / 2, sy + 3, 3, 14); }
-        ctx.fillStyle = '#f3ead2'; ctx.fillText(m.name, sx, sy + 10);
+        if (marks && m.color && MatesShow.on('colors')) { ctx.fillStyle = m.color; ctx.fillRect(sx - tw / 2, sy + 3, 3, 14); }
+        ctx.fillStyle = '#f3ead2'; ctx.fillText(label, sx, sy + 10);
       }
     }
 
@@ -800,18 +844,23 @@
       for (const { m, w } of drawn) {
         if (!w.box || hovered === m.id || !L().role(theme, m).banner) continue;
         const [sx, sy] = toScreen(w.x, w.y);
-        const stripe = m.color ? 4 : 0;
-        const tw = ctx.measureText(m.name).width + 10 + stripe;
+        const stripe = m.color && MatesShow.on('colors') ? 4 : 0;
+        const label = tagText(m, true);
+        if (!label) continue;
+        const tw = ctx.measureText(label).width + 10 + stripe;
         const tag = { x: Math.round(sx - tw / 2), y: Math.round(sy + 3), w: Math.round(tw), h: 15 };
         placed.push(tag);
         ctx.globalAlpha = w.goneAt ? 0.5 : 1;
         ctx.fillStyle = 'rgba(20,16,12,.82)'; roundRect(ctx, tag.x, tag.y, tag.w, tag.h, 3); ctx.fill();
         if (stripe) { ctx.fillStyle = m.color; ctx.fillRect(tag.x, tag.y, stripe, tag.h); }
-        ctx.fillStyle = '#f3ead2'; ctx.fillText(m.name, tag.x + stripe + (tag.w - stripe) / 2, tag.y + tag.h / 2 + 1);
+        ctx.fillStyle = '#f3ead2'; ctx.fillText(label, tag.x + stripe + (tag.w - stripe) / 2, tag.y + tag.h / 2 + 1);
         ctx.globalAlpha = 1;
       }
       return placed;
     }
+
+    // The tag under a worker: its name and the number picked in the filter menu, each only when shown.
+    const tagText = (m, named) => [named && MatesShow.on('names') && m.name, MatesNotes.onScreen(m.tokens).replace(' tokens', '')].filter(Boolean).join('  ');
 
     const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
@@ -825,12 +874,15 @@
       const who = parent ? `Helper of ${esc(parent.name)}` : 'Main session';
       const lines = [
         `<div class="head"><b>${esc(m.name)}</b> <span>${esc(L().title(theme, m))}</span></div>`,
-        `<div class="say">${esc(L().describe(meta, m))}</div>`,
+        m.summary ? `<div class="say">${esc(m.summary.text)}</div>` : '',
+        `<div class="${m.summary ? 'for' : 'say'}">${esc(L().describe(meta, m))}</div>`,
         `<div class="for">${m.state === 'working' || !m.state ? 'For' : 'Like this for'} ${longSince(now - (w.since || now))}</div>`,
         `<dl>`,
         m.title ? `<dt>Session</dt><dd>${esc(m.title)}</dd>` : '',
         m.project ? `<dt>Project</dt><dd><i class="swatch" style="background:${esc(m.color || '#888')}"></i>${esc(m.project)}</dd>` : '',
         `<dt>Role</dt><dd>${who}${m.background ? ', runs in the background' : ''}</dd>`,
+        m.tokens ? `<dt>Used</dt><dd>${esc(MatesNotes.both(m.tokens))}</dd>` : '',
+        m.finished?.[0]?.text ? `<dt>Last helper</dt><dd>${esc(m.finished[0].name)}: ${esc(m.finished[0].text)}</dd>` : '',
         `<dt>In the world</dt><dd>${esc(L().doing(theme, m))}</dd>`,
         `</dl>`,
       ];

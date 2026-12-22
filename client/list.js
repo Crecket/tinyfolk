@@ -50,8 +50,8 @@ function helperRow(m) {
   const kind = [L.title(theme, m), m.background && 'in the background'].filter(Boolean).join(', ');
   return `<li class="helper st-${esc(m.state)}" title="${esc(L.doing(theme, m))}">
     ${faceOf(m, 'helper')}
-    <span class="who"><b>${esc(m.name)}</b> <small>${esc(kind)}</small></span>
-    <span class="what">${esc(L.describe(meta, m))}</span>
+    <span class="who"><b>${esc(m.name)}</b> <small>${esc([kind, MatesNotes.onScreen(m.tokens)].filter(Boolean).join(' · '))}</small></span>
+    <span class="what">${esc(saysOf(m) || L.describe(meta, m))}</span>
     ${timeTag(m)}
   </li>`;
 }
@@ -75,11 +75,13 @@ function sessionCard(s, helpers, state) {
       ${faceOf(s, 'session')}
       <div class="head">
         <div class="line1"><b class="name">${esc(s.name)}</b>${kind ? ` <small>${esc(kind)}</small>` : ''}${projectTag(s)}${s.title ? `<span class="title">${esc(s.title)}</span>` : ''}</div>
+        ${s.summary ? `<div class="summary">${esc(s.summary.text)}</div>` : ''}
         <div class="now">${esc(L.describe(meta, s))}</div>
       </div>
-      <div class="side"><span class="badge b-${esc(state)}">${esc(fromHelper || mine)}</span>${timeTag(s)}</div>
+      <div class="side"><span class="badge b-${esc(state)}">${esc(fromHelper || mine)}</span>${timeTag(s)}${s.tokens ? `<span class="used" title="${esc(MatesNotes.detail(s.tokens))}">${esc(MatesNotes.onScreen(s.tokens))}</span>` : ''}</div>
     </div>
     ${helpersBlock(helpers)}
+    ${MatesNotes.finished(s.finished?.filter((f) => !helpers.some((m) => m.id === f.id)))}
   </article>`;
 }
 
