@@ -1,98 +1,135 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<title>Tinyfolk</title>
 <style>
-  :root { --bg: #17151c; --card: #221f29; --text: #ece4cf; --muted: #a8a089; --accent: #d4a64a; }
+  /* The page's own look (client/page.css), copied because the extension cannot load it. The defaults are Fantasy's, for when the server is off. */
+  :root { --bg: #1a1f17; --card: #2a3125; --text: #ece4cf; --muted: #a8a089; --accent: #d4a64a; --font: system-ui, sans-serif; --headings: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --round: 7px; }
+  body {
+    --line: color-mix(in srgb, var(--muted) 22%, transparent);
+    --hover: color-mix(in srgb, var(--text) 8%, transparent);
+    --tint: color-mix(in srgb, var(--accent) 17%, transparent);
+    width: 320px; margin: 0; background: var(--bg); color: var(--text); font: 13px/1.4 var(--font);
+  }
   * { box-sizing: border-box; }
-  body { font: 13px system-ui, sans-serif; width: 300px; margin: 0; background: var(--bg); color: var(--text); }
-  header { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,.07); }
-  header img { width: 22px; height: 22px; image-rendering: pixelated; }
-  header b { font-size: 14px; flex: 1; }
-  .status { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: #777; }
-  .dot.on { background: #5fbf6a; box-shadow: 0 0 6px #5fbf6a; }
-  section { padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.07); }
-  section:last-child { border-bottom: 0; }
-  h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
-  .site { background: var(--card); border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
-  .site .name { flex: 1; min-width: 0; }
-  .site .host { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .site .sub { color: var(--muted); font-size: 11px; margin-top: 2px; }
-  .switch { position: relative; width: 36px; height: 20px; flex: none; }
-  .switch input { opacity: 0; width: 0; height: 0; }
-  .switch span { position: absolute; inset: 0; background: #4a4652; border-radius: 10px; cursor: pointer; transition: background .15s; }
-  .switch span::after { content: ''; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: transform .15s; }
-  .switch input:checked + span { background: var(--accent); }
-  .switch input:checked + span::after { transform: translateX(16px); }
-  .switch input:disabled + span { opacity: .4; cursor: default; }
-  .mates { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-  .mates li { display: flex; gap: 6px; align-items: baseline; background: var(--card); border-radius: 8px; padding: 5px 8px; border-left: 3px solid; }
-  .mates li.alert { outline: 1px solid #f5a623; }
-  .mates .who { font-weight: 600; white-space: nowrap; }
-  .mates .what { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .empty { color: var(--muted); font-size: 12px; }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
-  select { background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 4px 6px; font: inherit; }
-  .seg { display: inline-flex; background: var(--card); border-radius: 6px; padding: 2px; }
-  .seg button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; padding: 3px 9px; border-radius: 4px; cursor: pointer; }
-  .seg button.on { background: var(--accent); color: #1b1710; font-weight: 600; }
-  .corners { display: grid; grid-template-columns: 14px 14px; gap: 3px; background: var(--card); padding: 4px; border-radius: 6px; }
-  .corners button { width: 14px; height: 10px; border: 0; border-radius: 2px; background: #4a4652; cursor: pointer; padding: 0; }
-  .corners button.on { background: var(--accent); }
-  .sites { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
-  .sites li { background: var(--card); border-radius: 10px; padding: 2px 4px 2px 8px; font-size: 12px; display: flex; align-items: center; gap: 2px; }
-  .sites button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 13px; line-height: 1; padding: 0 3px; }
-  .sites button:hover { color: var(--text); }
-  footer { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; color: var(--muted); font-size: 11px; }
-  footer button { background: var(--card); color: var(--text); border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
-  footer button:hover { border-color: var(--accent); }
-  kbd { font: 11px ui-monospace, monospace; background: var(--card); border-radius: 3px; padding: 1px 4px; }
   [hidden] { display: none !important; }
+  button, select, input { font: inherit; color: inherit; }
+  button, select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  header { display: flex; align-items: center; gap: 7px; height: 48px; padding: 0 6px 0 12px; white-space: nowrap; }
+  header img { width: 22px; height: 22px; image-rendering: pixelated; }
+  .name { flex: 1; min-width: 0; line-height: 1.25; }
+  .brand { display: block; font: 600 15px var(--headings); }
+  #status { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  #status.off { color: var(--accent); }
+  #needs-you { flex: none; background: var(--accent); color: var(--bg); border: 0; border-radius: 999px; padding: 2px 8px; font-weight: 600; font-size: 11.5px; }
+  .icon { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; background: none; border: 0; border-radius: var(--round); color: var(--muted); }
+  .icon:hover { background: var(--hover); color: var(--text); }
+  main { max-height: 532px; overflow-y: auto; }
+
+  .block { padding: 0 14px; }
+  .site { margin: 0 8px 8px; padding: 8px 10px; background: var(--card); border-radius: calc(var(--round) * 1.4); }
+  .site .row { min-height: 22px; }
+  .site .row > span { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hint { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+  kbd { font: 11px ui-monospace, monospace; }
+
+  .toggle { appearance: none; flex: none; position: relative; width: 30px; height: 18px; margin: 0; border-radius: 9px; background: color-mix(in srgb, var(--muted) 26%, transparent); cursor: pointer; transition: background .15s; }
+  .toggle::after { content: ""; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); transition: transform .15s; }
+  .toggle:checked { background: color-mix(in srgb, var(--accent) 34%, var(--card)); }
+  .toggle:checked::after { transform: translateX(12px); background: var(--accent); }
+  .toggle:focus-visible { border-radius: 9px; }
+  .toggle:disabled { opacity: .4; cursor: default; }
+  .site .toggle:checked { background: color-mix(in srgb, var(--accent) 34%, var(--bg)); }
+
+  ul { list-style: none; margin: 0; padding: 0; }
+  #mates li { display: flex; align-items: center; gap: 7px; height: 25px; white-space: nowrap; }
+  #mates li.helper { padding-left: 18px; }
+  #mates .stripe { flex: none; width: 3px; height: 14px; border-radius: 2px; }
+  #mates .face { flex: none; width: 17px; text-align: center; }
+  #mates .who { flex: none; max-width: 42%; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  #mates .what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12px; text-align: right; }
+  #mates li.alert .what { color: var(--accent); font-weight: 600; }
+  #mates li.done, #mates li.sleepy { opacity: .65; }
+  #mates li.more { color: var(--muted); font-size: 12px; padding-left: 10px; height: 20px; }
+  .empty { margin: 0; padding: 4px 0; color: var(--muted); font-size: 12px; }
+  .empty code { color: var(--text); }
+  .settings { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+
+  /* One setting is one row: its name on the left, its value on the right. */
+  .row { display: flex; align-items: center; gap: 10px; min-height: 30px; }
+  .row > span:first-child { flex: 1; min-width: 0; }
+  label.row { cursor: pointer; }
+  .row:has(:disabled) > span:first-child { opacity: .5; }
+  #whenHint { margin: -3px 0 4px; }
+  .choices { display: flex; gap: 2px; }
+  .choices label { position: relative; cursor: pointer; }
+  .choices input { position: absolute; opacity: 0; margin: 0; pointer-events: none; }
+  .choices span { display: block; min-width: 28px; padding: 3px 8px; text-align: center; border-radius: var(--round); color: var(--muted); font-size: 12px; }
+  .choices span:hover { background: var(--hover); color: var(--text); }
+  .choices :checked + span { background: var(--tint); color: var(--text); }
+  .choices :focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .corners { display: grid; grid-template-columns: auto auto; gap: 0; }
+  .corners span { min-width: 0; padding: 3px; }
+  .corners span::before { content: ""; display: block; width: 14px; height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--muted) 30%, transparent); }
+  .corners :checked + span::before { background: var(--text); }
+  select { appearance: none; max-width: 62%; border: 0; border-radius: 4px; padding: 3px 18px 3px 6px; background: transparent; color: var(--muted); text-align: right; text-align-last: right;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: right 9px top 54%, right 4px top 54%; background-size: 5px 5px; background-repeat: no-repeat; }
+  select:hover { color: var(--text); }
+  select:disabled { cursor: default; }
+  select option { background: var(--card); color: var(--text); }
+
+  details { margin-top: 4px; border-top: 1px solid var(--line); }
+  summary { display: flex; align-items: center; gap: 8px; padding: 9px 0; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary small { margin-left: auto; color: var(--muted); font-size: 12px; }
+  summary::after { content: ""; width: 6px; height: 6px; margin: -3px 4px 0 0; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  details[open] summary::after { transform: rotate(-135deg); margin-top: 3px; }
+  summary:focus-visible { outline-offset: -2px; }
+  #sites { padding-bottom: 6px; }
+  #sites li { display: flex; align-items: center; gap: 8px; }
+  #sites li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+  #sites .icon { width: 24px; height: 24px; }
+  @media (prefers-reduced-motion: reduce) { .toggle, .toggle::after { transition: none; } }
 </style>
 </head>
 <body>
 <header>
   <img src="icons/icon-32.png" alt="">
-  <b>Tinyfolk</b>
-  <div class="status"><span id="dot" class="dot"></span><span id="status">Connecting</span></div>
+  <div class="name">
+    <span class="brand">Tinyfolk</span>
+    <span id="status" role="status">Connecting</span>
+  </div>
+  <button id="needs-you" type="button" title="Open the full page" hidden></button>
+  <button id="open" class="icon" type="button" title="Open the full page" aria-label="Open the full page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h4v4M13 3 7.5 8.5M11.5 9.5v3a.5.5 0 0 1-.5.5H3.5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5h3"/></svg></button>
 </header>
 
-<section>
-  <div class="site">
-    <div class="name">
-      <div class="host" id="host">this page</div>
-      <div class="sub" id="siteSub">Mates are off here</div>
-    </div>
-    <label class="switch"><input type="checkbox" id="siteOn"><span></span></label>
-  </div>
-</section>
+<main>
+  <section class="site" aria-label="This site">
+    <label class="row"><span id="host">this page</span><input id="siteOn" class="toggle" type="checkbox" role="switch" aria-describedby="siteSub" disabled></label>
+    <div class="hint" id="siteSub"></div>
+  </section>
 
-<section>
-  <h2>Now</h2>
-  <ul class="mates" id="mates"></ul>
-  <div class="empty" id="noMates">No sessions running.</div>
-  <div class="empty" id="noServer" hidden>The server is not running. Start it with <kbd>npm start</kbd> in the Tinyfolk folder.</div>
-</section>
+  <section class="block" aria-label="Who is working">
+    <ul id="mates"></ul>
+    <p class="empty" id="noMates" hidden>Nobody is working right now. Start Claude Code and they show up here.</p>
+    <p class="empty" id="noServer" hidden>Tinyfolk is not running. Start it with <code>npm start</code> in its folder.</p>
+  </section>
 
-<section>
-  <h2>Look</h2>
-  <div class="row"><span>Theme</span><select id="theme" disabled></select></div>
-  <div class="row"><span>Show as</span><div class="seg" id="mode"><button data-v="walk">Walking</button><button data-v="corner">Corner strip</button></div></div>
-  <div class="row"><span>Size</span><div class="seg" id="size"><button data-v="s">S</button><button data-v="m">M</button><button data-v="l">L</button></div></div>
-  <div class="row" id="cornerRow"><span>Corner</span><div class="corners" id="corner"><button data-v="tl" title="Top left"></button><button data-v="tr" title="Top right"></button><button data-v="bl" title="Bottom left"></button><button data-v="br" title="Bottom right"></button></div></div>
-  <div class="row"><span>Show on chosen sites</span><label class="switch"><input type="checkbox" id="enabled"><span></span></label></div>
-</section>
-
-<section id="sitesBox" hidden>
-  <h2>Sites with mates</h2>
-  <ul class="sites" id="sites"></ul>
-</section>
-
-<footer>
-  <span id="shortcut"></span>
-  <button id="open">Open page</button>
-</footer>
+  <section class="block settings" aria-label="Settings">
+    <div class="row"><span id="when-label">Show</span><div class="choices" role="radiogroup" aria-labelledby="when-label" aria-describedby="whenHint"><label><input type="radio" name="when" value="always"><span>Always</span></label><label><input type="radio" name="when" value="needed"><span>Only when needed</span></label></div></div>
+    <div class="hint" id="whenHint">Only when needed: they come in and wave when they need you.</div>
+    <div class="row"><span id="mode-label">Show as</span><div class="choices" role="radiogroup" aria-labelledby="mode-label"><label><input type="radio" name="mode" value="walk"><span>Walking</span></label><label><input type="radio" name="mode" value="corner"><span>In a corner</span></label></div></div>
+    <label class="row" id="jumpingRow" title="Off: they stay on the bottom of the window"><span>Jump around the page</span><input id="jumping" class="toggle" type="checkbox" role="switch"></label>
+    <div class="row" id="cornerRow"><span id="corner-label">Corner</span><div class="choices corners" role="radiogroup" aria-labelledby="corner-label"><label title="Top left"><input type="radio" name="corner" value="tl" aria-label="Top left"><span></span></label><label title="Top right"><input type="radio" name="corner" value="tr" aria-label="Top right"><span></span></label><label title="Bottom left"><input type="radio" name="corner" value="bl" aria-label="Bottom left"><span></span></label><label title="Bottom right"><input type="radio" name="corner" value="br" aria-label="Bottom right"><span></span></label></div></div>
+    <div class="row"><span id="size-label">Size</span><div class="choices" role="radiogroup" aria-labelledby="size-label"><label><input type="radio" name="size" value="s" aria-label="Small"><span>S</span></label><label><input type="radio" name="size" value="m" aria-label="Medium"><span>M</span></label><label><input type="radio" name="size" value="l" aria-label="Large"><span>L</span></label></div></div>
+    <label class="row"><span>Theme</span><select id="theme" disabled></select></label>
+    <label class="row"><span>Pause everywhere</span><input id="paused" class="toggle" type="checkbox" role="switch"></label>
+    <details id="sitesBox" hidden><summary>Sites<small id="siteCount"></small></summary><ul id="sites"></ul></details>
+  </section>
+</main>
 
 <script src="look.js"></script>
 <script src="popup.js"></script>
