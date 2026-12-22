@@ -935,7 +935,7 @@
     // A point in the world on the screen; up is how far it is above the floor, in art pixels.
     const toScreen = (x, y, up = 0) => (painter ? painter.project(x, y, up) : [panX + x * scale, panY + (y - up) * scale]);
     const scaleNow = () => (painter ? painter.scale() : scale);
-    const headUp = (w) => T * (w.size || 1) * (painter ? painter.tall : 1);
+    const headUp = (w) => T * (w.size || 1) * (painter ? painter.tall * (w.height || 1) : 1);
     const labels = globalThis.MatesLabels.create({ toScreen, headUp });
 
     function frame(nowPerf) {
@@ -1056,7 +1056,7 @@
       for (const r of fx.rings) if (!r.upright) drawRing(ctx, r);
       // Back to front by where things touch the floor, so a table hides the legs of a mate behind it. A piece sorts
       // a few pixels above its bottom edge, so a mate on a stool (feet 3 px above the tile's bottom) sits on top.
-      const depth = drawn.map((d) => ({ y: d.w.y, mate: d }));
+      const depth = drawn.map((d) => ({ y: d.w.y + (d.w.pose === 'lie' && !d.w.path?.length ? T * 2 : 0), mate: d })); // whoever lies in bed is on top of it
       for (const f of map.furniture) if (f.layer === 'stand') depth.push({ y: f.y * T + f.h - 4, piece: f });
       for (const p of fx.pieces) depth.push({ y: p.still ? p.y * T + 6 : 1e6, show: p }); // what flies is in front of all
       for (const r of fx.rings) if (r.upright) depth.push({ y: r.y * T, ring: r }); // behind the one that steps out of it
@@ -1197,9 +1197,10 @@
     function drawSolid(ctx, drawn, now, dt) {
       const figures = drawn.map(({ m, w }) => {
         const p = poseOf(m, w, now);
-        w.size = p.role.size;
+        const look = lookOf(m, p.wear);
+        w.size = p.role.size; w.height = look.height;
         w.box = { walking: p.walking };
-        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, toward: p.state === 'give' ? w.toward : p.glance, grown: p.grown, lift: p.lift, haste: p.haste, droop: p.droop, face: S().face(theme, globalThis.MatesLife.face(theme, m, w, now)), trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
+        return { id: m.id, w, look, state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, toward: p.state === 'give' ? w.toward : p.glance, grown: p.grown, lift: p.lift, haste: p.haste, droop: p.droop, face: S().face(theme, globalThis.MatesLife.face(theme, m, w, now)), trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
           prop: p.prop,
           glow: MatesShow.on('glow') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
@@ -1314,7 +1315,7 @@
     // wear: a change of clothes from the theme, such as for in bed.
     function lookOf(m, wear) {
       const spec = L().dressed(L().sprite(theme, m), wear);
-      const key = JSON.stringify([spec.parts, spec.colors, spec.hair, spec.body]);
+      const key = JSON.stringify([spec.parts, spec.colors, spec.hair, spec.body, spec.height, spec.build]);
       let l = looks.get(m.id);
       if (!l || l.key !== key) { 
         const look = S().compose(m.id, spec);

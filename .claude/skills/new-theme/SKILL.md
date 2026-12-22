@@ -49,6 +49,7 @@ Ask these in two or three rounds, the first four first. Fit the options to their
 | Which places are outdoors? | Any of them: a yard, a garden, a landing pad. They get a fence, hedge, low wall or whatever fits in place of walls, ground in place of a floor, and the weather reaches them. |
 | What is outside, between the rooms? | Any ground, water, sky or stars, ending at an edge or going on. People can walk or float there, and change clothes on the way: a spacesuit, a rain cloak. |
 | Who lives there? | The kinds of people, their clothes, headgear and tools, and how the main agents differ from their helpers: bigger, a cape, a glow. |
+| How much do people of one kind differ? | Everyone can get small differences that stay with them: glasses, a beard, freckles, earrings, other clothes and colours, a little taller or broader. Or everybody of one kind looks the same, such as robots or soldiers. |
 | Which rooms, and is there one they really want? | Suggest a list from their idea that covers every activity, and let them change it. |
 | Light: day and night? | A day and night with colours of their own, or always the same light. Lamps, fires and screens that glow at night. |
 | Weather? | Any kind that falls or drifts (rain, snow, ash, leaves, bubbles), fog, darker skies and lightning. For each: how often, how long and in which months. Or none. |
@@ -121,6 +122,7 @@ Everything is optional; every lookup falls back to a default.
 | `classes` | Keyed by `main`, a subagent type, or `default`. Each has `title` (may use `{type}`), `icon`, and optionally `sprite`: `{ "parts": ["head/helmet", "back/cape"], "colors": { "C": "#6f7f99" }, "prop": "sword" }` (parts and colours: see the `pixel-art` skill; `prop` is held while working). A key may hold a list of classes instead of one; the worker id picks one, so a worker keeps its look (Fantasy does this for `general-purpose` and `default`). |
 | `body` | The base body every class in the theme stands on, such as `"body/suit"` (default `body/base`). A class may set its own `sprite.body`. |
 | `hair` | The hair styles workers of this theme get, such as `["hair/buzz", "hair/curls"]`; a class may set its own `sprite.hair`. Leave it out and workers pick from every hair part, including other themes' styles, so a theme with sprites should always list its own. |
+| `variety` | Small differences between people of the same class: extra parts by chance, colours, height and build. See "Variety". |
 | `states` | Emoji for `sleepy`, `alert`, `done`. |
 | `layout` | Grid size for the scene: `{ "cols": 4, "rows": 2 }`. |
 | `stations` | Keyed by id. Each has `label`, `emoji`, `x`, `y` (grid cell, from 1) and `about` (shown under the info button). |
@@ -420,7 +422,37 @@ With `"renderer": "sprites"` each card shows the worker's pixel mate in place of
 
 ## The cast belongs to the theme
 
-A theme is its characters as much as its rooms. Every part a worker wears comes from the theme: the class `parts`, the role `parts`, the theme's `body` and its `hair` list. Draw a new theme its own parts (see the `pixel-art` skill) and do not list another theme's parts unless you mean to share them. Fantasy uses `body/base` and the hair styles `short`, `long`, `spiky` and `bun`; Space station uses `body/suit`, its own hair and its own headgear, coats and props.
+A theme is its characters as much as its rooms. Every part a worker wears comes from the theme: the class `parts`, the role `parts`, the theme's `body` and its `hair` list. Draw a new theme its own parts (see the `pixel-art` skill) and do not list another theme's parts unless you mean to share them. Fantasy stands on `body/base` and Space on `body/suit`, each with its own headgear, coats and props. They share most hair styles and face pieces on purpose.
+
+Parts that are there for any theme that wants them:
+
+- `hair/`: `short`, `long`, `spiky`, `bun`, `buzz`, `ponytail`, `curls`, `braids`, `bob`, `mohawk`, `afro`, `swept`, `wavy`, `pigtails`, `undercut`, `bald`. `"hair": []` in a class gives it no hair at all.
+- `body/` as a whole outfit, for a class's `sprite.body`: `tunic`, `dress`, `plate`, `chain`, `apron`, `cloak`, `vest`, `uniform`, `padded` (a thick spacesuit), and `base` and `suit`. `robe` and `coat` go over a body instead, in `parts`.
+- `face/`: `glasses`, `moustache`, `beard-short`, `freckles`, `scar`, `eye-patch`, `earrings`, `robot`, and the older `beard-long`, `beard-braid`, `scarf`, `goggles`, `visor`.
+- `head/`: `circlet`, `crown`, `straw-hat`, `beanie` and `headphones` go with most settings.
+
+### Variety
+
+Without writing more classes, `variety` makes every worker a little different. A worker always gets the same, because it is picked by its id.
+
+```json
+"variety": {
+  "height": [0.95, 1.05], "build": [0.95, 1.06],
+  "parts": [
+    { "chance": 0.5, "of": ["body/tunic", "body/dress"] },
+    { "chance": 0.2, "of": ["face/moustache", "face/beard-short"] },
+    { "chance": 0.35, "of": ["face/freckles", "face/glasses"] }
+  ],
+  "colors": { "C": ["#4f7bbf", "#5f9e58", "#b8524a"], "A": ["#8a5a32", "#d9b24a"] }
+}
+```
+
+- `parts`: groups. With a `chance` from 0 to 1 (always, when left out) a worker gets one part of the group. Put things that do not go together, such as two beards, in one group.
+- **What a class says wins.** A part is only added to a layer (the word before the `/`) where the class and the role have nothing. So a class with a beard gets no glasses, and one with a `body` keeps its outfit.
+- `colors`: for each colour slot a list to pick from, for classes that do not set that colour. The shade is made from it. Left out, colours come from `sprites/palettes.json`.
+- `height` and `build` (how broad): the least and the most, 1 is normal. Keep it within about 0.94 and 1.06; more than 0.9 to 1.1 is not possible. In 3D people get exactly that. In 2D they are whole pixels, so from 1.02 someone is one pixel taller and up to 0.98 one pixel shorter, someone with a very high hat stays as he is, and `build` does nothing.
+- A class can have its own `sprite.variety`: its keys replace the theme's, and `false` turns it off. `"variety": { "parts": [] }` suits a robot, which needs no moustache; `"variety": { "height": [0.94, 0.97] }` suits dwarves.
+- Keep the role `parts` and the main class's `body` fixed, so people see at once who is a session and who is a helper.
 
 ## What it costs: tell the user first
 
