@@ -95,6 +95,10 @@ header .spacer { flex: 1; }
 #side summary small { margin-left: auto; font-weight: 400; color: var(--muted); }
 #side summary::after { content: ""; width: 6px; height: 6px; margin: -3px 4px 0 0; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .15s; }
 #side details[open] summary::after { transform: rotate(-135deg); margin-top: 3px; }
+#side .fold button { flex: 1; display: flex; align-items: center; gap: 9px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#side .fold button::after { content: ""; order: 1; width: 5px; height: 5px; margin-top: -3px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+#side .fold button[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 3px; }
+#side .fold small { order: 2; margin-left: auto; padding-right: 10px; color: var(--muted); }
 #side summary small + *, #side summary:not(:has(small))::after { margin-left: auto; }
 
 /* One setting is one row: its name on the left, its value on the right. */
@@ -196,7 +200,10 @@ header .spacer { flex: 1; }
 .world-info { pointer-events: auto; }
 .world-info p, .about p { margin: 0 0 6px; color: var(--text); }
 .world-info ul, .about ul { margin: 0; padding-left: 16px; color: var(--muted); }
-.world-follow { position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; font-size: 13px; }
+.world-follow { position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; font-size: 13px; display: flex; gap: 14px; white-space: nowrap; }
+.world-follow button { background: none; border: 0; padding: 0; }
+.world-card .meter { display: block; height: 4px; margin: 4px 0 2px; border-radius: 2px; background: color-mix(in srgb, var(--muted) 26%, transparent); overflow: hidden; }
+.world-card .meter i { display: block; height: 100%; background: var(--muted); }
 .world-card .swatch, .ptag { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
 .ptag { background: var(--pc); }
 

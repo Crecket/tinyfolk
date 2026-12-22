@@ -33,7 +33,7 @@
   ];
   const WEATHER = [
     { key: 'weather', label: 'Weather' },
-    { key: 'flash', label: 'Lightning', about: 'Flashes in a storm' },
+    { key: 'flash', part: 'weather', label: 'Lightning', about: 'Flashes in a storm' },
   ];
   const QUALITY = [
     { key: 'shadows', label: 'Shadows', only: '3d' },
@@ -41,7 +41,7 @@
   ];
   // One of several. The first is the default.
   const CHOICES = {
-    number: { store: 'mates-number', label: 'Number under characters', list: [['tokens', 'Tokens'], ['dollars', 'Dollars'], ['off', 'Off']] },
+    number: { store: 'mates-number', label: 'Number under characters', list: [['tokens', 'Tokens'], ['dollars', 'Dollars'], ['context', 'Context used'], ['off', 'Off']] },
     // A theme decides how long the cycle takes, or that it has no nights.
     daylight: { store: 'mates-daylight', label: 'Time of day', list: [['day', 'Day'], ['night', 'Night'], ['cycle', 'Day and night in turn, as fast as the theme says'], ['clock', 'The same time as where you are']] },
     sharpness: { store: 'mates-sharpness', label: 'Sharpness in 3D', list: [['full', 'Full'], ['half', 'Medium', 'Less work for the graphics card'], ['low', 'Low']] },
@@ -92,7 +92,17 @@
   // ---------- drawing the sidebar ----------
 
   const inMode = (i) => !i.only || i.only === mode;
-  const checks = (items) => items.filter(inMode).map((i) => `<label class="row${i.part ? ' part' : ''}" title="${escape(i.about)}"><span>${escape(i.label)}</span><input class="toggle" type="checkbox" role="switch" value="${escape(i.key)}"${on(i.key) ? ' checked' : ''}${i.part && !on(i.part) ? ' disabled' : ''}${i.part ? ` data-part="${i.part}"` : ''}></label>`).join('');
+  const check = (i) => `<label class="row${i.part ? ' part' : ''}" title="${escape(i.about)}"><span>${escape(i.label)}</span><input class="toggle" type="checkbox" role="switch" value="${escape(i.key)}"${on(i.key) ? ' checked' : ''}${i.part && !on(i.part) ? ' disabled' : ''}${i.part ? ` data-part="${i.part}"` : ''}></label>`;
+  // One with parts is a single line that folds out: its name opens the list, its switch turns all of them off.
+  function group(i, parts) {
+    const open = unfolded.has(`g-${i.key}`);
+    return `<div class="row fold" title="${escape(i.about)}"><button type="button" data-fold="${escape(i.key)}" aria-expanded="${open}" aria-controls="g-${escape(i.key)}">${escape(i.label)}<small></small></button><input class="toggle" type="checkbox" role="switch" aria-label="${escape(i.label)}" value="${escape(i.key)}"${on(i.key) ? ' checked' : ''}></div>
+      <div class="parts" id="g-${escape(i.key)}"${open ? '' : ' hidden'}>${parts.map(check).join('')}</div>`;
+  }
+  function checks(items) {
+    const shown = items.filter(inMode);
+    return shown.filter((i) => !i.part).map((i) => { const parts = shown.filter((p) => p.part === i.key); return parts.length ? group(i, parts) : check(i); }).join('');
+  }
   const choice = (name) => `<label class="row"><span>${CHOICES[name].label}</span><select name="${name}">${CHOICES[name].list.map(([v, label]) => `<option value="${v}"${v === chosen[name] ? ' selected' : ''}>${label}</option>`).join('')}</select></label>`;
   const dayRow = () => `<div class="row"><span id="day-label">${CHOICES.daylight.label}</span><div class="icons" role="radiogroup" aria-labelledby="day-label">${CHOICES.daylight.list.map(([v, label]) => `<label title="${label}"><input type="radio" name="daylight" value="${v}" aria-label="${label}"${v === chosen.daylight ? ' checked' : ''}><span>${DAY_ICONS[v]}</span></label>`).join('')}</div></div>`;
 
@@ -114,6 +124,10 @@
     for (const [id, items] of [['d-shown', SHOWN], ['d-effects', effectItems()], ['d-light', [...lights(), ...weatherItems()]], ['d-quality', QUALITY]]) {
       const off = items.filter((i) => inMode(i) && !on(i.key)).length;
       $(id).querySelector('summary small').textContent = off ? `${off} off` : '';
+    }
+    for (const button of $('side').querySelectorAll('[data-fold]')) {
+      const off = on(button.dataset.fold) ? $(button.getAttribute('aria-controls')).querySelectorAll('input:not(:checked)').length : 0;
+      button.querySelector('small').textContent = off ? `${off} off` : '';
     }
   }
 
@@ -159,6 +173,15 @@
       d.open = unfolded.has(d.id);
       d.addEventListener('toggle', () => { if (d.open) unfolded.add(d.id); else unfolded.delete(d.id); localStorage.setItem(UNFOLDED, JSON.stringify([...unfolded])); });
     }
+    side.addEventListener('click', (e) => {
+      const button = e.target.closest('[data-fold]');
+      if (!button) return;
+      const id = button.getAttribute('aria-controls'), open = !unfolded.has(id);
+      if (open) unfolded.add(id); else unfolded.delete(id);
+      localStorage.setItem(UNFOLDED, JSON.stringify([...unfolded]));
+      button.setAttribute('aria-expanded', open);
+      $(id).hidden = !open;
+    });
     side.addEventListener('change', (e) => {
       const c = CHOICES[e.target.name], check = e.target.type === 'checkbox' && e.target.closest('details');
       if (c) { chosen[e.target.name] = e.target.value; localStorage.setItem(c.store, e.target.value); }
