@@ -324,9 +324,9 @@ function create(container, before, art) {
     ambient.intensity = at(night.ambient.strength, look.ambient.strength);
     scene.environmentIntensity = (look.ambient.reflect ?? 0.45) * at(0.3, 1);
     stars.material.opacity = Math.max(0, 1 - light.day * 1.6);
-    stars.visible = stars.material.opacity > 0;
+    stars.visible = stars.material.opacity > 0 && MatesShow.on('stars');
     stars.position.copy(view.target);
-    for (const { lamp, strength, phase } of built.lamps) lamp.intensity = strength * at(night.lamps, 1) * (0.9 + 0.1 * Math.sin(now / 90 + phase) * Math.sin(now / 230 + phase * 2));
+    for (const { lamp, strength, phase } of built.lamps) lamp.intensity = MatesShow.on('lamps') ? strength * at(night.lamps, 1) * MatesSky.flicker(now, phase) : 0;
   }
 
   // The weather, on top of the time of day: less light, coloured air, and what falls. MatesSky decides, this draws.
@@ -488,7 +488,7 @@ function create(container, before, art) {
 
   // From close by, furniture swaps to its full detail, one kind per frame so it does not stutter.
   function sharpenPieces() {
-    const close = scale() > CLOSE;
+    const close = scale() > CLOSE && MatesShow.on('detail');
     const next = built.pieces.find((p) => p.sharp !== close);
     if (!next) return;
     if (close && !sharp.has(next.id)) sharp.set(next.id, join(models.furniture[next.id].shapes, furniturePaint()));
@@ -567,7 +567,7 @@ function create(container, before, art) {
   }
 
   function resize() {
-    const w = container.clientWidth, h = container.clientHeight, ratio = Math.min(2, devicePixelRatio || 1);
+    const w = container.clientWidth, h = container.clientHeight, ratio = Math.min(2, devicePixelRatio || 1) * MatesShow.sharpness();
     if (!w || !h || (w === width && h === height && ratio === renderer.getPixelRatio())) return;
     width = w; height = h;
     renderer.setPixelRatio(ratio);
@@ -674,7 +674,7 @@ function create(container, before, art) {
     g.disc.material.color.set(f.lit ? '#ffffff' : f.glow || '#000000');
     g.disc.material.opacity = f.lit ? 0.8 : f.glow ? 0.7 : 0.25;
     const near = scale() * f.size;
-    g.close = near > CLOSE * (g.close ? 0.9 : 1); // a little slack, so it does not switch back and forth
+    g.close = MatesShow.on('detail') && near > CLOSE * (g.close ? 0.9 : 1); // a little slack, so it does not switch back and forth
     // Building a mate takes a moment: with the world on screen, change at most one per frame.
     if (g instanceof Cutout || g.wears(f.look, f.prop, g.close) || !g.key || state !== 'ready' || !dressed++) g.dress(f.look, f.prop, g.close);
     g.move(f, now / 1000 + (hash(f.id) % 100), dt, built.seats.get((w.spot || []).join(',')), view.angle);
@@ -699,6 +699,7 @@ function create(container, before, art) {
     setDaylight(now, dt);
     setWeather(now);
     aimSun();
+    if (sun.castShadow !== MatesShow.on('shadows')) sun.castShadow = !sun.castShadow;
     renderer.render(scene, camera);
     state = 'ready';
   }

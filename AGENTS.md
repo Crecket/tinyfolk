@@ -24,6 +24,7 @@ This is the point of the project: other people must be able to make their own th
 - **2D and 3D.** A feature works in both modes before it is done. The timing and rules are shared code; each mode only draws them its own way. If something cannot exist in one mode, say so in the theme guide.
 - **Leaving it out is fine.** A theme without the field still works and shows nothing odd.
 - **No names in code.** No theme, room, furniture, prop or weather name is checked for in code. If you need one, it is a missing theme field.
+- **It has a switch.** Every visual effect can be turned off in the settings sidebar. A general effect is one line in `client/show.js` plus a `MatesShow.on('<key>')` where it is drawn; what a theme adds shows up there by the theme's own names.
 - **Documented when it lands.** The field goes into `.claude/skills/new-theme/SKILL.md` in the same commit, with an example. Try it in a second theme, or in a test theme, to show it is not tied to Fantasy.
 
 ## Commands

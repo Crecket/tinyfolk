@@ -18,7 +18,7 @@
     const n = t?.usd || 0;
     return !n ? '' : n < 0.01 ? '<$0.01' : `$${n < 100 ? n.toFixed(2) : Math.round(n)}`;
   }
-  // The number drawn on the page itself follows the filter menu; the hover card always shows both.
+  // The number drawn on the page itself follows the settings; the hover card always shows both.
   const onScreen = (t) => ({ tokens, dollars }[MatesShow.number()]?.(t) || '');
   // "claude-opus-5-6" reads as "Opus 5.6"; a name in another form is shown as it is.
   function modelName(id) {

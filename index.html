@@ -28,7 +28,7 @@
   header .seg button.on { background: var(--accent); color: #1b1710; font-weight: 600; }
 
   /* loading */
-  #loading { position: fixed; inset: 92px 0 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); color: var(--muted); transition: opacity .45s; }
+  #loading { position: fixed; inset: 62px 0 0 var(--side); z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); color: var(--muted); transition: opacity .45s; }
   #loading.out { opacity: 0; pointer-events: none; }
   #loading .text { font-size: 14px; }
   #loading .bar { width: 200px; height: 5px; border-radius: 3px; background: var(--card); overflow: hidden; }
@@ -85,7 +85,7 @@
   /* how to get to a worker's session */
 
   /* world */
-  #world { position: relative; height: calc(100vh - 92px); min-height: 240px; overflow: hidden; border-radius: 10px; background: var(--station); }
+  #world { position: relative; height: calc(100vh - 84px); min-height: 240px; overflow: hidden; border-radius: 10px; background: var(--station); }
   .world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
   .world-card, .world-info { position: absolute; z-index: 2; background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: 6px 10px; font-size: 12px; max-width: 300px; pointer-events: none; }
   .world-card { padding: 8px 12px; font-size: 12.5px; line-height: 1.35; min-width: 200px; }
@@ -105,7 +105,7 @@
 
   /* projects: split panels, list headings, settings */
   .ptag { background: var(--pc); }
-  #split { position: relative; height: calc(100vh - 92px); min-height: 240px; }
+  #split { position: relative; height: calc(100vh - 84px); min-height: 240px; }
   #split > .panel { position: absolute; box-sizing: border-box; transition: left .15s, top .15s, width .15s, height .15s; }
   #split > .panel.dragging { position: fixed; transition: none; } /* fixed: a panel dragged past the edge adds no scroll bar */
   #snap-ghost { position: absolute; z-index: 4; box-sizing: border-box; border: 2px dashed var(--accent); border-radius: 10px; background: color-mix(in srgb, var(--accent) 15%, transparent); pointer-events: none; transition: left .1s, top .1s, width .1s, height .1s; }
@@ -130,15 +130,44 @@
   #settings input[type=color] { width: 30px; height: 20px; padding: 0; }
   #settings .close { float: right; cursor: pointer; }
 
-  /* filter menu and what it hides */
-  #f-open { display: inline-flex; padding: 4px 7px !important; }
-  #f-open.warn { border-color: var(--accent); color: var(--accent); }
-  #filter { position: fixed; top: 50px; z-index: 11; background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: 10px 14px 10px 12px; font-size: 13px; }
-  #filter h4 { margin: 0 0 6px; font-size: 14px; }
-  #filter label + h4 { margin-top: 10px; }
-  #filter .numbers { display: flex; gap: 12px; }
-  #filter .numbers + h4 { margin-top: 10px; }
-  #filter label { display: block; padding: 2px 0; cursor: pointer; }
+  /* settings sidebar: beside the page in a wide window, over it in a narrow one */
+  body { --side: 0px; }
+  #side { position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; width: 300px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--card); border-right: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); font-size: 13px; transform: translateX(-101%); visibility: hidden; }
+  #side.slides { transition: transform .2s ease-out, visibility .2s; }
+  .side-open #side { transform: none; visibility: visible; box-shadow: 0 0 24px rgba(0, 0, 0, .35); }
+  @media (min-width: 1100px) { .side-open { --side: 300px; } .side-open #side { box-shadow: none; } }
+  body { padding-left: var(--side); }
+  @media (prefers-reduced-motion: reduce) { #side.slides { transition: none; } }
+  #side > .top { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; }
+  #side h2 { margin: 0; font-size: 15px; }
+  #side .scroll { overflow-y: auto; flex: 1; padding-bottom: 14px; }
+  #side details { border-top: 1px solid color-mix(in srgb, var(--muted) 20%, transparent); padding: 0 14px; }
+  #side summary { padding: 10px 0; font-weight: 600; cursor: pointer; }
+  #side details[open] { padding-bottom: 12px; }
+  #side .field { display: grid; grid-template-columns: 5em 1fr; align-items: center; margin-bottom: 8px; color: var(--muted); }
+  #side select, #side button { background: var(--bg); color: var(--text); border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent); border-radius: 6px; padding: 5px 9px; font: inherit; cursor: pointer; }
+  #side select:hover, #side button:hover { border-color: var(--accent); }
+  #side .keys { color: var(--muted); line-height: 1.8; }
+  #side kbd { font: inherit; font-size: 12px; color: var(--text); background: var(--bg); border-radius: 4px; padding: 1px 6px; }
+  #side .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  #side .check { display: flex; align-items: center; gap: 9px; padding: 4px 0; cursor: pointer; }
+  #side .check.part { padding-left: 24px; }
+  #side .check:has(:disabled) { opacity: .5; }
+  #side .check small { margin-left: auto; color: var(--muted); font-size: 11px; }
+  #side input { accent-color: var(--accent); margin: 0; }
+  #side input[type=checkbox] { width: 15px; height: 15px; }
+  #side fieldset { border: 0; margin: 6px 0 8px; padding: 0; min-width: 0; }
+  #side legend { padding: 0; margin-bottom: 5px; color: var(--muted); }
+  #side .seg { display: flex; background: var(--bg); border-radius: 7px; padding: 2px; }
+  #side .seg label { flex: 1; text-align: center; cursor: pointer; }
+  #side .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  #side .seg span { display: block; padding: 4px 2px; border-radius: 5px; color: var(--muted); white-space: nowrap; }
+  #side .seg span:hover { color: var(--text); }
+  #side .seg :checked + span { background: var(--accent); color: #1b1710; font-weight: 600; }
+  #side :focus-visible, #side .seg :focus-visible + span, header :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #side-open { display: inline-flex; position: relative; padding: 5px 7px !important; }
+  .side-open #side-open { border-color: var(--accent); }
+  #side-open.some-off::after, body:has(#n-open.warn) #side-open::after { content: ""; position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
   .hide-summaries #list .summary, .hide-results #list .finished, .hide-colors .ptag { display: none; }
   .hide-colors #list .session, .hide-colors .mate { border-left-color: var(--muted) !important; }
   .hide-colors .panel { border-top-color: var(--muted); }
@@ -165,7 +194,7 @@
   #notes small { color: var(--muted); }
 
   /* why the page is empty */
-  #empty { position: fixed; z-index: 4; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 40px)); box-sizing: border-box; background: var(--card); border-radius: 12px; padding: 18px 22px; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); line-height: 1.5; }
+  #empty { position: fixed; z-index: 4; left: calc(50% + var(--side) / 2); top: 40%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 40px)); box-sizing: border-box; background: var(--card); border-radius: 12px; padding: 18px 22px; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); line-height: 1.5; }
   #empty h2 { margin: 0 0 8px; font-size: 16px; }
   #empty p { margin: 0 0 8px; color: var(--muted); }
   #empty p:last-child { margin-bottom: 0; }
@@ -220,21 +249,14 @@
 </head>
 <body>
 <header>
+  <button id="side-open" class="ghost" title="Settings (,)" aria-label="Settings" aria-controls="side"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h5M11 4h3M2 12h3M9 12h5"/><circle cx="9" cy="4" r="1.9"/><circle cx="7" cy="12" r="1.9"/></svg></button>
   <div class="brand"><img src="/icons/icon-32.png" alt=""><b>Tinyfolk</b></div>
   <div class="pill" id="status"><i class="dot"></i><span id="status-text">Connecting</span></div>
   <span id="tokens" hidden></span>
   <div class="spacer"></div>
-  <button id="f-open" class="ghost" title="Choose what to show" aria-label="Choose what to show"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14l-5.5 6.5V14l-3-1.8V8.500z"/></svg></button>
-  <button id="n-open" class="ghost" hidden>Notes</button>
   <div class="group">
     <span class="seg"><button id="v-scene" title="The world with walking workers">World</button><button id="v-list" title="Every worker as a card">List</button></span>
     <span class="seg" id="modes" hidden><button id="m-2d" title="The flat pixel world">2D</button><button id="m-3d" title="Drag to turn, W A S D or right-drag to move, scroll to zoom">3D</button></span>
-  </div>
-  <div class="group">
-    <label class="field"><span>Layout</span><select id="layout"><option value="together">Together</option><option value="split">Side by side</option><option value="focus">One project</option></select></label>
-    <select id="focus" title="Project to show" hidden></select>
-    <label class="field"><span>Theme</span><select id="theme"></select></label>
-    <button id="s-open" class="ghost" title="Project names, colours and themes">Projects</button>
   </div>
   <div class="group zoom" title="Zoom (or scroll over the world)">
     <span class="seg"><button id="z-out" title="Zoom out">&minus;</button><button id="z-fit" title="Fit the scene in the window">Fit</button><button id="z-in" title="Zoom in">+</button></span>
@@ -248,7 +270,23 @@
 <div id="split" hidden></div>
 <div id="settings" hidden></div>
 <div id="notes" hidden></div>
-<div id="filter" hidden></div>
+<aside id="side" aria-label="Settings" inert>
+  <div class="top"><h2>Settings</h2><button id="side-close" title="Close (Esc)" aria-label="Close settings">&times;</button></div>
+  <div class="scroll">
+    <details id="d-page" open><summary>Theme and layout</summary>
+      <label class="field"><span>Theme</span><select id="theme"></select></label>
+      <label class="field"><span>Layout</span><select id="layout"><option value="together">Together</option><option value="split">Side by side</option><option value="focus">One project</option></select></label>
+      <label class="field" id="focus-field" hidden><span>Project</span><select id="focus"></select></label>
+      <div class="buttons"><button id="s-open" title="Project names, colours and themes">Projects</button><button id="n-open" hidden>Notes</button><button id="demo-open" title="Fill the world with made-up agents, on this page only" hidden>Demo</button></div>
+    </details>
+    <details id="d-shown" open><summary>Shown in the world</summary><div id="side-shown"></div></details>
+    <details id="d-light" open><summary>Light and effects</summary><div id="side-light"></div></details>
+    <details id="d-weather" open><summary>Weather</summary><div id="side-weather"></div></details>
+    <details id="d-quality" open><summary>Quality and speed</summary><div id="side-quality"></div></details>
+    <details id="d-keys" open><summary>Keys</summary><div class="keys"><kbd>W A S D</kbd> move the view<br><kbd>Click</kbd> follow a character<br><kbd>Esc</kbd> stop following<br><kbd>,</kbd> open or close settings</div></details>
+    <div style="padding: 12px 14px 0"><button id="side-reset" hidden>Show everything again</button></div>
+  </div>
+</aside>
 <div id="empty" hidden></div>
 <canvas id="sprites"></canvas>
 <script src="/look.js"></script>
@@ -298,7 +336,7 @@ function card(m, size = 'full', inList = false, t = theme) {
     <div class="info" title="${esc(L.doing(t, m))}">${esc(L.doing(t, m))}</div></div>`;
 }
 
-// A helper's result or a session's summary, unless the filter menu hides it.
+// A helper's result or a session's summary, unless the settings hide it.
 const saysOf = (m) => (m.said ? MatesShow.on('results') && m.said : MatesShow.on('summaries') && m.summary?.text) || '';
 
 // The emoji face, or with the sprite renderer an empty slot the sprite layer draws into.
@@ -456,7 +494,7 @@ function saveSettings(change) {
 function renderControls(projs, lay) {
   document.getElementById('layout').value = lay;
   const sel = document.getElementById('focus');
-  sel.hidden = lay !== 'focus';
+  document.getElementById('focus-field').hidden = lay !== 'focus';
   const html = projs.filter((p) => !p.hidden).map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   if (sel.dataset.html !== html) { sel.innerHTML = html; sel.dataset.html = html; }
   sel.value = focusId;
@@ -826,7 +864,7 @@ function emptyNote(all, visible, anyShown) {
   if (all.length && anyShown) return ''; // the focused project just went quiet; others still run
   if (all.length) return `<h2>Every worker is hidden</h2>
     <p>${all.length} ${all.length === 1 ? 'worker is' : 'workers are'} running, but only in projects you chose to hide.</p>
-    <p>Click <b>Projects</b> at the top and untick <b>Hidden</b> for a project to show it again.</p>`;
+    <p>Open the settings at the top left, click <b>Projects</b> and untick <b>Hidden</b> for a project to show it again.</p>`;
   const now = `<p>Start or continue a Claude Code session and it shows up here within a moment.</p>`;
   const install = `<p>Install the plugin by typing this in Claude Code: ${code('/plugin install tinyfolk --marketplace Crecket/tinyfolk')}</p>
     <p>Or, from the Tinyfolk folder, run ${code('node setup.js')}</p>`;
@@ -854,7 +892,7 @@ function renderEmpty(all, visible, anyShown) {
   box.hidden = !html;
 }
 
-// A theme can support a 2D world, a 3D one or both; with both, the switch in the header picks. The 3D code loads when first needed.
+// A theme can support a 2D world, a 3D one or both; with both, the switch in the top bar picks. The 3D code loads when first needed.
 let mode = new URLSearchParams(location.search).get('mode') || localStorage.getItem('mates-mode') || '';
 const modeFor = (t) => (L.modes(t).includes(mode) ? mode : L.modes(t)[0]);
 let world3d = null; // null: not asked for yet, then "loading", "ready" or "failed"
@@ -960,6 +998,7 @@ function showTheme(t) {
   if (t === theme) return;
   for (const k of Object.keys(theme.colors || {})) document.documentElement.style.removeProperty(`--${k}`);
   theme = t || {};
+  MatesShow.setTheme(theme);
   looks.clear();
   for (const [k, v] of Object.entries(theme.colors || {})) document.documentElement.style.setProperty(`--${k}`, v);
 }
@@ -974,6 +1013,7 @@ function showThemes() {
 }
 
 MatesNotes.setup();
+if (globalThis.MatesDemo) { const b = document.getElementById('demo-open'); b.hidden = false; b.onclick = () => (MatesDemo.running() ? MatesDemo.stop() : MatesDemo.start()); }
 MatesShow.setup(() => { MatesNotes.counter(); render(); });
 
 function connect() {
