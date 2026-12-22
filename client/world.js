@@ -1,6 +1,7 @@
 // The world view: rooms on a grid that pixel mates walk between, with speech bubbles and a hover card.
 // Plain script that sets globalThis.MatesWorld. Needs MatesSprite (extension/sprite.js, served at /sprites/sprite.js) and MatesLook (look.js).
 // One world draws into one container for any list of workers, so a page can show several (one per project).
+// Signs, name tags, bubbles and arrows are in client/labels.js.
 // It draws flat by itself; a theme's 3D mode puts the painter of client/world3d.js under the same labels, bubbles and cards.
 // Theme fields: .claude/skills/new-theme/SKILL.md. Tile and furniture format: .claude/skills/pixel-art/SKILL.md.
 (function () {
@@ -413,10 +414,10 @@
     const levels = {}; // room id -> { level, lowSince }: how far past its spots a crowded room has gone
     let zoom = opts.zoom === 'fit' || !Number.isFinite(+opts.zoom) ? 'fit' : +opts.zoom;
     let scale = 1, panX = 0, panY = 0;
-    let hovered = null, lingering = null, openRoom = null, signs = [];
+    let hovered = null, lingering = null, openRoom = null;
     let drag = null, alive = true;
     let painter = null, painterFailed = false; // draws the rooms and mates in 3D; null draws them flat
-    let following = null, followZoom = null, arrows = []; // the mate the view stays with, and the arrows to those that need you
+    let following = null, followZoom = null; // the mate the view stays with
     let marks = false; // project flags on mates, for a world that holds more than one project
 
     const byId = (id) => workers.find((m) => m.id === id) || (opts.byId && opts.byId(id)) || walkers.get(id)?.m || null;
@@ -810,6 +811,7 @@
     const toScreen = (x, y, up = 0) => (painter ? painter.project(x, y, up) : [panX + x * scale, panY + (y - up) * scale]);
     const scaleNow = () => (painter ? painter.scale() : scale);
     const headUp = (w) => T * (w.size || 1) * (painter ? painter.tall : 1);
+    const labels = globalThis.MatesLabels.create({ toScreen, headUp });
 
     function frame(nowPerf) {
       if (!alive) return;
@@ -855,9 +857,7 @@
       else { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * panX, dpr * panY); drawFlat(ctx, drawn, now); drawSky(ctx, now, dt); }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawSigns(ctx);
-      drawBubbles(ctx, drawn, now);
-      drawArrows(ctx, drawn);
+      labels.draw(ctx, { theme, bubble: cfg.bubble, drawn, rooms: Object.values(map.rooms), wallUp: painter ? painter.wall * T : 0, openRoom, following, marks, hasCard: (id, w) => hovered === id || (lingering === id && now < w.lingerUntil), view: { w: cw, h: chh, scale: scaleNow() }, now });
       showCard(drawn, now);
       placeInfo();
       if (allLeft && opts.onAllLeft) opts.onAllLeft();
@@ -1101,190 +1101,6 @@
       return [m.state, m.activity, m.target && m.target.file, m.detail].join('|');
     }
 
-    function roundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-    }
-
-    // A room's sign on its top wall: emoji, name and an i that opens what happens there.
-    function drawSigns(ctx) {
-      signs = [];
-      if (!MatesShow.on('rooms')) return;
-      ctx.font = '600 12px system-ui, sans-serif';
-      ctx.textBaseline = 'middle';
-      for (const r of Object.values(map.rooms)) {
-        const text = `${r.emoji ? r.emoji + ' ' : ''}${r.label}`;
-        const tw = ctx.measureText(text).width;
-        const w = tw + 30, h = 18;
-        const [cx, cy] = toScreen(((r.x0 + r.x1 + 1) / 2) * T, r.y0 * T + T / 2, painter ? painter.wall * T : 0);
-        const x = Math.round(cx - w / 2), y = Math.round(cy - h / 2);
-        ctx.fillStyle = 'rgba(20,16,12,.78)';
-        roundRect(ctx, x, y, w, h, 4); ctx.fill();
-        ctx.fillStyle = '#f3ead2'; ctx.textAlign = 'left';
-        ctx.fillText(text, x + 6, y + h / 2 + 1);
-        ctx.strokeStyle = openRoom === r.id ? '#f0b030' : '#b8ad92';
-        ctx.beginPath(); ctx.arc(x + w - 11, y + h / 2, 6, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'center'; ctx.font = '600 9px system-ui, sans-serif';
-        ctx.fillText('i', x + w - 11, y + h / 2 + 1);
-        ctx.font = '600 12px system-ui, sans-serif';
-        signs.push({ id: r.id, x, y, w, h });
-      }
-    }
-
-    // What a worker keeps saying, as lines, or null: a session its summary, a finished helper its result and what it used.
-    const SAY_WIDTH = 26, RESTING_SAYS_MS = 10 * 60e3;
-    function sayLines(m) {
-      if (m.state === 'alert') return null;
-      const used = MatesNotes.onScreen(m.tokens);
-      if (m.state === 'done') return m.said && MatesShow.on('results') ? [...wrap(m.said), used].filter(Boolean) : used ? [`Done, ${used}`] : null;
-      if (!m.summary || !MatesShow.on('summaries') || (m.state === 'sleepy' && Date.now() - m.summary.at > RESTING_SAYS_MS)) return null;
-      return wrap(m.summary.text);
-    }
-
-    function wrap(text) {
-      const lines = [''];
-      for (const word of text.split(' ')) {
-        const last = lines.length - 1;
-        if (lines[last] && lines[last].length + word.length >= SAY_WIDTH) lines.push(word);
-        else lines[last] += (lines[last] ? ' ' : '') + word;
-      }
-      return lines;
-    }
-
-    // Where a bubble that must be readable goes: over the head, else the nearest free place above, beside or below it.
-    const TRIES = [0, -12, -24, -36, -48, -60, 62, 74, 86].flatMap((dy) => [0, 30, -30, 60, -60, 90, -90].map((dx) => [dx, dy]))
-      .sort(([ax, ay], [bx, by]) => Math.hypot(ax, ay) - Math.hypot(bx, by));
-    function freePlace(r, placed, cw, chh) {
-      for (const [dx, dy] of TRIES) {
-        const q = { ...r, x: r.x + dx, y: r.y + dy + (dy > 0 ? r.h : 0) };
-        const fits = q.x >= 2 && q.y >= 2 && q.x + q.w <= cw - 2 && q.y + q.h <= chh - 2;
-        if (fits && !placed.some((p) => overlaps(p, q))) return q;
-      }
-      return { ...r, y: Math.max(2, r.y) };
-    }
-
-    // Short bubbles over the heads: new activity for a few seconds, needs-you until handled, a summary or result for as
-    // long as it holds. An overlapping activity shrinks to an icon; a summary or result moves to where there is room.
-    function drawBubbles(ctx, drawn, now) {
-      const b = cfg.bubble;
-      const list = [];
-      for (const { m, w } of drawn) {
-        if (hovered === m.id || lingering === m.id && now < w.lingerUntil) continue;
-        const alert = m.state === 'alert';
-        const age = now - (w.bubbleAt || -1e12);
-        const say = sayLines(m);
-        if (say && w.goneAt) continue;
-        if (!alert && !say && !MatesShow.on('activity')) continue;
-        if (!alert && !say && (m.state === 'sleepy' || age > b.ms + b.fade)) continue; // sleepy shows the floating z instead
-        const alpha = alert || say ? 1 : Math.min(1, Math.max(0, (b.ms + b.fade - age) / (b.fade || 1)));
-        list.push({ m, w, alert, say, alpha, age });
-      }
-      list.sort((p, q) => (q.alert - p.alert) || (!!q.say - !!p.say) || (p.age - q.age));
-      ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-      const placed = drawBanners(ctx, drawn); // bubbles and walking names keep clear of them
-      for (const it of list) {
-        let text = L().doing(theme, it.m);
-        if (text.length > b.max) text = text.slice(0, b.max - 1) + '…';
-        const [hx, hy] = toScreen(it.w.x, it.w.y, headUp(it.w) + 3);
-        ctx.font = '12px system-ui, sans-serif';
-        const lines = it.say || [text];
-        let w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 12, h = lines.length * 15 + 5;
-        let r = { x: hx - w / 2, y: hy - h - 6, w, h };
-        const cw = container.clientWidth;
-        const inside = (q) => ({ ...q, x: Math.min(cw - q.w - 2, Math.max(2, q.x)) }); // keep bubbles at the edges readable
-        r = inside(r);
-        if (it.say) r = freePlace(r, placed, cw, container.clientHeight);
-        const below = r.y > hy; // then the pointer goes on top
-        if (!it.say && placed.some((p) => overlaps(p, r))) {
-          text = it.alert ? '!' : L().activity(theme, it.m).emoji || L().face(theme, it.m) || '…';
-          w = ctx.measureText(text).width + 10; h = 18;
-          r = inside({ x: hx - w / 2, y: hy - h - 6, w, h });
-          if (!it.alert && placed.some((p) => overlaps(p, r))) continue; // a crowd: only the first few speak
-        }
-        placed.push(r);
-        ctx.globalAlpha = it.alpha;
-        ctx.fillStyle = b.bg; ctx.strokeStyle = it.alert ? '#e0453a' : b.border; ctx.lineWidth = it.alert ? 2 : 1;
-        roundRect(ctx, r.x, r.y, r.w, r.h, 6);
-        ctx.fill(); ctx.stroke();
-        const tx = Math.min(r.x + r.w - 6, Math.max(r.x + 6, hx));
-        const base = below ? r.y : r.y + r.h, tip = below ? r.y - 5 : r.y + r.h + 5;
-        ctx.beginPath(); ctx.moveTo(tx - 4, base); ctx.lineTo(tx, tip); ctx.lineTo(tx + 4, base); ctx.fill();
-        ctx.fillStyle = b.text;
-        if (it.say) lines.forEach((l, i) => ctx.fillText(l, r.x + r.w / 2, r.y + 11 + i * 15));
-        else ctx.fillText(text, hx, r.y + r.h / 2 + 1);
-        ctx.globalAlpha = 1; ctx.lineWidth = 1;
-      }
-      // Helpers carry their name and number, or only the name where both would cover a bubble or another tag.
-      ctx.font = '600 11px system-ui, sans-serif';
-      for (const { m, w } of drawn) {
-        if (!w.box || w.goneAt || hovered === m.id || L().role(theme, m).banner) continue;
-        const [sx, sy] = toScreen(w.x, w.y);
-        const tagFor = (label) => { const tw = ctx.measureText(label).width + 8; return { label, x: sx - tw / 2, y: sy + 3, w: tw, h: 14 }; };
-        const tag = [tagText(m), MatesShow.on('names') && m.name].filter(Boolean).map(tagFor).find((t) => !placed.some((p) => overlaps(p, t)));
-        if (!tag) continue;
-        const { label, w: tw } = tag;
-        placed.push(tag);
-        ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(sx - tw / 2, sy + 3, tw, 14);
-        if (marks && m.color && MatesShow.on('colors')) { ctx.fillStyle = m.color; ctx.fillRect(sx - tw / 2, sy + 3, 3, 14); }
-        ctx.fillStyle = '#f3ead2'; ctx.fillText(label, sx, sy + 10);
-      }
-    }
-
-    // Name banners under mates whose role always shows one (sessions in Fantasy), with a stripe in the project colour.
-    // Returns their boxes, so bubbles and names placed after them keep clear.
-    function drawBanners(ctx, drawn) {
-      const placed = [];
-      ctx.font = '600 11px system-ui, sans-serif';
-      for (const { m, w } of drawn) {
-        if (!w.box || hovered === m.id || !L().role(theme, m).banner) continue;
-        const [sx, sy] = toScreen(w.x, w.y);
-        const stripe = m.color && MatesShow.on('colors') ? 4 : 0;
-        const label = tagText(m);
-        if (!label) continue;
-        const tw = ctx.measureText(label).width + 10 + stripe;
-        const tag = { x: Math.round(sx - tw / 2), y: Math.round(sy + 3), w: Math.round(tw), h: 15 };
-        placed.push(tag);
-        ctx.globalAlpha = w.goneAt ? 0.5 : 1;
-        ctx.fillStyle = 'rgba(20,16,12,.82)'; roundRect(ctx, tag.x, tag.y, tag.w, tag.h, 3); ctx.fill();
-        if (stripe) { ctx.fillStyle = m.color; ctx.fillRect(tag.x, tag.y, stripe, tag.h); }
-        ctx.fillStyle = '#f3ead2'; ctx.fillText(label, tag.x + stripe + (tag.w - stripe) / 2, tag.y + tag.h / 2 + 1);
-        ctx.globalAlpha = 1;
-      }
-      return placed;
-    }
-
-    // The tag under a worker: its name and the number picked in the settings, each only when shown.
-    const tagText = (m) => [MatesShow.on('names') && m.name, MatesNotes.onScreen(m.tokens).replace(' tokens', '')].filter(Boolean).join('  ');
-
-    const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-
-    // An arrow at the edge of the view to each mate that needs you and is out of sight. A click goes there.
-    function drawArrows(ctx, drawn) {
-      arrows = [];
-      if (!MatesShow.on('arrows')) return;
-      const cw = container.clientWidth, chh = container.clientHeight, b = cfg.bubble;
-      ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      for (const { m, w } of drawn) {
-        if (m.state !== 'alert') continue;
-        const [x, y, behind] = toScreen(w.x, w.y, headUp(w) / 2);
-        if (!behind && x > 0 && y > 0 && x < cw && y < chh) continue;
-        const dx = x - cw / 2 || 1, dy = y - chh / 2 || 1, tw = ctx.measureText(m.name).width + 18, h = 22;
-        const k = Math.min((cw / 2 - tw / 2 - 16) / Math.abs(dx), (chh / 2 - h / 2 - 16) / Math.abs(dy));
-        const r = { id: m.id, x: cw / 2 + dx * k - tw / 2, y: chh / 2 + dy * k - h / 2, w: tw, h };
-        for (let i = 0; i < 20 && arrows.some((a) => overlaps(a, r)); i++) r.y += dy > 0 ? -(h + 4) : h + 4;
-        arrows.push(r);
-        const cx = r.x + tw / 2, cy = r.y + h / 2, a = Math.atan2(dy, dx), out = Math.min((tw / 2 + 2) / Math.abs(Math.cos(a)), (h / 2 + 2) / Math.abs(Math.sin(a)));
-        ctx.fillStyle = '#e0453a';
-        ctx.save(); ctx.translate(cx + Math.cos(a) * out, cy + Math.sin(a) * out); ctx.rotate(a);
-        ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-2, -7); ctx.lineTo(-2, 7); ctx.fill(); ctx.restore();
-        ctx.fillStyle = b.bg; ctx.strokeStyle = '#e0453a'; ctx.lineWidth = 2;
-        roundRect(ctx, r.x, r.y, r.w, r.h, 8); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1;
-        ctx.fillStyle = b.text; ctx.fillText(m.name, cx, cy + 1);
-      }
-    }
-    const arrowAt = (x, y) => arrows.find((a) => x >= a.x && x <= a.x + a.w && y >= a.y && y <= a.y + a.h);
-
     // The hovered (or just left) worker's card: who it is and what it is doing.
     let cardHtml = '';
     function showCard(drawn, now) {
@@ -1321,7 +1137,7 @@
     }
 
     function placeInfo() {
-      const sign = openRoom && signs.find((s) => s.id === openRoom);
+      const sign = openRoom && labels.sign(openRoom);
       if (!sign) { info.hidden = true; return; }
       info.hidden = false;
       info.style.left = Math.max(4, Math.min(container.clientWidth - info.offsetWidth - 4, sign.x)) + 'px';
@@ -1398,7 +1214,7 @@
         if (drag.moved) { panX = drag.panX + x - drag.x; panY = drag.panY + y - drag.y; setHover(null); return; }
       }
       setHover(hit(x, y));
-      if (arrowAt(x, y)) canvas.style.cursor = 'pointer'; else if (!hovered) canvas.style.cursor = 'grab';
+      if (labels.arrowAt(x, y)) canvas.style.cursor = 'pointer'; else if (!hovered) canvas.style.cursor = 'grab';
     });
     canvas.addEventListener('contextmenu', (e) => { if (painter) e.preventDefault(); });
     canvas.addEventListener('mouseleave', () => setHover(null));
@@ -1416,9 +1232,9 @@
       drag = null;
       if (wasDrag || e.target !== canvas) return;
       const [x, y] = local(e);
-      const arrow = arrowAt(x, y);
+      const arrow = labels.arrowAt(x, y);
       if (arrow) { follow(arrow.id); return; }
-      const sign = signs.find((s) => x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h);
+      const sign = labels.signAt(x, y);
       if (sign) { openInfo(sign.id); return; }
       const id = hit(x, y);
       if (id) { follow(id); return; }
@@ -1444,7 +1260,7 @@
       anyLeaving,
       destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); removeEventListener('keydown', onEscape); chip.remove(); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.
-      debug: () => ({ hovered, following, arrows, weather: MatesSky.weather(theme, Date.now()).map((w) => [w.id, w.amount]), cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length) } : null; }).filter(Boolean),
+      debug: () => ({ hovered, following, arrows: labels.arrows(), labels: labels.debug(), weather: MatesSky.weather(theme, Date.now()).map((w) => [w.id, w.amount]), cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length) } : null; }).filter(Boolean),
         leaving: [...walkers].filter(([, w]) => w.leaving).map(([id, w]) => ({ id, at: toScreen(w.x, w.y, T / 2) })),
         gate: map && map.gate, rooms: map && Object.values(map.rooms).map((r) => ({ id: r.id, x0: r.x0, y0: r.y0, w: r.w, h: r.h })) }),
     };

@@ -45,6 +45,7 @@ Everything is optional; every lookup falls back to a default.
 | `roles` | How sessions and helpers differ: `session` and `helper`, each with `size` (1.5 draws sessions half again as big, kept crisp), `parts` (extra parts on top of the class, such as `head/plume`, `back/cape-long`), `glow` (a soft glow in the project colour) and `banner` (name always shown). Leave it out and everyone looks as their class says, at one size. |
 | `bubble` | Speech bubbles in the world: `ms` (how long a new activity shows, 6000), `fade` (900), `bg`, `text`, `border` colours, `max` characters (34). |
 | `hover` | `linger`: ms a hovered worker stays frozen with its card after the mouse leaves (3000). |
+| `labels` | Room signs, name tags and needs-you arrows in the world, in 2D and 3D. All optional: `bg` and `text` (name tags), `signBg` and `signText` (room signs), `dot` (size in pixels, 4 to 16, of the dot a name becomes when there is no room for it; 8), `dotColor` (that dot without a project colour, and the info button on signs) and `alert` (the edge of needs-you bubbles and arrows). Example: `"labels": { "bg": "rgba(10,20,40,.85)", "text": "#d8ecff", "dot": 10 }`. |
 
 ## Crowds: many workers at one station
 
@@ -103,7 +104,7 @@ Each station may have a `room`:
 - `side` is the wall with the opening to the outside (`top`, `bottom`, `left`, `right`; `bottom` by default), in its middle. A path runs from it to the edge of the world; workers fade in at the end of that path and walk to their room, and walk back there to fade out.
 - `tile` is the tile for the opening (`world.door` when left out). Fantasy's `gateway` is drawn for a wall that runs left to right, so it suits `top` and `bottom`.
 
-In the world, a worker that starts something new shows a bubble with its activity line for `bubble.ms`; needs-you keeps its bubble until handled; sleepy workers show the floating z. When bubbles overlap, later ones shrink to the activity emoji, or are left out in a crowd. Hovering a worker freezes it and shows its card (name, class, session title, parent, project, activity, time at it); it walks on `hover.linger` ms after the mouse leaves. A room's sign carries the info button. The zoom buttons zoom the world and dragging pans it.
+In the world, a worker that starts something new shows a bubble with its activity line for `bubble.ms`; needs-you keeps its bubble until handled; sleepy workers show the floating z. Labels never cover each other. In order of importance (needs-you, the worker the view follows, room signs, session names, summaries and results, helper names, activity) each takes its place; one that does not fit moves a little, then shrinks (a name to a dot in the project colour, a sign or bubble to its emoji), then waits until there is room. So give every station an `emoji`: from far away it may be all there is of the sign. Zooming in brings everything back in full. Hovering a worker freezes it and shows its card (name, class, session title, parent, project, activity, time at it); it walks on `hover.linger` ms after the mouse leaves. A room's sign carries the info button. The zoom buttons zoom the world and dragging pans it.
 
 ### Parts of a room
 
