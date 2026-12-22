@@ -1,6 +1,5 @@
-// "Make or add a theme" in the settings: how to make your own theme with Claude Code, and where to look for other people's.
+// "Make or add a theme" in the settings: how to make your own theme with Claude Code, and where themes are kept.
 (() => {
-  const SHARED = 'https://github.com/search?q=topic%3Atinyfolk-theme&type=repositories';
   const $ = (id) => document.getElementById(id);
   let paths = { folder: '', guide: '' };
 
@@ -29,11 +28,9 @@
       <p>Copy this and paste it into <b>Claude Code on this computer</b>: in a terminal, or in the <b>Code</b> tab of the Claude desktop app.</p>
       <div class="say"><code id="own-say"></code><button id="own-copy" class="main-button" type="button">Copy</button></div>
       <p>The normal Claude chat and Claude Code on the web cannot do this, because they cannot reach the files on this computer. A theme uses quite some of your Claude limit; Claude tells you how much before it starts.</p></div>
-      <h4>Use someone else's theme</h4>
-      <p>Look for <a href="${SHARED}" target="_blank" rel="noopener noreferrer">themes on GitHub</a> that carry the topic <code>tinyfolk-theme</code>. Download one and put its folder in the folder below. It then shows up in the list by itself. Made one yourself? Give its GitHub repository that topic, and others can find it.</p>
       <div id="own-where"><h4>Where your themes are</h4>
       <p><code id="own-folder"></code></p>
-      <p>Every theme is one folder in there. Updates of Tinyfolk never touch it. To keep a backup, copy the folder.</p></div>`;
+      <p>Every theme is one folder in there, and updates of Tinyfolk never touch it. For a backup, copy the folder. To add a theme you got from someone else, put its folder in there.</p></div>`;
     $('own-idea').oninput = write;
     $('own-copy').onclick = copy;
     $('own-open').onclick = () => { write(); box.showModal(); $('own-idea').focus(); };
