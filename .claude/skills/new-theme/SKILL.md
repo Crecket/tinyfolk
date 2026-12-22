@@ -183,6 +183,24 @@ With `"renderer": "sprites"` each card shows the worker's pixel mate in place of
 
 A theme is its characters as much as its rooms. Every part a worker wears comes from the theme: the class `parts`, the role `parts`, the theme's `body` and its `hair` list. Draw a new theme its own parts (see the `pixel-art` skill) and do not list another theme's parts unless you mean to share them. Fantasy uses `body/base` and the hair styles `short`, `long`, `spiky` and `bun`; Space station uses `body/suit`, its own hair and its own headgear, coats and props.
 
+## What it costs: tell the user first
+
+Before you start on a new theme or a 3D mode, tell the user in one or two sentences what it will roughly cost, and which choice makes it cheaper. Then go on, unless they asked to decide first. For a small change to a theme, leave this out.
+
+| Theme | New tokens | At API prices |
+|---|---|---|
+| 2D with art that exists | about 100,000 | $1 to $2 |
+| 2D with its own art | 200,000 to 350,000 | $3 to $5 |
+| Adding 3D to a 2D theme | 250,000 to 400,000 | $3 to $5 |
+| 2D and 3D with its own art | 450,000 to 750,000 | $6 to $10 |
+
+- These are estimates for Opus 5.6, from December 2026. New tokens are input, output and cache writes together, the number Tinyfolk shows under a character. The dollars also count tokens read again from the cache. On a subscription nobody is billed this, but it counts toward the plan's limits.
+- The amount of new art and the 3D mode decide the cost, not the setting: the 3D models of Fantasy and Space are about the same size.
+- Many rounds of changes, or a long conversation that was about other things first, make it cost more. A new session for a theme is cheaper.
+- Measured so far, each including work on Tinyfolk itself: Space fleet in 2D with mostly existing art, 120,000 new tokens and $2.40. Space in 3D, 374,000 and $4.85. The detailed Fantasy in 3D, 405,000 and $7.91, with other features in the same stretch.
+
+When the theme is done, say what it really used if you can see it, next to the estimate.
+
 ## Steps
 
 Work in this order. Each step is checked before the next, because a mistake in the plan costs far more once the art is drawn.

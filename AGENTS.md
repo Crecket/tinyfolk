@@ -25,6 +25,7 @@ This is the point of the project: other people must be able to make their own th
 - **Leaving it out is fine.** A theme without the field still works and shows nothing odd.
 - **No names in code.** No theme, room, furniture, prop or weather name is checked for in code. If you need one, it is a missing theme field.
 - **It has a switch.** Every visual effect can be turned off in the settings sidebar. A general effect is one line in `client/show.js` plus a `MatesShow.on('<key>')` where it is drawn; what a theme adds shows up there by the theme's own names.
+- **The cost estimate stays right.** `.claude/skills/new-theme/SKILL.md` tells users what a theme costs in tokens. When a change makes our themes more complicated (more art or models per theme, more detail, a new field a good theme needs, another mode), update that table in the same commit. Use measured numbers where there are any: what the agent that made the theme used, as Tinyfolk shows it. Add the new measurement to the list there, and say what is still an estimate.
 - **Documented when it lands.** The field goes into `.claude/skills/new-theme/SKILL.md` (3D: `3d.md` next to it) in the same commit, with an example. Try it in a second theme, or in a test theme, to show it is not tied to Fantasy.
 
 ## Commands
