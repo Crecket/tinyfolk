@@ -880,6 +880,7 @@
         m.title ? `<dt>Session</dt><dd>${esc(m.title)}</dd>` : '',
         m.project ? `<dt>Project</dt><dd><i class="swatch" style="background:${esc(m.color || '#888')}"></i>${esc(m.project)}</dd>` : '',
         `<dt>Role</dt><dd>${who}${m.background ? ', runs in the background' : ''}</dd>`,
+        m.model ? `<dt>Model</dt><dd>${esc(MatesNotes.modelName(m.model))}</dd>` : '',
         m.tokens ? `<dt>Used</dt><dd>${esc(MatesNotes.both(m.tokens))}</dd>` : '',
         m.finished?.[0]?.text ? `<dt>Last helper</dt><dd>${esc(m.finished[0].name)}: ${esc(m.finished[0].text)}</dd>` : '',
         `<dt>In the world</dt><dd>${esc(L().doing(theme, m))}</dd>`,

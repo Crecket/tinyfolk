@@ -20,6 +20,11 @@
   }
   // The number drawn on the page itself follows the filter menu; the hover card always shows both.
   const onScreen = (t) => ({ tokens, dollars }[MatesShow.number()]?.(t) || '');
+  // "claude-opus-5-6" reads as "Opus 5.6"; a name in another form is shown as it is.
+  function modelName(id) {
+    const [, family, version] = /^claude-([a-z]+)-(\d+(?:-\d{1,2})?)(?!\d)/.exec(id) || [];
+    return family ? `${family[0].toUpperCase()}${family.slice(1)} ${version.replace('-', '.')}` : id;
+  }
   const both = (t) => [tokens(t), dollars(t)].filter(Boolean).join(', ');
   const detail = (t) => (t ? `${short(t.output)} written, ${short(t.input + t.cacheWrite)} new input, ${short(t.cacheRead)} read again from the cache` : '');
   const usd = (n) => `$${n.toFixed(!n || n >= 1 ? 2 : n < 0.01 ? 4 : 3)}`;
@@ -129,5 +134,5 @@
     if (new URLSearchParams(location.search).has('notes')) $('n-open').click(); // ?notes opens the panel, for a bookmark or a screenshot
   }
 
-  globalThis.MatesNotes = { header, counter, setup, both, onScreen, detail, finished };
+  globalThis.MatesNotes = { header, counter, setup, both, modelName, onScreen, detail, finished };
 })();

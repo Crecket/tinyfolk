@@ -419,7 +419,7 @@ const tokens = createTokens({
   file: KEEP_FILES ? path.join(DATA, 'tokens.json') : null,
   onChange: (id) => {
     const m = mates.get(id);
-    if (m) { m.tokens = tokens.of(id); broadcast({ type: 'mate', mate: m }); }
+    if (m) { m.tokens = tokens.of(id); m.model = tokens.modelOf(id); broadcast({ type: 'mate', mate: m }); }
     sendTotals();
   },
 });
@@ -806,7 +806,7 @@ function frame(str) {
 }
 
 // Texts made from prompts and replies, and token counts, stay on the local page: the extension draws on other websites.
-const forWebsites = ({ summary, finished, said, tokens: _, ...m }) => m;
+const forWebsites = ({ summary, finished, said, model, tokens: _, ...m }) => m;
 function forExtension(msg) {
   if (msg.type === 'totals') return null;
   if (msg.type === 'mate') return { ...msg, mate: forWebsites(msg.mate) };

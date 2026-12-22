@@ -67,6 +67,7 @@ export function createTokens({ file = null, price = () => 0, onChange = () => {}
     if (!msg?.usage || !msg.id || (r.main && e.isSidechain)) return;
     if (!owner.has(msg.id)) owner.set(msg.id, id);
     if (owner.get(msg.id) !== id) return;
+    if (msg.model && msg.model !== '<synthetic>') r.model = msg.model; // the latest one: a session can switch
     const now = zero();
     for (const [k, field] of Object.entries(FIELDS)) now[k] = Number(msg.usage[field]) || 0;
     now.usd = price(msg.model, now, { hourWrites: Number(msg.usage.cache_creation?.ephemeral_1h_input_tokens) || 0, fast: msg.usage.speed === 'fast' });
@@ -125,5 +126,7 @@ export function createTokens({ file = null, price = () => 0, onChange = () => {}
   const of = (id) => (saved[id] ? Object.values(saved[id]).reduce((sum, d) => add(sum, d), zero()) : null);
   const onDay = (day = dayKey()) => Object.values(saved).reduce((sum, days) => (days[day] ? add(sum, days[day]) : sum), zero());
 
-  return { refresh, of, onDay, forget: (id) => readers.delete(id) };
+  const modelOf = (id) => readers.get(id)?.model || null;
+
+  return { refresh, of, onDay, modelOf, forget: (id) => readers.delete(id) };
 }
