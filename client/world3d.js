@@ -148,6 +148,7 @@ class Figure {
   dress(look, prop, close) {
     if (this.wears(look, prop, close)) return;
     this.key = this.keyFor(look, prop, close);
+    this.body.scale.set(look.build || 1, look.height || 1, look.build || 1); // some are a little taller or broader than others
     const before = this.joints || {};
     this.undress();
     const shapes = {};
@@ -203,7 +204,7 @@ class Figure {
     if (f.carry) Object.assign(goal, { armL: -0.6, armR: -0.6, foreL: -1, foreR: -1 }); // walks with it in both hands
     if (f.state === 'sleep' && seat === undefined) goal.shinL = goal.shinR = 0.08; // legs out on the ground
     const ease = 1 - Math.exp(-dt * 16), j = this.joints;
-    const lying = f.state === 'lie';
+    const lying = f.state === 'lie', tall = this.body.scale.y;
     const to = (joint, axis, value) => { if (joint) joint.rotation[axis] += (value - joint.rotation[axis]) * ease; };
     if (f.droop && f.state !== 'lie') { goal.head = (goal.head || 0) + 0.45 * f.droop; goal.torso = (goal.torso || 0) + 0.16 * f.droop; } // tired: hangs its head
     for (const name of Object.keys(REST)) to(j[name], 'x', goal[name]);
@@ -212,11 +213,11 @@ class Figure {
     to(j.torso, 'z', goal.sway || 0);
     if (j.eyes) j.eyes.scale.y = f.state === 'sleep' || lying || t % 3.7 < 0.13 ? 0.08 : 1;
     this.body.rotation.x += ((lying ? -Math.PI / 2 : f.float && f.walking ? 0.6 : 0) - this.body.rotation.x) * ease; // one that flies leans into it
-    const sit = f.state === 'sleep' || f.state === 'eat' ? (seat ?? FLOOR_SEAT) / f.size + SEAT - this.hip : 0;
+    const sit = f.state === 'sleep' || f.state === 'eat' ? (seat ?? FLOOR_SEAT) / f.size + SEAT - this.hip * tall : 0;
     // In bed the head goes on the pillow, however long the mate is.
     this.body.position.y += ((lying ? 0.1 : 0) + (f.float ? 0.45 + wave(t, 2.4, 0.06) : 0) + (goal.up || 0) + sit - this.body.position.y) * ease;
-    this.body.position.z += ((lying ? 1.08 - 0.36 / f.size : 0) - this.body.position.z) * ease;
-    this.jet.position.copy(this.nozzle).applyEuler(this.body.rotation).add(this.body.position); this.jet.rotation.x = this.body.rotation.x;
+    this.body.position.z += ((lying ? 1.08 * tall - 0.36 / f.size : 0) - this.body.position.z) * ease;
+    this.jet.position.copy(this.nozzle).multiply(this.body.scale).applyEuler(this.body.rotation).add(this.body.position); this.jet.rotation.x = this.body.rotation.x;
   }
 
   dispose() { this.undress(); this.jet.dispose(); for (const o of [this.disc, this.jet]) { o.geometry.dispose(); o.material.dispose(); } }

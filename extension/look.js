@@ -235,6 +235,33 @@
   // What a helper hands over when it is done: its class's own (`sprite.tools.handover`), or the theme's `handover.prop`.
   const handed = (theme, m) => oneName(cls(theme, m).sprite?.tools?.handover, m.id) || oneName(theme.handover?.prop, m.id);
 
+  // Small differences between workers of the same class, from the theme's `variety` or the class's own `sprite.variety`: extra parts
+  // by chance, colours for slots the class leaves open, and how tall and how broad someone is. The same worker always gets the same.
+  // `taken` are the parts it wears already: nothing is added to a layer that has one.
+  const NO_VARIETY = { parts: [], colors: {}, height: 1, build: 1 };
+  function varietyOf(theme, m, own, taken) {
+    if (own.variety === false || !(theme.variety || own.variety)) return NO_VARIETY;
+    const v = { ...theme.variety, ...own.variety }, list = (x) => (Array.isArray(x) ? x : []);
+    const pick = (from, salt) => from[Math.floor(chanceOf(m.id, salt) * from.length)];
+    const between = (range, salt) => {
+      const [low, high] = Array.isArray(range) && range.every(Number.isFinite) && range.length === 2 ? range : [1, 1];
+      return Math.min(1.1, Math.max(0.9, low + (high - low) * chanceOf(m.id, salt)));
+    };
+    const layers = new Set(taken.map((p) => p.split('/')[0])), parts = [], colors = {};
+    list(v.parts).forEach((group, i) => {
+      const fits = list(group?.of).filter((p) => typeof p === 'string' && !layers.has(p.split('/')[0]));
+      if (fits.length && chanceOf(m.id, `wears${i}`) < (group.chance ?? 1)) parts.push(pick(fits, `which${i}`));
+    });
+    for (const [slot, from] of Object.entries(v.colors && typeof v.colors === 'object' ? v.colors : {})) if (list(from).length) colors[slot] = pick(from, `colour ${slot}`);
+    return { parts, colors, height: between(v.height, 'height'), build: between(v.build, 'build') };
+  }
+  // A number from 0 up to 1 that belongs to this worker. The last steps mix the bits, or one salt's numbers would follow another's.
+  function chanceOf(id, salt) {
+    let h = hashId(`${id}#${salt}`);
+    h = Math.imul(h ^ (h >>> 16), 0x45d9f3b); h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
   // Parts, colours, hair styles and held prop for a worker's sprite. The prop is what the class uses for this activity
   // (`sprite.tools`), then what the activity asks for, then what the class always holds. Each may be a list to pick from.
   // The role's extra parts go on after the class's own, so they draw on top within their layer.
@@ -242,12 +269,15 @@
   function sprite(theme, m) {
     const s = cls(theme, m).sprite || {};
     const own = Array.isArray(s.parts) ? s.parts : [];
-    const extra = role(theme, m).parts.filter((p) => !own.includes(p));
+    const extra = role(theme, m).parts.filter((p) => !own.includes(p)), body = [s.body, theme.body].find((p) => typeof p === 'string');
+    const vary = varietyOf(theme, m, s, [...own, ...extra, ...(typeof s.body === 'string' ? [s.body] : [])]);
     return {
-      parts: [...own, ...extra],
-      colors: s.colors && typeof s.colors === 'object' ? s.colors : {},
+      parts: [...own, ...extra, ...vary.parts.filter((p) => !p.startsWith('body/'))],
+      colors: { ...vary.colors, ...(s.colors && typeof s.colors === 'object' ? s.colors : {}) },
+      height: vary.height,
+      build: vary.build,
       hair: Array.isArray(s.hair) ? s.hair : Array.isArray(theme.hair) ? theme.hair : null,
-      body: typeof s.body === 'string' ? s.body : typeof theme.body === 'string' ? theme.body : undefined,
+      body: vary.parts.findLast((p) => p.startsWith('body/')) || body,
       prop: oneName(s.tools?.[m.activity], m.id) || oneName(activity(theme, m).prop, m.id) || oneName(s.prop, m.id),
       travel: s.travel || null, // its own outfit between rooms, in place of the theme's `world.travel.wear`
     };

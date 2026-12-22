@@ -1,8 +1,8 @@
 {
-  "body": ["base", "robe", "coat", "suit"],
+  "body": ["base", "robe", "coat", "suit", "tunic", "dress", "plate", "chain", "apron", "cloak", "vest", "uniform", "padded"],
   "back": ["backpack", "bow", "cape", "shield", "lute", "cape-long", "oxygen-tank", "jetpack"],
-  "hair": ["short", "long", "spiky", "bun", "buzz", "ponytail", "curls"],
-  "head": ["helmet", "hood", "wizard-hat", "cap", "wizard-wide", "wizard-bent", "antler-band", "mitre", "feather-cap", "bandana", "dwarf-helm", "plume", "space-helmet", "peaked-cap", "hard-hat", "flight-helmet", "medic-cap", "antenna-dome", "headset", "comm-light"],
-  "face": ["beard-long", "beard-braid", "scarf", "visor", "goggles"],
+  "hair": ["short", "long", "spiky", "bun", "buzz", "ponytail", "curls", "braids", "bob", "mohawk", "afro", "swept", "wavy", "pigtails", "undercut", "bald"],
+  "head": ["helmet", "hood", "wizard-hat", "cap", "wizard-wide", "wizard-bent", "antler-band", "mitre", "feather-cap", "bandana", "dwarf-helm", "plume", "space-helmet", "peaked-cap", "hard-hat", "flight-helmet", "medic-cap", "antenna-dome", "headset", "comm-light", "circlet", "crown", "straw-hat", "beanie", "headphones"],
+  "face": ["beard-long", "beard-braid", "scarf", "visor", "goggles", "glasses", "moustache", "beard-short", "freckles", "scar", "eye-patch", "earrings", "robot"],
   "prop": ["axe", "blaster", "book", "comm", "dagger", "data-chip", "datapad", "drill", "flask", "hammer", "lute", "mace", "medkit", "mug", "quill", "scanner", "scroll", "spyglass", "staff-crook", "staff-crystal", "staff-orb", "stylus", "sword", "wrench"]
 }

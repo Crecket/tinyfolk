@@ -77,14 +77,22 @@
     const hidden = new Set(listed.flatMap(p => (store.parts[p] && store.parts[p].hides) || []));
     if (!listed.some(p => p.startsWith('hair/')) && !hidden.has('hair')) {
       const pool = Array.isArray(spec.hair) ? spec.hair.filter(p => store.parts[p] && p.startsWith('hair/')) : partsIn('hair');
-      const hair = pick(pool, id, 'hair');
+      const hair = pick(pool, id, 'hair style');
       if (hair) chosen.push(hair);
     }
     const layers = chosen
       .filter(p => store.parts[p] && !hidden.has(p.split('/')[0]))
       .sort((a, b) => LAYERS.indexOf(a.split('/')[0]) - LAYERS.indexOf(b.split('/')[0]));
     const colors = slotColors(id, spec.colors || {});
-    return { id, layers, colors, key: id + '|' + layers.join(',') + '|' + JSON.stringify(colors) };
+    const { height = 1, build = 1 } = spec; // how tall and how broad, 1 is normal
+    return { id, layers, colors, height, build, longer: pixelsTaller(height, layers), key: [id, layers.join(','), JSON.stringify(colors), height, build].join('|') };
+  }
+
+  // Pixel mates are whole pixels, so a height is one more, one less or none. Someone with a very high hat has no room to grow.
+  function pixelsTaller(height, layers) {
+    if (height <= 0.98) return -1;
+    const top = Math.min(...layers.map(id => (store.parts[id].origin || [0, 0])[1] + framesOf(store.parts[id], 'idle')[0].findIndex(row => /[^.]/.test(row))));
+    return height >= 1.02 && top - 2 >= -PAD ? 1 : 0;
   }
 
   function slotColors(id, given) {
@@ -136,9 +144,11 @@
     return [n >> 16, (n >> 8) & 255, n & 255];
   }
 
-  function paint(img, rows, dx, dy, colors) {
+  // from: the first row to draw.
+  function paint(img, rows, dx, dy, colors, from = 0) {
     const w = img.width;
     rows.forEach((row, y) => {
+      if (y < from) return;
       for (let x = 0; x < row.length; x++) {
         const ch = row[x];
         if (ch === '.' || !colors[ch]) continue;
@@ -149,6 +159,19 @@
         img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
       }
     });
+  }
+
+  // Makes the legs a row longer or shorter: everything above them moves up or down. The feet stay where they are.
+  const KNEE = PAD + 13;
+  function stretch(img, by) {
+    const row = img.width * 4;
+    if (by > 0) img.data.copyWithin(0, row, (KNEE + 1) * row);
+    if (by < 0) { img.data.copyWithin(row, 0, KNEE * row); img.data.fill(0, 0, row); }
+  }
+
+  // Hair under a hat: the hat's `brim` is the row, in its own grid, above which no hair shows.
+  function brimOf(worker) {
+    return Math.max(0, ...worker.layers.map(id => (Number.isInteger(store.parts[id].brim) ? store.parts[id].brim + (store.parts[id].origin || [0, 0])[1] : 0)));
   }
 
   function anchorFor(worker, state, frame) {
@@ -164,7 +187,7 @@
     const canvas = makeCanvas(full, full);
     const ctx = canvas.getContext('2d');
     const img = ctx.createImageData(full, full);
-    const anchor = anchorFor(worker, state, frame);
+    const anchor = anchorFor(worker, state, frame), brim = brimOf(worker);
     for (const id of worker.layers) {
       const part = store.parts[id];
       const frames = framesOf(part, state);
@@ -172,13 +195,14 @@
       const layer = id.split('/')[0];
       const [ox, oy] = layer === 'back' ? anchor.body : layer === 'body' ? [0, 0] : anchor.head;
       const [gx, gy] = part.origin || [0, 0];
-      paint(img, frames[frame % frames.length], PAD + ox + gx, PAD + oy + gy, worker.colors);
+      paint(img, frames[frame % frames.length], PAD + ox + gx, PAD + oy + gy, worker.colors, layer === 'hair' && brim ? brim - gy : 0);
     }
+    stretch(img, worker.longer);
     const tool = prop && store.parts[prop.includes('/') ? prop : 'prop/' + prop];
     if (tool) {
       const [gx, gy] = tool.grip || [0, 0];
       const frames = framesOf(tool, state);
-      paint(img, frames[frame % frames.length], PAD + anchor.hand[0] - gx + sx, PAD + anchor.hand[1] - gy + sy, worker.colors);
+      paint(img, frames[frame % frames.length], PAD + anchor.hand[0] - gx + sx, PAD + anchor.hand[1] - gy + sy - worker.longer, worker.colors);
     }
     ctx.putImageData(img, 0, 0);
     return canvas;

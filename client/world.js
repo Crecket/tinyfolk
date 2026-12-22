@@ -932,7 +932,7 @@
     // A point in the world on the screen; up is how far it is above the floor, in art pixels.
     const toScreen = (x, y, up = 0) => (painter ? painter.project(x, y, up) : [panX + x * scale, panY + (y - up) * scale]);
     const scaleNow = () => (painter ? painter.scale() : scale);
-    const headUp = (w) => T * (w.size || 1) * (painter ? painter.tall : 1);
+    const headUp = (w) => T * (w.size || 1) * (painter ? painter.tall * (w.height || 1) : 1);
     const labels = globalThis.MatesLabels.create({ toScreen, headUp });
 
     function frame(nowPerf) {
@@ -1190,9 +1190,10 @@
     function drawSolid(ctx, drawn, now, dt) {
       const figures = drawn.map(({ m, w }) => {
         const p = poseOf(m, w, now);
-        w.size = p.role.size;
+        const look = lookOf(m, p.wear);
+        w.size = p.role.size; w.height = look.height;
         w.box = { walking: p.walking };
-        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, toward: p.state === 'give' ? w.toward : p.glance, grown: p.grown, lift: p.lift, haste: p.haste, droop: p.droop, trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
+        return { id: m.id, w, look, state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, toward: p.state === 'give' ? w.toward : p.glance, grown: p.grown, lift: p.lift, haste: p.haste, droop: p.droop, trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
           prop: p.prop,
           glow: MatesShow.on('glow') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
@@ -1304,7 +1305,7 @@
     // wear: a change of clothes from the theme, such as for in bed.
     function lookOf(m, wear) {
       const spec = L().dressed(L().sprite(theme, m), wear);
-      const key = JSON.stringify([spec.parts, spec.colors, spec.hair, spec.body]);
+      const key = JSON.stringify([spec.parts, spec.colors, spec.hair, spec.body, spec.height, spec.build]);
       let l = looks.get(m.id);
       if (!l || l.key !== key) { 
         const look = S().compose(m.id, spec);

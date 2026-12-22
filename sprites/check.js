@@ -55,6 +55,7 @@ function checkPart(layer, id, part) {
     list.forEach((rows, i) => checkFrame(`${where} ${state}[${i}]`, rows, size));
   }
   if (part.origin !== undefined && !isPoint(part.origin)) problem(where, 'origin should be [x, y]');
+  if (part.brim !== undefined && !(Number.isInteger(part.brim) && part.brim >= 0 && part.brim < size[1])) problem(where, 'brim should be a row number inside the part');
   if (part.hides !== undefined && !(Array.isArray(part.hides) && part.hides.every(l => LAYERS.includes(l)))) problem(where, 'hides should list layer names');
   if (layer === 'prop') {
     if (!isPoint(part.grip) || part.grip[0] >= size[0] || part.grip[1] >= size[1] || part.grip.some(v => v < 0)) problem(where, 'grip should be [x, y] inside the prop');
