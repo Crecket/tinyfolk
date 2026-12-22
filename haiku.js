@@ -41,6 +41,7 @@ function call(cwd, system, prompt) {
     try { child = spawn(process.env.MATES_CLAUDE || 'claude', callArgs(system), { cwd, env: callEnv(), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true }); }
     catch (err) { finish({ error: err.message }); return; }
     child.on('error', (err) => finish({ error: err.code === 'ENOENT' ? 'the claude command was not found' : err.message }));
+    child.stdout.setEncoding('utf8');
     child.stdout.on('data', (d) => { out += d; });
     child.on('close', () => {
       let r;
@@ -69,7 +70,7 @@ export function createHaiku({ dir, persist, config, watched, onChange = () => {}
   const waiting = [];
   let running = 0, failsInRow = 0, pausedUntil = 0, lastError = null;
 
-  const sum = (day) => Object.values(spend[day] || {}).reduce((n, k) => n + k.usd, 0);
+  const sum = (day) => Object.values(spend[day] || {}).reduce((n, k) => n + (Number(k?.usd) || 0), 0);
   const overLimit = () => sum(dayKey()) >= config().dailyLimit;
   const ready = () => config().on && watched() && !overLimit() && Date.now() >= pausedUntil;
 
@@ -78,7 +79,7 @@ export function createHaiku({ dir, persist, config, watched, onChange = () => {}
     const k = (day[kind] ||= { calls: 0, failed: 0, usd: 0, input: 0, output: 0 });
     k.calls++;
     if (!ok) k.failed++;
-    k.usd += r.usd; k.input += r.input; k.output += r.output;
+    k.usd = (Number(k.usd) || 0) + r.usd; k.input += r.input; k.output += r.output;
     if (persist) writeJson(spendFile, { days: spend });
   }
 
@@ -87,8 +88,11 @@ export function createHaiku({ dir, persist, config, watched, onChange = () => {}
     if (history.length > HISTORY_KEEP) history.shift();
     if (!persist) return;
     try {
-      fs.appendFileSync(historyFile, JSON.stringify(entry) + '\n');
-      if (fs.statSync(historyFile).size > HISTORY_MAX) fs.writeFileSync(historyFile, history.map((h) => JSON.stringify(h) + '\n').join(''));
+      fs.appendFileSync(historyFile, JSON.stringify(entry) + '\n', { mode: 0o600 });
+      if (fs.statSync(historyFile).size > HISTORY_MAX) {
+        fs.writeFileSync(`${historyFile}.tmp`, history.map((h) => JSON.stringify(h) + '\n').join(''), { mode: 0o600 });
+        fs.renameSync(`${historyFile}.tmp`, historyFile);
+      }
     } catch (err) { console.error(`could not write ${historyFile}: ${err.message}`); }
   }
 

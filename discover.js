@@ -27,7 +27,7 @@ async function pidNamespace() {
 async function liveness(s) {
   const ns = await pidNamespace();
   if (!ns || !Number.isInteger(s.pid)) return 'unknown';
-  if (s.pidDomain && !s.pidDomain.endsWith(ns)) return 'unknown';
+  if (s.pidDomain && !String(s.pidDomain).endsWith(ns)) return 'unknown';
   let stat;
   try { stat = await fs.readFile(`/proc/${s.pid}/stat`, 'utf8'); } catch { return 'dead'; }
   // Field 22 is the start time. The process name (field 2) may contain spaces, so count from the closing paren.

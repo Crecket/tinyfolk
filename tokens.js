@@ -30,7 +30,7 @@ export function dayKey(at = Date.now()) {
 
 // Write to a temporary file and rename it, so a reader never sees half a file.
 export function writeJson(file, value) {
-  try { fs.writeFileSync(`${file}.tmp`, JSON.stringify(value) + '\n'); fs.renameSync(`${file}.tmp`, file); }
+  try { fs.writeFileSync(`${file}.tmp`, JSON.stringify(value) + '\n', { mode: 0o600 }); fs.renameSync(`${file}.tmp`, file); }
   catch (err) { console.error(`could not save ${file}: ${err.message}`); }
 }
 
@@ -48,15 +48,24 @@ export function createTokens({ file = null, price = () => 0, onChange = () => {}
 
   function saveSoon() {
     if (!file || saveTimer) return;
-    saveTimer = setTimeout(() => {
-      saveTimer = null;
-      const oldest = dayKey(Date.now() - KEEP_DAYS * 864e5);
-      for (const [id, days] of Object.entries(saved)) {
-        for (const day of Object.keys(days)) if (day < oldest) delete days[day];
-        if (!Object.keys(days).length) delete saved[id];
-      }
-      writeJson(file, { agents: saved });
-    }, 3000);
+    saveTimer = setTimeout(save, 3000);
+  }
+
+  function save() {
+    saveTimer = null;
+    const oldest = dayKey(Date.now() - KEEP_DAYS * 864e5);
+    for (const [id, days] of Object.entries(saved)) {
+      for (const day of Object.keys(days)) if (day < oldest) delete days[day];
+      if (!Object.keys(days).length) delete saved[id];
+    }
+    writeJson(file, { agents: saved });
+  }
+
+  // Saves right away what was still waiting, before the server stops.
+  function flush() {
+    if (!saveTimer) return;
+    clearTimeout(saveTimer);
+    save();
   }
 
   function countLine(id, r, line) {
@@ -128,5 +137,5 @@ export function createTokens({ file = null, price = () => 0, onChange = () => {}
 
   const modelOf = (id) => readers.get(id)?.model || null;
 
-  return { refresh, of, onDay, modelOf, forget: (id) => readers.delete(id) };
+  return { refresh, of, onDay, modelOf, flush, forget: (id) => readers.delete(id) };
 }

@@ -52,10 +52,13 @@ function readJson(file) {
 }
 
 // Turn rule lists into compiled regexes once; a broken pattern is skipped with a warning.
-const compile = (rules = []) => rules.flatMap((r) => {
+const compile = (rules) => (Array.isArray(rules) ? rules : []).flatMap((r) => {
+  if (typeof r?.match !== 'string') { console.error('a rule without a match in meta.json is skipped'); return []; }
   try { return [{ ...r, re: new RegExp(r.match, 'i') }]; }
   catch (err) { console.error(`bad pattern ${JSON.stringify(r.match)} in meta.json: ${err.message}`); return []; }
 });
+
+const hasTheme = (id) => typeof id === 'string' && Object.hasOwn(THEMES, id);
 
 function loadConfig() {
   const meta = readJson(path.join(DIR, 'meta.json'));
@@ -66,7 +69,9 @@ function loadConfig() {
   catch (err) { console.error(`could not read themes/: ${err.message}`); }
   for (const f of files) {
     const t = readJson(path.join(DIR, 'themes', f));
-    if (t) themes[f.slice(0, -5)] = t;
+    const id = f.slice(0, -5);
+    if (t && typeof t === 'object' && !Array.isArray(t)) themes[id] = t;
+    else if (hasTheme(id)) themes[id] = THEMES[id]; // broken or half saved: keep the last good version
   }
   if (Object.keys(themes).length) THEMES = themes;
   pickTheme();
@@ -74,7 +79,7 @@ function loadConfig() {
 
 // The saved theme if it exists, else MATES_THEME, else fantasy, else any theme.
 function pickTheme() {
-  themeId = [settings.theme, process.env.MATES_THEME, 'fantasy'].find((t) => t && THEMES[t]) || Object.keys(THEMES)[0];
+  themeId = [settings.theme, process.env.MATES_THEME, 'fantasy'].find(hasTheme) || Object.keys(THEMES)[0];
   renameAll();
 }
 
@@ -142,6 +147,7 @@ const DEFAULT_SETTINGS = { theme: null, layout: 'together', order: [], snaps: {}
 const SNAP_PLACES = ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
 let settings = DEFAULT_SETTINGS;
 let savedText = null; // what we last wrote or read, so our own write does not count as a change
+let fileBroken = false; // the file on disk could not be parsed: keep a copy before writing over it
 
 const str = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
 const isColor = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
@@ -209,10 +215,13 @@ function loadSettings() {
     if (old) console.log(`moved the theme from .theme to ${path.basename(SETTINGS_FILE)}`);
     return;
   }
+  fileBroken = false;
   if (text === savedText) return;
+  fileBroken = true;
   let parsed;
   try { parsed = JSON.parse(text); } catch (err) { console.error(`${SETTINGS_FILE} is broken, keeping the last good settings: ${err.message}`); return; }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) { console.error(`${SETTINGS_FILE} is not an object, keeping the last good settings`); return; }
+  fileBroken = false;
   settings = mergeSettings(DEFAULT_SETTINGS, parsed);
   savedText = text;
 }
@@ -222,7 +231,16 @@ function saveSettings() {
   if (TEST) return;
   const text = JSON.stringify(settings, null, 2) + '\n';
   const tmp = `${SETTINGS_FILE}.tmp`;
-  try { fs.writeFileSync(tmp, text); fs.renameSync(tmp, SETTINGS_FILE); savedText = text; }
+  try {
+    if (fileBroken) {
+      fs.copyFileSync(SETTINGS_FILE, `${SETTINGS_FILE}.broken`);
+      console.error(`${SETTINGS_FILE} was broken: a copy is in ${path.basename(SETTINGS_FILE)}.broken`);
+      fileBroken = false;
+    }
+    fs.writeFileSync(tmp, text, { mode: 0o600 });
+    fs.renameSync(tmp, SETTINGS_FILE);
+    savedText = text;
+  }
   catch (err) { console.error(`could not save ${SETTINGS_FILE}: ${err.message}`); }
 }
 
@@ -252,7 +270,12 @@ function projectInfo(cwd) {
 // The theme a worker's name comes from: its project's own theme in the settings, else the page theme.
 function nameThemeOf(m) {
   const own = m.projectId && settings.projects[m.projectId]?.theme;
-  return own && THEMES[own] ? own : themeId;
+  return hasTheme(own) ? own : themeId;
+}
+
+function namesOf(id) {
+  const names = hasTheme(id) && Array.isArray(THEMES[id].names) ? THEMES[id].names.filter((n) => typeof n === 'string' && n) : [];
+  return names.length ? names : NAMES;
 }
 
 // An explicit [Name] tag wins, then a name Haiku gave it in this theme. Otherwise a name from its theme's list that no other worker of that theme has: the
@@ -262,7 +285,7 @@ function nameFor(m, keep = m.name) {
   if (m.tag) return m.tag;
   const tid = nameThemeOf(m);
   if (nicks.get(m.id)?.theme === tid) return nicks.get(m.id).name;
-  const list = THEMES[tid]?.names?.length ? THEMES[tid].names : NAMES;
+  const list = namesOf(tid);
   const uses = new Map();
   for (const o of mates.values()) if (o !== m && o.name && nameThemeOf(o) === tid) uses.set(o.name, (uses.get(o.name) || 0) + 1);
   if (keep && list.includes(keep) && !uses.has(keep)) return keep;
@@ -284,7 +307,7 @@ function renameAll() {
 }
 
 function setTheme(id) {
-  if (!THEMES[id]) return false;
+  if (!hasTheme(id)) return false;
   changeSettings({ theme: id });
   return true;
 }
@@ -305,6 +328,15 @@ function fileTarget(file, cwd) {
   };
 }
 
+// The first two words of a command, when they look like a program and its subcommand. Flags and long words can hold a password or a key.
+function commandWords(cmd) {
+  const [program, second] = cmd.split(/\s+/);
+  const words = [];
+  if (/^[\w.:@-]+$/.test(program)) words.push(program);
+  if (/^[a-z][\w.:-]{0,23}$/i.test(second || '') && !/^(echo|printf|export)$/.test(program)) words.push(second);
+  return words.join(' ') || null;
+}
+
 // Neutral description of a tool call. Only names leave this function: file names, a command's first words, a host name.
 function describe(e) {
   const tool = e.tool_name || null;
@@ -315,7 +347,7 @@ function describe(e) {
   if (typeof input.command === 'string') {
     const cmd = input.command.trim();
     activity = firstMatch(META.commands, cmd, 'activity') || activity;
-    detail = cmd.split(/\s+/).slice(0, 2).filter((w) => /^[\w.:@-]+$/.test(w)).join(' ') || null;
+    detail = commandWords(cmd);
   }
   const file = input.file_path || input.notebook_path;
   if (typeof file === 'string') target = fileTarget(file, e.cwd);
@@ -400,7 +432,7 @@ function applyMeta(m, meta, fallbackName = null) {
 // Undocumented, so it is only a better first guess; PostToolUse(Agent) confirms the name later.
 function readMeta(transcriptPath, agentId, tries = 10) {
   return new Promise((resolve) => {
-    if (!transcriptPath?.endsWith('.jsonl') || !/^[\w-]+$/.test(agentId)) return resolve(null);
+    if (typeof transcriptPath !== 'string' || !transcriptPath.endsWith('.jsonl') || !/^[\w-]+$/.test(agentId)) return resolve(null);
     const file = path.join(transcriptPath.slice(0, -6), 'subagents', `agent-${agentId}.meta.json`);
     const attempt = (n) => fs.readFile(file, 'utf8', (err, txt) => {
       if (!err) { try { return resolve(JSON.parse(txt)); } catch {} }
@@ -507,13 +539,15 @@ setInterval(() => {
 }, 5e3);
 
 // Remember a helper's task and, unless it has a [Name] tag, swap its list name for one that fits the task.
-async function nameByTask(kid, description) {
+const nameByTask = (kid, description) => giveTaskName(kid, description).catch((err) => console.error(`could not name ${kid.name}: ${err.message}`));
+async function giveTaskName(kid, description) {
   const task = taskText(description);
   if (!task || tasks.has(kid.id)) return;
   tasks.set(kid.id, task);
   if (kid.tag) return;
   const themeOfName = nameThemeOf(kid);
-  const { name: themeName, names = NAMES } = THEMES[themeOfName] || {};
+  const themeName = THEMES[themeOfName]?.name;
+  const names = namesOf(themeOfName);
   const taken = () => [...mates.values()].filter((m) => m !== kid).map((m) => m.name);
   const start = hash(kid.id) % Math.max(1, names.length - 8); // other examples per helper, so names don't all sound alike
   const name = await askName(haiku, { task, themeName: themeName || themeOfName, examples: names.slice(start, start + 8), taken: taken() });
@@ -538,6 +572,7 @@ async function finishHelper(kid, report, file) {
   showEntry();
   // The last reply can reach the transcript seconds after the hook, so count again before writing it down.
   for (const wait of [1500, 5000]) { await new Promise((r) => setTimeout(r, wait)); await count(); }
+  if (!mates.has(kid.id)) tokens.forget(kid.id); // counting again opened its transcript again
   haiku.note({ t: entry.at, kind: 'recap', id: kid.id, name: kid.name, session: parent?.title || parent?.name || null, project: kid.project, text: entry.text, tokens: entry.tokens });
 }
 
@@ -551,12 +586,21 @@ function helperFinished(kid, e, report) {
   finishHelper(kid, report, file).catch((err) => console.error(`could not finish ${kid.name}: ${err.message}`));
 }
 
+const metaFailed = (err) => console.error(`could not use a helper's meta file: ${err.message}`);
+
 function handle(e) {
   const ev = e.hook_event_name;
   const sid = e.session_id;
   if (!ev || !sid) return;
   if (e.agent_id && gone.has(e.agent_id)) return;
+  // Claude Code's own helpers have no type and only report that they stopped: count their tokens, show nothing.
+  if (ev === 'SubagentStop' && e.agent_id && !e.agent_type && !mates.has(e.agent_id)) {
+    gone.add(e.agent_id);
+    tokens.refresh(e.agent_id, e.agent_transcript_path || subagentFile(e.transcript_path, e.agent_id), false).then(() => tokens.forget(e.agent_id));
+    return;
+  }
   ended.delete(sid);
+  const isNewMain = !mates.has(sid);
   const main = ensure(sid, projectInfo(e.cwd));
   // Events fired inside a subagent carry agent_id. SubagentStart is missed when the server starts after it,
   // so the first event of a subagent may be a tool call: read its meta file then to get its name.
@@ -565,11 +609,13 @@ function handle(e) {
   const actor = e.agent_id ? ensure(e.agent_id, { parent: sid, type: e.agent_type || null, ...projectInfo(main.projectId || e.cwd) }) : main;
   hooked.add(sid);
   if (e.agent_id) hooked.add(e.agent_id);
-  if (typeof e.session_title === 'string' && e.session_title && main.title !== e.session_title) main.title = e.session_title;
+  const newTitle = typeof e.session_title === 'string' && e.session_title && main.title !== e.session_title;
+  if (newTitle) main.title = e.session_title;
   // The folder the session runs in, for the resume command on the page. The session scan has the folder the session
   // started in, which is what `claude --resume` needs, so it wins; this is only the first guess.
   if (!main.cwd && typeof e.cwd === 'string' && path.isAbsolute(e.cwd)) main.cwd = e.cwd;
-  if (isNew && ev !== 'SubagentStart') readMeta(e.transcript_path, e.agent_id).then((meta) => { applyMeta(actor, meta); nameByTask(actor, meta?.description); });
+  if (isNew && ev !== 'SubagentStart') readMeta(e.transcript_path, e.agent_id).then((meta) => { applyMeta(actor, meta); nameByTask(actor, meta?.description); }).catch(metaFailed);
+  if (e.agent_id && (isNewMain || newTitle)) show(main, {}); // the event itself only sends the helper
   countLater(e);
   keepJournal(e);
 
@@ -639,10 +685,15 @@ function handle(e) {
       readMeta(e.transcript_path, e.agent_id).then((meta) => {
         if (!mates.has(actor.id)) return;
         const exact = meta && list.find((p) => p.toolUseId === meta.toolUseId);
-        if (exact && guess && exact !== guess) { guess.claimed = false; exact.claimed = true; }
+        if (exact && guess && exact !== guess) {
+          guess.claimed = false;
+          exact.claimed = true;
+          // The guess gave it another helper's [Name], and its own call has none to replace it.
+          if (guess.name && actor.tag === guess.name && !exact.name) { actor.tag = null; show(actor, { name: nameFor(actor, null) }); }
+        }
         applyMeta(actor, meta, exact?.name);
         nameByTask(actor, meta?.description || exact?.task || guess?.task);
-      });
+      }).catch(metaFailed);
       break;
     }
     case 'SubagentStop':
@@ -756,8 +807,8 @@ async function rescan() {
 }
 
 // ---------- raw event log (local only, for checking what Claude sends) ----------
-// Off unless MATES_LOG=1. It shows the shape of each event, not its text: long strings such as prompts,
-// commands and file contents become "[N chars]". The file is cut to its newest half when it passes LOG_MAX.
+// Off unless MATES_LOG=1. It shows the shape of each event, not its text: prompts, commands, file contents
+// and any other long string become "[N chars]". The file is cut to its newest half when it passes LOG_MAX.
 
 const LOG_ON = /^(1|true|yes|on)$/i.test(process.env.MATES_LOG || '');
 const LOG_MAX = 2 * 1024 * 1024;
@@ -767,7 +818,7 @@ function logEvent(e) {
   if (!LOG_ON) return;
   const line = JSON.stringify({ t: new Date().toISOString(), ...clip(e) }) + '\n';
   logQueue = logQueue
-    .then(() => fs.promises.appendFile(LOG, line))
+    .then(() => fs.promises.appendFile(LOG, line, { mode: 0o600 }))
     .then(trimLog)
     .catch((err) => console.error(`could not write events.log: ${err.message}`));
 }
@@ -784,12 +835,16 @@ async function trimLog() {
 // Paths stay readable; any other long text is replaced by its length.
 const looksLikePath = (s) => /^[/~][^\s]*$/.test(s) && s.length < 400;
 
-function clip(v, depth = 0) {
+// Always replaced, however short: a short prompt or command can hold a password too.
+const PRIVATE_FIELDS = new Set(['prompt', 'command', 'content', 'old_string', 'new_string', 'last_assistant_message', 'stdout', 'stderr', 'text', 'result', 'query', 'pattern']);
+
+function clip(v, depth = 0, key = '') {
+  if (typeof v === 'string' && PRIVATE_FIELDS.has(key)) return `[${v.length} chars]`;
   if (typeof v === 'string') return v.length > 80 && !looksLikePath(v) ? `[${v.length} chars]` : v;
-  if (Array.isArray(v)) return depth > 3 ? '[…]' : v.slice(0, 20).map((x) => clip(x, depth + 1));
+  if (Array.isArray(v)) return depth > 3 ? '[…]' : v.slice(0, 20).map((x) => clip(x, depth + 1, key));
   if (v && typeof v === 'object') {
     if (depth > 3) return '{…}';
-    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clip(x, depth + 1)]));
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clip(x, depth + 1, k)]));
   }
   return v;
 }
@@ -806,14 +861,17 @@ function frame(str) {
 }
 
 // Texts made from prompts and replies, and token counts, stay on the local page: the extension draws on other websites.
-const forWebsites = ({ summary, finished, said, model, tokens: _, ...m }) => m;
+// A list of what may pass, so a new field stays here until someone adds it.
+const WEBSITE_FIELDS = ['id', 'parent', 'role', 'name', 'title', 'type', 'background', 'project', 'color', 'state', 'activity', 'tool', 'target', 'detail', 'hue', 'born', 'last'];
+const forWebsites = (m) => Object.fromEntries(WEBSITE_FIELDS.map((k) => [k, m[k]]));
 function forExtension(msg) {
   if (msg.type === 'totals') return null;
   if (msg.type === 'mate') return { ...msg, mate: forWebsites(msg.mate) };
   if (msg.type !== 'snapshot') return msg;
-  const { tokensToday, haiku: _, ...rest } = msg;
-  return { ...rest, mates: msg.mates.map(forWebsites) };
+  return { type: msg.type, theme: msg.theme, meta: msg.meta, mates: msg.mates.map(forWebsites) };
 }
+
+const MAX_QUEUED = 8e6; // bytes; a client this far behind has stopped reading, and it can connect again
 
 function broadcast(msg) {
   for (const extension of [false, true]) {
@@ -821,7 +879,7 @@ function broadcast(msg) {
     const own = to.length && (extension ? forExtension(msg) : msg);
     if (!own) continue;
     const f = frame(JSON.stringify({ v: 1, ...own }));
-    for (const s of to) s.write(f);
+    for (const s of to) { if (s.writableLength > MAX_QUEUED) s.destroy(); else s.write(f); }
   }
 }
 
@@ -831,7 +889,25 @@ function allowedOrigin(origin) {
   return /^(chrome|moz)-extension:\/\//.test(origin);
 }
 
+// Refuses other host names, so a website that points its own name at 127.0.0.1 cannot read anything here.
+const allowedHost = (host) => [`localhost:${PORT}`, `127.0.0.1:${PORT}`].includes(String(host).toLowerCase());
+
 // ---------- HTTP ----------
+
+const MAX_EVENT = 16e6; // a Write event holds the whole file
+
+function readBody(req, max, done) {
+  let body = '';
+  req.setEncoding('utf8');
+  req.on('data', (c) => { body += c; if (body.length > max) req.destroy(); });
+  req.on('end', () => done(body));
+}
+
+function sendFile(res, file, headers) {
+  const stream = fs.createReadStream(file);
+  stream.on('open', () => { res.writeHead(200, headers); stream.pipe(res); });
+  stream.on('error', () => { if (res.headersSent) res.destroy(); else res.writeHead(404).end(); });
+}
 
 // Read-only files under sprites/ and client/ for the page. Anything that is not a plain path inside the folder is a 404.
 const STATIC_TYPES = { json: 'application/json', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', png: 'image/png' };
@@ -850,18 +926,19 @@ function serveStatic(prefix, root, url, res) {
     if (err || !top || !real.startsWith(top + path.sep)) { res.writeHead(404).end(); return; }
     fs.stat(real, (err2, st) => {
       if (err2 || !st.isFile()) { res.writeHead(404).end(); return; }
-      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
-      fs.createReadStream(real).on('error', () => res.destroy()).pipe(res);
+      sendFile(res, real, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
     });
   });
 }
 
 const server = http.createServer((req, res) => {
+  if (!allowedHost(req.headers.host)) { res.writeHead(403).end(); return; }
+  // Other websites may not put the page in a frame and trick the user into clicking it.
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
   if (req.method === 'POST' && req.url === '/event') {
     if (!allowedOrigin(req.headers.origin)) { res.writeHead(403).end(); return; }
-    let body = '';
-    req.on('data', (c) => { body += c; if (body.length > 2e6) req.destroy(); });
-    req.on('end', () => {
+    readBody(req, MAX_EVENT, (body) => {
       res.writeHead(204).end();
       let e;
       try { e = JSON.parse(body); } catch { return; }
@@ -873,19 +950,16 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (req.method === 'GET' && ['/', '/index.html'].includes(req.url.split('?')[0])) { // ?view=list picks the page's view
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    fs.createReadStream(path.join(DIR, 'index.html')).pipe(res);
+    sendFile(res, path.join(DIR, 'index.html'), { 'Content-Type': 'text/html; charset=utf-8' });
     return;
   }
   if (req.method === 'GET' && req.url === '/look.js') {
-    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' });
-    fs.createReadStream(path.join(DIR, 'extension', 'look.js')).pipe(res);
+    sendFile(res, path.join(DIR, 'extension', 'look.js'), { 'Content-Type': 'text/javascript; charset=utf-8' });
     return;
   }
   // The renderer lives in extension/ because content scripts can only run files from the extension itself.
   if (req.method === 'GET' && req.url.split('?')[0] === '/sprites/sprite.js') {
-    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
-    fs.createReadStream(path.join(DIR, 'extension', 'sprite.js')).pipe(res);
+    sendFile(res, path.join(DIR, 'extension', 'sprite.js'), { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
     return;
   }
   if (req.method === 'GET' && req.url.startsWith('/sprites/')) { serveStatic('/sprites/', path.join(DIR, 'sprites'), req.url, res); return; }
@@ -900,9 +974,7 @@ const server = http.createServer((req, res) => {
   }
   if (req.method === 'POST' && req.url === '/theme') {
     if (!allowedOrigin(req.headers.origin)) { res.writeHead(403).end(); return; }
-    let body = '';
-    req.on('data', (c) => { body += c; if (body.length > 1e4) req.destroy(); });
-    req.on('end', () => {
+    readBody(req, 1e4, (body) => {
       let id = null;
       try { id = JSON.parse(body).id; } catch {}
       res.writeHead(setTheme(id) ? 204 : 400).end();
@@ -916,9 +988,7 @@ const server = http.createServer((req, res) => {
   // A partial change: { theme?, layout?, haiku?: { on?, dailyLimit? }, order?: ["<folder>", ...], snaps?: { "<folder>": "<place>" }, projects?: { "<folder>": { name?, color?, theme?, hidden? } | null } }.
   if (req.method === 'POST' && req.url === '/settings') {
     if (!allowedOrigin(req.headers.origin)) { res.writeHead(403).end(); return; }
-    let body = '';
-    req.on('data', (c) => { body += c; if (body.length > 1e5) req.destroy(); });
-    req.on('end', () => {
+    readBody(req, 1e5, (body) => {
       let change = null;
       try { change = JSON.parse(body); } catch {}
       if (!change || typeof change !== 'object' || Array.isArray(change)) { res.writeHead(400).end(); return; }
@@ -937,6 +1007,7 @@ const server = http.createServer((req, res) => {
     if (req.headers.origin) { res.writeHead(403).end(); return; }
     res.writeHead(204).end();
     console.log('shutting down: replaced by a newer version');
+    tokens.flush();
     server.close();
     for (const s of clients) s.destroy();
     setTimeout(() => process.exit(0), 100);
@@ -956,7 +1027,7 @@ const server = http.createServer((req, res) => {
 
 server.on('upgrade', (req, socket) => {
   const key = req.headers['sec-websocket-key'];
-  if (req.url !== '/ws' || !key || !allowedOrigin(req.headers.origin)) { socket.destroy(); return; }
+  if (req.url !== '/ws' || !key || !allowedHost(req.headers.host) || !allowedOrigin(req.headers.origin)) { socket.destroy(); return; }
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
   socket.isExtension = /-extension:/.test(req.headers.origin || '');
@@ -964,6 +1035,7 @@ server.on('upgrade', (req, socket) => {
   socket.write(frame(JSON.stringify({ v: 1, ...(socket.isExtension ? forExtension(snapshot()) : snapshot()) })));
   // Clients never send data; any close frame (opcode 8) ends the connection.
   socket.on('data', (d) => { if ((d[0] & 0x0f) === 8) socket.end(); });
+  socket.on('end', () => socket.end());
   const drop = () => clients.delete(socket);
   socket.on('close', drop);
   socket.on('error', drop);
@@ -983,14 +1055,14 @@ server.on('error', (err) => {
     if (res.statusCode === 200) console.log(`tinyfolk is already running on http://localhost:${PORT}`);
     else console.log(`Port ${PORT} is used by another program. Start with MATES_PORT=<port> npm start`);
     process.exit(res.statusCode === 200 ? 0 : 1);
-  }).on('error', () => {
+  }).on('timeout', function noAnswer() { this.destroy(new Error('no answer')); }).on('error', () => {
     console.log(`Port ${PORT} is used by another program. Start with MATES_PORT=<port> npm start`);
     process.exit(1);
   });
 });
 
 loadSettings();
-loadConfig();
+try { loadConfig(); } catch (err) { console.error(`could not load the themes and meta.json: ${err.message}`); }
 server.listen(PORT, HOST, () => {
   watchConfig();
   watchPage();
