@@ -30,6 +30,12 @@
       if (rule.effect !== undefined && w.at && effects.allowed(theme, rule.effect)) effects.start(theme, rule.effect, { from: { x: w.at[0], y: w.at[1], up: 0.8 * (w.size || 1) }, now });
     }
 
+    // For a pet's visit: `toward` is where it sits.
+    function cheer(theme, w, rule, now, toward) {
+      express(theme, w, MatesShow.on('feelings') ? rule : { face: rule.face, hold: rule.hold }, now);
+      w.glance = { until: now + 2500, to: toward };
+    }
+
     const lookAt = (w, other, until) => { w.glance = { until, to: [other.x - w.x, other.y - w.y] }; };
 
     // Two who come close, at least one of them on the way somewhere, greet and look at each other. Whoever walks stops for a moment.
@@ -115,7 +121,7 @@
       if (due.size > 500) for (const [key, at] of due) if (now - at > 60e3) due.delete(key);
     }
 
-    return { update };
+    return { update, cheer };
   }
 
   // How high a jump for joy is right now, in tiles.

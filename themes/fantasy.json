@@ -99,6 +99,14 @@
     "gift": { "switch": false, "seconds": 1.2, "particles": { "colors": ["#ffd76a", "#fff3c4"], "count": 12, "speed": [0.3, 0.9], "spread": 110, "life": [0.5, 1], "gravity": 0.5, "size": 0.05, "glow": true }, "light": { "color": "#ffd76a", "reach": 1.6 } }
   },
   "bubble": { "ms": 6000, "fade": 900, "bg": "#fff7e6", "text": "#1d1724", "border": "#1d1724" },
+  "pets": {
+    "count": [3, 4],
+    "kinds": {
+      "cat": {"piece": "cat", "asleep": "cat-asleep", "max": 2, "rooms": ["tavern", "library", "scriptorium"], "speed": 1.3, "visits": 0.45, "naps": 0.35, "nap": [25, 80], "pleases": {"face": "smile", "hold": 6, "show": ["😊", "🐈", "❤️"]}},
+      "dog": {"piece": "dog", "asleep": "dog-asleep", "speed": 2.2, "hop": 0.08, "roams": 0.5, "visits": 0.6, "naps": 0.15, "pleases": {"face": "joy", "hold": 5, "show": ["🐕", "❤️", "🦴"], "hop": 0.15}},
+      "hen": {"piece": "hen", "asleep": "hen-asleep", "max": 3, "rooms": ["rookery", "training"], "speed": 0.9, "roams": 0, "visits": 0.1, "naps": 0.15, "pause": [0.5, 3], "hop": 0.03}
+    }
+  },
   "life": {
     "meet": { "show": ["👋", "🫡", "🍀", "⚔️"], "chance": 0.7, "again": 90, "stop": 0.8 },
     "chat": { "show": ["🍺", "😂", "🐉", "🗡️", "💰", "🎶"], "reply": ["😂", "😮", "🍻", "🙄", "👍"], "every": [6, 16] },

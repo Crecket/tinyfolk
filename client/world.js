@@ -446,6 +446,9 @@
     const walkers = new Map();
     const effects = globalThis.MatesEffects.create();
     const life = globalThis.MatesLife.create({ effects });
+    const pets = globalThis.MatesPets.create({ findPath, life });
+    // Everything loose in the world: what the work sets off, and the pets.
+    function shapesNow(now) { const fx = effects.shapes(now); fx.pieces.push(...pets.shapes(now)); return fx; }
     const levels = {}; // room id -> { level, lowSince }: how far past its spots a crowded room has gone
     let zoom = opts.zoom === 'fit' || !Number.isFinite(+opts.zoom) ? 'fit' : +opts.zoom;
     let scale = 1, panX = 0, panY = 0;
@@ -558,7 +561,7 @@
       mapKey = key;
       for (const id of cfg.outsides) want('tiles', id, base);
       for (const f of cfg.scenery) if (typeof f?.id === 'string') want('furniture', f.id, base);
-      for (const id of [...globalThis.MatesEffects.pieces(theme), ...edgePieces(theme)]) want('furniture', id, base);
+      for (const id of [...globalThis.MatesEffects.pieces(theme), ...globalThis.MatesPets.pieces(theme), ...edgePieces(theme)]) want('furniture', id, base);
       for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop', 'gate']) if (cfg[kind]) want('tiles', cfg[kind], base);
       for (const [, s] of roomDefs(theme)) {
         const r = (s && s.room) || {}, edge = edgeOf(theme, r);
@@ -980,6 +983,7 @@
       }
       const allLeft = wereLeaving && !anyLeaving();
       life.update(theme, drawn, now);
+      pets.update(theme, map, drawn, now, dt);
       if (following) followStep(dt);
       pointAt(now);
       if (painter) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawSolid(ctx, drawn, now, dt); }
@@ -1045,7 +1049,7 @@
     }
 
     function drawFlat(ctx, drawn, now) {
-      const fx = effects.shapes(now);
+      const fx = shapesNow(now);
       drawBeyond(ctx);
       ctx.drawImage(bg, 0, 0);
       for (const f of map.furniture) if (f.layer !== 'stand' && f.animated) drawPiece(ctx, f, now);
@@ -1090,7 +1094,7 @@
     function drawShown(ctx, p) {
       const a = art.furniture[p.id];
       if (!a) return;
-      const pic = picture(a, 0, cfg.palette, 'f/' + p.id), w = pic.width * p.size, h = pic.height * p.size;
+      const pic = picture(a, p.frame || 0, cfg.palette, 'f/' + p.id), w = pic.width * p.size, h = pic.height * p.size;
       ctx.save();
       ctx.globalAlpha = p.alpha; ctx.translate(p.x * T, flatY(p) - h / 2);
       if (p.spin) ctx.rotate((p.spin * Math.PI) / 180);
@@ -1199,7 +1203,7 @@
           prop: p.prop,
           glow: MatesShow.on('glow') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
-      painter.draw(figures, now, dt, effects.shapes(now));
+      painter.draw(figures, now, dt, shapesNow(now));
       for (const f of figures) {
         if (f.state !== 'sleep' && f.state !== 'lie') continue;
         const z = scaleNow() * f.size, [x, y] = f.state === 'lie' ? toScreen(f.w.x, f.w.y - 4, T * 1.1) : toScreen(f.w.x, f.w.y, headUp(f.w));
@@ -1525,11 +1529,13 @@
       ready: () => !painter || painter.ready(),
       progress: () => (painter ? painter.progress() : 1),
       painter: () => painter,
+      pets: () => pets.all(), // for tests: may be changed
       anyLeaving,
       destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); removeEventListener('keydown', onEscape); box.remove(); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.
       debug: () => ({ hovered, following, arrows: labels.arrows(), labels: labels.debug(), weather: MatesSky.weather(theme, Date.now()).map((w) => [w.id, w.amount]), cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length), tile: [w.x / T, w.y / T] } : null; }).filter(Boolean),
         effects: effects.shapes(Date.now()), signs: [...walkers.values()].filter((w) => w.sign && Date.now() >= w.sign.at && Date.now() < w.sign.until).map((w) => w.sign.text),
+        pets: pets.all().map((q) => ({ id: q.id, at: q.x === undefined ? null : toScreen(q.x * T, q.y * T, 4), tile: [q.x, q.y], asleep: q.asleep, walking: !!q.path?.length, visits: q.visit })),
         giving: [...walkers].filter(([, w]) => w.give?.at).map(([id]) => id),
         leaving: [...walkers].filter(([, w]) => w.leaving).map(([id, w]) => ({ id, at: toScreen(w.x, w.y, T / 2) })),
         gate: map && map.gate, rooms: map && Object.values(map.rooms).map((r) => ({ id: r.id, x0: r.x0, y0: r.y0, w: r.w, h: r.h })) }),

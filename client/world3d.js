@@ -322,7 +322,7 @@ function create(container, before, art) {
     if (now !== keptFor) { keptFor = now; const old = [...kept.values()]; kept.clear(); prepare.old = [...old, ...sharp.values()]; sharp.clear(); }
     if (!queue) {
       const scattered = Array.isArray(theme.world3d?.scatter) ? theme.world3d.scatter.map((s) => s.model) : [];
-      queue = [...new Set([...map.furniture.map((f) => f.id), ...map.edges.map(edgeModel), ...MatesEffects.pieces(theme), ...scattered, theme.world3d?.door])].filter((id) => models.furniture[id] && !kept.has(id));
+      queue = [...new Set([...map.furniture.map((f) => f.id), ...map.edges.map(edgeModel), ...MatesEffects.pieces(theme), ...MatesPets.pieces(theme), ...scattered, theme.world3d?.door])].filter((id) => models.furniture[id] && !kept.has(id));
       queued = queue.length;
     }
     const until = performance.now() + 10;

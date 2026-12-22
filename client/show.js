@@ -22,6 +22,7 @@
     { key: 'stars', label: 'Stars', only: '3d' },
     { key: 'trails', label: 'Trails', about: 'Behind characters that fly' },
   ];
+  const PETS = { key: 'pets', label: 'Pets', about: 'Small animals or robots that wander about and visit people' }; // only in a theme with `pets`
   const LIFE = [ // only in a theme with `life`
     { key: 'greetings', label: 'Greetings and chats', about: 'People who meet greet each other, and talk where they rest' },
     { key: 'feelings', label: 'Feelings', about: 'How they feel about their work, over their heads' },
@@ -56,7 +57,7 @@
     cycle: icon('<path d="M13.5 6.5A5.8 5.8 0 0 0 3 5M2.5 9.5A5.8 5.8 0 0 0 13 11M3 2v3h3M13 14v-3h-3"/>'),
     clock: icon('<circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.4"/>'),
   };
-  const ITEMS = [...SHOWN, ...LIFE, ...EFFECTS, ...LIGHT, ...WEATHER, ...QUALITY];
+  const ITEMS = [...SHOWN, PETS, ...LIFE, ...EFFECTS, ...LIGHT, ...WEATHER, ...QUALITY];
   const HIDDEN = 'mates-hidden', UNFOLDED = 'mates-unfolded', OPEN = 'mates-sidebar';
   const query = new URLSearchParams(location.search);
   const escape = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -88,7 +89,7 @@
   const effectKey = (t, id) => `effect/${t.id || ''}/${id}`;
   function effectItems() {
     const own = Object.entries(theme.effects && typeof theme.effects === 'object' ? theme.effects : {}).filter(([, e]) => e && typeof e === 'object' && e.switch !== false);
-    return [EFFECTS[0], ...(theme.life ? LIFE : []), ...(theme.handover ? [EFFECTS[1]] : []), ...(own.length ? [EFFECTS[2], ...own.map(([id, e]) => ({ key: effectKey(theme, id), label: nameOf(id, e), part: 'effects' }))] : [])];
+    return [EFFECTS[0], ...(theme.pets ? [PETS] : []), ...(theme.life ? LIFE : []), ...(theme.handover ? [EFFECTS[1]] : []), ...(own.length ? [EFFECTS[2], ...own.map(([id, e]) => ({ key: effectKey(theme, id), label: nameOf(id, e), part: 'effects' }))] : [])];
   }
 
   // ---------- drawing the sidebar ----------

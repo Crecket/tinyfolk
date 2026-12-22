@@ -59,6 +59,7 @@ Ask these in two or three rounds, the first four first. Fit the options to their
 | How do you see that someone is done? | The bubble changes colour and gets a mark, with words of the theme ("Quest complete") and an effect such as confetti. Also for work that went wrong or was stopped. |
 | What do they do when you let them wait long? | They wave faster, hop, their bubble glows, and an effect such as a signal flare or a beacon. Or they stay calm. |
 | How lively are they? | They greet in passing, chat at the table, cheer when tests pass, cry for a moment when something fails, and yawn when their context is nearly full. With signs that fit the theme, or none of it. |
+| Are there pets? | Small animals, robots or spirits that stroll about, nap and visit people who rest. Which kinds, how many, where they live and how bold they are. Or none. |
 | What does a helper hand over when it is done? | Any item, also another one per kind of person: a scroll, a data chip, a potion. Or nothing. |
 | The page around it? | Colours, dark or light, the style of the letters, round or square corners. |
 
@@ -68,7 +69,7 @@ Sum up the theme in a few lines with the expected cost of what they chose, and a
 
 ### What a theme cannot do yet
 
-Sounds, rooms on top of each other, rooms that move, and animals or vehicles that go around by themselves all the time. Furniture can move in place, such as a fire or a turning wheel, and an effect can let something fly off when work happens. If they ask for one of these, say so, and offer the nearest thing that works. Never promise it or build it into Tinyfolk's code.
+Sounds, rooms on top of each other, rooms that move, and big things that go around by themselves, such as carts or trains (small animals and robots can: see "Pets"). Furniture can move in place, such as a fire or a turning wheel, and an effect can let something fly off when work happens. If they ask for one of these, say so, and offer the nearest thing that works. Never promise it or build it into Tinyfolk's code.
 
 ## Where a theme lives
 
@@ -136,6 +137,7 @@ Everything is optional; every lookup falls back to a default.
 | `world3d` | Light, ground and tile settings for 3D, see [3d.md](3d.md). |
 | `roles` | How sessions and helpers differ: `session` and `helper`, each with `size` (1.5 draws sessions half again as big, kept crisp), `parts` (extra parts on top of the class, such as `head/plume`, `back/cape-long`), `glow` (a soft glow in the project colour) and `banner` (name always shown). Leave it out and everyone looks as their class says, at one size. |
 | `life` | Greetings, chats, feelings and getting tired. See "Life". |
+| `pets` | Small animals or robots that live in the world. See "Pets". |
 | `bubble` | Speech bubbles in the world: `ms` (how long a new activity shows, 6000), `fade` (900), `bg`, `text`, `border` colours, `max` characters (34). How they look when work is done or went wrong: `moods`. |
 | `moods` | How a bubble looks, on the page and in the extension, for each way someone can be: `busy`, `done`, `failed`, `stopped` (you pressed Esc) and `waiting` (needs you). See "Moods". |
 | `hover` | `linger`: ms a hovered worker stays frozen with its card after the mouse leaves (300). |
@@ -364,6 +366,26 @@ A `piece` needs a file in `sprites/furniture/` and, for 3D, a model that looks t
 ### Coming in
 
 `"arrive": { "seconds": 1.8, "move": "grow", "helpers": "parent", "session": { "effect": "portal" }, "helper": { "effect": "poof" } }`: how someone new appears. `move` is `grow`, `drop` (from above) or `fade`. `helpers` is `"parent"` (next to the one that called it) or `"gate"`. Everything can be set for all, or only under `session` or `helper`. Several at once come in one after another, and who is there when the page opens just stands there.
+
+## Pets
+
+```json
+"pets": {
+  "count": [2, 4],
+  "kinds": {
+    "cat": { "piece": "cat", "asleep": "cat-asleep", "max": 2, "rooms": ["tavern", "library"], "speed": 1.3, "visits": 0.45, "naps": 0.35, "nap": [25, 80],
+             "pleases": { "face": "smile", "hold": 6, "show": ["😊", "❤️"] } }
+  }
+}
+```
+
+Each time the page opens, `count` pets are picked by chance from the kinds, at most `max` (1) of each. They work in 2D and 3D, and the switch **Pets** turns them off.
+
+- `piece` and `asleep` are furniture art: a drawing in `sprites/furniture/` facing right, and a model in `models/furniture.json` facing forward (`+z`). The first frame of the drawing is standing still, the others are its walk. Without `asleep` it naps standing.
+- `rooms`: where it lives; leave it out for everywhere. `roams` (0.2): how often it goes to another of its rooms, 0 for never.
+- `visits` (0.35) and `naps` (0.25): the chance of each when it picks something to do; otherwise it strolls. `likes: "resting"` makes it visit only people who rest. `stay`, `pause` and `nap` are how long, in seconds, as `[from, to]`.
+- `speed` in tiles a second, `size`, `hop` (how high its steps go) and `floats` (how high it hangs in the air, for a drone or a ghost).
+- `pleases`: what someone it visits does, with the same fields as a feeling in "Life".
 
 ## Day, night and weather
 
