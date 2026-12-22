@@ -72,21 +72,22 @@
   "life": {
     "meet": {"show": ["🖖", "👋", "🫡", "👽"], "chance": 0.7, "again": 90, "stop": 0.8},
     "chat": {"show": ["☕", "🪐", "👾", "🤖", "🌍", "😂"], "reply": ["😂", "😮", "👍", "🙄", "🛸"], "every": [6, 16]},
+    "faces": { "waiting": "worried", "resting": "content", "done": "smile", "asking": "worried" },
     "feelings": [
-      {"when": "works", "activity": ["testing", "building"], "show": ["😎", "👍", "✅"], "hop": 0.35},
-      {"when": "fails", "show": ["😬", "💥", "🔧"], "chance": 0.7},
-      {"when": "done", "show": ["🚀", "🎉", "🥳"], "hop": 0.7, "seconds": 2.4},
-      {"when": "failed", "show": ["🆘", "😱"], "seconds": 2.4},
-      {"when": "stopped", "show": ["🤷", "⏸️"]},
-      {"when": "working", "activity": "thinking", "show": ["💡", "🧮", "❓"], "every": [15, 40]},
-      {"when": "working", "activity": ["reading", "searching"], "show": ["🤓", "👀", "📌"], "every": [30, 80]},
-      {"when": "working", "activity": ["writing", "editing", "running"], "show": ["🎵", "😌", "🎧"], "every": [40, 90]},
+      {"when": "works", "face": "joy", "hold": 5, "activity": ["testing", "building"], "show": ["😎", "👍", "✅"], "hop": 0.35},
+      {"when": "fails", "face": "cry", "hold": 6, "show": ["😬", "💥", "🔧"], "chance": 0.7},
+      {"when": "done", "face": "joy", "hold": 8, "show": ["🚀", "🎉", "🥳"], "hop": 0.7, "seconds": 2.4},
+      {"when": "failed", "face": "cry", "hold": 12, "show": ["🆘", "😱"], "seconds": 2.4},
+      {"when": "stopped", "face": "puzzled", "hold": 4, "show": ["🤷", "⏸️"]},
+      {"when": "working", "face": "puzzled", "hold": 4, "activity": "thinking", "show": ["💡", "🧮", "❓"], "every": [15, 40]},
+      {"when": "working", "face": "surprised", "hold": 4, "activity": ["reading", "searching"], "show": ["🤓", "👀", "📌"], "every": [30, 80]},
+      {"when": "working", "face": "smile", "hold": 4, "activity": ["writing", "editing", "running"], "show": ["🎵", "😌", "🎧"], "every": [40, 90]},
       {"when": "resting", "pose": "lie", "show": ["💭", "🌌"], "every": [20, 60]},
-      {"when": "refreshed", "show": ["🔋", "✨"], "hop": 0.5, "seconds": 2.4}
+      {"when": "refreshed", "face": "joy", "hold": 4, "show": ["🔋", "✨"], "hop": 0.5, "seconds": 2.4}
     ],
     "tired": [
-      {"at": 0.7, "show": ["🥱"], "every": [25, 50], "pace": 0.85, "droop": 0.35},
-      {"at": 0.88, "show": ["🪫", "🥱", "😵‍💫"], "every": [10, 20], "pace": 0.65, "droop": 0.9, "effect": "low-power"}
+      {"at": 0.7, "face": "sleepy", "show": ["🥱"], "every": [25, 50], "pace": 0.85, "droop": 0.35},
+      {"at": 0.88, "face": "sleepy", "show": ["🪫", "🥱", "😵‍💫"], "every": [10, 20], "pace": 0.65, "droop": 0.9, "effect": "low-power"}
     ]
   },
   "moods": {

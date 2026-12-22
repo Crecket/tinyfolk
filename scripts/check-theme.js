@@ -107,6 +107,9 @@ function checkEffects(theme, stations, say) {
   for (const [k, v] of Object.entries(isObject(theme.moods) ? theme.moods : {})) { if (!MOODS.includes(k)) say.problem(`moods: "${k}" is no mood; use ${MOODS.join(', ')}`); use(v?.effect, `moods.${k}`); if (v?.effect !== undefined && ['busy', 'waiting'].includes(k)) say.hint(`moods.${k}: "effect" only plays for done, failed and stopped; use "reacts" for this one`); }
   for (const [i, u] of list(theme.moods?.waiting?.urgent).entries()) { use(u?.effect, `moods.waiting.urgent ${i + 1}`); if (!Number.isFinite(u?.after)) say.problem(`moods.waiting.urgent ${i + 1}: "after" is a number of seconds`); }
   const life = isObject(theme.life) ? theme.life : {};
+  const faces = { ...JSON.parse(fs.readFileSync(path.join(ROOT, 'sprites/faces.json'), 'utf8')), ...(isObject(theme.faces) ? theme.faces : {}) };
+  const wears = [...list(life.feelings).map((f, i) => [`life.feelings ${i + 1}`, f?.face]), ...list(life.tired).map((f, i) => [`life.tired ${i + 1}`, f?.face]), ...Object.entries(isObject(life.faces) ? life.faces : {}).map(([k, f]) => [`life.faces.${k}`, f])];
+  for (const [where, name] of wears) for (const f of many(name)) if (!faces[f]) say.problem(`${where}: there is no face "${f}"; use ${Object.keys(faces).join(', ')}`);
   for (const [i, f] of list(life.feelings).entries()) {
     const where = `life.feelings ${i + 1}`;
     use(f?.effect, where);

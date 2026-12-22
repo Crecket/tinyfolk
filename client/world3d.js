@@ -5,6 +5,7 @@
 import * as THREE from './vendor/three/three.module.js';
 import { join, blockGeometry, hullGeometry, rad, GRAINS, GROUPS } from './shapes3d.js';
 import { createMaterials, createReflections } from './materials3d.js';
+import { Face } from './face3d.js';
 
 const T = 16; // art pixels in a tile; one tile is one unit here
 const FEET = 5 / T; // feet() in world.js puts a mate this far below the middle of its tile
@@ -108,7 +109,7 @@ const POSES = {
   write: (t) => ({ ...REST, torso: 0.14, armR: -0.5 + wave(t, 2.3, 0.05), foreR: -0.85 + wave(t, 13, 0.07), armL: -0.45, foreL: -0.75, head: 0.3, turn: -0.1 + wave(t, 2.3, 0.05) }),
   talk: (t) => ({ ...REST, armR: -0.4 + wave(t, 2.6, 0.2), foreR: -1.05 + wave(t, 2.6, 0.35, 0.6), armL: -0.3 + wave(t, 2.1, 0.15, 2), foreL: -0.8 + wave(t, 2.1, 0.3, 2.5), head: wave(t, 1.7, 0.07), turn: wave(t, 0.8, 0.22), sway: wave(t, 1.1, 0.025) }),
 };
-const SIDES = ['arm', 'fore', 'leg', 'shin']; // joints that come in a left and a right
+const SIDES = ['arm', 'fore', 'leg', 'shin', 'brow']; // joints that come in a left and a right
 const SEAT = 0.05; // how far a sitting figure's hips are above the seat
 const MAX_JETS = 4;
 const FLOOR_SEAT = 0.03; // sitting on the ground
@@ -174,6 +175,7 @@ class Figure {
         (this.joints[def.in + side] || this.joints[def.in] || this.body).add(g);
       }
     }
+    this.face = this.joints.head && shapes.brow ? new Face(this.joints, paint, this.materials) : null;
     this.placeJets(worn.flatMap((id) => shapesOf(id).jet || []));
     this.hip = models.joints.leg?.at[1] || 0.35;
     if (this.joints.armL) { this.joints.armL.rotation.z = 0.13; this.joints.armR.rotation.z = -0.13; }
@@ -210,7 +212,9 @@ class Figure {
     to(j.head, 'y', goal.turn || 0);
     to(j.torso, 'y', goal.twist || 0);
     to(j.torso, 'z', goal.sway || 0);
-    if (j.eyes) j.eyes.scale.y = f.state === 'sleep' || lying || t % 3.7 < 0.13 ? 0.08 : 1;
+    const asleep = f.state === 'sleep' || lying;
+    if (this.face) this.face.move(f.face, t, ease, asleep);
+    else if (j.eyes) j.eyes.scale.y = asleep || t % 3.7 < 0.13 ? 0.08 : 1;
     this.body.rotation.x += ((lying ? -Math.PI / 2 : f.float && f.walking ? 0.6 : 0) - this.body.rotation.x) * ease; // one that flies leans into it
     const sit = f.state === 'sleep' || f.state === 'eat' ? (seat ?? FLOOR_SEAT) / f.size + SEAT - this.hip : 0;
     // In bed the head goes on the pillow, however long the mate is.
@@ -926,7 +930,7 @@ function create(container, before, art) {
     g.root.updateMatrixWorld(true);
     const head = g.joints.head?.getWorldPosition(new THREE.Vector3()).y ?? 0.65;
     studio.height += (head - studio.height) * (first ? 1 : 1 - Math.exp(-dt * 5));
-    studio.camera.position.set(0, studio.height + 0.24, 2.15); studio.camera.lookAt(0, studio.height + 0.13, 0);
+    studio.camera.position.set(0, studio.height + 0.22, 1.9); studio.camera.lookAt(0, studio.height + 0.13, 0);
     studio.scene.environment = reflections?.texture || null; studio.scene.environmentIntensity = 0.45;
     studio.scene.background.set([theme.ui?.closeUp, theme.colors?.station].find((c) => /^#[0-9a-f]{6}$/i.test(c || '')) || '#3a3f4a');
     const ratio = renderer.getPixelRatio(), size = Math.floor(Math.min(studio.canvas.width, canvas.width, canvas.height)), css = size / ratio;
@@ -982,7 +986,7 @@ function create(container, before, art) {
   }
 
   // tall: how high a mate's head is compared with its flat picture. wall: wall height in tiles, for the room signs.
-  return { build, draw, closeUp, fit, zoomTo, slide, walk, turn, look: lookTo, progress, ready: () => state === 'ready', upToDate: () => state === 'ready' && !wanted, camera, inside: { scene, sun, renderer, view }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
+  return { build, draw, closeUp, fit, zoomTo, slide, walk, turn, look: lookTo, progress, gl: renderer.getContext(), memory: () => ({ ...renderer.info.memory, programs: renderer.info.programs?.length || 0 }), ready: () => state === 'ready', upToDate: () => state === 'ready' && !wanted, camera, inside: { scene, sun, renderer, view, studio }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
 }
 
 globalThis.MatesWorld3D = { create };

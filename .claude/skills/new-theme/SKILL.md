@@ -58,7 +58,7 @@ Ask these in two or three rounds, the first four first. Fit the options to their
 | What happens in the rooms while they work? | Sparks, dust, rings and light, furniture that shakes, something that flies off or past, things that pile up, and something for work that goes well or fails. Suggest one for each room that fits. |
 | How do you see that someone is done? | The bubble changes colour and gets a mark, with words of the theme ("Quest complete") and an effect such as confetti. Also for work that went wrong or was stopped. |
 | What do they do when you let them wait long? | They wave faster, hop, their bubble glows, and an effect such as a signal flare or a beacon. Or they stay calm. |
-| How lively are they? | They greet in passing, chat at the table, cheer when tests pass, sigh when something fails, and yawn when their context is nearly full. With signs that fit the theme, or none of it. |
+| How lively are they? | They greet in passing, chat at the table, cheer when tests pass, cry for a moment when something fails, and yawn when their context is nearly full. With signs that fit the theme, or none of it. |
 | What does a helper hand over when it is done? | Any item, also another one per kind of person: a scroll, a data chip, a potion. Or nothing. |
 | The page around it? | Colours, dark or light, the style of the letters, round or square corners. |
 
@@ -234,15 +234,16 @@ A bubble shows at a glance whether someone is still at work or finished. Every m
   "meet": { "show": ["👋", "🫡"], "chance": 0.7, "again": 90, "near": 1.8, "stop": 0.8 },
   "chat": { "show": ["🍺", "🐉"], "reply": ["😂", "👍"], "every": [6, 16], "near": 3 },
   "feelings": [
-    { "when": "done", "show": ["🎉", "🏆"], "hop": 0.5, "seconds": 2.4 },
-    { "when": "fails", "show": ["😖"], "chance": 0.7 },
+    { "when": "done", "face": "joy", "hold": 8, "show": ["🎉", "🏆"], "hop": 0.5, "seconds": 2.4 },
+    { "when": "fails", "face": "cry", "hold": 6, "show": ["😖"], "chance": 0.7 },
     { "when": "working", "activity": "thinking", "show": ["💡"], "every": [15, 40] },
     { "when": "resting", "pose": "lie", "show": ["💭"], "every": [20, 60] }
   ],
   "tired": [
-    { "at": 0.7, "show": ["🥱"], "every": [25, 50], "pace": 0.85, "droop": 0.35 },
-    { "at": 0.88, "show": ["🥱", "😵‍💫"], "every": [10, 20], "pace": 0.65, "droop": 0.9, "effect": "weary" }
-  ]
+    { "at": 0.7, "face": "sleepy", "show": ["🥱"], "every": [25, 50], "pace": 0.85, "droop": 0.35 },
+    { "at": 0.88, "face": "sleepy", "show": ["🥱", "😵‍💫"], "every": [10, 20], "pace": 0.65, "droop": 0.9, "effect": "weary" }
+  ],
+  "faces": { "waiting": "worried", "resting": "content", "working": "neutral", "asking": "worried" }
 }
 ```
 
@@ -251,8 +252,10 @@ A bubble shows at a glance whether someone is still at work or finished. Every m
 - `chat`: two people who rest close to each other and do not lie down, such as at a table in an inn. Put the seats within `near` tiles of each other.
 - `feelings`: `when` is one or more of `works` and `fails` (one command or tool), `done`, `failed` and `stopped` (the whole turn), `refreshed` (the context was just compacted), or something that goes on: `working`, `resting`, `waiting`. Those that go on come back as often as `every` says. `activity` and `pose` narrow it down, `chance` leaves some out, `hop` is a jump for joy in tiles, `effect` a name in `effects`.
 - `tired`: how full the context is. `at` 1 is the moment Claude Code compacts by itself; the last step someone has reached counts. `pace` below 1 makes them slower, `droop` (0 to 1) lets the head hang, which only 3D can show.
+- `face` in a feeling is the face someone makes, for `hold` seconds (4). A step of `tired` can have one too, and `faces` gives the normal face for `waiting`, `resting`, `done`, `working` or an activity by name. What just happened wins, then being tired, then `faces`. There are `neutral`, `smile`, `joy`, `content`, `sad`, `cry`, `angry`, `surprised`, `worried`, `puzzled` and `sleepy`.
+- Make your own face, or change one of these, in the theme's `faces`, next to `life`: `"faces": { "smug": { "eyes": { "open": 0.6 }, "brows": { "up": 0.5, "lift": 1.5 }, "mouth": { "curve": 0.8, "side": 0.7 }, "pixels": { "at": [8, 4], "frames": [[".....", ".s.s.", ".....", ".....", "..dd."]] } } }`. In 3D: `eyes.open` (1 is normal), `eyes.shape` `"arc"` for eyes shut with joy, `brows.up`, `brows.tilt` (plus is sad, minus is angry), `brows.lift` for one brow, `mouth.curve` (plus is a smile), `mouth.open`, `mouth.width`, `mouth.side`, `tears` and `blush`. In 2D: `pixels` are drawn over the face in the letters of the character, with `d` for the mouth, `t` for tears and `r` for red; several `frames` move, each for `every` milliseconds. `sprites/faces.json` has all of ours to copy from.
 - Keep it rare. People who show something all the time are noise; a sign every half minute per person is plenty.
-- Each part has its own switch in the settings: **Greetings and chats**, **Feelings** and **Tiredness**. The extension does not show them.
+- Each part has its own switch in the settings: **Greetings and chats**, **Feelings**, **Faces** and **Tiredness**. The extension does not show them.
 
 ### Outdoor places
 

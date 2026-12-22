@@ -23,6 +23,7 @@
 
     // Shows one of the rule's signs over a worker's head, `wait` ms from now, with its little jump and effect.
     function express(theme, w, rule, now, wait = 0) {
+      if (rule.face !== undefined && pick(rule.face)) w.feel = { face: pick(rule.face), until: now + num(rule.hold, 4, 0.5, 120) * 1000 };
       const text = pick(rule.show), ms = num(rule.seconds, 1.8, 0.3, 20) * 1000;
       if (text) w.sign = { text, at: now + wait, until: now + wait + ms };
       if (num(rule.hop, 0)) w.joy = { at: now + wait, high: num(rule.hop, 0, 0, 3) };
@@ -75,17 +76,19 @@
       return news;
     }
 
+    // Without the signs, only the face is left.
+    const seen = (rule) => (MatesShow.on('feelings') ? rule : { face: rule.face, hold: rule.hold });
     const goesOn = { working: (p) => p.m.state === 'working' && !p.walks, resting: (p) => p.rests, waiting: (p) => p.m.state === 'alert' };
     function feel(theme, rules, p, now) {
       const news = newsOf(p, now);
       rules.forEach((rule, i) => {
         if (!isObject(rule) || (rule.activity !== undefined && !list(rule.activity).includes(p.m.activity)) || (rule.pose !== undefined && rule.pose !== p.w.pose)) return;
-        if (list(rule.when).some((name) => news.includes(name))) { if (happens(rule)) express(theme, p.w, rule, now); return; }
-        if (list(rule.when).some((name) => goesOn[name]?.(p))) fromTimeToTime(theme, p, rule, `${p.id}|${i}`, now);
+        if (list(rule.when).some((name) => news.includes(name))) { if (happens(rule)) express(theme, p.w, seen(rule), now); return; }
+        if (list(rule.when).some((name) => goesOn[name]?.(p))) fromTimeToTime(theme, p, seen(rule), `${p.id}|${i}`, now, rule.every);
       });
     }
-    function fromTimeToTime(theme, p, rule, key, now) {
-      const wait = () => now + within(range(rule.every, [30, 90])) * 1000;
+    function fromTimeToTime(theme, p, rule, key, now, every = rule.every) {
+      const wait = () => now + within(range(every, [30, 90])) * 1000;
       if (!due.has(key)) { due.set(key, wait()); return; }
       if (now < due.get(key)) return;
       due.set(key, wait());
@@ -105,7 +108,7 @@
         if (isObject(life.chat)) chat(theme, life.chat, people, now);
       }
       for (const p of people) {
-        if (MatesShow.on('feelings')) feel(theme, list(life.feelings), p, now);
+        if (MatesShow.on('feelings') || MatesShow.on('faces')) feel(theme, list(life.feelings), p, now);
         const step = MatesShow.on('tired') && globalThis.MatesLook.tiredness(theme, p.m);
         if (step && p.m.state !== 'alert') fromTimeToTime(theme, p, { every: [15, 30], ...step }, `${p.id}|tired`, now);
       }
@@ -122,5 +125,16 @@
     return k < 0 || k > 1 || globalThis.MatesEffects.calm() ? 0 : j.high * Math.abs(Math.sin(k * 2 * Math.PI)) * (k < 0.5 ? 1 : 0.6);
   }
 
-  globalThis.MatesLife = { create, joy };
+  // The name of the face someone has now: what it just felt, then how tired it is, then what the theme's `life.faces` says for what it does.
+  function face(theme, m, w, now) {
+    if (!isObject(theme.life) || !MatesShow.on('faces')) return null;
+    if (w.feel && now < w.feel.until) return w.feel.face;
+    const tired = MatesShow.on('tired') && m.state !== 'alert' && globalThis.MatesLook.tiredness(theme, m)?.face;
+    if (typeof tired === 'string') return tired;
+    const faces = theme.life.faces, doing = { alert: 'waiting', sleepy: 'resting', done: 'done' }[m.state];
+    const name = isObject(faces) ? (doing ? faces[doing] : faces[m.activity] ?? faces.working) : null;
+    return typeof name === 'string' ? name : null;
+  }
+
+  globalThis.MatesLife = { create, joy, face };
 })();

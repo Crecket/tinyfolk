@@ -950,6 +950,7 @@
         canvas.width = Math.round(cw * dpr); canvas.height = Math.round(chh * dpr);
         if (zoom === 'fit') fit();
       }
+      const started = MatesDebug.begin(painter?.gl);
       moveByKeys(dt);
       const ctx = canvas.getContext('2d');
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -989,6 +990,8 @@
       showCard(drawn, now);
       showFollowed(drawn, now);
       placeInfo();
+      MatesDebug.end(started, container, painter?.gl, () => ({ name: `${theme.name || theme.id} in ${painter ? '3D' : '2D'}`, size: painter ? [painter.gl.drawingBufferWidth, painter.gl.drawingBufferHeight] : [canvas.width, canvas.height],
+        cost: painter?.cost(), kept: painter?.memory(), people: drawn.length, walking: drawn.filter(({ w }) => w.path?.length).length, effects: Object.values(effects.shapes(now)).reduce((n, list) => n + (list?.length || 0), 0), zoom: scaleNow() }));
       if (allLeft && opts.onAllLeft) opts.onAllLeft();
     }
 
@@ -1192,7 +1195,7 @@
         const p = poseOf(m, w, now);
         w.size = p.role.size;
         w.box = { walking: p.walking };
-        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, toward: p.state === 'give' ? w.toward : p.glance, grown: p.grown, lift: p.lift, haste: p.haste, droop: p.droop, trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
+        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, toward: p.state === 'give' ? w.toward : p.glance, grown: p.grown, lift: p.lift, haste: p.haste, droop: p.droop, face: S().face(theme, globalThis.MatesLife.face(theme, m, w, now)), trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
           prop: p.prop,
           glow: MatesShow.on('glow') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
@@ -1250,7 +1253,7 @@
       if (alpha > 0.02) {
         // The pixel mates have no frames of their own for these: eating is slow work, and lying is sleep.
         const drawn = { eat: 'work', lie: 'sleep', give: 'idle' }[state] || state;
-        S().draw(ctx, look, { state: drawn, frame: state === 'eat' ? Math.floor(ms / 900) : S().frameAt(drawn, ms), facing, scale: f, x, y, prop, ...(tool?.move && handling(tool, m.id, now)) });
+        S().draw(ctx, look, { state: drawn, frame: state === 'eat' ? Math.floor(ms / 900) : S().frameAt(drawn, ms), facing, scale: f, x, y, prop, face: mienOf(m, w, now, drawn), ...(tool?.move && handling(tool, m.id, now)) });
         if (state === 'alert') S().overlay(ctx, 'alert', { frame: S().frameAt('alert', ms), scale: f, x, y });
         if (state === 'sleep' || state === 'lie') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: f, x, y });
       }
@@ -1258,6 +1261,9 @@
       ctx.globalAlpha = 1;
       w.box = { x, y: y - 2 * f, w: T * f, h: (T + 2) * f + 1, walking };
     }
+
+    // The pixels of its face right now; asleep it keeps its eyes closed.
+    const mienOf = (m, w, now, state) => (state === 'sleep' ? null : S().facePixels(S().face(theme, globalThis.MatesLife.face(theme, m, w, now)), now));
 
     // How a pixel mate uses its tool: which of its two working frames, and how far the tool is from the hand, in pixels.
     function handling({ move, rate }, id, now) {
@@ -1365,7 +1371,7 @@
       const drawn = { eat: 'work', lie: 'sleep', give: 'idle' }[state] || state, ms = now * haste + (hash(m.id) % 1000);
       const at = { scale: f, x: Math.round((size - T * f) / 2), y: Math.round(size - (T + 1) * f) };
       c.clearRect(0, 0, size, size);
-      S().draw(c, lookOf(m, wear), { state: drawn, frame: state === 'eat' ? Math.floor(ms / 900) : S().frameAt(drawn, ms), facing: 'right', prop, ...at, ...(tool?.move && handling(tool, m.id, now)) });
+      S().draw(c, lookOf(m, wear), { state: drawn, frame: state === 'eat' ? Math.floor(ms / 900) : S().frameAt(drawn, ms), facing: 'right', prop, face: mienOf(m, w, now, drawn), ...at, ...(tool?.move && handling(tool, m.id, now)) });
       if (state === 'sleep' || state === 'lie') S().overlay(c, 'sleep', { frame: S().frameAt('walk', ms) >> 2, ...at });
     }
 

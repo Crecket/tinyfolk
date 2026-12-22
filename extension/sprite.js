@@ -9,10 +9,11 @@
   const LAYERS = ['back', 'body', 'hair', 'head', 'face'];
   const RAMP_SLOTS = { S: ['skin', 0], s: ['skin', 1], H: ['hair', 0], h: ['hair', 1], C: ['cloth', 0], c: ['cloth', 1], A: ['accent', 0], a: ['accent', 1] };
   const TIMING = { idle: 500, walk: 150, work: 250, sleep: 800, alert: 200, done: 300, default: 400 };
+  const FACE_COLORS = { t: '#8fd0ff', r: '#d9606a' }; // tears, and an open mouth
   const DEFAULT_ANCHOR = { head: [0, 0], body: [0, 0], hand: [11, 11] };
   const FALLBACK_PALETTES = { fixed: { O: '#1d1724', E: '#1d1724', W: '#fff7e6', M: '#c3cad6', m: '#7f8798' }, ramps: {}, overlay: {} };
 
-  const store = { palettes: FALLBACK_PALETTES, index: {}, parts: {} };
+  const store = { palettes: FALLBACK_PALETTES, index: {}, parts: {}, faces: {} };
   const cache = new Map();
 
   // ---------- loading ----------
@@ -25,7 +26,7 @@
   async function load(base = 'sprites/', get = fetchJson) {
     try { setPalettes(await get(base + 'palettes.json')); } catch (err) { console.warn('[sprites] palettes:', err.message); }
     try { store.index = await get(base + 'parts/index.json'); } catch (err) { console.warn('[sprites] index:', err.message); }
-    const jobs = [];
+    const jobs = [get(base + 'faces.json').then(faces => { store.faces = faces || {}; }).catch(() => {})]; // without them everyone keeps the face of the body
     for (const [layer, ids] of Object.entries(store.index)) {
       for (const id of ids || []) {
         jobs.push(get(`${base}parts/${layer}/${id}.json`)
@@ -158,13 +159,27 @@
     return { ...DEFAULT_ANCHOR, ...a };
   }
 
+  // A face by name: the theme's own, or one from faces.json. Null when there is none.
+  function face(theme, name) {
+    const own = theme && theme.faces && theme.faces[name], def = own && typeof own === 'object' ? own : Object.hasOwn(store.faces, name) ? store.faces[name] : null;
+    return def && typeof def === 'object' ? def : null;
+  }
+  // Its pixels for this moment, for `draw`.
+  function facePixels(def, ms) {
+    const p = def && def.pixels, frames = p && Array.isArray(p.frames) ? p.frames.filter(Array.isArray) : [];
+    if (!frames.length) return null;
+    const [x, y] = Array.isArray(p.at) ? p.at.map(Number) : [8, 4];
+    return { rows: frames[Math.floor(ms / (p.every || 400)) % frames.length].map(String), at: [x || 0, y || 0] };
+  }
+
   // One frame at 1x on a canvas of (16 + 2 * PAD) square, the body at (PAD, PAD).
-  function render(worker, state, frame, prop, [sx, sy] = [0, 0]) {
+  function render(worker, state, frame, prop, [sx, sy] = [0, 0], mien = null) {
     const full = SIZE + PAD * 2;
     const canvas = makeCanvas(full, full);
     const ctx = canvas.getContext('2d');
     const img = ctx.createImageData(full, full);
     const anchor = anchorFor(worker, state, frame);
+    const skin = worker.layers.filter(p => p.startsWith('body/')).pop(); // the face goes on the body, under hair and hats
     for (const id of worker.layers) {
       const part = store.parts[id];
       const frames = framesOf(part, state);
@@ -173,6 +188,7 @@
       const [ox, oy] = layer === 'back' ? anchor.body : layer === 'body' ? [0, 0] : anchor.head;
       const [gx, gy] = part.origin || [0, 0];
       paint(img, frames[frame % frames.length], PAD + ox + gx, PAD + oy + gy, worker.colors);
+      if (mien && id === skin) paint(img, mien.rows, PAD + anchor.head[0] + mien.at[0], PAD + anchor.head[1] + mien.at[1], { ...FACE_COLORS, ...worker.colors, d: darken(worker.colors.s || '#8a5a40', 0.5), t: FACE_COLORS.t, r: FACE_COLORS.r });
     }
     const tool = prop && store.parts[prop.includes('/') ? prop : 'prop/' + prop];
     if (tool) {
@@ -193,24 +209,24 @@
     return canvas;
   }
 
-  function frameCanvas(worker, state, frame, facing, prop, shift) {
+  function frameCanvas(worker, state, frame, facing, prop, shift, mien) {
     const n = frameCount(worker, state);
     const f = ((frame % n) + n) % n;
-    const key = `${worker.key}|${state}|${f}|${prop || ''}|${facing}|${shift || ''}`;
+    const key = `${worker.key}|${state}|${f}|${prop || ''}|${facing}|${shift || ''}|${mien ? mien.at + mien.rows.join('/') : ''}`;
     if (!cache.has(key)) {
       if (cache.size > 2000) cache.clear();
-      const right = facing === 'left' ? frameCanvas(worker, state, f, 'right', prop, shift) : null;
-      cache.set(key, right ? mirrored(right) : render(worker, state, f, prop, shift));
+      const right = facing === 'left' ? frameCanvas(worker, state, f, 'right', prop, shift, mien) : null;
+      cache.set(key, right ? mirrored(right) : render(worker, state, f, prop, shift, mien));
     }
     return cache.get(key);
   }
 
   // Draws one frame with the 16x16 body's top left at (x, y). Props may stick out by up to 4 px times scale.
-  // opts: { state, frame, facing: "right" | "left", scale, x, y, prop: "hammer", shift: [right, down] } (shift moves the prop from the hand)
+  // opts: { state, frame, facing: "right" | "left", scale, x, y, prop: "hammer", shift: [right, down] } (shift moves the prop from the hand), face: facePixels(...)
   // scale is pixels per art pixel; a fractional one suits a canvas that is itself scaled (the world draws sessions at 1.5).
   function draw(ctx, worker, opts = {}) {
     const scale = scaleOf(opts);
-    const canvas = frameCanvas(worker, opts.state || 'idle', opts.frame || 0, opts.facing === 'left' ? 'left' : 'right', opts.prop, opts.shift);
+    const canvas = frameCanvas(worker, opts.state || 'idle', opts.frame || 0, opts.facing === 'left' ? 'left' : 'right', opts.prop, opts.shift, opts.face);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(canvas, (opts.x || 0) - PAD * scale, (opts.y || 0) - PAD * scale, canvas.width * scale, canvas.height * scale);
   }
@@ -272,6 +288,6 @@
     ctx.drawImage(canvas, (opts.x || 0) - PAD * scale, (opts.y || 0) - PAD * scale, canvas.width * scale, canvas.height * scale);
   }
 
-  const api = { SIZE, PAD, TIMING, load, add, setPalettes, partsIn, compose, frameCount, frameAt, draw, overlay, hash };
+  const api = { face, facePixels, SIZE, PAD, TIMING, load, add, setPalettes, partsIn, compose, frameCount, frameAt, draw, overlay, hash };
   globalThis.MatesSprite = api;
 })();

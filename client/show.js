@@ -25,6 +25,7 @@
   const LIFE = [ // only in a theme with `life`
     { key: 'greetings', label: 'Greetings and chats', about: 'People who meet greet each other, and talk where they rest' },
     { key: 'feelings', label: 'Feelings', about: 'How they feel about their work, over their heads' },
+    { key: 'faces', label: 'Faces', about: 'They smile, cry, look tired and more' },
     { key: 'tired', label: 'Tiredness', about: 'Someone whose context is nearly full gets tired' },
   ];
   const EFFECTS = [
