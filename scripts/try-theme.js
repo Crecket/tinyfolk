@@ -1,0 +1,210 @@
+#!/usr/bin/env node
+// Plays a theme with made-up workers and takes pictures, so you can see all of it without a real session: the world by day and
+// by night, every action with what it sets off, helpers that hand over, arrivals and every kind of weather.
+// Usage: node scripts/try-theme.js <theme id> [--mode 2d|3d] [--only world,actions,events,weather] [--actions reading,web] [--out folder]
+// It starts a server and a browser of its own and stops both. Your sessions and settings are not touched.
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import net from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { findBrowser, openBrowser } from './headless.js';
+import { ownFolder } from './own-folder.js';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PARTS = ['world', 'actions', 'events', 'weather'];
+const stop = (text) => { console.error(text); process.exit(1); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const args = process.argv.slice(2);
+const option = (name, or) => { const at = args.indexOf(`--${name}`); return at < 0 ? or : args.splice(at, 2)[1] || or; };
+const mode = option('mode', '2d'), only = option('only', PARTS.join()).split(','), out = path.resolve(option('out', path.join(os.tmpdir(), 'tinyfolk-pictures')));
+const known = JSON.parse(fs.readFileSync(path.join(ROOT, 'meta.json'), 'utf8')).activities, actions = option('actions', known.filter((a) => a !== 'default').join()).split(',');
+const [id] = args;
+if (!id || args.length > 1 || !['2d', '3d'].includes(mode) || only.some((p) => !PARTS.includes(p)) || actions.some((a) => !known.includes(a))) stop(`Usage: node scripts/try-theme.js <theme id> [--mode 2d|3d] [--only ${PARTS.join()}] [--actions reading,web] [--out folder]\nActions: ${known.join(', ')}`);
+const file = findBrowser();
+if (!file) stop('No browser found. Install Chrome, Edge or Chromium, or set MATES_BROWSER to the path of one. In WSL it has to be a Linux one: npx playwright install chromium-headless-shell');
+
+const solid = mode === '3d', VIEW = solid ? { width: 480, height: 360 } : { width: 520, height: 400 }, CELL = { width: 280, height: 200 };
+const freePort = () => new Promise((yes) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => yes(port)); }); });
+
+// ---------- in the page ----------
+
+// Puts these workers in the world. fresh: they come in now; otherwise they stand at their place at once.
+const put = (list, fresh) => {
+  if (!fresh) { mates.clear(); world.clear(); }
+  for (const w of list) mates.set(w.id, { parent: null, role: w.parent ? 'sub' : 'main', type: null, projectId: '/try', project: 'try', color: '#d4a64a', name: w.id, state: 'working', activity: 'thinking', tool: null, target: null, detail: null, born: Date.now(), ...mates.get(w.id), ...w, last: Date.now() });
+  render();
+};
+const lookAt = (id) => { world.follow(id); const v = world.painter()?.inside.view; if (v) { v.dist = 9; v.tilt = 1.05; } else world.setZoom(4); };
+// Waits until something plays near this worker, holds the clock `hold` ms later and tells what there was to see.
+const catchEffect = (id, wait, hold) => new Promise((done) => {
+  const real = (window.realNow = window.realNow || Date.now.bind(Date)), end = real() + wait;
+  const near = () => {
+    const at = world.debug().positions.find((p) => p.id === id)?.tile, e = world.debug().effects, seen = {};
+    if (!at) return seen;
+    const close = (s) => Math.hypot(s.x - at[0], s.y - at[1]) < 4;
+    for (const kind of ['dots', 'rings', 'beams', 'lights']) { const n = e[kind].filter(close).length; if (n) seen[kind] = n; }
+    const pieces = [...new Set(e.pieces.filter(close).map((p) => p.id.split('--').pop()))];
+    if (pieces.length) seen.pieces = pieces.join(' ');
+    return seen;
+  };
+  const look = setInterval(() => {
+    const seen = near();
+    if (!Object.keys(seen).length && real() < end) return;
+    clearInterval(look);
+    setTimeout(() => { const now = real(), then = near(); Date.now = () => now; done({ ...seen, ...then }); }, hold);
+  }, 25);
+});
+const goOn = () => { if (window.realNow) Date.now = window.realNow; };
+
+// ---------- the pictures ----------
+
+const middle = { x: (VIEW.width - CELL.width) / 2, y: (VIEW.height - CELL.height) / 2 + 20, ...CELL };
+const cells = { world: [], actions: [], events: [], weather: [] }, report = [];
+let port, browser, server;
+
+async function openPage(query = '', size = VIEW) {
+  const page = await browser.page({ ...size, before: `localStorage.setItem('mates-hidden', '["shadows"]')` });
+  await page.go(`http://127.0.0.1:${port}/?mode=${mode}&loading=off${query}${query.includes('weather=') ? '' : '&weather=clear'}${query.includes('daylight=') ? '' : '&daylight=day'}`);
+  await page.until(() => !!pageTheme.id && !!world && world.ready(), solid ? 50 : 20, 'the world to be ready');
+  pages.push(page);
+  return page;
+}
+const pages = [];
+const tell = (name, seen) => report.push(`${name.padEnd(20)} ${Object.entries(seen).map(([k, v]) => (k === 'pieces' ? v : `${v} ${k}`)).join(', ') || 'NOTHING'}`);
+
+async function snap(page, name, who, wait, hold, part) {
+  await page.run(lookAt, who); await sleep(solid ? 1500 : 350);
+  const seen = await page.run(catchEffect, who, wait, hold);
+  await sleep(solid ? 900 : 120);
+  cells[part].push({ name, png: await page.picture(middle) });
+  await page.run(goOn);
+  return seen;
+}
+
+// Actions in different rooms go together, so nobody's effect gets mixed up with another's.
+function rounds(theme) {
+  const byRoom = new Map(), result = [];
+  for (const a of actions) { const room = (theme.activities?.[a] || theme.activities?.default)?.station; byRoom.set(room, [...(byRoom.get(room) || []), a]); }
+  for (const list of byRoom.values()) list.forEach((a, i) => { (result[i] = result[i] || []).push(a); });
+  return result;
+}
+
+// What this action may set off: by the room's and the theme's reactions, and by the tools people use for it.
+function effectsOf(theme, action) {
+  const act = theme.activities?.[action] || theme.activities?.default || {}, tools = [act.prop, ...Object.values(theme.classes || {}).map((c) => c?.sprite?.tools?.[action])].flat();
+  const reacts = [...(theme.stations?.[act.station]?.reacts || []), ...(theme.reacts || [])].filter((r) => r.result === undefined && (r.when === undefined || [r.when].flat().includes(action)));
+  return [...reacts, ...tools.map((t) => theme.tools?.[t]).filter((t) => t?.effect)].map((r) => ({ ...(theme.effects?.[r.effect] || {}), ...(r.every !== undefined && { every: r.every }) }));
+}
+// How long to wait for the first of them, and how far into it the picture is best, in ms.
+function momentOf(effects) {
+  if (!effects.length) return [1200, 0];
+  const longest = Math.max(...effects.flatMap((e) => [e.every].flat()).map((v) => (typeof v === 'number' ? v : 2.4)));
+  return [Math.min(longest, 25) * 1000 + 3000, effects.every((e) => e.every === 'strike' || !e.particles?.over) ? 220 : 550];
+}
+
+async function takeActions(theme) {
+  const todo = rounds(theme), order = new Map(actions.map((a, i) => [a, i]));
+  const lane = async () => {
+    const page = await openPage();
+    for (let list = todo.shift(); list; list = todo.shift()) {
+      await page.run(put, list.map((a) => ({ id: a, activity: a, state: a === 'asking' ? 'alert' : 'working' })));
+      await sleep(list.some((a) => effectsOf(theme, a).some((e) => e.pile)) ? 5500 : solid ? 2500 : 900); // a pile needs a moment to grow
+      for (const a of list) tell(a, await snap(page, a, a, ...momentOf(effectsOf(theme, a)), 'actions'));
+    }
+    await page.leave();
+  };
+  await Promise.all(Array.from({ length: solid ? 2 : 4 }, lane));
+  cells.actions.sort((a, b) => order.get(a.name) - order.get(b.name));
+}
+
+async function takeEvents(theme) {
+  const page = await openPage(), testing = { id: 'one', activity: 'testing' };
+  for (const ok of [true, false]) {
+    await page.run(put, [testing]); await sleep(solid ? 2500 : 900); await page.run(lookAt, 'one'); await sleep(solid ? 1500 : 300);
+    await page.run((good) => { mates.get('one').outcome = { activity: 'testing', ok: good, at: Date.now() }; render(); }, ok);
+    tell(ok ? 'goes well' : 'fails', await snap(page, ok ? 'work that goes well' : 'work that fails', 'one', 2000, 150, 'events'));
+  }
+  await page.run(put, [{ id: 'one', activity: 'planning' }]); await sleep(solid ? 2500 : 900);
+  await page.run(put, [{ id: 'new helper', parent: 'one', activity: 'planning' }], true);
+  tell('a helper comes in', await snap(page, 'a helper comes in', 'new helper', 3000, 200, 'events'));
+  await page.run(put, [{ id: 'new session', activity: 'planning' }], true);
+  tell('a session comes in', await snap(page, 'a session comes in', 'new session', 6000, 200, 'events'));
+  if (!theme.handover) { report.push('hand-over            not in this theme'); return; }
+  await page.run(put, [{ id: 'one', activity: 'planning' }, { id: 'helper', parent: 'one', activity: 'planning' }]); await sleep(solid ? 2500 : 900);
+  await page.run(put, [{ id: 'helper', parent: 'one', state: 'done', activity: 'reporting' }], true); await page.run(lookAt, 'one');
+  await page.until(() => world.debug().giving.length > 0, 25, 'the hand-over').then(async () => { await sleep(solid ? 600 : 500); cells.events.push({ name: 'hand-over', png: await page.picture(middle) }); report.push('hand-over            seen'); }, () => report.push('hand-over            NOTHING'));
+  await page.leave();
+}
+
+async function takeWorld(theme) {
+  await Promise.all((theme.day === false ? ['day'] : ['day', 'night']).map(async (light) => {
+    const page = await openPage(`&demo&daylight=${light}`, { width: 900, height: 600 });
+    await sleep(solid ? 6000 : 7000);
+    fs.writeFileSync(path.join(out, `${id}-${mode}-${light}.png`), await page.picture());
+    console.log(path.join(out, `${id}-${mode}-${light}.png`));
+    await page.leave();
+  }));
+}
+
+async function takeWeather(theme) {
+  const kinds = Object.keys(theme.weather?.kinds || {});
+  if (!kinds.length) { report.push('weather              not in this theme'); return; }
+  await Promise.all(kinds.map(async (kind) => {
+    const page = await openPage(`&weather=${encodeURIComponent(kind)}`, CELL_WIDE);
+    await page.run(put, ['planning', 'reading', 'testing', 'web'].map((a) => ({ id: a, activity: a }))); // an empty page shows how to install instead
+    await sleep(solid ? 3500 : 2000);
+    cells.weather.push({ name: kind, png: await page.picture() });
+    await page.leave();
+  }));
+}
+const CELL_WIDE = { width: 420, height: 300 };
+
+// All pictures of one part on one sheet, with their names.
+async function sheet(part) {
+  const list = cells[part], size = part === 'weather' ? CELL_WIDE : CELL, across = part === 'weather' ? 3 : 5;
+  if (!list.length) return;
+  const width = Math.min(across, list.length) * (size.width + 8) + 8, height = Math.ceil(list.length / across) * (size.height + 30) + 8;
+  const page = await browser.page({ width, height });
+  await page.run((items, w) => {
+    document.body.style.cssText = 'margin:8px 0 0 8px;background:#16181d;color:#fff;font:13px sans-serif;display:flex;flex-wrap:wrap;gap:8px';
+    return Promise.all(items.map(({ name, src }) => { const f = document.createElement('div'), img = new Image(); f.style.width = `${w}px`; f.textContent = name; img.src = src; img.style.display = 'block'; f.prepend(img); document.body.append(f); return img.decode(); })).then(() => true);
+  }, list.map((c) => ({ name: c.name, src: `data:image/png;base64,${c.png.toString('base64')}` })), size.width);
+  const to = path.join(out, `${id}-${mode}-${part}.png`);
+  fs.writeFileSync(to, await page.picture());
+  await page.leave();
+  console.log(to);
+}
+
+async function main() {
+  fs.mkdirSync(out, { recursive: true });
+  port = await freePort();
+  const own = await ownFolder();
+  server = spawn(process.execPath, ['server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, MATES_TEST: '1', MATES_PORT: String(port), ...(own && { MATES_THEMES: own }) } });
+  let up = false;
+  for (let i = 0; i < 50 && !up; i++) { await sleep(100); up = await fetch(`http://127.0.0.1:${port}/state`).then((r) => r.ok, () => false); }
+  if (!up) throw new Error('The test server did not start.');
+  await fetch(`http://127.0.0.1:${port}/theme`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+  browser = await openBrowser(file);
+  const first = await browser.page(VIEW);
+  await first.go(`http://127.0.0.1:${port}/?mode=2d&loading=off`);
+  await first.until(() => !!pageTheme.id, 20, 'the page');
+  const theme = await first.run(() => pageTheme);
+  if (theme.id !== id) throw new Error(`There is no theme "${id}", or its file is broken. node scripts/check-theme.js ${id} tells more.`);
+  if (solid && !(theme.modes || []).includes('3d')) throw new Error(`${id} has no 3D mode: "modes" in the theme does not name it.`);
+  if (!theme.world) throw new Error(`${id} has no "world", so there is nothing to walk around in.`);
+  await first.leave();
+  const jobs = { world: takeWorld, actions: takeActions, events: takeEvents, weather: takeWeather };
+  // In 3D the parts go one after another: this browser draws without a graphics card.
+  if (solid) for (const p of only) await jobs[p](theme); else await Promise.all(only.map((p) => jobs[p](theme)));
+  for (const p of only) await sheet(p);
+  if (report.length) console.log(`\nWhat was seen:\n${report.sort((a, b) => known.indexOf(a.split(' ')[0]) - known.indexOf(b.split(' ')[0])).map((r) => `  ${r}`).join('\n')}`);
+  const errors = [...new Set(pages.flatMap((p) => p.errors))];
+  if (errors.length) { console.log(`\nErrors in the page:\n${errors.map((e) => `  ${e}`).join('\n')}`); process.exitCode = 1; }
+}
+
+const end = async () => { await browser?.close(); server?.kill(); };
+process.on('SIGINT', () => end().then(() => process.exit(130)));
+process.on('SIGTERM', () => end().then(() => process.exit(143)));
+main().catch((e) => { console.error(e.message); process.exitCode = 1; }).finally(end);

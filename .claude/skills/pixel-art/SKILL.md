@@ -114,7 +114,7 @@ The world view (`client/world.js`) draws rooms from tiles and furniture in the s
 
 ## Checking your work
 
-1. Open `sprites/preview.html` through a throwaway server on a spare port (browsers will not load the part files from `file://`), or take a picture of it with the headless Chromium (see `AGENTS.md`, Commands). Look at 1x and zoomed. `?seed=word` fixes the workers, `&per=1&only=wizard&scale=8` zooms in on one class.
+1. Open `sprites/preview.html` through a throwaway server on a spare port (browsers will not load the part files from `file://`), or look at it in a theme with `node scripts/try-theme.js <theme>`. Look at 1x and zoomed. `?seed=word` fixes the workers, `&per=1&only=wizard&scale=8` zooms in on one class.
 2. Look at several random workers per class and every state.
 3. Run the format check if there is one (`node sprites/check.js`): equal row lengths, known slot characters, required states present.
 4. Run `node scripts/check-theme.js <theme>`: it finds parts, props and furniture a theme names but nobody drew.
