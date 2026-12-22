@@ -42,7 +42,7 @@
     <details id="d-effects"><summary>Effects<small></small></summary><div id="side-effects"></div></details>
     <details id="d-light"><summary>Light and weather<small></small></summary><div id="side-light"></div></details>
     <details id="d-quality"><summary>Quality and speed<small></small></summary><div id="side-quality"></div></details>
-    <details id="d-keys"><summary>Keys</summary><dl class="keys"><dt>W A S D</dt><dd>move the view</dd><dt>Scroll</dt><dd>zoom</dd><dt>Click</dt><dd>follow a character, or read about a room</dd><dt>Esc</dt><dd>stop following</dd><dt>,</dt><dd>open or close settings</dd></dl></details>
+    <details id="d-keys"><summary>Keys</summary><dl class="keys"><dt>W A S D</dt><dd>move the view</dd><dt>Scroll</dt><dd>zoom</dd><dt>Click</dt><dd>follow a character, or read about a room</dd><dt>Esc</dt><dd>stop following</dd><dt>,</dt><dd>open or close settings</dd><dt>/</dt><dd>show how fast it runs</dd></dl></details>
     <button id="side-reset" class="link" hidden>Show everything again</button>
   </div>
 </aside>
@@ -55,6 +55,7 @@
 <script src="/client/sky.js"></script>
 <script src="/client/effects.js"></script>
 <script src="/client/life.js"></script>
+<script src="/client/debug.js"></script>
 <script src="/client/labels.js"></script>
 <script src="/client/world.js"></script>
 <script src="/client/list.js"></script>
@@ -795,6 +796,7 @@ function connect() {
   ws.onopen = () => { connected = true; offline = false; status.classList.remove('off'); };
   ws.onclose = () => { connected = false; offline = true; status.classList.add('off'); document.getElementById('status-text').textContent = 'Server not running, retrying'; render(); setTimeout(connect, 2000); };
   ws.onmessage = (e) => {
+    MatesDebug.received(e.data.length);
     const msg = JSON.parse(e.data);
     if (msg.type === 'reload') { location.reload(); return; }
     if (msg.type === 'snapshot' || msg.type === 'totals') MatesNotes.header(msg);

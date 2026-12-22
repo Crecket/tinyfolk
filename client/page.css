@@ -212,6 +212,11 @@ header .spacer { flex: 1; }
 .world-card .swatch, .ptag { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
 .ptag { background: var(--pc); }
 
+/* The numbers behind the / key. */
+#debug { position: fixed; z-index: 6; top: calc(var(--bar) + 12px); right: 12px; width: 340px; max-width: calc(100% - 24px); padding: 10px 12px; box-sizing: border-box; pointer-events: none; }
+#debug canvas { display: block; width: 100%; height: 44px; margin-bottom: 8px; }
+#debug pre { margin: 0; font: 11.5px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+
 /* Projects side by side. */
 #split > .panel { position: absolute; box-sizing: border-box; transition: left .15s, top .15s, width .15s, height .15s; }
 #split > .panel.dragging { position: fixed; transition: none; } /* fixed: a panel dragged past the edge adds no scroll bar */

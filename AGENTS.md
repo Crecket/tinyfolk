@@ -38,6 +38,7 @@ This is the point of the project: other people must be able to make their own th
 - A real run without touching any settings: `node setup.js --print-hooks > <scratch>/hooks.json`, then `MATES_PORT=4799 claude -p --settings <scratch>/hooks.json --model haiku "<prompt>"`.
 - `node scripts/check-theme.js [id]` checks theme files and `node sprites/check.js` the art: missing files, activities without a room, spots nobody can reach. Run both after changing a theme.
 - `node scripts/try-theme.js <id> [--mode 3d]` plays a theme with made-up workers and takes pictures of the world, every action with its effect, how turns end, arrivals, hand-overs and weather. Use it, and extend it when it lacks something, instead of writing a new test script. `scripts/headless.js` is the browser behind it, for other pictures of the page. Emoji show as boxes there.
+- The / key on the page (or `?debug` in the address) shows frames a second, how long the processor and the graphics card work per frame, and how much is drawn. `client/debug.js` makes it; add a number there instead of logging it.
 - `events.log` holds every raw event the server received, shortened, when the server runs with `MATES_LOG=1` (capped at 2 MB). Read it to see what Claude Code really sends before relying on a field.
 
 ## Rules for code
