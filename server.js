@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { discover, recentWords } from './discover.js';
+import { discover, recentWords, hasHistory } from './discover.js';
 import { createTokens, pricer } from './tokens.js';
 import { createHaiku } from './haiku.js';
 import { createCache } from './haiku-cache.js';
@@ -403,7 +403,10 @@ function ensure(id, init = {}) {
 // How a tool call ended, for themes that react to it: only what kind of work it was and whether it went well.
 const outcomeOf = (e, ok) => ({ activity: describe(e).activity, ok, at: Date.now() });
 
+// turn: how the last piece of work ended, { result: 'done' | 'failed' | 'stopped', at }, until new work starts.
+const turnOf = (m, result) => (m.turn?.result === result ? m.turn : { result, at: Date.now() }); // an end can be reported twice
 function set(m, patch) {
+  if (patch.state === 'working') m.turn = null;
   Object.assign(m, patch, { last: Date.now() });
   broadcast({ type: 'mate', mate: m });
 }
@@ -638,7 +641,10 @@ function takePending(e) {
   return i >= 0 ? list.splice(i, 1)[0] : null;
 }
 
-function handle(e) {
+// Events that say nothing about work: a chat that was never used stays out of sight when only these come in.
+const EMPTY_EVENTS = ['SessionStart', 'SessionEnd', 'Notification'];
+
+function handle(e, used = false) {
   const ev = e.hook_event_name;
   const sid = e.session_id;
   if (!ev || !sid) return;
@@ -655,6 +661,13 @@ function handle(e) {
   if (ev === 'SubagentStop' && e.agent_id && !e.agent_type && !mates.has(e.agent_id)) {
     gone.set(e.agent_id, Date.now());
     countUnseen(e);
+    return;
+  }
+  // A new or cleared chat shows from its first prompt on. One that is opened again has a history, and shows at once.
+  if (!used && !e.agent_id && !mates.has(sid) && EMPTY_EVENTS.includes(ev)) {
+    if (ev === 'SessionEnd') { ended.set(sid, Date.now()); return; }
+    ended.delete(sid);
+    if (typeof e.transcript_path === 'string') hasHistory(e.transcript_path).then((yes) => { if (yes && !mates.has(sid) && !ended.has(sid)) handle(e, true); }).catch(() => {});
     return;
   }
   ended.delete(sid);
@@ -686,7 +699,7 @@ function handle(e) {
       break;
     case 'PreToolUse': {
       if (endsWork(e.tool_name)) {
-        set(actor, { state: 'done', ...describe(e) });
+        set(actor, { state: 'done', turn: turnOf(actor, 'done'), ...describe(e) });
         remove(actor.id, waveMs(), false);
         if (actor.parent) helperFinished(actor, e, longestText(e.tool_input)); // the report is in the input, under a field we do not know
         break;
@@ -701,7 +714,7 @@ function handle(e) {
       break;
     }
     case 'PostToolUse': {
-      if (endsWork(e.tool_name)) { set(actor, { state: 'done' }); remove(actor.id, waveMs(), false); break; }
+      if (endsWork(e.tool_name)) { set(actor, { state: 'done', turn: turnOf(actor, 'done') }); remove(actor.id, waveMs(), false); break; }
       if (e.tool_name === 'Agent' || e.tool_name === 'Task') {
         // The response names the subagent that ran this call: fix the name if the first guess was wrong.
         const p = takePending(e);
@@ -759,21 +772,24 @@ function handle(e) {
     }
     case 'SubagentStop':
       stopped.set(e.agent_id, Date.now());
-      set(actor, { state: 'done' });
+      set(actor, { state: 'done', turn: turnOf(actor, 'done') });
       remove(actor.id, waveMs());
       if (actor.parent) helperFinished(actor, e, str(e.last_assistant_message, 100000));
       break;
-    case 'Stop':
-      set(main, { state: 'sleepy' });
+    case 'Stop': {
+      // With helpers still at work it only waits for them.
+      const waits = [...mates.values()].some((m) => m.parent === sid && m.state !== 'done');
+      set(main, { state: 'sleepy', turn: waits ? null : turnOf(main, 'done') });
       break;
+    }
     case 'StopFailure': // the turn ended on an API error, such as a rate limit
-      set(actor, { state: 'sleepy' });
+      set(actor, { state: 'sleepy', turn: turnOf(actor, 'failed') });
       break;
     case 'Interrupt': // Esc: no Stop follows. Helpers it waited for end too; one that goes on shows again with its next event.
-      set(main, { state: 'sleepy' });
+      set(main, { state: 'sleepy', turn: turnOf(main, 'stopped') });
       for (const m of mates.values()) {
         if (m.parent !== sid || m.background || m.state === 'done') continue;
-        set(m, { state: 'done' });
+        set(m, { state: 'done', turn: turnOf(m, 'stopped') });
         remove(m.id, 4000, false);
       }
       pending.delete(sid);
@@ -819,6 +835,7 @@ function retire(m) {
 }
 
 function applySession(s) {
+  if (!s.used && !mates.has(s.sessionId)) return new Set(); // nobody asked it anything yet
   const project = projectInfo(s.cwd);
   const main = ensure(s.sessionId, project);
   if (s.title) update(main, { title: s.title });

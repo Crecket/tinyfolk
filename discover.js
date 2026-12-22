@@ -100,6 +100,19 @@ export async function recentWords(file) {
   return { request, said };
 }
 
+// Whether anything was ever asked or answered in a session. A new or cleared chat has no file yet, or only notes of Claude Code itself.
+export async function hasHistory(file) {
+  try { if ((await fs.stat(file)).size > TAIL_BYTES) return true; } catch { return false; }
+  return (await tailLines(file)).some((line) => {
+    const entry = parseLine(line);
+    if (!entry || entry.isMeta || entry.isSidechain) return false;
+    if (entry.type === 'assistant') return true;
+    const content = entry.type === 'user' && entry.message?.content;
+    const text = typeof content === 'string' ? content : Array.isArray(content) ? content.find((c) => c?.type === 'text')?.text : '';
+    return !!text?.trim() && !text.startsWith('<');
+  });
+}
+
 // <session>/subagents/agent-<id>.meta.json without "finished": true, with a transcript written to recently.
 async function runningSubagents(sessionDir) {
   const dir = path.join(sessionDir, 'subagents');
@@ -144,6 +157,7 @@ export async function discover() {
       host: s.entrypoint === 'claude-desktop' ? 'desktop' : typeof s.entrypoint === 'string' ? 'terminal' : null,
       status: s.status || null, // seen: busy, idle, waiting
       transcript: `${sessionDir}.jsonl`,
+      used: s.status === 'busy' || s.status === 'waiting' || await hasHistory(`${sessionDir}.jsonl`),
       statusAt: Number(s.statusUpdatedAt || s.updatedAt) || 0,
       lastTool: s.status === 'busy' ? await lastToolUse(`${sessionDir}.jsonl`) : null,
       subagents: await runningSubagents(sessionDir),
