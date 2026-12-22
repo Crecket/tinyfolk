@@ -345,7 +345,7 @@ function describe(e) {
   let detail = null;
   let target = null;
   if (typeof input.command === 'string') {
-    const cmd = input.command.trim();
+    const cmd = input.command.trim().replace(/^cd\s+("[^"]*"|'[^']*'|\S+)\s*(&&|;)\s*/, ''); // what runs after going to a folder
     activity = firstMatch(META.commands, cmd, 'activity') || activity;
     detail = commandWords(cmd);
   }

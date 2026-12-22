@@ -62,12 +62,13 @@
   ],
 
   "commands": [
-    { "match": "\\b(test|tests|jest|vitest|pytest|mocha|playwright)\\b", "activity": "testing" },
-    { "match": "^(npm|pnpm|yarn|bun|pip|pip3|uv|cargo|apt|brew|go)\\s+(i|install|add|get|sync)\\b", "activity": "installing" },
-    { "match": "\\b(build|make|tsc|webpack|esbuild|rollup|gradle|mvn)\\b", "activity": "building" },
+    { "match": "^((python3?|py)\\s+-m\\s+)?(npm|pnpm|yarn|bun|pip|pip3|uv|poetry|cargo|apt|apt-get|brew|go)\\s+(i|ci|install|add|get|sync)\\b|^yarn$", "activity": "installing" },
     { "match": "^git\\b|^gh\\b", "activity": "git" },
     { "match": "^(curl|wget|http)\\b", "activity": "web" },
-    { "match": "^(ls|find|grep|rg|cat|head|tail|tree|wc)\\b", "activity": "searching" }
+    { "match": "^(ls|find|grep|rg|cat|head|tail|tree|wc)\\b", "activity": "searching" },
+    { "match": "^(echo|rm|cp|mv|mkdir)\\b[^&;|]*$", "activity": "running" },
+    { "match": "\\b(test|tests|jest|vitest|pytest|mocha|playwright)\\b", "activity": "testing" },
+    { "match": "\\b(build|make|tsc|webpack|esbuild|rollup|gradle|mvn)\\b", "activity": "building" }
   ],
 
   "kinds": [
