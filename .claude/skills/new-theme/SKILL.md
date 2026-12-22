@@ -46,6 +46,7 @@ Ask these in two or three rounds, the first four first. Fit the options to their
 | Ask | What is possible |
 |---|---|
 | How are the rooms connected? | Rooms in a grid with doors and paths between them, or separate places that people cross the open to reach, such as ships or islands. Rooms can be rectangles or have any outline. |
+| Which places are outdoors? | Any of them: a yard, a garden, a landing pad. They get a fence, hedge, low wall or whatever fits in place of walls, ground in place of a floor, and the weather reaches them. |
 | What is outside, between the rooms? | Any ground, water, sky or stars, ending at an edge or going on. People can walk or float there, and change clothes on the way: a spacesuit, a rain cloak. |
 | Who lives there? | The kinds of people, their clothes, headgear and tools, and how the main agents differ from their helpers: bigger, a cape, a glow. |
 | Which rooms, and is there one they really want? | Suggest a list from their idea that covers every activity, and let them change it. |
@@ -196,6 +197,21 @@ In the world, a worker that starts something new shows a bubble with its activit
 
 ### Parts of a room
 
+### Outdoor places
+
+The theme says which rooms are outdoors, with `"open": true`. The weather then reaches them. Give each an `edge` too, or it still has walls like a room inside:
+
+```json
+"world": { "edges": { "fence": { "along": "rail-fence", "down": "rail-fence-down", "corner": "rail-fence-post", "ground": "grass", "door": "path" } } }
+"room": { "open": true, "edge": "fence", "floor": "floor-sand", "w": 11, "h": 8 }
+```
+
+- `along`, `down` and `corner` are furniture of one tile (16x16) with a see-through background: a piece that runs from left to right, one that runs from top to bottom, and what stands on the corners. Only `along` is needed. The page joins them up, with half pieces at the corners, so draw `along` and `down` from side to side with what is in the middle (a post) in the middle.
+- `ground` is the tile under them, the outside when left out. `door` is the tile where a path comes in, best the same as the path.
+- Give the place itself ground for a `floor`, not planks or tiles: grass, sand, gravel, snow.
+- With an `edge`, `wall` and `wallTop` are not used. It also works with a `plan`, as long as the outline has no slanted corners.
+- Fantasy has a hedge, a wooden fence and a low stone wall. In 3D each needs one model for `along`; see [3d.md](3d.md).
+
 A `room` may have `areas` (`[{ "x", "y", "w", "h", "floor" }]`), pieces of floor with their own tile, and `walls` (`[{ "x", "y", "w", "h", "wall" }]`), low walls inside the room. Both count from the room's top left floor tile. Leave a gap in a wall to walk through, and keep the tiles in front of doors free.
 
 ### Rooms with their own outline
@@ -307,7 +323,7 @@ These work the same in 2D and 3D. A theme without them has plain days and no wea
 - `chance` is how likely it is compared with the other kinds. `minutes` is how long it lasts, from and to. `months` keeps it to those months. `fade` is how many seconds it takes to come and go. The same kind never follows itself when there is another.
 - `dim` takes light away and `fog` thickens the air (both 0 to 1), in the colour `color`. `flash` (`every` seconds, `strength`) is lightning; it stays off for people who asked their system for less motion.
 - `particles` is what falls or drifts: `shape` (`streak` or `dot`), `color`, `opacity`, `amount` (per tile), `size` and `length` in tiles, `fall` and `drift` (`[right, down]`) in tiles per second, `sway`, and `height` it falls from. With `fall` 0 it only drifts, for `life` seconds.
-- Weather stays out of rooms, unless a `room` has `"open": true`, for a yard without a roof.
+- Weather stays out of rooms, unless a `room` has `"open": true`. See "Outdoor places" above.
 - `?weather=snow` in the page's address holds one kind, and `?daylight=night` the night, to see how they look.
 
 ## The 3D world

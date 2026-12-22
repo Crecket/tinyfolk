@@ -1,0 +1,25 @@
+{
+  "size": [16, 16],
+  "frames": {
+    "default": [
+      [
+        "................",
+        "..hhhhlghhhghh..",
+        ".hhhhhghhhhhhlg.",
+        ".hhlghhhhlghhgh.",
+        ".hhghhhhhghhhhh.",
+        ".hlghrhhhhhhlgh.",
+        ".hghhhlghhhhghh.",
+        ".hhhhhghhhhhhhh.",
+        ".hhlghhhhlghhlg.",
+        ".hhghhhhhghhhgh.",
+        ".hhhhhhhhhhrhhh.",
+        ".hhhhlghhhhhhlg.",
+        ".hhhhghhhhlghgh.",
+        ".hlghhhhhhghhhh.",
+        "..ghhhhhhhhhhh..",
+        "................"
+      ]
+    ]
+  }
+}

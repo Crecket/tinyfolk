@@ -144,14 +144,18 @@ function checkTheme(id) {
   for (const p of props) if (!exists('parts/prop', p)) say.problem(`no prop "${p}"`);
 
   if (!isObject(theme.world)) return { problems, hints };
-  const tiles = new Set([theme.world.outside, theme.world.corridor, theme.world.wall, theme.world.wallTop, theme.world.door, theme.world.floor, theme.world.gate?.tile].flat().filter((t) => typeof t === 'string'));
+  const tiles = new Set([theme.world.outside, theme.world.corridor, theme.world.wall, theme.world.wallTop, theme.world.door, theme.world.floor, theme.world.gate?.tile, ...Object.values(isObject(theme.world.edges) ? theme.world.edges : {}).flatMap((e) => [e?.ground, e?.door])].flat().filter((t) => typeof t === 'string'));
   checkEffects(theme, stations, say);
   const pieces = new Set(list(theme.world.furniture).map((f) => f?.id).filter(Boolean));
   for (const f of pieces) if (!exists('furniture', f)) say.problem(`outside: no furniture file "${f}"`);
   for (const e of Object.values(isObject(theme.effects) ? theme.effects : {})) for (const p of [...many(e?.show?.piece), ...many(e?.pile?.piece)]) { if (!exists('furniture', p)) say.problem(`an effect shows "${p}", and there is no such furniture file`); pieces.add(p); }
   for (const [r, room] of rooms) {
     if (!isObject(room)) { say.hint(`station ${r} has no room, so it is an empty one`); continue; }
-    for (const t of [room.floor, room.wall, room.wallTop, ...list(room.areas).map((a) => a.floor), ...list(room.walls).map((w) => w.wall)]) if (t) tiles.add(t);
+    const edge = typeof room.edge === 'string' ? theme.world.edges?.[room.edge] : room.edge;
+    if (room.edge !== undefined && typeof edge?.along !== 'string') say.problem(`${r}: "edge" needs an entry in world.edges with at least "along"`);
+    if (room.open === true && !edge) say.hint(`${r} is outdoors ("open"), but has walls like a room inside; give it an "edge" such as a fence or hedge`);
+    for (const p of [edge?.along, edge?.down, edge?.corner].filter(Boolean)) { if (!exists('furniture', p)) say.problem(`${r}: its edge uses "${p}", and there is no such furniture file`); if (p !== edge.down) pieces.add(p); }
+    for (const t of [edge?.ground, edge?.door, room.floor, room.wall, room.wallTop, ...list(room.areas).map((a) => a.floor), ...list(room.walls).map((w) => w.wall)]) if (t) tiles.add(t);
     for (const f of checkRoom(r, room, say, r === theme.rest)) pieces.add(f);
   }
   for (const t of tiles) if (!exists('tiles', t)) say.problem(`no tile "${t}"`);

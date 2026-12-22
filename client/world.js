@@ -159,7 +159,7 @@
         w: plan ? Math.max(...plan.map((row) => row.length)) : w + grow, h: plan ? plan.length : h + grow, ox: Math.floor((aw - w) / 2), oy: Math.floor((ah - h) / 2), grow, level,
         label: s.label || id, emoji: s.emoji || '',
         floor: str(r.floor, cfg.floor), wall: str(r.wall, cfg.wall), wallTop: str(r.wallTop, cfg.wallTop || str(r.wall, cfg.wall)),
-        areas: r.areas, walls: r.walls, open: r.open === true,
+        areas: r.areas, walls: r.walls, open: r.open === true, edge: edgeOf(theme, r),
         furniture: [r.furniture, ...groups.map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((f) => f && typeof f.id === 'string'),
         spots: [r.spots, ...groups.map((g) => g.spots)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((p) => p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) };
       if (rooms[id].place) return; // stands where the theme says, outside the grid
@@ -240,8 +240,36 @@
     const free = cfg.travel?.free === true; // no paths: one crosses the outside from door to door
     if (!free) linkRooms(all.filter((r) => !r.place), tiles, colX, rowY);
     const gate = rooms[GATE] ? openGate(rooms[GATE], theme.world.gate, tiles, W, H, free) : null;
+    const edges = layEdges(rooms, tiles, (x, y) => outside(x, y).art || cfg.outside);
     const walkable = (x, y) => { const t = at(x, y); return !!t && !t.blocked && (t.type === 'floor' || t.type === 'door' || t.type === 'corridor' || t.type === 'gate' || (free && t.type === 'outside')); };
-    return { rooms, tiles, furniture, W, H, outsideArt: (x, y) => outside(x, y).art, at, walkable, gate, reachable: reachFrom(tiles, walkable) };
+    return { rooms, tiles, furniture, edges, W, H, outsideArt: (x, y) => outside(x, y).art, at, walkable, gate, reachable: reachFrom(tiles, walkable) };
+  }
+
+  // What a room has around it in place of walls: `room.edge`, by name from `world.edges` or written out. Null for walls.
+  function edgeOf(theme, r) {
+    const e = typeof r?.edge === 'string' ? theme.world?.edges?.[r.edge] : r?.edge;
+    if (!e || typeof e !== 'object' || typeof e.along !== 'string') return null;
+    return { along: e.along, down: str(e.down, e.along), corner: str(e.corner, ''), ground: str(e.ground, ''), door: str(e.door, '') };
+  }
+  const edgePieces = (theme) => [...new Set(roomDefs(theme).map(([, s]) => edgeOf(theme, s?.room)).filter(Boolean).flatMap((e) => [e.along, e.down, e.corner]).filter(Boolean))];
+
+  // Lays the ground under every edge, and lists the pieces on it. A tile that only goes on to one side gets half a piece there.
+  // Returns [{ id, along, x, y, down, half }], half: -1 for the left or top half, 1 for the right or bottom half, 0 for all of it.
+  function layEdges(rooms, tiles, outside) {
+    const pieces = [];
+    tiles.forEach((row, y) => row.forEach((t, x) => {
+      const edge = t.room && rooms[t.room]?.edge;
+      if (!edge || t.inner) return;
+      if (t.type === 'door' && edge.door) t.art = edge.door;
+      if (t.type !== 'wall') return;
+      t.edge = true; t.art = edge.ground || outside(x, y);
+      const goesOn = (dx, dy) => { const n = tiles[y + dy]?.[x + dx]; return n?.room === t.room && !n.inner && ['wall', 'door', 'gate'].includes(n.type); };
+      const run = (id, a, b, down) => { if (a || b) pieces.push({ id, along: edge.along, x, y, down, half: a && b ? 0 : a ? -1 : 1 }); };
+      const [left, right, up, below] = [goesOn(-1, 0), goesOn(1, 0), goesOn(0, -1), goesOn(0, 1)];
+      run(edge.along, left, right, false); run(edge.down, up, below, true);
+      if (edge.corner && ((left || right) === (up || below))) pieces.push({ id: edge.corner, x, y, down: false, half: 0 });
+    }));
+    return pieces;
   }
 
   // Tells whether a tile can be walked to from any door or gate. Floor closed in by furniture, such as behind a bar, cannot.
@@ -523,10 +551,11 @@
       mapKey = key;
       for (const id of cfg.outsides) want('tiles', id, base);
       for (const f of cfg.scenery) if (typeof f?.id === 'string') want('furniture', f.id, base);
-      for (const id of globalThis.MatesEffects.pieces(theme)) want('furniture', id, base);
+      for (const id of [...globalThis.MatesEffects.pieces(theme), ...edgePieces(theme)]) want('furniture', id, base);
       for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop', 'gate']) if (cfg[kind]) want('tiles', cfg[kind], base);
       for (const [, s] of roomDefs(theme)) {
-        const r = (s && s.room) || {};
+        const r = (s && s.room) || {}, edge = edgeOf(theme, r);
+        for (const id of [edge?.ground, edge?.door]) if (id) want('tiles', id, base);
         for (const k of ['floor', 'wall', 'wallTop']) if (typeof r[k] === 'string') want('tiles', r[k], base);
         for (const a of [r.areas, r.walls].flatMap((l) => (Array.isArray(l) ? l : []))) for (const k of ['floor', 'wall']) if (typeof a?.[k] === 'string') want('tiles', a[k], base);
         const pieces = [r.furniture, ...extrasOf(r).map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : []));
@@ -590,9 +619,15 @@
         const t = mp.tiles[y][x];
         const id = tileArt(t), a = art.tiles[id];
         const r = t.room && mp.rooms[t.room];
-        if (r?.plan && t.type === 'wall') { drawHull(ctx, mp, r, t, x, y, a, id); continue; }
+        if (r?.plan && t.type === 'wall' && !t.edge) { drawHull(ctx, mp, r, t, x, y, a, id); continue; }
         if (a) ctx.drawImage(picture(a, 0, r ? r.palette : cfg.palette, 't/' + id + (r ? r.paletteKey : '')), x * T, y * T);
         else { ctx.fillStyle = PLAIN[t.type]; ctx.fillRect(x * T, y * T, T, T); }
+      }
+      for (const e of mp.edges) {
+        const a = art.furniture[e.id];
+        if (!a) continue;
+        const [x, y, w, h] = !e.half ? [0, 0, T, T] : e.down ? [0, e.half > 0 ? T / 2 : 0, T, T / 2] : [e.half > 0 ? T / 2 : 0, 0, T / 2, T];
+        ctx.drawImage(picture(a, 0, cfg.palette, 'f/' + e.id), x, y, w, h, e.x * T + x, e.y * T + y, w, h);
       }
       // Rugs and wall pieces that do not move are part of the background; standing pieces are drawn with the mates.
       for (const layer of ['floor', 'wall']) for (const f of mp.furniture) {

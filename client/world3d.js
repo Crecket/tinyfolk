@@ -317,7 +317,7 @@ function create(container, before, art) {
     if (now !== keptFor) { keptFor = now; const old = [...kept.values()]; kept.clear(); prepare.old = [...old, ...sharp.values()]; sharp.clear(); }
     if (!queue) {
       const scattered = Array.isArray(theme.world3d?.scatter) ? theme.world3d.scatter.map((s) => s.model) : [];
-      queue = [...new Set([...map.furniture.map((f) => f.id), ...MatesEffects.pieces(theme), ...scattered, theme.world3d?.door])].filter((id) => models.furniture[id] && !kept.has(id));
+      queue = [...new Set([...map.furniture.map((f) => f.id), ...map.edges.map(edgeModel), ...MatesEffects.pieces(theme), ...scattered, theme.world3d?.door])].filter((id) => models.furniture[id] && !kept.has(id));
       queued = queue.length;
     }
     const until = performance.now() + 10;
@@ -344,6 +344,7 @@ function create(container, before, art) {
     addHulls();
     addDoors();
     addFurniture();
+    addEdges();
     addLand();
     for (const [id, f] of figures) if ((f instanceof Cutout) !== (look.figures === 'sprites')) { scene.remove(f.root); f.dispose(); figures.delete(id); }
   }
@@ -548,13 +549,20 @@ function create(container, before, art) {
 
   // Floors and paths split into planks or slabs, walls into courses of blocks, as `world3d.tiles` says per tile.
   function addTiles() {
-    const floor = [], base = [], upper = new Map();
+    const floor = [], base = [], open = [], upper = new Map();
     for (let y = 0; y < map.H; y++) for (let x = 0; x < map.W; x++) {
       const t = map.tiles[y][x];
       if (t.type === 'outside') continue;
       if (isHull(t)) continue;
+      if (t.edge && look.ground !== false && t.art === art.tileArt({ type: 'outside' })) continue; // the land goes on under it
       const id = art.tileArt(t), colors = art.tileColors(id, t.type, map.rooms[t.room]?.palette), split = look.tiles[id], grain = split?.[2] || 'stone';
-      if (t.type !== 'wall') {
+      if (split && !(split[0] > 0 && split[1] > 0)) { // [0, 0, ...] is ground without joints
+        const color = pieceColor(colors, `${x},${y}`, split[3] ?? 0);
+        base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, h: 0.19, w: 1, d: 1, grain, color });
+        open.push({ x, y, grain, color });
+        continue;
+      }
+      if (t.type !== 'wall' || t.edge) {
         base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, w: 1.06, d: 1.06, h: 0.16, color: new THREE.Color(colors[0]).multiplyScalar(0.3), grain }); // dark joints
         const [nx, nz] = split || [1, 1], gap = nx * nz > 1 ? 0.025 : 0.012;
         for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
@@ -575,12 +583,27 @@ function create(container, before, art) {
           w: along ? 1 / n - 0.015 : deep, d: along ? deep : 1 / n - 0.015, grain, color: pieceColor(colors, key) });
       }
     }
-    addBlocks(floor); addBlocks(base);
+    addBlocks(floor); addBlocks(base); addOpenGround(open);
     for (const s of upper.values()) built.sides.push({ x: s.x, z: s.z, mesh: addBlocks(s.blocks) });
   }
 
+  // Grass, sand and other ground that goes on from tile to tile, in one sheet.
+  function addOpenGround(tiles) {
+    if (!tiles.length) return;
+    const places = [], normals = [], colors = [], grains = [], grainAt = [];
+    for (const t of tiles) for (const [i, j] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
+      places.push(t.x + i, 0, t.y + j); normals.push(0, 1, 0); colors.push(t.color.r, t.color.g, t.color.b);
+      grains.push(GRAINS[t.grain] ?? 0); grainAt.push((t.x + i) * 0.45, 0, (t.y + j) * 0.45);
+    }
+    const sheet = new THREE.BufferGeometry();
+    for (const [name, list, n] of [['position', places, 3], ['normal', normals, 3], ['color', colors, 3], ['grain', grains, 1], ['grainAt', grainAt, 3]]) sheet.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
+    const mesh = new THREE.Mesh(sheet, materials.solid);
+    mesh.receiveShadow = true;
+    built.add(mesh);
+  }
+
   // Rooms with a drawn outline get smooth walls that follow it, slanted corners and all, and a hull below the floor.
-  const isHull = (t) => t.type === 'wall' && !t.inner && !!map.rooms[t.room]?.plan;
+  const isHull = (t) => t.type === 'wall' && !t.inner && !t.edge && !!map.rooms[t.room]?.plan;
   function addHulls() {
     const { keel, slope, trim, under, inner, light: strip } = look.hull;
     for (const room of Object.values(map.rooms)) {
@@ -604,7 +627,7 @@ function create(container, before, art) {
     if (!models.furniture[look.door]) return;
     const places = [];
     for (let y = 0; y < map.H; y++) for (let x = 0; x < map.W; x++) {
-      if (map.tiles[y][x].type !== 'door') continue;
+      if (map.tiles[y][x].type !== 'door' || map.rooms[map.tiles[y][x].room]?.edge) continue;
       const [dx, dy] = [[0, 1], [0, -1], [1, 0], [-1, 0]].find(([i, j]) => map.at(x + i, y + j)?.room !== map.tiles[y][x].room) || [0, 1];
       places.push(new THREE.Matrix4().makeRotationY(Math.atan2(dx, dy)).setPosition(x + 0.5, 0, y + 0.5));
     }
@@ -647,6 +670,21 @@ function create(container, before, art) {
     }
     const every = Math.max(1, lamps.length / MAX_LIGHTS);
     for (let i = 0; i < lamps.length; i += every) addLamp(lamps[Math.floor(i)], palette);
+  }
+
+  // Fences, hedges and the like around outdoor places. They are low, so they stay when walls come down.
+  // A piece that runs down without a model of its own is the one along, turned.
+  const edgeModel = (e) => (e.down && !models.furniture[e.id] ? e.along : e.id);
+  function addEdges() {
+    const groups = new Map(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
+    for (const e of map.edges) {
+      const move = e.half * 0.25, at = new THREE.Vector3(e.x + 0.5 + (e.down ? 0 : move), 0, e.y + 0.5 + (e.down ? move : 0));
+      const turn = new THREE.Quaternion().setFromAxisAngle(up, e.down && edgeModel(e) === e.along ? -Math.PI / 2 : 0), size = !e.half ? one : e.down && edgeModel(e) !== e.along ? new THREE.Vector3(1, 1, 0.5) : new THREE.Vector3(0.5, 1, 1), id = edgeModel(e);
+      if (models.furniture[id]) { if (!groups.has(id)) groups.set(id, []); groups.get(id).push(new THREE.Matrix4().compose(at, turn, size)); continue; }
+      const mesh = addPicture({ id: e.id }, at);
+      if (mesh) { mesh.quaternion.copy(turn); mesh.scale.copy(size); }
+    }
+    for (const [id, places] of groups) addModel(id, places);
   }
 
   // Engines and solar panels are on the outside of a room; they stay when the wall behind them comes down.

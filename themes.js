@@ -10,7 +10,8 @@ export const OWN_FOLDER = 'my-themes';
 export const THEME_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/i; // no double dash: that splits a private name
 const NAME = /^[\w-]+$/;
 const COLOR = /^(#[0-9a-f]{3,8}|[a-z]+|(rgb|hsl)a?\([\d\s.,%/]+\))$/i; // never url(...): a theme may come from a stranger
-const TILE_KEYS = new Set(['outside', 'corridor', 'wall', 'wallTop', 'door', 'floor', 'tile']);
+const TILE_KEYS = new Set(['outside', 'corridor', 'wall', 'wallTop', 'door', 'floor', 'tile', 'ground']);
+const EDGE_KEYS = new Set(['along', 'down', 'corner']); // the pieces of a fence or hedge, in `edges`
 
 const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const privateName = (id, name) => `${id}--${name}`;
@@ -61,7 +62,7 @@ export function createThemes({ dir, own, log = console.error }) {
       if (isObject(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [solid && key === 'tiles' ? mine(art.tiles, k) : key === 'tools' && !parent ? tool(k) : k, walk(x, k, key, solid || k === 'world3d')]));
       if (typeof v !== 'string') return v;
       if (key === 'prop' || parent === 'tools') return tool(v); // `tools` of a class: { activity: tool }
-      if (key === 'piece' || (key === 'on' && parent === 'reacts')) return mine(art.furniture, v);
+      if (key === 'piece' || (!solid && EDGE_KEYS.has(key)) || (key === 'on' && parent === 'reacts')) return mine(art.furniture, v);
       if (solid ? key === 'door' || key === 'model' : key === 'id' && parent === 'furniture') return mine(art.furniture, v);
       if (!solid && TILE_KEYS.has(key)) return mine(art.tiles, v);
       return partName(id, art, v);
