@@ -225,7 +225,7 @@
   }
 
   // One of a theme's list, the same one for the same worker, or the value itself when it is no list.
-  function oneOf(v, id) {
+  function oneName(v, id) {
     if (!Array.isArray(v)) return typeof v === 'string' ? v : null;
     let h = 7;
     for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -233,7 +233,7 @@
   }
 
   // What a helper hands over when it is done: its class's own (`sprite.tools.handover`), or the theme's `handover.prop`.
-  const handed = (theme, m) => oneOf(cls(theme, m).sprite?.tools?.handover, m.id) || oneOf(theme.handover?.prop, m.id);
+  const handed = (theme, m) => oneName(cls(theme, m).sprite?.tools?.handover, m.id) || oneName(theme.handover?.prop, m.id);
 
   // Parts, colours, hair styles and held prop for a worker's sprite. The prop is what the class uses for this activity
   // (`sprite.tools`), then what the activity asks for, then what the class always holds. Each may be a list to pick from.
@@ -248,7 +248,7 @@
       colors: s.colors && typeof s.colors === 'object' ? s.colors : {},
       hair: Array.isArray(s.hair) ? s.hair : Array.isArray(theme.hair) ? theme.hair : null,
       body: typeof s.body === 'string' ? s.body : typeof theme.body === 'string' ? theme.body : undefined,
-      prop: oneOf(s.tools?.[m.activity], m.id) || oneOf(activity(theme, m).prop, m.id) || oneOf(s.prop, m.id),
+      prop: oneName(s.tools?.[m.activity], m.id) || oneName(activity(theme, m).prop, m.id) || oneName(s.prop, m.id),
       travel: s.travel || null, // its own outfit between rooms, in place of the theme's `world.travel.wear`
     };
   }
