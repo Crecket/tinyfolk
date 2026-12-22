@@ -119,6 +119,8 @@ Click **Make or add a theme** under the theme list in the settings. It gives you
 
 Your themes are kept in `my-themes/`, in the plugin data folder or in this folder when you run Tinyfolk from it. Each theme is one folder with its `theme.json` and its own art, and updates never touch it. For a backup, copy the folder. That same dialog shows where it is; set `MATES_THEMES` to keep it elsewhere.
 
+Claude tells you what it will cost before it starts; the numbers are in [the theme guide](.claude/skills/new-theme/SKILL.md#what-it-costs-tell-the-user-first).
+
 To use someone else's theme, put its folder in there. By hand, `node scripts/new-theme.js <id> "<Name>"` starts a theme, and with `--extends fantasy` one that only changes a few things.
 
 The page has two views: **Scene** puts workers at their stations, **List** shows them as a tree under their main agent.

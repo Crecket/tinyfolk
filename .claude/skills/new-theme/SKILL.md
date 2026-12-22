@@ -465,12 +465,16 @@ For a new theme this is step 1 of "Ask first", and again step 5 for what they ch
 | 2D with its own art | 200,000 to 350,000 | $3 to $5 |
 | Adding 3D to a 2D theme | 250,000 to 400,000 | $3 to $5 |
 | 2D and 3D with its own art | 450,000 to 750,000 | $6 to $10 |
+| As rich as Fantasy and Space are now: 2D and 3D, 15 or more classes with their own clothes and hair, pets | 800,000 to 1,200,000 | $10 to $16 |
 
 - These are estimates for Opus 5.6, from December 2026. New tokens are input, output and cache writes together, the number Tinyfolk shows under a character. The dollars also count tokens read again from the cache. On a subscription nobody is billed this, but it counts toward the plan's limits.
+- This table is the only place with these numbers. Other files point here, so change them only here.
+- Count about 13,000 new tokens for each new hat, hair style, outfit or face piece that is drawn in both 2D and 3D. Classes that combine parts we have cost next to nothing, so mix first and draw second.
+- Faces come for free: every theme has them. A pet in both modes, awake and asleep, is an estimated 10,000 to 15,000.
 - The amount of new art and the 3D mode decide the cost, not the setting: the 3D models of Fantasy and Space are about the same size.
 - Tools, effects, hand-overs and entrances are mostly a few lines of data. They fit in the ranges above; each new piece or tool drawn for them adds a little. This part is an estimate, not measured.
 - Many rounds of changes, or a long conversation that was about other things first, make it cost more. A new session for a theme is cheaper.
-- Measured so far, each including work on Tinyfolk itself: Space fleet in 2D with mostly existing art, 120,000 new tokens and $2.40. Space in 3D, 374,000 and $4.85. The detailed Fantasy in 3D, 405,000 and $7.91, with other features in the same stretch.
+- Measured so far, each including work on Tinyfolk itself: Space fleet in 2D with mostly existing art, 120,000 new tokens and $2.40. Space in 3D, 374,000 and $4.85. The detailed Fantasy in 3D, 405,000 and $7.91, with other features in the same stretch. 31 new parts in 2D and 3D and 15 classes, for Fantasy and Space together, 390,000 and about $5.
 
 When the theme is done, say what it really used if you can see it, next to the estimate.
 
