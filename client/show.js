@@ -2,16 +2,16 @@
 // Choices stay in this browser. Drawing code asks MatesShow.on('<key>'); page styles use the class hide-<key> on the body.
 // Theme, layout, projects and notes sit in the same sidebar, but belong to index.html and notes.js.
 (() => {
-  // only: '3d' for what the flat world does not have.
+  // only: '3d' for what the flat world does not have. world: only where characters walk around.
   const SHOWN = [
-    { key: 'names', label: 'Names', about: 'Name tags in the world' },
+    { key: 'names', world: true, label: 'Names', about: 'Name tags in the world' },
     { key: 'summaries', label: 'Session summaries', about: 'What a session is working on, over its head' },
     { key: 'results', label: 'Helper results', about: 'What a helper found, as it leaves' },
-    { key: 'activity', label: 'Activity bubbles', about: 'What a worker just started doing' },
-    { key: 'rooms', label: 'Room signs' },
-    { key: 'arrows', label: 'Arrows', about: 'At the edge of the view, to workers out of sight that need you' },
+    { key: 'activity', world: true, label: 'Activity bubbles', about: 'What a worker just started doing' },
+    { key: 'rooms', world: true, label: 'Room signs' },
+    { key: 'arrows', world: true, label: 'Arrows', about: 'At the edge of the view, to workers out of sight that need you' },
     { key: 'colors', label: 'Project colours', about: 'Flags and stripes' },
-    { key: 'glow', label: 'Glow', about: 'The light around characters, in the colour of their project' },
+    { key: 'glow', world: true, label: 'Glow', about: 'The light around characters, in the colour of their project' },
   ];
   const LIGHT = [
     { key: 'flicker', label: 'Flickering lamps' },
@@ -31,24 +31,31 @@
   const CHOICES = {
     number: { store: 'mates-number', label: 'Number under characters', list: [['tokens', 'Tokens'], ['dollars', 'Dollars'], ['off', 'Off']] },
     // A theme decides how long the cycle takes, or that it has no nights.
-    daylight: { store: 'mates-daylight', label: 'Time of day', list: [['day', 'Day'], ['night', 'Night'], ['cycle', 'Cycle', 'Day and night in turn, as fast as the theme says'], ['clock', 'My clock', 'The same time as where you are']] },
+    daylight: { store: 'mates-daylight', label: 'Time of day', list: [['day', 'Day'], ['night', 'Night'], ['cycle', 'Day and night in turn, as fast as the theme says'], ['clock', 'The same time as where you are']] },
     sharpness: { store: 'mates-sharpness', label: 'Sharpness in 3D', list: [['full', 'Full'], ['half', 'Medium', 'Less work for the graphics card'], ['low', 'Low']] },
     frames: { store: 'mates-frames', label: 'Frames a second', list: [['full', 'All'], ['30', '30'], ['15', '15']] },
   };
+  const icon = (d) => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const DAY_ICONS = {
+    day: icon('<circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M12.6 3.4l-.9.9M4.3 11.7l-.9.9"/>'),
+    night: icon('<path d="M13.3 9.6A5.7 5.7 0 0 1 6.4 2.7a5.7 5.7 0 1 0 6.9 6.9z"/>'),
+    cycle: icon('<path d="M13.5 6.5A5.8 5.8 0 0 0 3 5M2.5 9.5A5.8 5.8 0 0 0 13 11M3 2v3h3M13 14v-3h-3"/>'),
+    clock: icon('<circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.4"/>'),
+  };
   const ITEMS = [...SHOWN, ...LIGHT, ...WEATHER, ...QUALITY];
-  const HIDDEN = 'mates-hidden', FOLDED = 'mates-folded', OPEN = 'mates-sidebar';
+  const HIDDEN = 'mates-hidden', UNFOLDED = 'mates-unfolded', OPEN = 'mates-sidebar';
   const query = new URLSearchParams(location.search);
   const escape = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const $ = (id) => document.getElementById(id);
 
   const readSet = (store) => { try { return new Set(JSON.parse(localStorage.getItem(store)) || []); } catch { return new Set(); } };
-  const hidden = readSet(HIDDEN), folded = readSet(FOLDED);
+  const hidden = readSet(HIDDEN), unfolded = readSet(UNFOLDED);
   const chosen = {};
   for (const [name, c] of Object.entries(CHOICES)) {
     const v = query.get(name) || localStorage.getItem(c.store);
     chosen[name] = c.list.some(([id]) => id === v) ? v : c.list[0][0];
   }
-  let theme = {}, changed = () => {}, started = false;
+  let theme = {}, mode = '', changed = () => {}, started = false;
 
   const on = (key) => !hidden.has(key);
 
@@ -65,22 +72,43 @@
 
   // ---------- drawing the sidebar ----------
 
-  const checks = (items) => items.map((i) => `<label class="check${i.part ? ' part' : ''}" title="${escape(i.about)}"><input type="checkbox" value="${escape(i.key)}"${on(i.key) ? ' checked' : ''}${i.part && !on('weather') ? ' disabled' : ''}> <span>${escape(i.label)}</span>${i.only ? `<small>${i.only.toUpperCase()}</small>` : ''}</label>`).join('');
-  const choice = (name) => `<fieldset><legend>${CHOICES[name].label}</legend><div class="seg">${CHOICES[name].list.map(([v, label, about]) => `<label title="${escape(about)}"><input type="radio" name="${name}" value="${v}"${v === chosen[name] ? ' checked' : ''}><span>${label}</span></label>`).join('')}</div></fieldset>`;
+  const inMode = (i) => !i.only || i.only === mode;
+  const checks = (items) => items.filter(inMode).map((i) => `<label class="row${i.part ? ' part' : ''}" title="${escape(i.about)}"><span>${escape(i.label)}</span><input class="toggle" type="checkbox" role="switch" value="${escape(i.key)}"${on(i.key) ? ' checked' : ''}${i.part && !on('weather') ? ' disabled' : ''}></label>`).join('');
+  const choice = (name) => `<label class="row"><span>${CHOICES[name].label}</span><select name="${name}">${CHOICES[name].list.map(([v, label]) => `<option value="${v}"${v === chosen[name] ? ' selected' : ''}>${label}</option>`).join('')}</select></label>`;
+  const dayRow = () => `<div class="row"><span id="day-label">${CHOICES.daylight.label}</span><div class="icons" role="radiogroup" aria-labelledby="day-label">${CHOICES.daylight.list.map(([v, label]) => `<label title="${label}"><input type="radio" name="daylight" value="${v}" aria-label="${label}"${v === chosen.daylight ? ' checked' : ''}><span>${DAY_ICONS[v]}</span></label>`).join('')}</div></div>`;
 
+  const lights = () => LIGHT.filter((i) => i.key !== 'trails' || theme.world?.travel?.trail);
+  // Boxes and lists have no light, no weather and nothing to draw faster.
   function draw() {
-    $('side-shown').innerHTML = checks(SHOWN) + choice('number');
-    $('side-light').innerHTML = (theme.day === false ? '' : choice('daylight')) + checks(LIGHT.filter((i) => i.key !== 'trails' || theme.world?.travel?.trail));
-    const weather = weatherItems();
-    $('side-weather').innerHTML = checks(weather);
-    $('side-weather').closest('details').hidden = !weather.length;
-    $('side-quality').innerHTML = choice('sharpness') + choice('frames') + checks(QUALITY);
+    const world = !!theme.world;
+    $('side-day').innerHTML = world && theme.day !== false ? dayRow() : '';
+    $('side-shown').innerHTML = checks(SHOWN.filter((i) => world || !i.world)) + choice('number');
+    $('side-light').innerHTML = checks(lights()) + checks(weatherItems());
+    $('side-quality').innerHTML = (mode === '3d' ? choice('sharpness') : '') + choice('frames') + checks(QUALITY);
+    for (const id of ['d-light', 'd-quality']) $(id).hidden = !world;
+    count();
+  }
+
+  // A closed group says how much in it is off.
+  function count() {
+    for (const [id, items] of [['d-shown', SHOWN], ['d-light', [...lights(), ...weatherItems()]], ['d-quality', QUALITY]]) {
+      const off = items.filter((i) => inMode(i) && !on(i.key)).length;
+      $(id).querySelector('summary small').textContent = off ? `${off} off` : '';
+    }
   }
 
   function apply() {
     for (const { key } of ITEMS) document.body.classList.toggle(`hide-${key}`, !on(key));
     $('side-reset').hidden = !hidden.size;
     $('side-open').classList.toggle('some-off', hidden.size > 0);
+    count();
+  }
+
+  // '2d' or '3d': what only one of them has shows only there.
+  function setMode(m) {
+    if (m === mode) return;
+    mode = m;
+    draw();
   }
 
   // The theme on the page: its weather and its light have their own switches.
@@ -108,11 +136,11 @@
     changed = onChange;
     const side = $('side');
     for (const d of side.querySelectorAll('details')) {
-      d.open = !folded.has(d.id);
-      d.addEventListener('toggle', () => { if (d.open) folded.delete(d.id); else folded.add(d.id); localStorage.setItem(FOLDED, JSON.stringify([...folded])); });
+      d.open = unfolded.has(d.id);
+      d.addEventListener('toggle', () => { if (d.open) unfolded.add(d.id); else unfolded.delete(d.id); localStorage.setItem(UNFOLDED, JSON.stringify([...unfolded])); });
     }
     side.addEventListener('change', (e) => {
-      const c = CHOICES[e.target.name], check = e.target.type === 'checkbox' && e.target.closest('.check');
+      const c = CHOICES[e.target.name], check = e.target.type === 'checkbox' && e.target.closest('details');
       if (c) { chosen[e.target.name] = e.target.value; localStorage.setItem(c.store, e.target.value); }
       else if (check) {
         if (e.target.checked) hidden.delete(e.target.value); else hidden.add(e.target.value);
@@ -139,7 +167,7 @@
 
   const SHARPNESS = { full: 1, half: 0.7, low: 0.45 };
   globalThis.MatesShow = {
-    on, setup, setTheme, weatherOn: (t, kind) => on(weatherKey(t, kind)),
+    on, setup, setTheme, setMode, weatherOn: (t, kind) => on(weatherKey(t, kind)),
     number: () => chosen.number, daylight: () => chosen.daylight,
     sharpness: () => SHARPNESS[chosen.sharpness], frameMs: () => (chosen.frames === 'full' ? 0 : 1000 / Number(chosen.frames)),
   };

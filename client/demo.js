@@ -297,10 +297,9 @@
   function label() {
     const el = document.createElement('div');
     el.id = 'demo-label';
-    el.style.cssText = 'position:fixed;right:28px;bottom:28px;z-index:7;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;background:var(--card);color:var(--text);border:1px solid var(--accent);box-shadow:0 4px 16px rgba(0,0,0,.35);font-size:13px';
-    el.innerHTML = '<span>Demo: these agents are not real</span><button style="background:var(--accent);color:#1b1710;border:0;border-radius:999px;padding:4px 12px;font:inherit;font-weight:600;cursor:pointer">Stop demo</button>';
+    el.innerHTML = 'Demo<i>, not real agents</i>. <button class="link">Stop</button>';
     el.querySelector('button').onclick = stop;
-    document.body.append(el);
+    document.getElementById('status').append(el);
     return el;
   }
 

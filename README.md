@@ -115,9 +115,9 @@ Tinyfolk comes with Fantasy, Space and Debug.
 
 ### Your own theme
 
-Click the **+** next to the theme list in the settings. It gives you a sentence to paste into Claude Code on your computer (in a terminal, or in the Code tab of the Claude desktop app), and Claude makes the theme.
+Click **Make or add a theme** under the theme list in the settings. It gives you a sentence to paste into Claude Code on your computer (in a terminal, or in the Code tab of the Claude desktop app), and Claude makes the theme.
 
-Your themes are kept in `my-themes/`, in the plugin data folder or in this folder when you run Tinyfolk from it. Each theme is one folder with its `theme.json` and its own art, and updates never touch it. For a backup, copy the folder. The + shows where it is; set `MATES_THEMES` to keep it elsewhere.
+Your themes are kept in `my-themes/`, in the plugin data folder or in this folder when you run Tinyfolk from it. Each theme is one folder with its `theme.json` and its own art, and updates never touch it. For a backup, copy the folder. That same dialog shows where it is; set `MATES_THEMES` to keep it elsewhere.
 
 To use someone else's theme, put its folder in there. To share yours, put it on GitHub with the topic `tinyfolk-theme`. By hand, `node scripts/new-theme.js <id> "<Name>"` starts a theme, and with `--extends fantasy` one that only changes a few things.
 
@@ -140,7 +140,7 @@ Projects are keyed by their full folder path. Each can have its own name, colour
 
 ## Demo
 
-The **Demo** button in the settings fills the page with about 20 made-up agents that work, call helpers and need you now and then. They exist only in that page: nothing is sent or saved about them, and your own agents are back as soon as you stop it. Adding `?demo` to the address starts it with the page.
+The **Demo** switch in the settings fills the page with about 20 made-up agents that work, call helpers and need you now and then. They exist only in that page: nothing is sent or saved about them, and your own agents are back as soon as you stop it. Adding `?demo` to the address starts it with the page.
 
 ## Notes and token counts
 

@@ -39,6 +39,7 @@
 
   "layout": { "cols": 4, "rows": 3 },
   "world": {
+    "endless": true,
     "cell": [12, 9], "rowHeights": [9, 13, 9], "outside": "grass", "corridor": "path", "wall": "wall-stone", "door": "door", "floor": "floor-wood",
     "palette": { "O": "#1d1724", "u": "#b9875a", "w": "#9a6b3f", "v": "#74502e", "q": "#a9adb6", "s": "#8b8f99", "t": "#6b6f79", "g": "#4f7d3a", "h": "#3f6a2e", "l": "#7fb04f", "d": "#b49a6a", "e": "#957d52", "r": "#d0452f", "f": "#ff7a2a", "y": "#f0b030", "p": "#e9dfc4", "k": "#3a3640", "m": "#c3cad6", "b": "#4a6fa5", "n": "#6e4a8a", "c": "#c9a46a", "x": "#4e3420", "a": "#8e2a26", "W": "#fff4d0", "z": "#2c3f66", "j": "#7fb6d9", "G": "#2f5d45", "F": "#1f4234", "i": "#a07d45", "S": "#dcc48e", "B": "#8a4a3a", "N": "#5e3328", "D": "#4b4d57", "E": "#383943", "Q": "#c4b48e", "T": "#b8643f", "Y": "#93492c", "A": "#b07a22", "U": "#d6ad74" },
     "gate": { "x": 4, "y": 3, "label": "Gate", "emoji": "🏰", "about": "Where new workers walk in and finished ones walk out.", "side": "bottom", "tile": "gateway", "room": { "open": true, "w": 9, "h": 7, "floor": "floor-cobble", "wall": "wall-palisade", "furniture": [{ "id": "torch-post", "x": 2, "y": 4 }, { "id": "torch-post", "x": 4, "y": 4, "phase": 300 }, { "id": "signpost", "x": 1, "y": 1 }, { "id": "barrel", "x": 0, "y": 0 }, { "id": "sack", "x": 6, "y": 0 }, { "id": "hay-bale", "x": 6, "y": 4 }] } }
@@ -103,5 +104,6 @@
     "markup": "🛡️", "data": "💰", "image": "🖼️", "default": "📦"
   },
 
-  "colors": { "bg": "#1a1f17", "card": "#2a3125", "station": "#232a1f", "text": "#ece4cf", "muted": "#a8a089", "accent": "#d4a64a" }
+  "colors": { "bg": "#1a1f17", "card": "#2a3125", "station": "#232a1f", "text": "#ece4cf", "muted": "#a8a089", "accent": "#d4a64a" },
+  "ui": { "headings": "serif", "corners": 7 }
 }

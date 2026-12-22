@@ -56,5 +56,6 @@
     "markup": "[markup]", "data": "[data]", "image": "[image]", "default": "[other]"
   },
 
-  "colors": { "bg": "#16181c", "card": "#24272d", "station": "#1d2025", "text": "#e6e6e6", "muted": "#9a9fa8", "accent": "#4aa3ff" }
+  "colors": { "bg": "#16181c", "card": "#24272d", "station": "#1d2025", "text": "#e6e6e6", "muted": "#9a9fa8", "accent": "#4aa3ff" },
+  "ui": { "corners": 4 }
 }

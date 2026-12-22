@@ -65,7 +65,8 @@ Everything is optional; every lookup falls back to a default.
 | `rest` | Station where sleepy workers go. |
 | `activities` | Keyed by activity, plus `default`. Each has `verb`, `emoji`, `station`, and optionally `prop`, a held tool that replaces the class prop for that activity (a quill when writing). |
 | `kinds` | Emoji per file kind, plus `default`. |
-| `colors` | `bg`, `card`, `station`, `text`, `muted`, `accent`. |
+| `colors` | `bg`, `card`, `station`, `text`, `muted`, `accent`. The whole page is made from these six, in 2D, 3D and the list. `accent` fills the few things that ask for a click, with `bg` as the text on it, so those two must differ clearly. A light theme works too. |
+| `ui` | How the page around the world feels: `{ "font": "sans", "headings": "serif", "corners": 7 }`. The fonts are `sans`, `rounded`, `serif`, `narrow` and `mono`; `headings` is for titles and names, and follows `font` when left out. `corners` is 0 (square) to 16 (round) pixels, normally 8. Fantasy has serif titles, Space narrow letters and nearly square corners. |
 | `showTool` | `true` adds the raw tool name to the activity line (the Debug theme uses it). |
 | `crowd` | How stations cope with many workers; see below. A station can have its own `crowd`, which overrides the theme-wide one key by key. |
 | `world` | Draws the scene as a world of rooms the mates walk between, in place of station boxes. Needs `"renderer": "sprites"`. See "The world" below. |

@@ -8,7 +8,6 @@ const LIST_GROUPS = [
   { key: 'sleepy', title: 'Resting', note: 'Waiting for your next message' },
   { key: 'done', title: 'Finished' },
 ];
-const STATE_WORDS = { alert: 'Needs you', working: 'Working', sleepy: 'Resting', done: 'Finished' };
 
 // When each worker started what it is doing now. The server only sends the time of the last event, so a change
 // seen on this page starts the clock; anything already going when the page loaded counts from its last event.
@@ -22,7 +21,7 @@ function sinceOf(m) {
 
 function ago(at) {
   const s = Math.max(0, Math.round((Date.now() - at) / 1000));
-  if (s < 10) return 'just now';
+  if (s < 10) return ''; // it just began: most rows would say so all the time
   if (s < 60) return `${s} s`;
   const min = Math.floor(s / 60);
   if (min < 60) return `${min} min`;
@@ -68,7 +67,6 @@ function helpersBlock(helpers) {
 // An orphan helper (its session is gone or hidden) gets a card of its own.
 function sessionCard(s, helpers, state) {
   const kind = s.parent ? L.title(theme, s) : '';
-  const mine = STATE_WORDS[s.state] || '';
   const fromHelper = state === 'alert' && s.state !== 'alert' ? 'A helper needs you' : '';
   return `<article class="session st-${esc(state)}" style="--pc:${esc(s.color || `hsl(${s.hue} 60% 55%)`)}">
     <div class="top">
@@ -78,7 +76,7 @@ function sessionCard(s, helpers, state) {
         ${s.summary ? `<div class="summary">${esc(s.summary.text)}</div>` : ''}
         <div class="now">${esc(L.describe(meta, s))}</div>
       </div>
-      <div class="side"><span class="badge b-${esc(state)}">${esc(fromHelper || mine)}</span>${timeTag(s)}${s.tokens ? `<span class="used" title="${esc(MatesNotes.detail(s.tokens))}">${esc(MatesNotes.onScreen(s.tokens))}</span>` : ''}</div>
+      <div class="side">${fromHelper ? `<span class="from-helper">${fromHelper}</span>` : ''}${timeTag(s)}${s.tokens ? `<span class="used" title="${esc(MatesNotes.detail(s.tokens))}">${esc(MatesNotes.onScreen(s.tokens))}</span>` : ''}</div>
     </div>
     ${helpersBlock(helpers)}
     ${MatesNotes.finished(s.finished?.filter((f) => !helpers.some((m) => m.id === f.id)))}

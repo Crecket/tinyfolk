@@ -401,9 +401,9 @@
     const base = opts.base || '/sprites/';
     const canvas = document.createElement('canvas');
     canvas.className = 'world-canvas';
-    const card = document.createElement('div'); card.className = 'world-card'; card.hidden = true;
-    const info = document.createElement('div'); info.className = 'world-info'; info.hidden = true;
-    const chip = document.createElement('button'); chip.className = 'world-follow'; chip.hidden = true; chip.title = 'Stop following (Esc)';
+    const card = document.createElement('div'); card.className = 'world-card sheet'; card.hidden = true;
+    const info = document.createElement('div'); info.className = 'world-info sheet'; info.hidden = true;
+    const chip = document.createElement('button'); chip.className = 'world-follow sheet'; chip.hidden = true; chip.title = 'Stop following (Esc)';
     chip.onclick = () => follow(null);
     container.append(canvas, card, info, chip);
 
@@ -789,7 +789,7 @@
       following = id && walkers.has(id) ? id : null;
       chip.hidden = !following;
       if (!following) return;
-      chip.textContent = `Following ${byId(id)?.name || 'a character'} ✕`;
+      chip.textContent = `Following ${byId(id)?.name || 'a character'}  \u00d7`;
       setHover(null); lingering = null; // it walks on, also with the mouse still on it
       followZoom = scaleNow() < FOLLOW_SCALE ? FOLLOW_SCALE : null;
     }
@@ -884,6 +884,20 @@
       return { x, y, w: Math.max(0, Math.min(map.W * T, x1) - x), h: Math.max(0, Math.min(map.H * T, y1) - y) };
     }
 
+    // The map's place on whole pixels of the screen, so two shades that meet at its edge leave no line.
+    function mapEdge() {
+      const dpr = devicePixelRatio || 1, whole = (v, pan) => (Math.round((v * scale + pan) * dpr) / dpr - pan) / scale;
+      const x = whole(0, panX), y = whole(0, panY);
+      return [x, y, whole(map.W * T, panX) - x, whole(map.H * T, panY) - y];
+    }
+
+    // The same shade over what lies past the edge of the map.
+    function shadeBeyond(ctx, color) {
+      if (!cfg.endless) return;
+      const v = inView();
+      ctx.fillStyle = color; ctx.beginPath(); ctx.rect(v.x, v.y, v.w, v.h); ctx.rect(...mapEdge()); ctx.fill('evenodd');
+    }
+
     // The outside tiles going on past the edge of the map.
     const beyond = { key: '', canvas: null };
     function drawBeyond(ctx) {
@@ -927,7 +941,7 @@
       ctx.save();
       const v = inView();
       ctx.beginPath(); ctx.rect(v.x, v.y, v.w, v.h); ctx.clip();
-      if (air.fog) { ctx.globalAlpha = air.fog * 0.7; ctx.imageSmoothingEnabled = true; ctx.drawImage(openMask(air.color || '#c8d0d4'), 0, 0, map.W * T, map.H * T); }
+      if (air.fog) { ctx.globalAlpha = air.fog * 0.7; ctx.imageSmoothingEnabled = true; const color = air.color || '#c8d0d4'; ctx.drawImage(openMask(color), ...mapEdge()); shadeBeyond(ctx, color); }
       if (list.length) drawFalling(ctx, list, now);
       ctx.restore();
       if (air.flash) { ctx.fillStyle = `rgba(255,255,255,${air.flash * 0.45})`; const v = inView(); ctx.fillRect(v.x, v.y, v.w, v.h); }
@@ -951,8 +965,8 @@
       }
       ctx.save();
       ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(c, 0, 0, map.W * T, map.H * T);
-      if (cfg.endless) { const v = inView(); ctx.fillStyle = css(tint); ctx.beginPath(); ctx.rect(v.x, v.y, v.w, v.h); ctx.rect(0, 0, map.W * T, map.H * T); ctx.fill('evenodd'); }
+      ctx.drawImage(c, ...mapEdge());
+      shadeBeyond(ctx, css(tint));
       ctx.restore();
     }
 
@@ -1149,7 +1163,7 @@
       if (!openRoom) return;
       const s = (id === GATE ? theme.world.gate : (theme.stations || {})[id]) || {};
       const { list, rest } = id === GATE ? { list: [] } : L().stationInfo(theme, meta, id);
-      const items = list.map((a) => `<li>${esc(a.verb)} <code>${esc(a.activity)}</code>${a.tools.length ? ': ' + a.tools.map(esc).join(', ') : ''}</li>`);
+      const items = list.map((a) => `<li>${esc(a.verb)}${a.tools.length ? ': ' + a.tools.map(esc).join(', ') : ''}</li>`);
       if (rest) items.push('<li>resting: waiting for your next prompt</li>');
       if (id === GATE) items.push('<li>new workers walk in here, and finished ones walk out</li>');
       info.innerHTML = `${s.about ? `<p>${esc(s.about)}</p>` : ''}${items.length ? `<ul>${items.join('')}</ul>` : 'Nothing sends workers here yet.'}`;
@@ -1214,7 +1228,7 @@
         if (drag.moved) { panX = drag.panX + x - drag.x; panY = drag.panY + y - drag.y; setHover(null); return; }
       }
       setHover(hit(x, y));
-      if (labels.arrowAt(x, y)) canvas.style.cursor = 'pointer'; else if (!hovered) canvas.style.cursor = 'grab';
+      if (labels.arrowAt(x, y) || labels.signAt(x, y)) canvas.style.cursor = 'pointer'; else if (!hovered) canvas.style.cursor = 'grab';
     });
     canvas.addEventListener('contextmenu', (e) => { if (painter) e.preventDefault(); });
     canvas.addEventListener('mouseleave', () => setHover(null));
@@ -1251,6 +1265,7 @@
     return {
       update,
       clear,
+      follow,
       setZoom,
       zoomBy: (f) => setZoom(scaleNow() * f),
       zoom: scaleNow,

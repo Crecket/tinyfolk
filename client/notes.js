@@ -52,7 +52,7 @@
     counter();
     const button = $('n-open');
     button.hidden = false;
-    button.textContent = msg.haiku.on ? `Notes ${usd(msg.haiku.today)}` : 'Notes';
+    button.querySelector('small').textContent = msg.haiku.problem ? 'Problem' : msg.haiku.on ? `${usd(msg.haiku.today)} today` : 'Off';
     button.classList.toggle('warn', !!msg.haiku.problem);
     button.title = msg.haiku.problem || 'Summaries and recaps by Haiku, and what they cost today';
     if (!$('notes').hidden) load();
@@ -108,13 +108,13 @@
     const kinds = kind.split('+');
     const list = d.history.filter((h) => kinds.includes(h.kind));
     const option = (v, label) => `<option value="${v}"${v === kind ? ' selected' : ''}>${label}</option>`;
-    return `<button class="close" title="Close">x</button><h4>Notes</h4>
+    return `<div class="title"><h3>Notes by Haiku</h3><button class="icon close" data-n="close" title="Close (Esc)" aria-label="Close">${$('side-close').innerHTML}</button></div>
       <p>Haiku writes a summary of each busy session once a minute, names helpers and recaps their work, as long as this page is open somewhere. It uses your own Claude login, so this counts toward your plan. Costs are shown at API prices.</p>
-      <p class="row"><label><input type="checkbox" data-n="on"${d.on ? ' checked' : ''}> Write notes</label>
-        <label>Stop at $<input type="number" data-n="dailyLimit" min="0" step="0.5" value="${Number(d.dailyLimit)}"> a day</label></p>
+      <div class="controls"><label><input class="toggle" type="checkbox" role="switch" data-n="on"${d.on ? ' checked' : ''}> Write notes</label>
+        <label>Stop at $<input type="number" data-n="dailyLimit" min="0" step="0.5" value="${Number(d.dailyLimit)}"> a day</label></div>
       ${d.problem ? `<p class="problem">${escape(d.problem)}</p>` : ''}
       ${costs(d)}
-      <p class="row"><select data-n="kind">${option('recap+summary', 'Summaries and recaps')}${option('recap', 'Recaps only')}${option('summary', 'Summaries only')}</select></p>
+      ${d.history.length ? `<div class="controls"><select data-n="kind" aria-label="Which notes to show">${option('recap+summary', 'Summaries and recaps')}${option('recap', 'Recaps only')}${option('summary', 'Summaries only')}</select></div>` : ''}
       <div class="log">${list.map(noteRow).join('') || '<p>Nothing yet.</p>'}</div>`;
   }
 

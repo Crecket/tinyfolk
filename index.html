@@ -6,293 +6,15 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png">
 <link rel="apple-touch-icon" href="/icons/icon-128.png">
-<style>
-  :root { --bg: #1b1b1f; --card: #2a2a30; --station: #232328; --text: #ddd; --muted: #999; --accent: #f5a623; }
-  body { font: 14px system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0 20px 20px; }
-  header { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 12.5px; color: var(--muted); margin: 0 -20px 16px; padding: 10px 20px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid color-mix(in srgb, var(--muted) 25%, transparent); }
-  header .brand { display: flex; align-items: center; gap: 8px; color: var(--text); }
-  header .brand img { width: 24px; height: 24px; image-rendering: pixelated; }
-  header .brand b { font-size: 15px; letter-spacing: .01em; }
-  header .pill { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 999px; padding: 3px 10px; }
-  header .dot { width: 8px; height: 8px; border-radius: 50%; background: #777; }
-  header .pill.on .dot { background: #5fbf6a; box-shadow: 0 0 6px #5fbf6a; }
-  header .pill.alert { color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
-  header .spacer { flex: 1; }
-  header .group { display: flex; align-items: center; gap: 8px; }
-  header .field { display: flex; align-items: center; gap: 6px; }
-  header select, header button.ghost { background: var(--card); color: var(--text); border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent); border-radius: 6px; padding: 4px 8px; font: inherit; cursor: pointer; }
-  header button.ghost:hover, header select:hover { border-color: var(--accent); }
-  header .seg { display: inline-flex; background: var(--card); border-radius: 7px; padding: 2px; }
-  header .seg button { background: none; border: 0; color: var(--muted); font: inherit; padding: 3px 10px; border-radius: 5px; cursor: pointer; }
-  header .seg button:hover { color: var(--text); }
-  header .seg button.on { background: var(--accent); color: #1b1710; font-weight: 600; }
-
-  /* loading */
-  #loading { position: fixed; inset: 62px 0 0 var(--side); z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); color: var(--muted); transition: opacity .45s; }
-  #loading.out { opacity: 0; pointer-events: none; }
-  #loading .text { font-size: 14px; }
-  #loading .bar { width: 200px; height: 5px; border-radius: 3px; background: var(--card); overflow: hidden; }
-  #loading .bar i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .25s ease-out; }
-  #loading g { animation: raise 1.5s ease-in-out infinite; }
-  #loading .top { fill: var(--accent); } #loading .left { fill: color-mix(in srgb, var(--accent) 55%, #000); } #loading .right { fill: color-mix(in srgb, var(--accent) 75%, #000); }
-  @keyframes raise { 0%, 60%, 100% { transform: none; } 28% { transform: translateY(-13px); } }
-  @media (prefers-reduced-motion: reduce) { #loading g { animation: none; } }
-
-  #side .with-button { display: flex; gap: 6px; min-width: 0; }
-  #side .with-button select { flex: 1; min-width: 0; }
-  #own-themes { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); box-sizing: border-box; overflow-y: auto; background: var(--card); color: var(--text); border: 1px solid color-mix(in srgb, var(--muted) 40%, transparent); border-radius: 12px; padding: 18px 22px; font-size: 14px; line-height: 1.5; }
-  #own-themes::backdrop { background: rgba(0, 0, 0, .55); }
-  #own-themes h3 { margin: 20px 0 6px; font-size: 16px; }
-  #own-themes form + h3 { margin-top: 0; }
-  #own-themes p { margin: 6px 0; }
-  #own-themes .small { color: var(--muted); font-size: 13px; }
-  #own-themes a { color: var(--accent); }
-  #own-themes label { display: block; margin-top: 10px; }
-  #own-themes input { width: 100%; box-sizing: border-box; margin: 4px 0 6px; padding: 8px 10px; background: var(--bg); color: var(--text); border: 1px solid color-mix(in srgb, var(--muted) 45%, transparent); border-radius: 7px; font: inherit; }
-  #own-themes code { overflow-wrap: anywhere; font-size: 13px; }
-  #own-themes .say { display: flex; gap: 10px; align-items: center; background: var(--bg); border-radius: 8px; padding: 10px 12px; }
-  #own-themes .say code { flex: 1; }
-  #own-themes .say button { background: var(--accent); color: #1b1710; border: 0; border-radius: 7px; padding: 6px 14px; font: inherit; font-weight: 600; cursor: pointer; }
-  #own-themes .close { float: right; background: none; border: 0; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
-  #own-themes :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-  /* scene */
-  [hidden] { display: none !important; }
-  #view { transform-origin: top left; }
-  #scene { display: grid; gap: 10px; }
-  .cell { display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start; }
-  .station { background: var(--station); border-radius: 10px; padding: 8px; min-height: 90px; flex: 1 1 200px; min-width: 0; }
-  .station.copy h3 { font-style: italic; }
-  .station h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
-  .station .crowd { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
-  .family { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px dashed var(--fam); border-radius: 9px; max-width: 100%; min-width: 0; }
-  .family .of { width: 100%; font-size: 10px; color: var(--muted); padding-left: 2px; }
-  .size-compact .family, .size-compact .mate { width: 100%; box-sizing: border-box; }
-  .more { background: none; border: 1px dashed var(--muted); color: var(--muted); border-radius: 8px; padding: 4px 10px; font: 12px system-ui; cursor: pointer; align-self: center; }
-  .more.alerting { border-color: var(--accent); color: var(--accent); }
-  .station h3 .i { float: right; background: none; border: 1px solid var(--muted); color: var(--muted); border-radius: 50%; width: 18px; height: 18px; font: 11px/16px system-ui; padding: 0; cursor: pointer; }
-  .station h3 .i.on { border-color: var(--accent); color: var(--accent); }
-  .about { font-size: 12px; color: var(--muted); background: var(--bg); border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; }
-  .about p { margin: 0 0 4px; color: var(--text); }
-  .about ul { margin: 0; padding-left: 16px; }
-  .about code { font-size: 11px; }
-
-  /* workers */
-  .mate { background: var(--card); border-radius: 8px; padding: 6px 10px; border-left: 5px solid; max-width: 240px; }
-  .mate .face { font-size: 20px; }
-  .mate .name { font-weight: 600; }
-  .mate .title { font-size: 11px; color: var(--muted); }
-  .mate .session { font-size: 12px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: normal; overflow-wrap: anywhere; }
-  .mate.bg { border-left-style: dashed; }
-  .mate .info { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: normal; overflow-wrap: anywhere; }
-  .mate.compact { padding: 2px 8px; border-left-width: 4px; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
-  .mate.compact .face { font-size: 14px; }
-  .mate.compact .info { display: inline; }
-  .mate.mini { padding: 2px 7px 2px 5px; border-left-width: 4px; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
-  .mate.mini .face { font-size: 14px; }
-  .mate.dot { padding: 1px 3px; border-left-width: 3px; border-radius: 6px; }
-  .mate.dot .face { font-size: 15px; }
-  .alert { outline: 2px solid var(--accent); }
-  .done { opacity: .45; }
-  .new { animation: pop .4s; }
-  .slot { display: inline-block; vertical-align: middle; }
-  #sprites { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 5; }
-  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
-
-
-  /* how to get to a worker's session */
-
-  /* world */
-  #world { position: relative; height: calc(100vh - 84px); min-height: 240px; overflow: hidden; border-radius: 10px; background: var(--station); }
-  .world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
-  .world-card, .world-info { position: absolute; z-index: 2; background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: 6px 10px; font-size: 12px; max-width: 300px; pointer-events: none; }
-  .world-card { padding: 8px 12px; font-size: 12.5px; line-height: 1.35; min-width: 200px; }
-  .world-card .head b { font-size: 14px; }
-  .world-card .head span { color: var(--muted); margin-left: 4px; }
-  .world-card .say { font-size: 13.5px; margin-top: 4px; }
-  .world-card .for { color: var(--muted); font-size: 11.5px; }
-  .world-card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.1); }
-  .world-card dt { color: var(--muted); }
-  .world-card dd { margin: 0; overflow-wrap: anywhere; }
-  .world-follow { position: absolute; z-index: 2; left: 50%; bottom: 12px; transform: translateX(-50%); background: var(--card); color: var(--text); border: 1px solid var(--muted); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12px; cursor: pointer; }
-  .world-info { pointer-events: auto; color: var(--muted); }
-  .world-info p { margin: 0 0 4px; color: var(--text); }
-  .world-info ul { margin: 0; padding-left: 16px; }
-
-  .world-card .swatch, .ptag { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
-
-  /* projects: split panels, list headings, settings */
-  .ptag { background: var(--pc); }
-  #split { position: relative; height: calc(100vh - 84px); min-height: 240px; }
-  #split > .panel { position: absolute; box-sizing: border-box; transition: left .15s, top .15s, width .15s, height .15s; }
-  #split > .panel.dragging { position: fixed; transition: none; } /* fixed: a panel dragged past the edge adds no scroll bar */
-  #snap-ghost { position: absolute; z-index: 4; box-sizing: border-box; border: 2px dashed var(--accent); border-radius: 10px; background: color-mix(in srgb, var(--accent) 15%, transparent); pointer-events: none; transition: left .1s, top .1s, width .1s, height .1s; }
-  .panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--station); border-radius: 10px; border-top: 4px solid var(--pc); overflow: hidden; }
-  .panel h2 { margin: 0; padding: 4px 10px; font-size: 13px; font-weight: 600; }
-  .panel h2 { display: flex; align-items: center; gap: 8px; cursor: grab; user-select: none; touch-action: none; }
-  .panel h2 .ptitle { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .panel h2 small { color: var(--muted); font-weight: 400; }
-  .panel .ptheme { background: transparent; color: var(--muted); border: 1px solid transparent; border-radius: 4px; font: inherit; font-size: 12px; font-weight: 400; cursor: pointer; }
-  .panel .ptheme:hover, .panel .ptheme:focus { border-color: var(--muted); color: var(--text); }
-  .panel .ptheme option { background: var(--card); color: var(--text); }
-  .panel.dragging { z-index: 5; opacity: .9; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
-  .panel.dragging h2 { cursor: grabbing; }
-  .panel .pworld { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-  .panel .pboxes { flex: 1; overflow: auto; padding: 6px; }
-  .panel .pboxes .mate { display: inline-block; vertical-align: top; margin: 3px; }
-  #settings { position: fixed; right: 20px; top: 50px; z-index: 11; max-width: calc(100vw - 40px); background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: 10px 12px; font-size: 12px; }
-  #settings h4 { margin: 0 0 6px; font-size: 13px; }
-  #settings p { margin: 0 0 6px; color: var(--muted); }
-  #settings th { text-align: left; font-weight: 400; color: var(--muted); }
-  #settings input, #settings select, #settings button { background: var(--bg); color: var(--text); border: 1px solid var(--muted); border-radius: 4px; font: inherit; }
-  #settings input[type=color] { width: 30px; height: 20px; padding: 0; }
-  #settings .close { float: right; cursor: pointer; }
-
-  /* settings sidebar: beside the page in a wide window, over it in a narrow one */
-  body { --side: 0px; }
-  #side { position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; width: 300px; box-sizing: border-box; display: flex; flex-direction: column; background: var(--card); border-right: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); font-size: 13px; transform: translateX(-101%); visibility: hidden; }
-  #side.slides { transition: transform .2s ease-out, visibility .2s; }
-  .side-open #side { transform: none; visibility: visible; box-shadow: 0 0 24px rgba(0, 0, 0, .35); }
-  @media (min-width: 1300px) { .side-open { --side: 300px; } .side-open #side { box-shadow: none; } }
-  body { padding-left: var(--side); }
-  @media (prefers-reduced-motion: reduce) { #side.slides { transition: none; } }
-  #side > .top { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; }
-  #side h2 { margin: 0; font-size: 15px; }
-  #side .scroll { overflow-y: auto; flex: 1; padding-bottom: 14px; }
-  #side details { border-top: 1px solid color-mix(in srgb, var(--muted) 20%, transparent); padding: 0 14px; }
-  #side summary { padding: 10px 0; font-weight: 600; cursor: pointer; }
-  #side details[open] { padding-bottom: 12px; }
-  #side .field { display: grid; grid-template-columns: 5em 1fr; align-items: center; margin-bottom: 8px; color: var(--muted); }
-  #side select, #side button { background: var(--bg); color: var(--text); border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent); border-radius: 6px; padding: 5px 9px; font: inherit; cursor: pointer; }
-  #side select:hover, #side button:hover { border-color: var(--accent); }
-  #side .keys { color: var(--muted); line-height: 1.8; }
-  #side kbd { font: inherit; font-size: 12px; color: var(--text); background: var(--bg); border-radius: 4px; padding: 1px 6px; }
-  #side .switch { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 8px; text-align: left; }
-  #side .switch span { flex: 1; }
-  #side .switch b { font-weight: 600; color: var(--muted); }
-  #side .switch b::after { content: "Off"; }
-  #side .switch i { position: relative; width: 32px; height: 18px; border-radius: 9px; background: color-mix(in srgb, var(--muted) 45%, transparent); transition: background .15s; }
-  #side .switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--text); transition: transform .15s; }
-  #side .switch[aria-checked=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
-  #side .switch[aria-checked=true] b { color: var(--accent); }
-  #side .switch[aria-checked=true] b::after { content: "On"; }
-  #side .switch[aria-checked=true] i { background: var(--accent); }
-  #side .switch[aria-checked=true] i::after { transform: translateX(14px); background: #1b1710; }
-  @media (prefers-reduced-motion: reduce) { #side .switch i, #side .switch i::after { transition: none; } }
-  #side .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-  #side .check { display: flex; align-items: center; gap: 9px; padding: 4px 0; cursor: pointer; }
-  #side .check.part { padding-left: 24px; }
-  #side .check:has(:disabled) { opacity: .5; }
-  #side .check small { margin-left: auto; color: var(--muted); font-size: 11px; }
-  #side input { accent-color: var(--accent); margin: 0; }
-  #side input[type=checkbox] { width: 15px; height: 15px; }
-  #side fieldset { border: 0; margin: 6px 0 8px; padding: 0; min-width: 0; }
-  #side legend { padding: 0; margin-bottom: 5px; color: var(--muted); }
-  #side .seg { display: flex; background: var(--bg); border-radius: 7px; padding: 2px; }
-  #side .seg label { position: relative; flex: 1; text-align: center; cursor: pointer; }
-  #side .seg input { position: absolute; opacity: 0; pointer-events: none; }
-  #side .seg span { display: block; padding: 4px 2px; border-radius: 5px; color: var(--muted); white-space: nowrap; }
-  #side .seg span:hover { color: var(--text); }
-  #side .seg :checked + span { background: var(--accent); color: #1b1710; font-weight: 600; }
-  #side .seg.icons span { display: flex; justify-content: center; padding: 5px 2px; }
-  #side .seg.icons svg { display: block; }
-  #side :focus-visible, #side .seg :focus-visible + span, header :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  #side-open { display: inline-flex; position: relative; padding: 5px 7px !important; }
-  .side-open #side-open { border-color: var(--accent); }
-  #side-open.some-off::after, body:has(#n-open.warn) #side-open::after { content: ""; position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-  .hide-summaries #list .summary, .hide-results #list .finished, .hide-colors .ptag { display: none; }
-  .hide-colors #list .session, .hide-colors .mate { border-left-color: var(--muted) !important; }
-  .hide-colors .panel { border-top-color: var(--muted); }
-
-  /* tokens and notes */
-  #tokens { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  #n-open.warn { border-color: var(--accent); color: var(--accent); }
-  #notes { position: fixed; right: 20px; top: 50px; z-index: 11; width: min(620px, calc(100vw - 40px)); max-height: calc(100vh - 80px); box-sizing: border-box; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
-  #notes h4 { margin: 0 0 6px; font-size: 14px; }
-  #notes p { margin: 0 0 8px; color: var(--muted); }
-  #notes .row { display: flex; gap: 16px; align-items: center; color: var(--text); }
-  #notes .problem { color: var(--accent); }
-  #notes input, #notes select, #notes button { background: var(--bg); color: var(--text); border: 1px solid var(--muted); border-radius: 4px; font: inherit; }
-  #notes input[type=number] { width: 4.5em; }
-  #notes .close { position: absolute; right: 10px; top: 8px; cursor: pointer; }
-  #notes table { align-self: flex-start; margin-bottom: 10px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  #notes th { text-align: left; font-weight: 400; color: var(--muted); padding: 1px 16px 1px 0; }
-  #notes td { padding: 1px 16px 1px 0; }
-  #notes .sum td { font-weight: 600; }
-  #notes .log { overflow-y: auto; min-height: 80px; }
-  #notes .note { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--muted) 25%, transparent); }
-  #notes .note > div { min-width: 0; overflow-wrap: anywhere; }
-  #notes time { flex: none; width: 5.5em; color: var(--muted); font-variant-numeric: tabular-nums; }
-  #notes small { color: var(--muted); }
-
-  /* why the page is empty */
-  #empty { position: fixed; z-index: 4; left: calc(50% + var(--side) / 2); top: 40%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 40px)); box-sizing: border-box; background: var(--card); border-radius: 12px; padding: 18px 22px; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); line-height: 1.5; }
-  #empty h2 { margin: 0 0 8px; font-size: 16px; }
-  #empty p { margin: 0 0 8px; color: var(--muted); }
-  #empty p:last-child { margin-bottom: 0; }
-  #empty code { display: block; margin: 4px 0 0; padding: 6px 8px; background: var(--bg); border-radius: 6px; color: var(--text); font-size: 12.5px; user-select: all; overflow-x: auto; white-space: normal; overflow-wrap: anywhere; }
-
-  /* list: one card per session, grouped by what it needs from the user. Text grows with the window, so a 4K screen is not tiny. */
-  #list { --ok: #5fbf6a; --rest: #8a9bb0; font-size: clamp(14px, calc(7px + .45vw), 26px); max-width: 80em; margin: 0 auto; padding-bottom: 2em; }
-  #list .group { margin-bottom: 1.6em; }
-  #list .group h2 { margin: 0 0 .5em; padding: 0; font-size: 1em; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-  #list .group h2 small { margin-left: .4em; font-weight: 400; }
-  #list .g-alert h2 { color: var(--accent); }
-  #list .cards { display: flex; flex-direction: column; gap: .7em; }
-  #list .session { background: var(--card); border-radius: .6em; border-left: .35em solid var(--pc); padding: .8em 1em .9em; }
-  #list .session.st-alert { box-shadow: inset 0 0 0 2px var(--accent); }
-  #list .session.st-done { opacity: .5; }
-  #list .top { display: flex; align-items: center; gap: .8em; }
-  #list .top > .face { font-size: 2em; }
-  #list .head { flex: 1; min-width: 0; }
-  #list .line1 { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2em .6em; }
-  #list .name { font-size: 1.2em; }
-  #list small { color: var(--muted); font-size: .85em; }
-  #list .title { color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
-  #list .proj { color: var(--muted); font-size: .85em; }
-  #list .badge { font-size: .85em; font-weight: 600; padding: .2em .7em; border-radius: 999px; background: var(--station); color: var(--muted); }
-  #list .badge.b-alert { background: var(--accent); color: #1b1710; }
-  #list .badge.b-working { color: var(--ok); }
-  #list .badge.b-sleepy { color: var(--rest); }
-  #list .now { margin-top: .2em; font-size: 1.15em; overflow-wrap: anywhere; }
-  #list .summary { margin-top: .25em; font-size: 1.1em; overflow-wrap: anywhere; }
-  #list .summary + .now { font-size: .95em; color: var(--muted); }
-  #list .used { color: var(--muted); font-size: .8em; }
-  #list .finished { margin-top: .7em; padding-top: .6em; border-top: 1px solid color-mix(in srgb, var(--muted) 20%, transparent); }
-  #list .finished .count { color: var(--muted); font-size: .85em; margin-bottom: .3em; }
-  #list .finished ul { list-style: none; margin: 0; padding: 0; }
-  #list .finished li { margin-bottom: .35em; font-size: .92em; overflow-wrap: anywhere; }
-  #list .side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: .4em; }
-  #list .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  #list .when { flex: none; color: var(--muted); font-size: .8em; font-variant-numeric: tabular-nums; }
-  #list .helpers { margin-top: .7em; padding-top: .6em; border-top: 1px solid color-mix(in srgb, var(--muted) 20%, transparent); }
-  #list .helpers .count { color: var(--muted); font-size: .85em; margin-bottom: .4em; }
-  #list .helpers ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(24em, 1fr)); gap: .4em .8em; }
-  #list .helper { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "face what when" "face who when"; align-items: center; column-gap: .6em; padding: .35em .6em; border-radius: .4em; background: var(--station); border-left: .25em solid var(--ok); min-width: 0; }
-  #list .helper > .face, #list .helper > .slot { grid-area: face; font-size: 1.3em; }
-  #list .helper .what { grid-area: what; }
-  #list .helper .who { grid-area: who; color: var(--muted); font-size: .85em; overflow-wrap: anywhere; }
-  #list .helper .who b { color: var(--text); font-weight: 600; }
-  #list .helper .when { grid-area: when; }
-  #list .helper.st-alert { border-left-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-  #list .helper.st-sleepy { border-left-color: var(--rest); }
-  #list .helper.st-done { border-left-color: transparent; opacity: .5; }
-</style>
+<link rel="stylesheet" href="/client/page.css">
 </head>
 <body>
 <header>
-  <button id="side-open" class="ghost" title="Settings (,)" aria-label="Settings" aria-controls="side"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h5M11 4h3M2 12h3M9 12h5"/><circle cx="9" cy="4" r="1.9"/><circle cx="7" cy="12" r="1.9"/></svg></button>
-  <div class="brand"><img src="/icons/icon-32.png" alt=""><b>Tinyfolk</b></div>
-  <div class="pill" id="status"><i class="dot"></i><span id="status-text">Connecting</span></div>
-  <span id="tokens" hidden></span>
+  <button id="side-open" class="icon" title="Settings (,)" aria-label="Settings" aria-controls="side"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h5M11.5 4.5H14M2 11.5h2.5M9 11.5h5"/><circle cx="9.3" cy="4.5" r="2"/><circle cx="6.7" cy="11.5" r="2"/></svg></button>
+  <span class="brand">Tinyfolk</span>
+  <div id="status"><span id="status-text">Connecting</span><button id="needs-you" hidden></button><span id="tokens" hidden></span></div>
   <div class="spacer"></div>
-  <div class="group">
-    <span class="seg"><button id="v-scene" title="The world with walking workers">World</button><button id="v-list" title="Every worker as a card">List</button></span>
-    <span class="seg" id="modes" hidden><button id="m-2d" title="The flat pixel world">2D</button><button id="m-3d" title="Drag to turn, W A S D or right-drag to move, scroll to zoom">3D</button></span>
-  </div>
-  <div class="group zoom" title="Zoom (or scroll over the world)">
-    <span class="seg"><button id="z-out" title="Zoom out">&minus;</button><button id="z-fit" title="Fit the scene in the window">Fit</button><button id="z-in" title="Zoom in">+</button></span>
-  </div>
+  <nav id="views" aria-label="View"><button id="v-scene" title="The world with walking workers">World</button><button id="m-2d" title="The flat pixel world" hidden>2D</button><button id="m-3d" title="Drag to turn, W A S D or right-drag to move, scroll to zoom" hidden>3D</button><button id="v-list" title="Every worker in a list">List</button></nav>
 </header>
 <div id="view">
 <div id="scene"></div>
@@ -300,28 +22,30 @@
 </div>
 <div id="world" hidden></div>
 <div id="split" hidden></div>
-<div id="settings" hidden></div>
-<div id="notes" hidden></div>
-<dialog id="own-themes" aria-label="Your own themes"></dialog>
+<div id="zoom" role="group" aria-label="Zoom"><button id="z-fit" class="icon" title="Show everything" aria-label="Show everything" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button><button id="z-out" class="icon" title="Zoom out (or scroll)" aria-label="Zoom out"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10"/></svg></button><button id="z-in" class="icon" title="Zoom in (or scroll)" aria-label="Zoom in"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button></div>
+<div id="settings" class="sheet" role="dialog" aria-label="Projects" hidden></div>
+<div id="notes" class="sheet" role="dialog" aria-label="Notes" hidden></div>
+<dialog id="own-themes" class="sheet" aria-label="Your own themes"></dialog>
 <aside id="side" aria-label="Settings" inert>
-  <div class="top"><h2>Settings</h2><button id="side-close" title="Close (Esc)" aria-label="Close settings">&times;</button></div>
+  <div class="top"><h2>Settings</h2><button id="side-close" class="icon" title="Close (Esc)" aria-label="Close settings"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
   <div class="scroll">
-    <details id="d-page" open><summary>Theme and layout</summary>
-      <div class="field"><label for="theme">Theme</label><span class="with-button"><select id="theme"></select><button id="own-open" title="Make or add your own theme" aria-label="Make or add your own theme">+</button></span></div>
-      <div class="field"><span id="layout-label">Layout</span><div class="seg icons" id="layout" role="radiogroup" aria-labelledby="layout-label"><label title="All projects together in one world"><input type="radio" name="layout" value="together" aria-label="All projects together in one world"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="13" rx="2"/><g fill="currentColor" stroke="none"><circle cx="7" cy="6" r="1.5"/><circle cx="14.5" cy="5.5" r="1.5"/><circle cx="8.5" cy="10.8" r="1.5"/><circle cx="15" cy="10.5" r="1.5"/></g></svg></span></label><label title="Projects side by side"><input type="radio" name="layout" value="split" aria-label="Projects side by side"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="8.5" height="13" rx="2"/><rect x="12" y="1.5" width="8.5" height="13" rx="2"/><g fill="currentColor" stroke="none"><circle cx="5.75" cy="8" r="1.5"/><circle cx="16.25" cy="8" r="1.5"/></g></svg></span></label><label title="One project only"><input type="radio" name="layout" value="focus" aria-label="One project only"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M1.5 5V3.5a2 2 0 0 1 2-2H6M16 1.5h2.5a2 2 0 0 1 2 2V5M20.5 11v1.5a2 2 0 0 1-2 2H16M6 14.5H3.5a2 2 0 0 1-2-2V11"/><circle cx="11" cy="8" r="2.6" fill="currentColor" stroke="none"/></svg></span></label></div></div>
-      <label class="field" id="focus-field" hidden><span>Project</span><select id="focus"></select></label>
-      <div class="buttons"><button id="s-open" title="Project names, colours and themes">Projects</button><button id="n-open" hidden>Notes</button></div>
-      <button id="demo-open" class="switch" role="switch" aria-checked="false" title="Fill the world with made-up agents, on this page only" hidden><span>Demo with made-up agents</span><b></b><i></i></button>
-    </details>
-    <details id="d-shown" open><summary>Shown in the world</summary><div id="side-shown"></div></details>
-    <details id="d-light" open><summary>Light and effects</summary><div id="side-light"></div></details>
-    <details id="d-weather" open><summary>Weather</summary><div id="side-weather"></div></details>
-    <details id="d-quality" open><summary>Quality and speed</summary><div id="side-quality"></div></details>
-    <details id="d-keys" open><summary>Keys</summary><div class="keys"><kbd>W A S D</kbd> move the view<br><kbd>Click</kbd> follow a character<br><kbd>Esc</kbd> stop following<br><kbd>,</kbd> open or close settings</div></details>
-    <div style="padding: 12px 14px 0"><button id="side-reset" hidden>Show everything again</button></div>
+    <div class="block">
+      <div class="theme"><select id="theme" aria-label="Theme"></select><button id="own-open" class="link">Make or add a theme</button></div>
+      <div class="row"><span id="layout-label">Layout</span><div class="icons" id="layout" role="radiogroup" aria-labelledby="layout-label"><label title="All projects together in one world"><input type="radio" name="layout" value="together" aria-label="All projects together in one world"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="13" rx="2"/><g fill="currentColor" stroke="none"><circle cx="7" cy="6" r="1.5"/><circle cx="14.5" cy="5.5" r="1.5"/><circle cx="8.5" cy="10.8" r="1.5"/><circle cx="15" cy="10.5" r="1.5"/></g></svg></span></label><label title="Projects side by side"><input type="radio" name="layout" value="split" aria-label="Projects side by side"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="8.5" height="13" rx="2"/><rect x="12" y="1.5" width="8.5" height="13" rx="2"/><g fill="currentColor" stroke="none"><circle cx="5.75" cy="8" r="1.5"/><circle cx="16.25" cy="8" r="1.5"/></g></svg></span></label><label title="One project only"><input type="radio" name="layout" value="focus" aria-label="One project only"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M1.5 5V3.5a2 2 0 0 1 2-2H6M16 1.5h2.5a2 2 0 0 1 2 2V5M20.5 11v1.5a2 2 0 0 1-2 2H16M6 14.5H3.5a2 2 0 0 1-2-2V11"/><circle cx="11" cy="8" r="2.6" fill="currentColor" stroke="none"/></svg></span></label></div></div>
+      <label class="row" id="focus-field" hidden><span>Project shown</span><select id="focus"></select></label>
+      <div id="side-day"></div>
+      <label class="row" id="demo-row" title="Fill the world with made-up agents, on this page only" hidden><span>Demo with made-up agents</span><input id="demo-open" class="toggle" type="checkbox" role="switch"></label>
+      <button id="s-open" class="row" title="Names, colours and themes per project"><span>Projects</span></button>
+      <button id="n-open" class="row" hidden><span>Notes by Haiku</span><small></small></button>
+    </div>
+    <details id="d-shown"><summary>Labels and colours<small></small></summary><div id="side-shown"></div></details>
+    <details id="d-light"><summary>Light and weather<small></small></summary><div id="side-light"></div></details>
+    <details id="d-quality"><summary>Quality and speed<small></small></summary><div id="side-quality"></div></details>
+    <details id="d-keys"><summary>Keys</summary><dl class="keys"><dt>W A S D</dt><dd>move the view</dd><dt>Scroll</dt><dd>zoom</dd><dt>Click</dt><dd>follow a character, or read about a room</dd><dt>Esc</dt><dd>stop following</dd><dt>,</dt><dd>open or close settings</dd></dl></details>
+    <button id="side-reset" class="link" hidden>Show everything again</button>
   </div>
 </aside>
-<div id="empty" hidden></div>
+<div id="empty" class="sheet" hidden></div>
 <canvas id="sprites"></canvas>
 <script src="/look.js"></script>
 <script src="/sprites/sprite.js"></script>
@@ -544,6 +268,7 @@ document.getElementById('focus').onchange = (e) => { focusId = e.target.value; l
 // The settings panel: name, colour, theme and hidden per project. Rebuilt only when something in it changed,
 // and not while the user is typing in it.
 let settingsKey = '';
+const CLOSE_ICON = document.getElementById('side-close').innerHTML;
 function renderSettings(projs, force = false) {
   const box = document.getElementById('settings');
   if (box.hidden) return;
@@ -551,22 +276,22 @@ function renderSettings(projs, force = false) {
   const key = JSON.stringify([list, Object.keys(themes)]);
   if (!force && (key === settingsKey || box.contains(document.activeElement))) return;
   settingsKey = key;
-  box.innerHTML = `<button class="close" title="Close">x</button><h4>Projects</h4>
-    <p>A project is the folder a session runs in. Changes save to mates.settings.json.</p>
-    ${list.length ? `<table><tr><th>Colour</th><th>Name</th><th>Theme</th><th>Hide</th></tr>${list.map((p) => `
-      <tr data-p="${esc(p.id)}" title="${esc(p.id)}">
-        <td><input type="color" data-k="color" value="${esc(p.color)}"></td>
-        <td><input data-k="name" value="${esc(settings.projects?.[p.id]?.name || '')}" placeholder="${esc(folderName(p.id))}"></td>
-        <td><select data-k="theme">${themeOptions(p.theme)}</select></td>
-        <td><input type="checkbox" data-k="hidden"${p.hidden ? ' checked' : ''}></td>
-      </tr>`).join('')}</table>` : '<p>No projects yet.</p>'}`;
+  box.innerHTML = `<div class="title"><h3>Projects</h3><button class="icon close" title="Close (Esc)" aria-label="Close">${CLOSE_ICON}</button></div>
+    <p>A project is the folder a session runs in. Switch one off to hide its workers.</p>
+    ${list.length ? `<ul>${list.map((p) => `
+      <li data-p="${esc(p.id)}" title="${esc(p.id)}"${p.hidden ? ' class="off"' : ''}>
+        <input type="color" data-k="color" value="${esc(p.color)}" aria-label="Colour of ${esc(p.name)}">
+        <input data-k="name" value="${esc(settings.projects?.[p.id]?.name || '')}" placeholder="${esc(folderName(p.id))}" aria-label="Name of ${esc(p.name)}">
+        <select data-k="theme" aria-label="Theme of ${esc(p.name)}">${themeOptions(p.theme)}</select>
+        <input class="toggle" type="checkbox" role="switch" data-k="hidden"${p.hidden ? '' : ' checked'} aria-label="Show ${esc(p.name)}">
+      </li>`).join('')}</ul>` : '<p>No projects yet.</p>'}`;
   box.querySelector('.close').onclick = () => { box.hidden = true; };
 }
 document.getElementById('settings').addEventListener('change', (e) => {
   const row = e.target.closest('[data-p]');
   const k = e.target.dataset.k;
   if (!row || !k) return;
-  const value = k === 'hidden' ? e.target.checked : e.target.value; // an empty name or theme clears it
+  const value = k === 'hidden' ? !e.target.checked : e.target.value; // an empty name or theme clears it
   saveSettings({ projects: { [row.dataset.p]: { [k]: value } } });
 });
 document.getElementById('s-open').onclick = () => {
@@ -849,6 +574,15 @@ let world = null;
 const usingWorld = () => view === 'scene' && layoutNow() !== 'split' && usingSprites() && !!globalThis.MatesWorld && L.scene(theme).world;
 const splitWorlds = () => [...panels.values()].map((p) => p.world).filter((w) => w && view === 'scene' && layoutNow() === 'split');
 
+// The button in the top bar goes to the workers that wait for the user, one after another.
+let lastCalled = '';
+document.getElementById('needs-you').onclick = () => {
+  const ids = [...mates.values()].filter((m) => m.state === 'alert').map((m) => m.id);
+  lastCalled = ids[(ids.indexOf(lastCalled) + 1) % ids.length] || '';
+  if (view === 'list') { scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  for (const w of usingWorld() ? [world] : splitWorlds()) w.follow(lastCalled);
+};
+
 function render() {
   const all = [...mates.values()].sort((a, b) => a.born - b.born);
   // The tab shows how many workers need you, so it can be spotted among other tabs.
@@ -858,10 +592,11 @@ function render() {
     const sessions = all.filter((m) => !m.parent).length, helpers = all.length - sessions;
     const parts = [`${sessions} session${sessions === 1 ? '' : 's'}`];
     if (helpers) parts.push(`${helpers} helper${helpers === 1 ? '' : 's'}`);
-    if (waiting) parts.push(`${waiting} need${waiting === 1 ? 's' : ''} you`);
-    document.getElementById('status-text').textContent = parts.join(' · ');
-    document.getElementById('status').classList.toggle('alert', waiting > 0);
+    document.getElementById('status-text').textContent = parts.join(', ');
   }
+  const call = document.getElementById('needs-you');
+  call.hidden = !waiting;
+  call.textContent = `${waiting} need${waiting === 1 ? 's' : ''} you`;
   const projs = projectList(all);
   const active = projs.filter((p) => stillBusy(p.id, all));
   const shown = active.filter((p) => !p.hidden);
@@ -873,7 +608,7 @@ function render() {
   }
   showTheme(lay === 'focus' ? themeFor(focusId) : pageTheme);
   renderControls(active, lay);
-  document.getElementById('demo-open').setAttribute('aria-checked', !!globalThis.MatesDemo?.running());
+  document.getElementById('demo-open').checked = !!globalThis.MatesDemo?.running();
   renderSettings(projs);
   const split = view === 'scene' && lay === 'split';
   const inWorld = usingWorld();
@@ -881,9 +616,8 @@ function render() {
   document.getElementById('world').hidden = !inWorld;
   document.getElementById('split').hidden = !split;
   document.getElementById('list').hidden = view !== 'list';
-  document.getElementById('v-scene').classList.toggle('on', view === 'scene');
-  document.getElementById('v-list').classList.toggle('on', view === 'list');
-  renderModes(split ? shown.map((p) => themeFor(p.id)) : inWorld ? [theme] : []);
+  renderViews(lay === 'split' ? shown.map((p) => themeFor(p.id)) : [theme]);
+  document.getElementById('zoom').hidden = view === 'list' || (!inWorld && !splitWorlds().length);
   if (split) renderSplit(shown, visible);
   else if (inWorld) renderWorld(visible, lay === 'together' && new Set(visible.map(projectOf)).size > 1);
   else if (view === 'scene') renderScene(visible); else renderList(visible);
@@ -904,7 +638,7 @@ function emptyNote(all, visible, anyShown) {
   if (all.length && anyShown) return ''; // the focused project just went quiet; others still run
   if (all.length) return `<h2>Every worker is hidden</h2>
     <p>${all.length} ${all.length === 1 ? 'worker is' : 'workers are'} running, but only in projects you chose to hide.</p>
-    <p>Open the settings at the top left, click <b>Projects</b> and untick <b>Hidden</b> for a project to show it again.</p>`;
+    <p>Open the settings at the top left, click <b>Projects</b> and switch a project on to show it again.</p>`;
   const now = `<p>Start or continue a Claude Code session and it shows up here within a moment.</p>`;
   const install = `<p>Install the plugin by typing this in Claude Code: ${code('/plugin install tinyfolk --marketplace Crecket/tinyfolk')}</p>
     <p>Or, from the Tinyfolk folder, run ${code('node setup.js')}</p>`;
@@ -959,12 +693,28 @@ function loadingStage() {
   return { part: 0.2 + part * 0.8, text: part < 0.85 ? 'Building the rooms' : 'Turning on the lights' };
 }
 
-function renderModes(shownThemes) {
-  document.getElementById('modes').hidden = !shownThemes.some((t) => L.modes(t).length > 1);
-  const now = shownThemes.length ? modeFor(shownThemes.find((t) => L.modes(t).length > 1) || shownThemes[0]) : '';
-  for (const m of ['2d', '3d']) document.getElementById(`m-${m}`).classList.toggle('on', m === now);
+// One choice for the whole page: the world flat, the world in 3D, or the list. A theme with one kind of world has just "World".
+function renderViews(shownThemes) {
+  const both = shownThemes.find((t) => L.modes(t).length > 1), now = modeFor(both || shownThemes[0] || theme);
+  const scene = view === 'scene';
+  for (const [id, shown, on] of [['v-scene', !both, scene], ['m-2d', both, scene && now === '2d'], ['m-3d', both, scene && now === '3d'], ['v-list', true, !scene]]) {
+    const button = document.getElementById(id);
+    button.hidden = !shown;
+    button.classList.toggle('on', on);
+    button.setAttribute('aria-pressed', on);
+  }
+  MatesShow.setMode(now);
 }
-for (const m of ['2d', '3d']) document.getElementById(`m-${m}`).onclick = () => { mode = m; localStorage.setItem('mates-mode', m); render(); };
+function showView(v) {
+  if (v !== view) {
+    view = v; localStorage.setItem('mates-view', v);
+    for (const id of mates.keys()) known.add(id); // switching views places sprites again, without walks or puffs
+    walkers.clear();
+  }
+  render();
+}
+for (const m of ['2d', '3d']) document.getElementById(`m-${m}`).onclick = () => { mode = m; localStorage.setItem('mates-mode', m); showView('scene'); };
+for (const v of ['scene', 'list']) document.getElementById(`v-${v}`).onclick = () => showView(v);
 
 function renderWorld(all, marks) {
   if (!world) {
@@ -978,60 +728,46 @@ function renderWorld(all, marks) {
   world.update(all, theme, meta, { marks, solid: solid(theme) });
 }
 
-// Zoom: a number, or "fit", which shrinks the view until it fits the window (never below MIN_ZOOM, never above 100%).
-const MIN_ZOOM = 0.4, MAX_ZOOM = 2, STEP = 0.1;
-let zoom = 'fit';
+// The boxes of a theme without a world shrink until they fit the window, down to MIN_ZOOM.
+const MIN_ZOOM = 0.4;
 localStorage.setItem('mates-world-zoom', 'fit');
-if (zoom !== 'fit') zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number(zoom) || 1));
 
 function showZoom() {
   if (!world || !usingWorld()) return;
-  document.getElementById('z-fit').classList.toggle('on', localStorage.getItem('mates-world-zoom') === 'fit');
+  document.getElementById('z-fit').hidden = localStorage.getItem('mates-world-zoom') === 'fit';
 }
 
 function applyZoom() {
   const el = document.getElementById('view');
   if (usingWorld()) { el.style.zoom = 1; showZoom(); return 1; }
-  if (view === 'scene' && layoutNow() === 'split') { el.style.zoom = 1; return 1; }
-  let z = zoom === 'fit' ? 1 : zoom;
+  if (view === 'scene' && layoutNow() === 'split') { el.style.zoom = 1; document.getElementById('z-fit').hidden = false; return 1; }
+  let z = 1;
   el.style.zoom = z;
-  if (zoom === 'fit' && view !== 'list') { // the list scrolls instead of shrinking
+  if (view !== 'list') { // the list scrolls instead of shrinking
     const room = () => innerHeight - el.getBoundingClientRect().top - 12;
     while (z > MIN_ZOOM && el.getBoundingClientRect().height > room()) {
       z = Math.round((z - 0.05) * 100) / 100;
       el.style.zoom = z;
     }
   }
-  document.getElementById('z-fit').classList.toggle('on', zoom === 'fit');
   return z;
 }
 
-function setZoom(z) {
-  zoom = z === 'fit' ? 'fit' : Math.round(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z)) * 100) / 100;
-  localStorage.setItem('mates-zoom', zoom);
-  applyZoom();
-}
 // In split view the buttons zoom every world panel at once.
-function zoomButton(worldZoom, boxZoom) {
-  const ws = splitWorlds();
-  if (ws.length) ws.forEach(worldZoom);
-  else if (usingWorld()) worldZoom(world);
-  else boxZoom();
-}
-const current = () => Number(document.getElementById('view').style.zoom) || 1;
-document.getElementById('z-in').onclick = () => zoomButton((w) => w.zoomBy(1.25), () => setZoom(current() + STEP));
-document.getElementById('z-out').onclick = () => zoomButton((w) => w.zoomBy(0.8), () => setZoom(current() - STEP));
-document.getElementById('z-fit').onclick = () => zoomButton((w) => w.setZoom('fit'), () => setZoom('fit'));
-addEventListener('resize', () => { if (zoom === 'fit') applyZoom(); });
+const zoomWorlds = (change) => (usingWorld() ? [world] : splitWorlds()).forEach(change);
+document.getElementById('z-in').onclick = () => zoomWorlds((w) => w.zoomBy(1.25));
+document.getElementById('z-out').onclick = () => zoomWorlds((w) => w.zoomBy(0.8));
+document.getElementById('z-fit').onclick = () => zoomWorlds((w) => w.setZoom('fit'));
+addEventListener('resize', applyZoom);
 
-for (const v of ['scene', 'list']) {
-  document.getElementById(`v-${v}`).onclick = () => {
-    view = v; localStorage.setItem('mates-view', v);
-    for (const id of mates.keys()) known.add(id); // switching views places sprites again, without walks or puffs
-    walkers.clear();
-    render();
-  };
-}
+// The fonts a theme can pick by name, all from the reader's own computer.
+const FONTS = {
+  sans: 'system-ui, sans-serif',
+  rounded: 'ui-rounded, "Arial Rounded MT Bold", Nunito, Quicksand, system-ui, sans-serif',
+  serif: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
+  narrow: '"Bahnschrift SemiCondensed", Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif',
+  mono: 'ui-monospace, "Cascadia Code", Menlo, Consolas, monospace',
+};
 
 // The theme the single view shows: the page theme, or in focus layout the focused project's own.
 function showTheme(t) {
@@ -1041,6 +777,10 @@ function showTheme(t) {
   MatesShow.setTheme(theme);
   looks.clear();
   for (const [k, v] of Object.entries(theme.colors || {})) document.documentElement.style.setProperty(`--${k}`, v);
+  const ui = theme.ui || {}, set = (name, v) => (v ? document.documentElement.style.setProperty(name, v) : document.documentElement.style.removeProperty(name));
+  set('--font', Object.hasOwn(FONTS, ui.font) && FONTS[ui.font]);
+  set('--headings', Object.hasOwn(FONTS, ui.headings) && FONTS[ui.headings]);
+  set('--round', Number.isFinite(ui.corners) && `${Math.min(16, Math.max(0, ui.corners))}px`);
 }
 
 let themeList = null;
@@ -1054,7 +794,7 @@ function showThemes() {
 
 MatesNotes.setup();
 MatesOwnThemes.setup();
-if (globalThis.MatesDemo) { const b = document.getElementById('demo-open'); b.hidden = false; b.onclick = () => (MatesDemo.running() ? MatesDemo.stop() : MatesDemo.start()); }
+if (globalThis.MatesDemo) { document.getElementById('demo-row').hidden = false; document.getElementById('demo-open').onchange = (e) => (e.target.checked ? MatesDemo.start() : MatesDemo.stop()); }
 MatesShow.setup(() => { MatesNotes.counter(); render(); });
 
 // What the page remembers about a worker that is gone.
@@ -1063,8 +803,8 @@ function forget(id) { for (const kept of [lastStation, movedAt, known, looks]) k
 function connect() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
   const status = document.getElementById('status');
-  ws.onopen = () => { connected = true; offline = false; status.classList.add('on'); };
-  ws.onclose = () => { connected = false; offline = true; status.classList.remove('on', 'alert'); document.getElementById('status-text').textContent = 'Server not running, retrying'; render(); setTimeout(connect, 2000); };
+  ws.onopen = () => { connected = true; offline = false; status.classList.remove('off'); };
+  ws.onclose = () => { connected = false; offline = true; status.classList.add('off'); document.getElementById('status-text').textContent = 'Server not running, retrying'; render(); setTimeout(connect, 2000); };
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.type === 'reload') { location.reload(); return; }

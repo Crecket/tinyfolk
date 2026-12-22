@@ -172,7 +172,7 @@
     return looks;
   }
 
-  const FONT = { sign: '600 12px system-ui, sans-serif', name: '600 11px system-ui, sans-serif', bubble: '12px system-ui, sans-serif', info: '600 9px system-ui, sans-serif' };
+  const FONT = { sign: '600 12px system-ui, sans-serif', name: '600 11px system-ui, sans-serif', bubble: '12px system-ui, sans-serif' };
   const widths = new Map();
   function widthOf(ctx, font, text) {
     const key = font + text;
@@ -252,21 +252,17 @@
       return m.state === 'alert' ? RANK.needsYou : scene.following === m.id ? RANK.followed : usual;
     }
 
-    // A room's sign on its top wall: emoji, name and an i that opens what happens there. Small it is only the emoji, and still opens.
+    // A room's sign on its top wall: emoji and name. A click on it opens what happens there. Small it is only the emoji.
     function signLabels(ctx, { rooms, wallUp, openRoom }) {
       if (!MatesShow.on('rooms')) return [];
       return rooms.map((r) => {
         const [cx, cy] = toScreen(((r.x0 + r.x1 + 1) / 2) * T, r.y0 * T + T / 2, wallUp);
         const text = `${r.emoji ? r.emoji + ' ' : ''}${r.label}`, short = r.emoji || [...String(r.label)][0] || 'i';
         const form = (say, more, spots) => { const w = widthOf(ctx, 'sign', say) + more; return { say, x: cx - w / 2, y: cy - 9, w, h: 18, spots }; };
-        return { key: `sign/${r.id}`, sign: r.id, rank: RANK.sign, forms: [form(text, 30, SPOTS.sign), form(short, 10, SPOTS.emoji)], draw(ctx, b, f) {
-          const edge = openRoom === r.id ? '#f0b030' : looks.dotColor;
+        return { key: `sign/${r.id}`, sign: r.id, rank: RANK.sign, forms: [form(text, 14, SPOTS.sign), form(short, 10, SPOTS.emoji)], draw(ctx, b, f) {
           ctx.fillStyle = looks.signBg; roundRect(ctx, b.x, b.y, b.w, b.h, 4); ctx.fill();
-          ctx.strokeStyle = edge; ctx.lineWidth = 1;
-          if (f.say !== text) { if (openRoom === r.id) ctx.stroke(); write(ctx, 'sign', looks.signText, f.say, b.x + b.w / 2, b.y + 10); return; }
-          write(ctx, 'sign', looks.signText, text, b.x + 6, b.y + 10, 'left');
-          ctx.beginPath(); ctx.arc(b.x + b.w - 11, b.y + 9, 6, 0, Math.PI * 2); ctx.stroke();
-          write(ctx, 'info', edge, 'i', b.x + b.w - 11, b.y + 10);
+          if (openRoom === r.id) { ctx.strokeStyle = looks.signText; ctx.lineWidth = 1; ctx.stroke(); }
+          write(ctx, 'sign', looks.signText, f.say, b.x + b.w / 2, b.y + 10);
         } };
       });
     }

@@ -121,5 +121,6 @@
     }
   },
   "world3d": {"sky": "#a9cbe0", "wall": 1.4, "tiles": {"floor-wood": [1, 4, "wood"], "floor-cobble": [2, 2, "stone"], "wall-stone": [2, 3, "stone"]}},
-  "colors": {"bg": "#1b1f22", "card": "#262c30", "station": "#2f363b", "text": "#e8e6df", "muted": "#98a0a4", "accent": "#e0a848"}
+  "colors": {"bg": "#1b1f22", "card": "#262c30", "station": "#2f363b", "text": "#e8e6df", "muted": "#98a0a4", "accent": "#e0a848"},
+  "ui": { "font": "sans", "headings": "sans", "corners": 8 }
 }
