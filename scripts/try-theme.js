@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Plays a theme with made-up workers and takes pictures, so you can see all of it without a real session: the world by day and
 // by night, every action with what it sets off, helpers that hand over, arrivals and every kind of weather.
-// Usage: node scripts/try-theme.js <theme id> [--mode 2d|3d] [--only world,actions,events,weather] [--actions reading,web] [--out folder]
+// Usage: node scripts/try-theme.js <theme id> [--mode 2d|3d] [--only world,actions,turns,events,weather] [--actions reading,web] [--out folder]
 // It starts a server and a browser of its own and stops both. Your sessions and settings are not touched.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -13,7 +13,7 @@ import { findBrowser, openBrowser } from './headless.js';
 import { ownFolder } from './own-folder.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PARTS = ['world', 'actions', 'events', 'weather'];
+const PARTS = ['world', 'actions', 'turns', 'events', 'weather'];
 const stop = (text) => { console.error(text); process.exit(1); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const args = process.argv.slice(2);
@@ -61,7 +61,7 @@ const goOn = () => { if (window.realNow) Date.now = window.realNow; };
 // ---------- the pictures ----------
 
 const middle = { x: (VIEW.width - CELL.width) / 2, y: (VIEW.height - CELL.height) / 2 + 20, ...CELL };
-const cells = { world: [], actions: [], events: [], weather: [] }, report = [];
+const cells = { world: [], actions: [], turns: [], events: [], weather: [] }, report = [];
 let port, browser, server;
 
 async function openPage(query = '', size = VIEW) {
@@ -117,6 +117,17 @@ async function takeActions(theme) {
   };
   await Promise.all(Array.from({ length: solid ? 2 : 4 }, lane));
   cells.actions.sort((a, b) => order.get(a.name) - order.get(b.name));
+}
+
+// How a bubble looks, and what happens, when a turn ends.
+async function takeTurns() {
+  const page = await openPage();
+  for (const result of ['done', 'failed', 'stopped']) {
+    await page.run(put, [{ id: 'one', activity: 'planning' }]); await sleep(solid ? 2500 : 900); await page.run(lookAt, 'one'); await sleep(solid ? 1500 : 300);
+    await page.run((how) => { Object.assign(mates.get('one'), { state: 'sleepy', turn: { result: how, at: Date.now() } }); render(); }, result);
+    tell(`turn ${result}`, await snap(page, `a turn that is ${result}`, 'one', 1200, 150, 'turns'));
+  }
+  await page.leave();
 }
 
 async function takeEvents(theme) {
@@ -195,7 +206,7 @@ async function main() {
   if (solid && !(theme.modes || []).includes('3d')) throw new Error(`${id} has no 3D mode: "modes" in the theme does not name it.`);
   if (!theme.world) throw new Error(`${id} has no "world", so there is nothing to walk around in.`);
   await first.leave();
-  const jobs = { world: takeWorld, actions: takeActions, events: takeEvents, weather: takeWeather };
+  const jobs = { world: takeWorld, actions: takeActions, turns: takeTurns, events: takeEvents, weather: takeWeather };
   // In 3D the parts go one after another: this browser draws without a graphics card.
   if (solid) for (const p of only) await jobs[p](theme); else await Promise.all(only.map((p) => jobs[p](theme)));
   for (const p of only) await sheet(p);

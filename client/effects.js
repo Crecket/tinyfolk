@@ -121,6 +121,16 @@
       for (const r of reactionsAt(theme, w.room)) if (fits(r, o.activity) && r.result === (o.ok ? 'ok' : 'failed') && Math.random() < num(r.chance, 1, 0, 1)) play(theme, map, w, r, solid, now);
     }
 
+    // How its turn ended, once, right where it is: m.turn is { result, at }, and the theme's `moods` names the effect.
+    function turn(theme, map, m, w, solid, now) {
+      const t = m.turn;
+      if (!t || w.turnAt === t.at) return;
+      const missed = now - t.at > 1500;
+      w.turnAt = t.at;
+      const effect = theme.moods?.[t.result]?.effect;
+      if (!missed && effect !== undefined && MatesShow.on('moods')) play(theme, map, w, { effect }, solid, now);
+    }
+
     function forget(id) { for (const key of next.keys()) if (key.startsWith(`${id}|`)) next.delete(key); }
 
     // ---------- piles: they grow while the work goes on and shrink again after it ----------
@@ -186,7 +196,7 @@
       out.push({ key: `play${p.seed}`, id, x: at(from.x, to.x), y: at(from.y, to.y), up: at(from.up, to.up) + Math.sin(k * Math.PI) * num(s.arc, 0, -20, 20), turn: dx || dy ? Math.atan2(dx, dy) : 0, flip: dx < 0, spin: num(s.spin, 0, -3600, 3600) * age, size: num(s.size, 1, 0.1, 5), alpha: Math.min(1, k * 12, (1 - k) * (s.fade === false ? 1e3 : 4)), still: false });
     }
 
-    return { start, allowed, work, outcome, forget, shapes, clear() { plays = []; next.clear(); piles.clear(); } };
+    return { start, allowed, work, outcome, turn, forget, shapes, clear() { plays = []; next.clear(); piles.clear(); } };
   }
 
   globalThis.MatesEffects = { create, tool, turns, pieces, calm, STRIKE, MOVES, MAX_DOTS };

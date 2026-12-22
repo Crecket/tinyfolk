@@ -195,16 +195,52 @@
     ctx.fillText(text, x, y);
   }
 
+  // ---------- moods: how a bubble looks for someone at work, done, failed, stopped or waiting for you ----------
+
+  // The theme's `moods` changes any of it. ms: how long `say` stays when there is no text of its own to show.
+  const MOODS = {
+    busy: {},
+    done: { icon: 'check', color: '#2f9e57', say: 'Done', ms: 45000 },
+    failed: { icon: 'cross', color: '#c4501b', say: 'It went wrong', ms: 120000 },
+    stopped: { icon: 'pause', color: '#77747f', say: 'Stopped', ms: 10000 },
+    waiting: { icon: 'bang' },
+  };
+  const moodName = (m) => (m.state === 'alert' ? 'waiting' : m.state === 'working' ? 'busy' : MOODS[m.turn?.result] ? m.turn.result : 'busy');
+
+  function moodOf(theme, m, b, alert) {
+    if (!MatesShow.on('moods')) return m.state === 'alert' ? { color: alert, border: alert, bg: b.bg, text: b.text } : { bg: b.bg, text: b.text, border: b.border };
+    const name = moodName(m), own = theme.moods?.[name], mood = { ...MOODS[name] };
+    if (name === 'waiting') mood.color = alert;
+    for (const key of ['icon', 'color', 'say', 'bg', 'text', 'border']) if (typeof own?.[key] === 'string') mood[key] = own[key];
+    if (Number.isFinite(own?.ms) && own.ms >= 0) mood.ms = own.ms;
+    return { ...mood, bg: mood.bg || b.bg, text: mood.text || b.text, border: mood.border || mood.color || b.border };
+  }
+
+  // The mark in front of the words: one of these drawn on a disc in the mood's colour, or the theme's own short text or emoji.
+  const MARKS = {
+    check: [[-3.2, 0.2, -0.8, 2.6, 3.4, -2.6]], cross: [[-2.6, -2.6, 2.6, 2.6], [2.6, -2.6, -2.6, 2.6]],
+    pause: [[-1.8, -2.8, -1.8, 2.8], [1.8, -2.8, 1.8, 2.8]], bang: [[0, -3.6, 0, 0.8], [0, 3.4, 0, 3.5]],
+  };
+  const MARK = 14; // its size in pixels
+  function drawMark(ctx, mood, x, y) {
+    const lines = Object.hasOwn(MARKS, mood.icon) ? MARKS[mood.icon] : null;
+    if (!lines) { write(ctx, 'bubble', mood.color || mood.text, mood.icon, x, y); return; }
+    ctx.fillStyle = mood.color || mood.text; ctx.beginPath(); ctx.arc(x, y, MARK / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineCap = ctx.lineJoin = 'round';
+    for (const [x0, y0, ...rest] of lines) { ctx.beginPath(); ctx.moveTo(x + x0, y + y0); for (let i = 0; i < rest.length; i += 2) ctx.lineTo(x + rest[i], y + rest[i + 1]); ctx.stroke(); }
+    ctx.restore();
+  }
+
   // ---------- what the labels say ----------
 
   const SAY_WIDTH = 26, RESTING_SAYS_MS = 10 * 60e3;
 
   // What a worker keeps saying, as lines, or null: a session its summary, a finished helper its result and what it used.
-  function sayLines(m) {
+  function sayLines(m, mood, now) {
     if (m.state === 'alert') return null;
     const used = MatesNotes.onScreen(m.tokens);
-    if (m.state === 'done') return m.said && MatesShow.on('results') ? [...wrap(m.said), used].filter(Boolean) : used ? [`Done, ${used}`] : null;
-    if (!m.summary || !MatesShow.on('summaries') || (m.state === 'sleepy' && Date.now() - m.summary.at > RESTING_SAYS_MS)) return null;
+    if (m.state === 'done') return m.said && MatesShow.on('results') ? [...wrap(m.said), used].filter(Boolean) : used || mood.say ? [[mood.say || 'Done', used].filter(Boolean).join(', ')] : null;
+    if (!m.summary || !MatesShow.on('summaries') || (m.state === 'sleepy' && now - m.summary.at > RESTING_SAYS_MS)) return m.state === 'sleepy' && mood.say && m.turn && now - m.turn.at < mood.ms ? wrap(mood.say) : null;
     return wrap(m.summary.text);
   }
 
@@ -297,27 +333,29 @@
     // Small it is only an emoji. The box includes the pointer.
     const POINTER = 5;
     function bubbleLabel(ctx, scene, it) {
-      const { m, w } = it, { theme, bubble: b, now } = scene, alert = m.state === 'alert', say = sayLines(m), age = now - (w.bubbleAt || -1e12);
+      const { m, w } = it, { theme, bubble: b, now } = scene, alert = m.state === 'alert', mood = moodOf(theme, m, b, looks.alert), say = sayLines(m, mood, now), age = now - (w.bubbleAt || -1e12);
       if (say && w.goneAt) return null;
       if (!alert && !say && (!MatesShow.on('activity') || m.state === 'sleepy' || age > b.ms + b.fade)) return null; // sleepy shows the floating z instead
       const [hx, hy] = toScreen(w.x, w.y, headUp(w) + 3), sy = toScreen(w.x, w.y)[1];
+      const marked = mood.icon ? MARK + 5 : 0;
       const form = (lines, more, spots) => {
-        const bw = Math.max(...lines.map((l) => widthOf(ctx, 'bubble', l))) + more, h = lines.length * 15 + 5 + POINTER;
+        const bw = Math.max(...lines.map((l) => widthOf(ctx, 'bubble', l))) + more + marked - (marked && !lines[0] ? 5 : 0), h = lines.length * 15 + 5 + POINTER;
         return { lines, x: hx - bw / 2, y: hy - h - 1, under: sy + 19, w: bw, h, spots };
       };
       let text = L().doing(theme, m);
       if (text.length > b.max) text = text.slice(0, b.max - 1) + '…';
       const forms = [form(say || [text], 12, SPOTS.bubble)];
-      if (!alert) forms.push(form([L().activity(theme, m).emoji || L().face(theme, m) || '…'], 10, SPOTS.icon));
+      if (!alert) forms.push(form([marked ? '' : L().activity(theme, m).emoji || L().face(theme, m) || '…'], 10, SPOTS.icon));
       const alpha = alert || say ? 1 : Math.min(1, Math.max(0, (b.ms + b.fade - age) / (b.fade || 1)));
       return { key: `${alert ? 'alert' : say ? 'say' : 'activity'}/${m.id}`, rank: rankOf(it, scene, say ? RANK.say : RANK.activity), must: alert, brief: !say, keepIn: true, walking: w.box?.walking, forms, draw(ctx, r, f) {
         const top = r.below ? r.y + POINTER : r.y, h = r.h - POINTER;
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = b.bg; ctx.strokeStyle = alert ? looks.alert : b.border; ctx.lineWidth = alert ? 2 : 1;
+        ctx.fillStyle = mood.bg; ctx.strokeStyle = mood.border; ctx.lineWidth = mood.color ? 2 : 1;
         roundRect(ctx, r.x, top, r.w, h, 6); ctx.fill(); ctx.stroke();
         const tx = Math.min(r.x + r.w - 6, Math.max(r.x + 6, hx)), base = r.below ? top : top + h, tip = r.below ? r.y : r.y + r.h;
         ctx.beginPath(); ctx.moveTo(tx - 4, base); ctx.lineTo(tx, tip); ctx.lineTo(tx + 4, base); ctx.fill();
-        f.lines.forEach((l, i) => write(ctx, 'bubble', b.text, l, r.x + r.w / 2, top + 11 + i * 15));
+        if (marked) drawMark(ctx, mood, r.x + (f.lines[0] ? 5 + MARK / 2 : r.w / 2), top + h / 2);
+        f.lines.forEach((l, i) => write(ctx, 'bubble', mood.text, l, r.x + (r.w + marked) / 2, top + 11 + i * 15));
         ctx.globalAlpha = 1;
       } };
     }

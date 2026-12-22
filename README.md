@@ -154,6 +154,8 @@ Open the settings, click **Notes** and tick **Write notes** to let Claude Haiku 
 
 This runs the `claude` command you already have, with the login you already have, so it needs the Claude Code CLI installed and logged in. It counts toward your plan. A text costs around $0.0001 at API prices, the panel shows the total, and it stops for the day at the limit you set ($2 by default). Nothing is asked while no page is open. To make these texts, prompts, replies and helper reports are sent to Claude; the texts stay on the local page and never reach the extension.
 
+A chat shows up when you send its first message, so new and cleared chats stay out of sight until then. A bubble gets a colour and a mark when the work is done, went wrong, was stopped or needs you.
+
 The settings also switch everything that is drawn on the page: names, bubbles, signs, colours, light, weather and shadows, and how sharp and how often the 3D world is drawn. Hovering over a character always shows everything.
 
 ## Naming subagents

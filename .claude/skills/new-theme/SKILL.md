@@ -56,6 +56,7 @@ Ask these in two or three rounds, the first four first. Fit the options to their
 | How do they arrive? | Through a gate at the edge, in the middle of a place such as a jump gate, or in their room. Someone new comes in with an effect of its own, such as a portal, a beam or a puff of smoke, and a helper can appear next to the one that called it. |
 | What are their tools, and how do they use them? | Any tool per kind of work and per kind of person, swung, drilled, lifted like a staff, written with or held. |
 | What happens in the rooms while they work? | Sparks, dust, rings and light, furniture that shakes, something that flies off or past, things that pile up, and something for work that goes well or fails. Suggest one for each room that fits. |
+| How do you see that someone is done? | The bubble changes colour and gets a mark, with words of the theme ("Quest complete") and an effect such as confetti. Also for work that went wrong or was stopped. |
 | What does a helper hand over when it is done? | Any item, also another one per kind of person: a scroll, a data chip, a potion. Or nothing. |
 | The page around it? | Colours, dark or light, the style of the letters, round or square corners. |
 
@@ -132,7 +133,8 @@ Everything is optional; every lookup falls back to a default.
 | `modes` | How the world can be drawn, the default first: `["2d"]` (when left out), `["3d"]` or `["2d", "3d"]`. With both, the page shows a 2D/3D switch. See [3d.md](3d.md). |
 | `world3d` | Light, ground and tile settings for 3D, see [3d.md](3d.md). |
 | `roles` | How sessions and helpers differ: `session` and `helper`, each with `size` (1.5 draws sessions half again as big, kept crisp), `parts` (extra parts on top of the class, such as `head/plume`, `back/cape-long`), `glow` (a soft glow in the project colour) and `banner` (name always shown). Leave it out and everyone looks as their class says, at one size. |
-| `bubble` | Speech bubbles in the world: `ms` (how long a new activity shows, 6000), `fade` (900), `bg`, `text`, `border` colours, `max` characters (34). |
+| `bubble` | Speech bubbles in the world: `ms` (how long a new activity shows, 6000), `fade` (900), `bg`, `text`, `border` colours, `max` characters (34). How they look when work is done or went wrong: `moods`. |
+| `moods` | How a bubble looks for each way someone can be: `busy`, `done`, `failed`, `stopped` (you pressed Esc) and `waiting` (needs you). See "Moods". |
 | `hover` | `linger`: ms a hovered worker stays frozen with its card after the mouse leaves (300). |
 | `labels` | Room signs, name tags and needs-you arrows in the world, in 2D and 3D. All optional: `bg` and `text` (name tags), `signBg` and `signText` (room signs), `dot` (size in pixels, 4 to 16, of the dot a name becomes when there is no room for it; 8), `dotColor` (that dot without a project colour, and the info button on signs) and `alert` (the edge of needs-you bubbles and arrows). Example: `"labels": { "bg": "rgba(10,20,40,.85)", "text": "#d8ecff", "dot": 10 }`. |
 
@@ -196,6 +198,25 @@ Each station may have a `room`:
 In the world, a worker that starts something new shows a bubble with its activity line for `bubble.ms`; needs-you keeps its bubble until handled; sleepy workers show the floating z. Labels never cover each other. In order of importance (needs-you, the worker the view follows, room signs, session names, summaries and results, helper names, activity) each takes its place; one that does not fit moves a little, then shrinks (a name to a dot in the project colour, a sign or bubble to its emoji), then waits until there is room. So give every station an `emoji`: from far away it may be all there is of the sign. Zooming in brings everything back in full. Hovering a worker freezes it and shows its card (name, class, session title, parent, project, activity, time at it); it walks on `hover.linger` ms after the mouse leaves. A room's sign carries the info button. The zoom buttons zoom the world and dragging pans it.
 
 ### Parts of a room
+
+### Moods
+
+A bubble shows at a glance whether someone is still at work or finished. Every mood has a default, so all of this is optional:
+
+```json
+"moods": {
+  "done": { "say": "Quest complete", "icon": "check", "color": "#3f8f3a", "bg": "#eef8dc", "effect": "triumph", "ms": 45000 },
+  "failed": { "say": "The quest went wrong", "color": "#b8431f", "bg": "#ffe9da", "effect": "smoke" },
+  "stopped": { "say": "Called back" },
+  "waiting": { "bg": "#ffe6e0" }
+}
+```
+
+- `icon` is the mark in front of the words: `check`, `cross`, `pause` or `bang` drawn on a disc in `color`, or a short text or emoji of your own. `busy` has none, because its words start with the emoji of the activity.
+- `color` also colours the edge; `border` changes only the edge. `bg` and `text` replace those of `bubble`. Keep `bg` close to the normal bubble, so the words stay easy to read.
+- `say` is short. It shows for `ms` when there is no summary or result to show; with one, that text gets the colours and the mark.
+- `effect` is a name in `effects`. It plays once, where the worker stands, for `done`, `failed` and `stopped`. Make `done` bigger than what they do all day. For `waiting`, use a reaction to `asking`.
+- It is the same in 2D and 3D. **Done and failed** in the settings turns it off.
 
 ### Outdoor places
 
@@ -389,10 +410,11 @@ These come with Tinyfolk. Use them, and do not write your own server, browser or
 
 - `<id>-2d-day.png` and `-night.png`: the whole world with a crowd.
 - `<id>-2d-actions.png`: someone doing each action, at the moment its effect plays. `NOTHING` in the list means there was none.
+- `<id>-2d-turns.png`: the bubble and the effect when a turn is done, failed or stopped.
 - `<id>-2d-events.png`: work that goes well and that fails, a helper and a session coming in, the hand-over.
 - `<id>-2d-weather.png`: every kind of weather.
 
-Make it shorter with `--only world,actions,events,weather` and `--actions reading,web`; `--out <folder>` puts the pictures somewhere else. All of it takes about half a minute in 2D. **3D is slow**, because it is drawn without the graphics card: add `--mode 3d`, and do one part at a time with at most four actions, about a minute each.
+Make it shorter with `--only world,actions,turns,events,weather` and `--actions reading,web`; `--out <folder>` puts the pictures somewhere else. All of it takes about half a minute in 2D. **3D is slow**, because it is drawn without the graphics card: add `--mode 3d`, and do one part at a time with at most four actions, about a minute each.
 
 - It needs Chrome, Edge or Chromium, or one from Playwright. `MATES_BROWSER` names another. Without any, ask the user to look at the page instead: pick the theme and turn on the demo in the settings.
 - In the page's address, for a look of your own: `demo`, `mode=2d` or `3d`, `daylight=day` or `night`, `weather=<kind>`, `settings`.

@@ -956,6 +956,7 @@
         w.m = m;
         const standing = w.x !== undefined && !w.path?.length && !arriving(w, now) && !w.give;
         if (w.x !== undefined) w.at = [w.x / T, w.y / T - 5 / T];
+        if (w.at) effects.turn(theme, map, m, w, !!painter, now);
         if (w.at) effects.outcome(theme, map, m, w, standing, !!painter, now); // before the next work sends it elsewhere
         advance(w, m, m.id, now, dt);
         if (w.x === undefined) continue;

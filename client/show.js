@@ -8,6 +8,7 @@
     { key: 'summaries', label: 'Session summaries', about: 'What a session is working on, over its head' },
     { key: 'results', label: 'Helper results', about: 'What a helper found, as it leaves' },
     { key: 'activity', world: true, label: 'Activity bubbles', about: 'What a worker just started doing' },
+    { key: 'moods', world: true, label: 'Done and failed', about: 'Marks and colours on bubbles, for how the work ended' },
     { key: 'rooms', world: true, label: 'Room signs' },
     { key: 'arrows', world: true, label: 'Arrows', about: 'At the edge of the view, to workers out of sight that need you' },
     { key: 'colors', label: 'Project colours', about: 'Flags and stripes' },
