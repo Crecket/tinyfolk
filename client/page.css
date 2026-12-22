@@ -200,7 +200,13 @@ header .spacer { flex: 1; }
 .world-info { pointer-events: auto; }
 .world-info p, .about p { margin: 0 0 6px; color: var(--text); }
 .world-info ul, .about ul { margin: 0; padding-left: 16px; color: var(--muted); }
-.world-follow { position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; font-size: 13px; }
+.world-followed { left: 14px; bottom: 14px; display: flex; gap: 14px; max-width: min(430px, calc(100% - 28px)); box-sizing: border-box; padding-right: 36px; pointer-events: auto; }
+.world-followed[hidden] { display: none; }
+.world-followed > div { flex: 1; min-width: 0; }
+.world-followed .close-up { flex: none; align-self: flex-start; width: 104px; height: 104px; border-radius: var(--round); background: color-mix(in srgb, var(--muted) 14%, transparent); }
+.world-followed .icon { position: absolute; top: 6px; right: 6px; }
+.world-followed.small :is(dl, .for) { display: none; }
+.world-followed.small .close-up { width: 60px; height: 60px; }
 .world-card .meter { display: block; height: 4px; margin: 4px 0 2px; border-radius: 2px; background: color-mix(in srgb, var(--muted) 26%, transparent); overflow: hidden; }
 .world-card .meter i { display: block; height: 100%; background: var(--muted); }
 .world-card .swatch, .ptag { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }

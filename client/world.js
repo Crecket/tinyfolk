@@ -433,9 +433,12 @@
     canvas.className = 'world-canvas';
     const card = document.createElement('div'); card.className = 'world-card sheet'; card.hidden = true;
     const info = document.createElement('div'); info.className = 'world-info sheet'; info.hidden = true;
-    const chip = document.createElement('button'); chip.className = 'world-follow sheet'; chip.hidden = true; chip.title = 'Stop following (Esc)';
-    chip.onclick = () => follow(null);
-    container.append(canvas, card, info, chip);
+    const box = document.createElement('section'), closeUp = document.createElement('canvas'), about = document.createElement('div'), letGo = document.createElement('button');
+    box.className = 'world-card world-followed sheet'; box.hidden = true; box.setAttribute('aria-label', 'The character you follow');
+    closeUp.className = 'close-up'; closeUp.setAttribute('aria-hidden', 'true');
+    letGo.className = 'icon'; letGo.textContent = '\u00d7'; letGo.title = 'Stop following (Esc)'; letGo.setAttribute('aria-label', 'Stop following'); letGo.onclick = () => follow(null);
+    box.append(closeUp, about, letGo);
+    container.append(canvas, card, info, box);
 
     let theme = {}, meta = {}, cfg = settings({}), map = null, mapKey = '', bg = null;
     let workers = [];
@@ -908,9 +911,7 @@
     function follow(id) {
       if (id === following) return;
       following = id && walkers.has(id) ? id : null;
-      chip.hidden = !following;
       if (!following) return;
-      chip.textContent = `Following ${byId(id)?.name || 'a character'}  \u00d7`;
       setHover(null); lingering = null; clicked = id; // it walks on, also with the mouse still on it
       followZoom = scaleNow() < FOLLOW_SCALE ? FOLLOW_SCALE : null;
     }
@@ -986,6 +987,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       labels.draw(ctx, { theme, bubble: cfg.bubble, drawn, rooms: Object.values(map.rooms), wallUp: painter ? painter.wall * T : 0, openRoom, following, marks, hasCard: (id, w) => hovered === id || (lingering === id && now < w.lingerUntil), view: { w: cw, h: chh, scale: scaleNow() }, now });
       showCard(drawn, now);
+      showFollowed(drawn, now);
       placeInfo();
       if (allLeft && opts.onAllLeft) opts.onAllLeft();
     }
@@ -1317,13 +1319,8 @@
       return [m.state, m.activity, m.target && m.target.file, m.detail].join('|');
     }
 
-    // The hovered (or just left) worker's card: who it is and what it is doing.
-    let cardHtml = '';
-    function showCard(drawn, now) {
-      const id = hovered || (lingering && walkers.get(lingering) && now < walkers.get(lingering).lingerUntil ? lingering : null);
-      const it = id && drawn.find((d) => d.m.id === id);
-      if (!it) { card.hidden = true; if (!hovered) lingering = null; return; }
-      const { m, w } = it;
+    // Who a worker is and what it is doing, for its card and for the box of the one that is followed.
+    function aboutHtml(m, w, now) {
       const parent = m.parent && byId(m.parent);
       const who = parent ? `Helper of ${esc(parent.name)}` : m.parent ? 'Helper' : 'Main session';
       const lines = [
@@ -1342,7 +1339,43 @@
         `<dt>In the world</dt><dd>${esc(L().doing(theme, m))}</dd>`,
         `</dl>`,
       ];
-      const html = lines.join('');
+      return lines.join('');
+    }
+
+    // The one that is followed: a box in the corner with a close-up of it, live, and what its card says.
+    const CLOSE_UP = 104; // pixels wide and high
+    let boxHtml = '';
+    function showFollowed(drawn, now) {
+      const it = following && drawn.find((d) => d.m.id === following);
+      box.hidden = !it;
+      if (!it) return;
+      const { m, w } = it, html = aboutHtml(m, w, now);
+      if (html !== boxHtml) about.innerHTML = boxHtml = html;
+      box.classList.toggle('small', container.clientWidth < 960 && container.clientHeight < 560); // the followed one is in the middle: do not cover it
+      closeUp.hidden = !MatesShow.on('closeup');
+      if (closeUp.hidden) return;
+      const size = Math.round(CLOSE_UP * (devicePixelRatio || 1)), back = theme.ui?.closeUp;
+      closeUp.style.background = /^#[0-9a-f]{6}$/i.test(back || '') ? back : '';
+      if (closeUp.width !== size) closeUp.width = closeUp.height = size;
+      if (!painter?.closeUp?.(m.id, closeUp)) drawCloseUp(m, w, now, size);
+    }
+    // The flat one, also while the 3D one is being made.
+    function drawCloseUp(m, w, now, size) {
+      const { state, prop, wear, tool, haste } = poseOf(m, w, now), c = closeUp.getContext('2d'), f = Math.max(1, Math.floor(size / (T + 4)));
+      const drawn = { eat: 'work', lie: 'sleep', give: 'idle' }[state] || state, ms = now * haste + (hash(m.id) % 1000);
+      const at = { scale: f, x: Math.round((size - T * f) / 2), y: Math.round(size - (T + 1) * f) };
+      c.clearRect(0, 0, size, size);
+      S().draw(c, lookOf(m, wear), { state: drawn, frame: state === 'eat' ? Math.floor(ms / 900) : S().frameAt(drawn, ms), facing: 'right', prop, ...at, ...(tool?.move && handling(tool, m.id, now)) });
+      if (state === 'sleep' || state === 'lie') S().overlay(c, 'sleep', { frame: S().frameAt('walk', ms) >> 2, ...at });
+    }
+
+    // The hovered (or just left) worker's card: who it is and what it is doing.
+    let cardHtml = '';
+    function showCard(drawn, now) {
+      const id = hovered || (lingering && walkers.get(lingering) && now < walkers.get(lingering).lingerUntil ? lingering : null);
+      const it = id && drawn.find((d) => d.m.id === id);
+      if (!it || id === following) { card.hidden = true; if (!hovered) lingering = null; return; }
+      const { m, w } = it, html = aboutHtml(m, w, now);
       if (html !== cardHtml) card.innerHTML = cardHtml = html;
       card.hidden = false;
       const [sx, sy] = toScreen(w.x, w.y, headUp(w));
@@ -1487,7 +1520,7 @@
       progress: () => (painter ? painter.progress() : 1),
       painter: () => painter,
       anyLeaving,
-      destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); removeEventListener('keydown', onEscape); chip.remove(); canvas.remove(); card.remove(); info.remove(); },
+      destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); removeEventListener('keydown', onEscape); box.remove(); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.
       debug: () => ({ hovered, following, arrows: labels.arrows(), labels: labels.debug(), weather: MatesSky.weather(theme, Date.now()).map((w) => [w.id, w.amount]), cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length), tile: [w.x / T, w.y / T] } : null; }).filter(Boolean),
         effects: effects.shapes(Date.now()), signs: [...walkers.values()].filter((w) => w.sign && Date.now() >= w.sign.at && Date.now() < w.sign.until).map((w) => w.sign.text),

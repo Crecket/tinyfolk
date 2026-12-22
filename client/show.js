@@ -12,6 +12,7 @@
     { key: 'rooms', world: true, label: 'Room signs' },
     { key: 'urgent', world: true, label: 'More urgent over time', about: 'Someone who waits for you waves harder and starts to hop' },
     { key: 'arrows', world: true, label: 'Arrows', about: 'At the edge of the view, to workers out of sight that need you' },
+    { key: 'closeup', world: true, label: 'Close-up', about: 'A live picture of the character you follow, in its box' },
     { key: 'colors', label: 'Project colours', about: 'Flags and stripes' },
     { key: 'glow', world: true, label: 'Glow', about: 'The light around characters, in the colour of their project' },
   ];
