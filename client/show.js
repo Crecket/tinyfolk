@@ -36,18 +36,25 @@
     { key: 'weather', label: 'Weather' },
     { key: 'flash', part: 'weather', label: 'Lightning', about: 'Flashes in a storm' },
   ];
-  const QUALITY = [
-    { key: 'shadows', label: 'Shadows', only: '3d' },
-    { key: 'detail', label: 'Fine detail up close', only: '3d' },
-  ];
   // One of several. The first is the default.
   const CHOICES = {
     number: { store: 'mates-number', label: 'Number under characters', list: [['tokens', 'Tokens'], ['dollars', 'Dollars'], ['context', 'Context used'], ['off', 'Off']] },
     // A theme decides how long the cycle takes, or that it has no nights.
     daylight: { store: 'mates-daylight', label: 'Time of day', list: [['day', 'Day'], ['night', 'Night'], ['cycle', 'Day and night in turn, as fast as the theme says'], ['clock', 'The same time as where you are']] },
-    sharpness: { store: 'mates-sharpness', label: 'Sharpness in 3D', list: [['full', 'Full'], ['half', 'Medium', 'Less work for the graphics card'], ['low', 'Low']] },
-    frames: { store: 'mates-frames', label: 'Frames a second', list: [['full', 'All'], ['30', '30'], ['15', '15']] },
+    quality: { store: 'mates-quality', label: 'Quality', list: [['auto', 'Automatic'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] },
+    // With the first one, the quality above decides.
+    sharpness: { store: 'mates-sharpness', label: 'Sharpness', about: 'How many pixels are drawn', list: [['', 'By quality'], ['full', 'Full'], ['half', 'Medium'], ['low', 'Low']] },
+    shadows: { store: 'mates-shadows', label: 'Shadows', about: 'About half of all the shapes that are drawn are for the shadows', list: [['', 'By quality'], ['sharp', 'Sharp'], ['soft', 'Coarse'], ['off', 'Off']] },
+    detail: { store: 'mates-detail', label: 'Detail', about: 'From how far away shapes get finer', list: [['', 'By quality'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] },
+    frames: { store: 'mates-frames', label: 'Frames a second', about: 'Fewer is less work, and moves less smoothly', list: [['', 'By quality'], ['full', 'All'], ['60', '60'], ['30', '30'], ['15', '15']] },
   };
+  // What each quality stands for.
+  const QUALITIES = {
+    high: { sharpness: 'full', shadows: 'sharp', detail: 'high', frames: 'full' },
+    medium: { sharpness: 'half', shadows: 'soft', detail: 'medium', frames: '60' },
+    low: { sharpness: 'low', shadows: 'off', detail: 'low', frames: '30' },
+  };
+  const FINE_TUNING = ['sharpness', 'shadows', 'detail', 'frames'];
   const icon = (d) => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const DAY_ICONS = {
     day: icon('<circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M12.6 3.4l-.9.9M4.3 11.7l-.9.9"/>'),
@@ -55,7 +62,7 @@
     cycle: icon('<path d="M13.5 6.5A5.8 5.8 0 0 0 3 5M2.5 9.5A5.8 5.8 0 0 0 13 11M3 2v3h3M13 14v-3h-3"/>'),
     clock: icon('<circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.4"/>'),
   };
-  const ITEMS = [...SHOWN, ...LIFE, ...EFFECTS, ...LIGHT, ...WEATHER, ...QUALITY];
+  const ITEMS = [...SHOWN, ...LIFE, ...EFFECTS, ...LIGHT, ...WEATHER];
   const HIDDEN = 'mates-hidden', UNFOLDED = 'mates-unfolded', OPEN = 'mates-sidebar';
   const query = new URLSearchParams(location.search);
   const escape = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -63,6 +70,8 @@
 
   const readSet = (store) => { try { return new Set(JSON.parse(localStorage.getItem(store)) || []); } catch { return new Set(); } };
   const hidden = readSet(HIDDEN), unfolded = readSet(UNFOLDED);
+  // Shadows and detail were switches before; one that was off stays off.
+  for (const [old, now] of [['shadows', 'off'], ['detail', 'low']]) if (hidden.delete(old)) { localStorage.setItem(HIDDEN, JSON.stringify([...hidden])); localStorage.setItem(CHOICES[old].store, now); }
   const chosen = {};
   for (const [name, c] of Object.entries(CHOICES)) {
     const v = query.get(name) || localStorage.getItem(c.store);
@@ -92,6 +101,23 @@
 
   // ---------- drawing the sidebar ----------
 
+  // The flat world has only its frames to save on.
+  function qualityRows() {
+    if (mode !== '3d') return choice('frames', [['', 'All'], ...CHOICES.frames.list.filter(([v]) => Number(v))]);
+    const open = unfolded.has('g-quality');
+    return `${choice('quality')}<div class="hint" id="quality-now" role="status"></div>
+      <div class="row fold"><button type="button" data-fold="quality" aria-expanded="${open}" aria-controls="g-quality">More control<small></small></button></div>
+      <div class="parts" id="g-quality"${open ? '' : ' hidden'}>${FINE_TUNING.map((name) => choice(name)).join('')}</div>`;
+  }
+  // What Automatic picked, and how many choices of their own there are.
+  function tellQuality() {
+    const own = mode === '3d' ? FINE_TUNING.filter((name) => chosen[name]).length : 0;
+    $('d-quality').querySelector('summary small').textContent = own ? `${own} changed` : '';
+    if (mode !== '3d') return;
+    $('quality-now').textContent = chosen.quality === 'auto' ? auto.says() : '';
+    $('side-quality').querySelector('[data-fold] small').textContent = own ? `${own} changed` : '';
+  }
+
   const inMode = (i) => !i.only || i.only === mode;
   const check = (i) => `<label class="row${i.part ? ' part' : ''}" title="${escape(i.about)}"><span>${escape(i.label)}</span><input class="toggle" type="checkbox" role="switch" value="${escape(i.key)}"${on(i.key) ? ' checked' : ''}${i.part && !on(i.part) ? ' disabled' : ''}${i.part ? ` data-part="${i.part}"` : ''}></label>`;
   // One with parts is a single line that folds out: its name opens the list, its switch turns all of them off.
@@ -104,7 +130,7 @@
     const shown = items.filter(inMode);
     return shown.filter((i) => !i.part).map((i) => { const parts = shown.filter((p) => p.part === i.key); return parts.length ? group(i, parts) : check(i); }).join('');
   }
-  const choice = (name) => `<label class="row"><span>${CHOICES[name].label}</span><select name="${name}">${CHOICES[name].list.map(([v, label]) => `<option value="${v}"${v === chosen[name] ? ' selected' : ''}>${label}</option>`).join('')}</select></label>`;
+  const choice = (name, list = CHOICES[name].list) => `<label class="row" title="${escape(CHOICES[name].about)}"><span>${CHOICES[name].label}</span><select name="${name}">${list.map(([v, label]) => `<option value="${v}"${v === chosen[name] ? ' selected' : ''}>${label}</option>`).join('')}</select></label>`;
   const dayRow = () => `<div class="row"><span id="day-label">${CHOICES.daylight.label}</span><div class="icons" role="radiogroup" aria-labelledby="day-label">${CHOICES.daylight.list.map(([v, label]) => `<label title="${label}"><input type="radio" name="daylight" value="${v}" aria-label="${label}"${v === chosen.daylight ? ' checked' : ''}><span>${DAY_ICONS[v]}</span></label>`).join('')}</div></div>`;
 
   const lights = () => LIGHT.filter((i) => i.key !== 'trails' || theme.world?.travel?.trail);
@@ -115,18 +141,19 @@
     $('side-shown').innerHTML = checks(SHOWN.filter((i) => world || !i.world)) + choice('number');
     $('side-effects').innerHTML = checks(effectItems());
     $('side-light').innerHTML = checks(lights()) + checks(weatherItems());
-    $('side-quality').innerHTML = (mode === '3d' ? choice('sharpness') : '') + choice('frames') + checks(QUALITY);
+    $('side-quality').innerHTML = qualityRows();
+    tellQuality();
     for (const id of ['d-effects', 'd-light', 'd-quality']) $(id).hidden = !world;
     count();
   }
 
   // A closed group says how much in it is off.
   function count() {
-    for (const [id, items] of [['d-shown', SHOWN], ['d-effects', effectItems()], ['d-light', [...lights(), ...weatherItems()]], ['d-quality', QUALITY]]) {
+    for (const [id, items] of [['d-shown', SHOWN], ['d-effects', effectItems()], ['d-light', [...lights(), ...weatherItems()]]]) {
       const off = items.filter((i) => inMode(i) && !on(i.key)).length;
       $(id).querySelector('summary small').textContent = off ? `${off} off` : '';
     }
-    for (const button of $('side').querySelectorAll('[data-fold]')) {
+    for (const button of $('side').querySelectorAll('[data-fold]:not([data-fold=quality])')) {
       const off = on(button.dataset.fold) ? $(button.getAttribute('aria-controls')).querySelectorAll('input:not(:checked)').length : 0;
       button.querySelector('small').textContent = off ? `${off} off` : '';
     }
@@ -185,7 +212,7 @@
     });
     side.addEventListener('change', (e) => {
       const c = CHOICES[e.target.name], check = e.target.type === 'checkbox' && e.target.closest('details');
-      if (c) { chosen[e.target.name] = e.target.value; localStorage.setItem(c.store, e.target.value); }
+      if (c) { chosen[e.target.name] = e.target.value; localStorage.setItem(c.store, e.target.value); if (c === CHOICES.quality) auto.begin(); tellQuality(); }
       else if (check) {
         if (e.target.checked) hidden.delete(e.target.value); else hidden.add(e.target.value);
         localStorage.setItem(HIDDEN, JSON.stringify([...hidden]));
@@ -209,10 +236,18 @@
     requestAnimationFrame(() => side.classList.add('slides')); // not while the page loads
   }
 
-  const SHARPNESS = { full: 1, half: 0.7, low: 0.45 };
+  // ---------- quality ----------
+
+  const SHARPNESS = { full: 1, half: 0.7, low: 0.45 }, SHADOWS = { sharp: 4096, soft: 2048, off: 0 }, DETAIL = { high: 1, medium: 0.6, low: 0 };
+  const set = (name) => chosen[name] || QUALITIES[mode !== '3d' ? 'high' : chosen.quality === 'auto' ? auto.level() : chosen.quality][name];
+  const frameMs = () => (set('frames') === 'full' ? 0 : 1000 / Number(set('frames')));
+  const auto = globalThis.MatesAutoQuality.create({ levels: Object.keys(QUALITIES), frameMs, onChange: () => tellQuality() });
+
   globalThis.MatesShow = {
     on, setup, setTheme, setMode, weatherOn: (t, kind) => on(weatherKey(t, kind)), effectOn: (t, id) => on(effectKey(t, id)),
     number: () => chosen.number, daylight: () => chosen.daylight,
-    sharpness: () => SHARPNESS[chosen.sharpness], frameMs: () => (chosen.frames === 'full' ? 0 : 1000 / Number(chosen.frames)),
+    // Sharpness is a part of all pixels, shadows how many pixels their picture is wide, detail as levelFor in pieces3d.js takes it.
+    sharpness: () => SHARPNESS[set('sharpness')], shadowSize: () => SHADOWS[set('shadows')], detail: () => DETAIL[set('detail')], frameMs,
+    drew: (at, busy) => { if (mode === '3d' && chosen.quality === 'auto') auto.drew(at, busy); },
   };
 })();

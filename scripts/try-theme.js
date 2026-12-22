@@ -65,7 +65,7 @@ const cells = { world: [], actions: [], turns: [], events: [], weather: [] }, re
 let port, browser, server;
 
 async function openPage(query = '', size = VIEW) {
-  const page = await browser.page({ ...size, before: `localStorage.setItem('mates-hidden', '["shadows"]')` });
+  const page = await browser.page({ ...size, before: `localStorage.setItem('mates-shadows', 'off')` });
   await page.go(`http://127.0.0.1:${port}/?mode=${mode}&loading=off${query}${query.includes('weather=') ? '' : '&weather=clear'}${query.includes('daylight=') ? '' : '&daylight=day'}`);
   await page.until(() => !!pageTheme.id && !!world && world.ready(), solid ? 50 : 20, 'the world to be ready');
   pages.push(page);
