@@ -140,14 +140,6 @@ async function runningSubagents(sessionDir) {
   return out;
 }
 
-// A link that opens this chat in the Claude desktop app, or null. Not documented: the app itself reads these links (seen in version
-// 19 on Windows), so it may stop working. A session of the app has an id there; one with Remote Control on has another.
-function chatLink(s) {
-  if (/^local_[\w-]{1,64}$/.test(s.hostSessionId || '')) return `claude://code/continue?session=${s.hostSessionId}`;
-  if (/^session_\w{1,64}$/.test(s.bridgeSessionId || '')) return `claude://code/${s.bridgeSessionId}`;
-  return null;
-}
-
 // Everything the server needs: live sessions with their subagents, and the ids of sessions known to be dead.
 export async function discover() {
   const live = [];
@@ -163,7 +155,6 @@ export async function discover() {
       title: typeof s.name === 'string' ? s.name : null,
       // Seen: entrypoint "claude-desktop" for sessions the desktop app started; other values are taken as a terminal.
       host: s.entrypoint === 'claude-desktop' ? 'desktop' : typeof s.entrypoint === 'string' ? 'terminal' : null,
-      chat: chatLink(s),
       status: s.status || null, // seen: busy, idle, waiting
       transcript: `${sessionDir}.jsonl`,
       used: s.status === 'busy' || s.status === 'waiting' || await hasHistory(`${sessionDir}.jsonl`),

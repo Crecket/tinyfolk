@@ -334,12 +334,6 @@
     return steps.reduce((best, s) => (Number.isFinite(s?.at) && share >= s.at && (!best || s.at >= best.at) ? s : best), null);
   }
 
-  // The link that opens a worker's chat in the Claude app, or null. A helper has the chat of its session.
-  function chatOf(m, byId) {
-    const chat = m && (m.chat || (m.parent && byId(m.parent)?.chat));
-    return typeof chat === 'string' && chat.startsWith('claude://') ? chat : null;
-  }
-
   // The fonts a theme can pick by name, all from the reader's own computer.
   const FONTS = {
     sans: 'system-ui, sans-serif',
@@ -378,5 +372,5 @@
     ctx.restore();
   }
 
-  globalThis.MatesLook = { mood, ending, tiredness, chatOf, urgency, haste, hop, paint, drawMark, MARK, describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, handed, dressed, spriteState, role };
+  globalThis.MatesLook = { mood, ending, tiredness, urgency, haste, hop, paint, drawMark, MARK, describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, handed, dressed, spriteState, role };
 })();

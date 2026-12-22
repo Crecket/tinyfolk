@@ -76,7 +76,7 @@ function sessionCard(s, helpers, state) {
         ${s.summary ? `<div class="summary">${esc(s.summary.text)}</div>` : ''}
         <div class="now">${esc(L.describe(meta, s))}</div>
       </div>
-      <div class="side">${fromHelper ? `<span class="from-helper">${fromHelper}</span>` : ''}${timeTag(s)}${s.tokens ? `<span class="used" title="${esc(MatesNotes.detail(s.tokens))}">${esc(MatesNotes.onScreen(s.tokens, s))}</span>` : ''}${s.context?.share >= 0.7 ? `<span class="used" title="${esc(MatesNotes.contextText(s))}">Context ${esc(MatesNotes.percent(s))}</span>` : ''}${L.chatOf(s, (id) => mates.get(id)) ? `<a class="link" href="${esc(L.chatOf(s, (id) => mates.get(id)))}" title="Opens this chat in the Claude app">Open chat</a>` : ''}</div>
+      <div class="side">${fromHelper ? `<span class="from-helper">${fromHelper}</span>` : ''}${timeTag(s)}${s.tokens ? `<span class="used" title="${esc(MatesNotes.detail(s.tokens))}">${esc(MatesNotes.onScreen(s.tokens, s))}</span>` : ''}${s.context?.share >= 0.7 ? `<span class="used" title="${esc(MatesNotes.contextText(s))}">Context ${esc(MatesNotes.percent(s))}</span>` : ''}</div>
     </div>
     ${helpersBlock(helpers)}
     ${MatesNotes.finished(s.finished?.filter((f) => !helpers.some((m) => m.id === f.id)))}

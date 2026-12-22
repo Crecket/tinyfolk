@@ -433,10 +433,8 @@
     canvas.className = 'world-canvas';
     const card = document.createElement('div'); card.className = 'world-card sheet'; card.hidden = true;
     const info = document.createElement('div'); info.className = 'world-info sheet'; info.hidden = true;
-    const chip = document.createElement('div'), letGo = document.createElement('button'), toChat = document.createElement('a');
-    chip.className = 'world-follow sheet'; chip.hidden = true; chip.append(letGo, toChat);
-    letGo.title = 'Stop following (Esc)'; letGo.onclick = () => follow(null);
-    toChat.className = 'link'; toChat.textContent = 'Open chat'; toChat.title = 'Opens this chat in the Claude app';
+    const chip = document.createElement('button'); chip.className = 'world-follow sheet'; chip.hidden = true; chip.title = 'Stop following (Esc)';
+    chip.onclick = () => follow(null);
     container.append(canvas, card, info, chip);
 
     let theme = {}, meta = {}, cfg = settings({}), map = null, mapKey = '', bg = null;
@@ -912,9 +910,7 @@
       following = id && walkers.has(id) ? id : null;
       chip.hidden = !following;
       if (!following) return;
-      const m = byId(id), chat = L().chatOf(m, byId);
-      letGo.textContent = `Following ${m?.name || 'a character'}  \u00d7`;
-      toChat.hidden = !chat; if (chat) toChat.href = chat;
+      chip.textContent = `Following ${byId(id)?.name || 'a character'}  \u00d7`;
       setHover(null); lingering = null; clicked = id; // it walks on, also with the mouse still on it
       followZoom = scaleNow() < FOLLOW_SCALE ? FOLLOW_SCALE : null;
     }

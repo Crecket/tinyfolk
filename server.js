@@ -846,7 +846,7 @@ function applySession(s) {
   if (s.title) update(main, { title: s.title });
   transcripts.set(main.id, { file: s.transcript, main: true });
   // The folder the session started in is a better project id than the first hook's cwd.
-  update(main, { chat: s.chat, cwd: s.cwd, ...project, ...(s.host ? { host: s.host } : {}) });
+  update(main, { cwd: s.cwd, ...project, ...(s.host ? { host: s.host } : {}) });
   update(main, { name: nameFor(main) }); // the project may have changed, and with it the theme names come from
   if (!hooked.has(main.id)) {
     const doing = s.lastTool ? describe({ ...s.lastTool, cwd: s.cwd }) : IDLE;
