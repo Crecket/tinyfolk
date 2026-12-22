@@ -232,7 +232,7 @@
   }
 
   // The tag under a worker: its name and the number picked in the filter menu, each only when shown.
-  const tagText = (m) => [MatesShow.on('names') && m.name, MatesNotes.onScreen(m.tokens).replace(' tokens', '')].filter(Boolean).join('  ');
+  const tagText = (m) => [MatesShow.on('names') && m.name, MatesNotes.onScreen(m.tokens, m).replace(' tokens', '')].filter(Boolean).join('  ');
 
   // ---------- one world's labels ----------
 

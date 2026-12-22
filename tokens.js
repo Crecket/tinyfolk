@@ -69,11 +69,14 @@ export function createTokens({ file = null, price = () => 0, onChange = () => {}
   }
 
   function countLine(id, r, line) {
-    if (!line.includes('"usage"')) return;
+    const compacted = line.includes('"compact_boundary"');
+    if (!compacted && !line.includes('"usage"')) return;
     let e;
     try { e = JSON.parse(line); } catch { return; }
+    if (compacted && e?.subtype === 'compact_boundary') { r.context = Number(e.compactMetadata?.postTokens) || 0; return; }
     const msg = e?.type === 'assistant' && e.message;
     if (!msg?.usage || !msg.id || (r.main && e.isSidechain)) return;
+    if (msg.model !== '<synthetic>') r.context = (Number(msg.usage.input_tokens) || 0) + (Number(msg.usage.cache_creation_input_tokens) || 0) + (Number(msg.usage.cache_read_input_tokens) || 0) || r.context;
     if (!owner.has(msg.id)) owner.set(msg.id, id);
     if (owner.get(msg.id) !== id) return;
     if (msg.model && msg.model !== '<synthetic>') r.model = msg.model; // the latest one: a session can switch
@@ -118,7 +121,7 @@ export function createTokens({ file = null, price = () => 0, onChange = () => {}
     if (!r.offset) r.path = path; // the first path was a guess that found nothing
     if (r.busy) { r.again = true; return r.busy; }
     r.busy = (async () => {
-      const before = JSON.stringify(saved[id]);
+      const before = JSON.stringify(saved[id]), full = r.context;
       do { r.again = false; await readNew(id, r); } while (r.again);
       r.busy = null;
       if (!Object.keys(r.days).length) return;
@@ -127,7 +130,7 @@ export function createTokens({ file = null, price = () => 0, onChange = () => {}
       saved[id] = r.days; // the whole transcript was read, so this replaces what an earlier run saved
       const changed = JSON.stringify(saved[id]) !== before;
       if (changed) saveSoon();
-      if (changed || first) onChange(id);
+      if (changed || first || r.context !== full) onChange(id);
     })();
     return r.busy;
   }
@@ -137,5 +140,8 @@ export function createTokens({ file = null, price = () => 0, onChange = () => {}
 
   const modelOf = (id) => readers.get(id)?.model || null;
 
-  return { refresh, of, onDay, modelOf, flush, forget: (id) => readers.delete(id) };
+  // Tokens in its context after its last reply, or after it was compacted.
+  const contextOf = (id) => readers.get(id)?.context || 0;
+
+  return { refresh, of, onDay, modelOf, contextOf, flush, forget: (id) => readers.delete(id) };
 }

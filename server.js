@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discover, recentWords, hasHistory } from './discover.js';
 import { createTokens, pricer } from './tokens.js';
+import { createContext } from './context.js';
 import { createHaiku } from './haiku.js';
 import { createCache } from './haiku-cache.js';
 import { askSummary, askRecap, askName } from './notes.js';
@@ -433,6 +434,7 @@ function forget(id) {
   journals.delete(id);
   transcripts.delete(id);
   tokens.forget(id);
+  context.forget(id);
   hooked.delete(id);
   stopped.delete(id);
   broadcast({ type: 'remove', id });
@@ -469,12 +471,13 @@ function readMeta(transcriptPath, agentId, tries = 10) {
 // ---------- tokens: what every agent used, counted from its transcript ----------
 
 const transcripts = new Map(); // agent id -> { file, main }: transcripts that may have grown since they were counted
+const context = createContext();
 const tokens = createTokens({
   price: pricer(readJson(path.join(DIR, 'prices.json'))?.models),
   file: KEEP_FILES ? path.join(DATA, 'tokens.json') : null,
   onChange: (id) => {
     const m = mates.get(id);
-    if (m) { m.tokens = tokens.of(id); m.model = tokens.modelOf(id); broadcast({ type: 'mate', mate: m }); }
+    if (m) { m.tokens = tokens.of(id); m.model = tokens.modelOf(id); m.context = context.of(id, tokens.contextOf(id), m.model); broadcast({ type: 'mate', mate: m }); }
     sendTotals();
   },
 });
@@ -688,6 +691,7 @@ function handle(e, used = false) {
   if (!main.cwd && typeof e.cwd === 'string' && path.isAbsolute(e.cwd)) main.cwd = e.cwd;
   if (isNew && ev !== 'SubagentStart') readMeta(e.transcript_path, e.agent_id).then((meta) => { applyMeta(actor, meta); nameByTask(actor, meta?.description); }).catch(metaFailed);
   if (e.agent_id && (isNewMain || newTitle)) show(main, {}); // the event itself only sends the helper
+  context.seen(actor.id, e);
   countLater(e);
   keepJournal(e);
 
@@ -842,7 +846,7 @@ function applySession(s) {
   if (s.title) update(main, { title: s.title });
   transcripts.set(main.id, { file: s.transcript, main: true });
   // The folder the session started in is a better project id than the first hook's cwd.
-  update(main, { cwd: s.cwd, ...project, ...(s.host ? { host: s.host } : {}) });
+  update(main, { chat: s.chat, cwd: s.cwd, ...project, ...(s.host ? { host: s.host } : {}) });
   update(main, { name: nameFor(main) }); // the project may have changed, and with it the theme names come from
   if (!hooked.has(main.id)) {
     const doing = s.lastTool ? describe({ ...s.lastTool, cwd: s.cwd }) : IDLE;

@@ -115,6 +115,8 @@
     const ends = fields.state === 'sleepy' ? (Math.random() < 0.8 ? 'done' : Math.random() < 0.5 ? 'failed' : 'stopped') : fields.state === 'done' && m.parent ? 'done' : null;
     if (fields.state) m.asked = fields.state === 'alert' ? Date.now() : null;
     Object.assign(m, fields, { last: Date.now(), turn: ends && { result: ends, at: Date.now() } });
+    const share = (m.context?.share ?? Math.random() * 0.9) + Math.random() * 0.03; // fills up, and starts over when it is compacted
+    m.context = { share: share > 1 ? 0.1 : share, limit: 367e3, used: Math.round((share > 1 ? 0.1 : share) * 367e3) };
     show.stories.get(m.id).wait = seconds;
     show.changed = true;
   }
