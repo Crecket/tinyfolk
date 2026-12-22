@@ -40,7 +40,7 @@
 
   // One line: "⚒️ forging · npm test", "🪶 scribing ⚔️ server.js".
   function doing(theme, m) {
-    if (m.state === 'alert') return `needs you${m.tool ? ` · ${m.tool}` : ''}`;
+    if (m.state === 'alert') { const min = m.asked ? Math.floor((Date.now() - m.asked) / 60e3) : 0; return `needs you${m.tool ? ` · ${m.tool}` : ''}${min ? ` · ${min < 60 ? `${min} min` : `${Math.floor(min / 60)} h`}` : ''}`; }
     if (m.state === 'sleepy') return 'resting';
     if (m.state === 'done') return 'done';
     const a = activity(theme, m);
@@ -280,5 +280,89 @@
     return fill(text) || m.activity || '';
   }
 
-  globalThis.MatesLook = { describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, handed, dressed, spriteState, role };
+  // ---------- moods: how a bubble looks for someone at work, done, failed, stopped or waiting for you ----------
+
+  // The theme's `moods` changes any of it. ms: how long `say` stays when there is nothing else to show.
+  const MOODS = {
+    busy: {},
+    done: { icon: 'check', color: '#2f9e57', say: 'Done', ms: 45000 },
+    failed: { icon: 'cross', color: '#c4501b', say: 'It went wrong', ms: 120000 },
+    stopped: { icon: 'pause', color: '#77747f', say: 'Stopped', ms: 10000 },
+    waiting: { icon: 'bang' },
+  };
+  const moodName = (m) => (m.state === 'alert' ? 'waiting' : m.state === 'working' ? 'busy' : Object.hasOwn(MOODS, m.turn?.result || '') ? m.turn.result : 'busy');
+
+  // looks: the normal bubble's { bg, text, border } and the colour for needs-you, `alert`.
+  function mood(theme, m, looks = {}) {
+    const name = moodName(m), own = theme.moods?.[name], out = { ...MOODS[name] };
+    if (name === 'waiting') out.color = looks.alert;
+    for (const key of ['icon', 'color', 'say', 'bg', 'text', 'border']) if (typeof own?.[key] === 'string') out[key] = own[key];
+    if (Number.isFinite(own?.ms) && own.ms >= 0) out.ms = own.ms;
+    return { ...out, bg: out.bg || looks.bg, text: out.text || looks.text, border: out.border || out.color || looks.border };
+  }
+
+  // The words for how the last turn ended, for as long as they count, or null.
+  function ending(theme, m, now = Date.now()) {
+    if (!m.turn || (m.state !== 'sleepy' && m.state !== 'done')) return null;
+    const { say, ms } = mood(theme, m);
+    return say && (m.state === 'done' || now - m.turn.at < ms) ? say : null;
+  }
+
+  // How hard someone who waits for you tries to be seen: the last of the theme's `moods.waiting.urgent` steps it has reached, or null.
+  // Each step: { after (seconds), hop (how high, in tiles), haste (how much faster it waves), pulse (its bubble glows), effect, every }.
+  const URGENT = [{ after: 30, hop: 0.2, haste: 1.3 }, { after: 120, hop: 0.4, haste: 1.7, pulse: true }];
+  function urgency(theme, m, now = Date.now()) {
+    if (m.state !== 'alert' || !m.asked) return null;
+    const own = theme.moods?.waiting?.urgent, steps = (Array.isArray(own) ? own : URGENT).filter((s) => s && Number.isFinite(s.after));
+    return steps.reduce((best, s) => (now - m.asked >= s.after * 1000 && (!best || s.after >= best.after) ? s : best), null);
+  }
+  const between = (v, or, min, max) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : or);
+  const haste = (step) => between(step?.haste, 1, 0.2, 4);
+  // How high it is now, in tiles: two quick hops, then a rest. Everyone has a beat of their own.
+  function hop(step, id, now) {
+    const high = between(step?.hop, 0, 0, 3);
+    if (!high || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 0;
+    const t = ((now / 1000) * haste(step) + (globalThis.MatesSprite?.hash(id) || 0) % 7) % 2.2;
+    return t < 0.9 ? high * Math.abs(Math.sin((t / 0.9) * 2 * Math.PI)) : 0;
+  }
+
+  // The fonts a theme can pick by name, all from the reader's own computer.
+  const FONTS = {
+    sans: 'system-ui, sans-serif',
+    rounded: 'ui-rounded, "Arial Rounded MT Bold", Nunito, Quicksand, system-ui, sans-serif',
+    serif: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
+    narrow: '"Bahnschrift SemiCondensed", Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif',
+    mono: 'ui-monospace, "Cascadia Code", Menlo, Consolas, monospace',
+  };
+  // Puts a theme's colours, fonts and corners on an element, for the styles of the page and the popup. `before` is the theme it had.
+  function paint(el, theme, before = {}) {
+    for (const k of Object.keys(before.colors || {})) el.style.removeProperty(`--${k}`);
+    for (const [k, v] of Object.entries(theme.colors || {})) el.style.setProperty(`--${k}`, v);
+    const ui = theme.ui || {}, set = (name, v) => (v ? el.style.setProperty(name, v) : el.style.removeProperty(name));
+    set('--font', Object.hasOwn(FONTS, ui.font) && FONTS[ui.font]);
+    set('--headings', Object.hasOwn(FONTS, ui.headings) && FONTS[ui.headings]);
+    set('--round', Number.isFinite(ui.corners) && `${Math.min(16, Math.max(0, ui.corners))}px`);
+  }
+
+  // The mark in front of the words: one of these drawn on a disc in the mood's colour, or the theme's own short text or emoji.
+  const MARKS = {
+    check: [[-3.2, 0.2, -0.8, 2.6, 3.4, -2.6]], cross: [[-2.6, -2.6, 2.6, 2.6], [2.6, -2.6, -2.6, 2.6]],
+    pause: [[-1.8, -2.8, -1.8, 2.8], [1.8, -2.8, 1.8, 2.8]], bang: [[0, -3.6, 0, 0.8], [0, 3.4, 0, 3.5]],
+  };
+  const MARK = 14; // its size in pixels
+  function drawMark(ctx, { icon, color, text }, x, y) {
+    ctx.save();
+    ctx.fillStyle = color || text;
+    if (!Object.hasOwn(MARKS, icon)) {
+      ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(icon, x, y);
+    } else {
+      ctx.beginPath(); ctx.arc(x, y, MARK / 2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineCap = ctx.lineJoin = 'round';
+      for (const [x0, y0, ...rest] of MARKS[icon]) { ctx.beginPath(); ctx.moveTo(x + x0, y + y0); for (let i = 0; i < rest.length; i += 2) ctx.lineTo(x + rest[i], y + rest[i + 1]); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+
+  globalThis.MatesLook = { mood, ending, urgency, haste, hop, paint, drawMark, MARK, describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, handed, dressed, spriteState, role };
 })();

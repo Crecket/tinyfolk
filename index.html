@@ -762,27 +762,13 @@ document.getElementById('z-out').onclick = () => zoomWorlds((w) => w.zoomBy(0.8)
 document.getElementById('z-fit').onclick = () => zoomWorlds((w) => w.setZoom('fit'));
 addEventListener('resize', applyZoom);
 
-// The fonts a theme can pick by name, all from the reader's own computer.
-const FONTS = {
-  sans: 'system-ui, sans-serif',
-  rounded: 'ui-rounded, "Arial Rounded MT Bold", Nunito, Quicksand, system-ui, sans-serif',
-  serif: 'ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
-  narrow: '"Bahnschrift SemiCondensed", Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif',
-  mono: 'ui-monospace, "Cascadia Code", Menlo, Consolas, monospace',
-};
-
 // The theme the single view shows: the page theme, or in focus layout the focused project's own.
 function showTheme(t) {
   if (t === theme) return;
-  for (const k of Object.keys(theme.colors || {})) document.documentElement.style.removeProperty(`--${k}`);
+  L.paint(document.documentElement, t || {}, theme);
   theme = t || {};
   MatesShow.setTheme(theme);
   looks.clear();
-  for (const [k, v] of Object.entries(theme.colors || {})) document.documentElement.style.setProperty(`--${k}`, v);
-  const ui = theme.ui || {}, set = (name, v) => (v ? document.documentElement.style.setProperty(name, v) : document.documentElement.style.removeProperty(name));
-  set('--font', Object.hasOwn(FONTS, ui.font) && FONTS[ui.font]);
-  set('--headings', Object.hasOwn(FONTS, ui.headings) && FONTS[ui.headings]);
-  set('--round', Number.isFinite(ui.corners) && `${Math.min(16, Math.max(0, ui.corners))}px`);
 }
 
 let themeList = null;

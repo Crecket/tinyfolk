@@ -407,6 +407,7 @@ const outcomeOf = (e, ok) => ({ activity: describe(e).activity, ok, at: Date.now
 const turnOf = (m, result) => (m.turn?.result === result ? m.turn : { result, at: Date.now() }); // an end can be reported twice
 function set(m, patch) {
   if (patch.state === 'working') m.turn = null;
+  if (patch.state && (patch.state === 'alert') !== (m.state === 'alert')) m.asked = patch.state === 'alert' ? Date.now() : null; // since when it waits for you
   Object.assign(m, patch, { last: Date.now() });
   broadcast({ type: 'mate', mate: m });
 }
@@ -954,7 +955,7 @@ function frame(str) {
 
 // Texts made from prompts and replies, and token counts, stay on the local page: the extension draws on other websites.
 // A list of what may pass, so a new field stays here until someone adds it.
-const WEBSITE_FIELDS = ['id', 'parent', 'role', 'name', 'title', 'type', 'background', 'project', 'color', 'state', 'activity', 'tool', 'target', 'detail', 'hue', 'born', 'last'];
+const WEBSITE_FIELDS = ['id', 'parent', 'role', 'name', 'title', 'type', 'background', 'project', 'color', 'state', 'activity', 'tool', 'target', 'detail', 'turn', 'asked', 'hue', 'born', 'last'];
 const forWebsites = (m) => Object.fromEntries(WEBSITE_FIELDS.map((k) => [k, m[k]]));
 function forExtension(msg) {
   if (msg.type === 'totals') return null;

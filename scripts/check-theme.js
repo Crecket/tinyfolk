@@ -105,6 +105,7 @@ function checkEffects(theme, stations, say) {
   for (const a of [theme.arrive, theme.arrive?.session, theme.arrive?.helper]) { use(a?.effect, 'arrive'); if (a?.move && !ENTRANCES.includes(a.move)) say.problem(`arrive: "move" is one of ${ENTRANCES.join(', ')}`); }
   use(theme.handover?.effect, 'handover');
   for (const [k, v] of Object.entries(isObject(theme.moods) ? theme.moods : {})) { if (!MOODS.includes(k)) say.problem(`moods: "${k}" is no mood; use ${MOODS.join(', ')}`); use(v?.effect, `moods.${k}`); if (v?.effect !== undefined && ['busy', 'waiting'].includes(k)) say.hint(`moods.${k}: "effect" only plays for done, failed and stopped; use "reacts" for this one`); }
+  for (const [i, u] of list(theme.moods?.waiting?.urgent).entries()) { use(u?.effect, `moods.waiting.urgent ${i + 1}`); if (!Number.isFinite(u?.after)) say.problem(`moods.waiting.urgent ${i + 1}: "after" is a number of seconds`); }
   const still = activities.filter((a) => {
     const v = theme.activities?.[a] || theme.activities?.default || {}, tools = [...many(v.prop), ...Object.values(theme.classes || {}).flatMap((c) => many(c?.sprite?.tools?.[a]))];
     const seen = [...list(stations[v.station]?.reacts), ...list(theme.reacts)].some((r) => r?.result === undefined && (r?.when === undefined || many(r.when).includes(a)));

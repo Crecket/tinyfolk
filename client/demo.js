@@ -113,6 +113,7 @@
   function change(m, fields, seconds) {
     // How a turn ended, as the server tells it: mostly well, now and then not.
     const ends = fields.state === 'sleepy' ? (Math.random() < 0.8 ? 'done' : Math.random() < 0.5 ? 'failed' : 'stopped') : fields.state === 'done' && m.parent ? 'done' : null;
+    if (fields.state) m.asked = fields.state === 'alert' ? Date.now() : null;
     Object.assign(m, fields, { last: Date.now(), turn: ends && { result: ends, at: Date.now() } });
     show.stories.get(m.id).wait = seconds;
     show.changed = true;

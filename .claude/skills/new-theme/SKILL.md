@@ -57,6 +57,7 @@ Ask these in two or three rounds, the first four first. Fit the options to their
 | What are their tools, and how do they use them? | Any tool per kind of work and per kind of person, swung, drilled, lifted like a staff, written with or held. |
 | What happens in the rooms while they work? | Sparks, dust, rings and light, furniture that shakes, something that flies off or past, things that pile up, and something for work that goes well or fails. Suggest one for each room that fits. |
 | How do you see that someone is done? | The bubble changes colour and gets a mark, with words of the theme ("Quest complete") and an effect such as confetti. Also for work that went wrong or was stopped. |
+| What do they do when you let them wait long? | They wave faster, hop, their bubble glows, and an effect such as a signal flare or a beacon. Or they stay calm. |
 | What does a helper hand over when it is done? | Any item, also another one per kind of person: a scroll, a data chip, a potion. Or nothing. |
 | The page around it? | Colours, dark or light, the style of the letters, round or square corners. |
 
@@ -134,7 +135,7 @@ Everything is optional; every lookup falls back to a default.
 | `world3d` | Light, ground and tile settings for 3D, see [3d.md](3d.md). |
 | `roles` | How sessions and helpers differ: `session` and `helper`, each with `size` (1.5 draws sessions half again as big, kept crisp), `parts` (extra parts on top of the class, such as `head/plume`, `back/cape-long`), `glow` (a soft glow in the project colour) and `banner` (name always shown). Leave it out and everyone looks as their class says, at one size. |
 | `bubble` | Speech bubbles in the world: `ms` (how long a new activity shows, 6000), `fade` (900), `bg`, `text`, `border` colours, `max` characters (34). How they look when work is done or went wrong: `moods`. |
-| `moods` | How a bubble looks for each way someone can be: `busy`, `done`, `failed`, `stopped` (you pressed Esc) and `waiting` (needs you). See "Moods". |
+| `moods` | How a bubble looks, on the page and in the extension, for each way someone can be: `busy`, `done`, `failed`, `stopped` (you pressed Esc) and `waiting` (needs you). See "Moods". |
 | `hover` | `linger`: ms a hovered worker stays frozen with its card after the mouse leaves (300). |
 | `labels` | Room signs, name tags and needs-you arrows in the world, in 2D and 3D. All optional: `bg` and `text` (name tags), `signBg` and `signText` (room signs), `dot` (size in pixels, 4 to 16, of the dot a name becomes when there is no room for it; 8), `dotColor` (that dot without a project colour, and the info button on signs) and `alert` (the edge of needs-you bubbles and arrows). Example: `"labels": { "bg": "rgba(10,20,40,.85)", "text": "#d8ecff", "dot": 10 }`. |
 
@@ -208,7 +209,10 @@ A bubble shows at a glance whether someone is still at work or finished. Every m
   "done": { "say": "Quest complete", "icon": "check", "color": "#3f8f3a", "bg": "#eef8dc", "effect": "triumph", "ms": 45000 },
   "failed": { "say": "The quest went wrong", "color": "#b8431f", "bg": "#ffe9da", "effect": "smoke" },
   "stopped": { "say": "Called back" },
-  "waiting": { "bg": "#ffe6e0" }
+  "waiting": { "bg": "#ffe6e0", "urgent": [
+    { "after": 30, "hop": 0.2, "haste": 1.3 },
+    { "after": 120, "hop": 0.4, "haste": 1.7, "pulse": true, "effect": "flare", "every": [5, 8] }
+  ] }
 }
 ```
 
@@ -216,7 +220,8 @@ A bubble shows at a glance whether someone is still at work or finished. Every m
 - `color` also colours the edge; `border` changes only the edge. `bg` and `text` replace those of `bubble`. Keep `bg` close to the normal bubble, so the words stay easy to read.
 - `say` is short. It shows for `ms` when there is no summary or result to show; with one, that text gets the colours and the mark.
 - `effect` is a name in `effects`. It plays once, where the worker stands, for `done`, `failed` and `stopped`. Make `done` bigger than what they do all day. For `waiting`, use a reaction to `asking`.
-- It is the same in 2D and 3D. **Done and failed** in the settings turns it off.
+- `urgent` belongs to `waiting`: how someone tries harder to be seen the longer you let them wait. Each step starts `after` so many seconds and replaces the one before: `hop` is how high they jump in tiles, `haste` how much faster they wave, `pulse` makes the bubble glow, `effect` plays again and again, as often as `every` says. Without it there are two mild steps; `[]` keeps them calm. **More urgent over time** in the settings turns it off.
+- It is the same in 2D and 3D. The extension shows the colours, mark and words, but plays no effects. **Done and failed** in the settings turns it off.
 
 ### Outdoor places
 

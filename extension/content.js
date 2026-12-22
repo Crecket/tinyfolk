@@ -9,11 +9,12 @@
   const seen = new Set();
   const site = location.hostname;
   // Sites are opt in: nothing shows unless this host is in `sites`.
-  const DEFAULTS = { enabled: true, sites: [], corner: 'br', size: 'm', mode: 'walk' };
+  const DEFAULTS = { enabled: true, sites: [], corner: 'br', size: 'm', mode: 'walk', jumping: true, when: 'always' };
   const SIZES = { s: 11, m: 12, l: 14 };
   let settings = { ...DEFAULTS };
   let connected = false;
   let walk = null;
+  let later = null;
   let art = 'none'; // 'none', 'loading', 'ready' or 'failed'
 
   // The sprite art comes from the server through the background, which may fetch it; content scripts on https pages may not.
@@ -48,6 +49,9 @@
     .tool { color: var(--muted, #999); }
     .new { animation: pop .35s; }
     @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+    .hurry { animation: hurry 2s infinite; }
+    @keyframes hurry { 0%, 24%, 100% { transform: none; } 6%, 18% { transform: translateY(-5px); } 12% { transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .mate { animation: none; } }
     @media print { :host { display: none !important; } }
   </style><div class="wrap"></div>`;
   const wrap = root.querySelector('.wrap');
@@ -56,8 +60,10 @@
 
   function chip(m, kid) {
     const fresh = !seen.has(m.id); seen.add(m.id);
-    const doing = ` <span class="tool">${esc(L.doing(theme, m))}</span>`;
-    return `<div class="mate ${m.state}${kid ? ' kid' : ''}${fresh ? ' new' : ''}" style="border-color:hsl(${m.hue} 60% 55%)" title="${esc(L.title(theme, m))}">${esc(L.face(theme, m))} ${esc(m.name)}${doing}</div>`;
+    const hurry = Number.isFinite(L.urgency(theme, m)?.hop) ? ' hurry' : '';
+    const ending = L.ending(theme, m), color = ending && L.mood(theme, m).color;
+    const doing = ` <span class="tool"${/^#[0-9a-f]{3,8}$/i.test(color || '') ? ` style="border-bottom:2px solid ${color}"` : ''}>${esc(ending || L.doing(theme, m))}</span>`;
+    return `<div class="mate ${m.state}${kid ? ' kid' : ''}${fresh ? ' new' : hurry}" style="border-color:hsl(${m.hue} 60% 55%)" title="${esc(L.title(theme, m))}">${esc(L.face(theme, m))} ${esc(m.name)}${doing}</div>`;
   }
 
   function render() {
@@ -68,16 +74,18 @@
     if (walking && art === 'ready') {
       host.remove();
       walk ||= globalThis.MatesWalk.create();
-      walk.update(theme, meta, mates, settings.size);
+      walk.update(theme, meta, mates, settings);
       return;
     }
     if (walk) { walk.destroy(); walk = null; }
     if (!visible || (walking && art === 'loading')) { host.remove(); return; }
     place();
     if (!host.isConnected) document.documentElement.appendChild(host);
-    const all = [...mates.values()].sort((a, b) => a.born - b.born);
-    const roots = all.filter((m) => !m.parent || !mates.has(m.parent));
+    const all = [...mates.values()].filter((m) => settings.when !== 'needed' || m.state === 'alert').sort((a, b) => a.born - b.born);
+    const roots = all.filter((m) => !all.some((p) => p.id === m.parent));
     wrap.innerHTML = roots.map((r) => chip(r, false) + all.filter((k) => k.parent === r.id).map((k) => chip(k, true)).join('')).join('');
+    clearTimeout(later);
+    if (all.some((m) => m.state === 'alert' || L.ending(theme, m))) later = setTimeout(render, 5000); // those words change after a while
   }
 
   // Only a page that shows mates gets them.

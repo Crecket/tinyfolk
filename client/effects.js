@@ -106,6 +106,8 @@
     function work(theme, map, m, w, prop, solid, now) {
       const held = tool(theme, prop), waits = m.state === 'alert', doing = waits ? 'asking' : m.activity;
       if (held?.effect && !waits) repeat(theme, map, w, m, { effect: held.effect, every: held.every ?? defOf(theme, held.effect)?.every ?? 'strike' }, `${m.id}|tool`, held, solid, now);
+      const step = waits && MatesShow.on('urgent') && globalThis.MatesLook.urgency(theme, m, now);
+      if (step && step.effect !== undefined) repeat(theme, map, w, m, { effect: step.effect, every: step.every }, `${m.id}|urgent`, null, solid, now);
       reactionsAt(theme, w.room).forEach((r, i) => {
         if (fits(r, doing) && r.result === undefined && (!waits || r.when !== undefined)) repeat(theme, map, w, m, r, `${m.id}|${w.room}|${i}`, held, solid, now);
       });

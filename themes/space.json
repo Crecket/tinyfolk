@@ -42,6 +42,7 @@
   "tools": { "wrench": { "move": "swing", "rate": 1.1 }, "drill": { "move": "drill", "rate": 0.5, "effect": "filings", "every": 0.25 }, "blaster": { "move": "look" } },
   "reacts": [{"when": "asking", "offset": [-0.4, 0, 0], "effect": "beacon"}],
   "effects": {
+    "distress": {"label": "Distress beacons", "seconds": 1.6, "ring": {"color": "#ff5a4a", "size": 3.6, "grow": true, "width": 0.08, "up": 0.06}, "beam": {"color": "#ff5a4a", "width": 0.4, "height": 3.5, "opacity": 0.3}, "light": {"color": "#ff4a3a", "reach": 3.5}},
     "all-clear": {"label": "Finished work", "seconds": 1.8, "ring": {"color": "#7ff0a8", "size": 2.8, "grow": true, "width": 0.07, "up": 0.06}, "beam": {"color": "#7ff0a8", "width": 0.8, "height": 2.4, "opacity": 0.18}, "particles": {"colors": ["#7ff0a8", "#ffe08a", "#ffffff"], "count": 26, "speed": [0.6, 1.6], "spread": 35, "life": [0.8, 1.5], "gravity": 0, "size": 0.045, "glow": true}, "light": {"color": "#7ff0a8", "reach": 2.8}},
     "datastream": {"label": "Data streams", "every": [0.7, 1.3], "particles": {"shape": "streak", "colors": ["#7ff0a8", "#6ce6ee"], "count": 8, "speed": [0.7, 1.5], "spread": 4, "life": [0.5, 1], "gravity": 0, "size": 0.03, "area": 0.3, "over": 0.5, "length": 0.14, "glow": true}},
     "hologram": {"label": "Holograms", "every": [2, 3], "seconds": 1.8, "beam": {"color": "#6ce6ee", "width": 0.7, "height": 1.5, "opacity": 0.2}, "particles": {"colors": ["#6ce6ee", "#ffffff"], "count": 8, "speed": [0.3, 0.7], "spread": 10, "life": [0.6, 1.2], "gravity": 0, "size": 0.04, "area": 0.25, "over": 0.5, "glow": true}},
@@ -71,7 +72,11 @@
     "done": {"say": "Mission complete", "color": "#16855a", "bg": "#dcfff0", "effect": "all-clear"},
     "failed": {"say": "System failure", "color": "#c23a2a", "bg": "#ffe4de", "effect": "short-circuit"},
     "stopped": {"say": "Mission on hold", "color": "#5c6a88", "bg": "#dde5f2"},
-    "waiting": {"bg": "#ffeadf"}
+    "waiting": {"bg": "#ffeadf", "urgent": [
+      {"after": 30, "hop": 0.2, "haste": 1.3},
+      {"after": 120, "hop": 0.45, "haste": 1.6, "pulse": true, "effect": "distress", "every": [4, 6]},
+      {"after": 600, "hop": 0.7, "haste": 2, "pulse": true, "effect": "distress", "every": [2, 3]}
+    ]}
   },
   "hover": {"linger": 300},
   "roles": {"session": {"size": 1, "parts": ["head/comm-light"], "glow": true, "banner": true}, "helper": {"size": 0.7}},

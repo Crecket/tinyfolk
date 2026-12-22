@@ -1183,7 +1183,7 @@
         const p = poseOf(m, w, now);
         w.size = p.role.size;
         w.box = { walking: p.walking };
-        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, toward: p.state === 'give' ? w.toward : null, grown: p.grown, lift: p.lift, trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
+        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, toward: p.state === 'give' ? w.toward : null, grown: p.grown, lift: p.lift, haste: p.haste, trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
           prop: p.prop,
           glow: MatesShow.on('glow') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
@@ -1212,24 +1212,25 @@
         prop = !w.give.at || now < w.give.at + w.give.ms / 2 ? w.give.prop : null; carry = walking;
         if (!walking && !w.give.at) { state = 'give'; w.toward = null; }
       } else if (w.take && !walking && !posed && m.state !== 'alert') { state = 'give'; prop = now >= w.take.half ? w.take.prop : null; }
+      const step = state === 'alert' && MatesShow.on('urgent') ? L().urgency(theme, m, now) : null; // waits for you, longer and longer
       const k = coming ? (now - w.arrive.at) / w.arrive.ms : 1, here = coming ? Math.min(1, Math.max(0, (k - 0.3) / 0.45)) : 1, soft = 1 - (1 - here) ** 3;
       // Done workers fade, unless the world has a gate: there walking out shows they are done.
       let alpha = m.state === 'done' && !map.gate ? 0.45 : 1;
       if (coming) alpha *= Math.min(1, here * 2);
       if (w.enteredAt) alpha *= Math.min(1, (now - w.enteredAt) / GATE_FADE_MS);
       if (w.goneAt) alpha *= Math.max(0, 1 - (now - w.goneAt) / GATE_FADE_MS);
-      return { walking, state, prop, carry, tool: state === 'work' ? globalThis.MatesEffects.tool(theme, prop) : null, grown: coming && w.arrive.move === 'grow' ? 0.25 + 0.75 * soft : 1, lift: coming && w.arrive.move === 'drop' ? (1 - soft) * 3 : 0, wear: out ? L().sprite(theme, m).travel || cfg.travel.wear : posed ? w.wear : null, float, alpha, role: L().role(theme, m) };
+      return { walking, state, prop, carry, tool: state === 'work' ? globalThis.MatesEffects.tool(theme, prop) : null, grown: coming && w.arrive.move === 'grow' ? 0.25 + 0.75 * soft : 1, lift: coming && w.arrive.move === 'drop' ? (1 - soft) * 3 : L().hop(step, m.id, now), haste: L().haste(step), wear: out ? L().sprite(theme, m).travel || cfg.travel.wear : posed ? w.wear : null, float, alpha, role: L().role(theme, m) };
     }
 
     function drawMate(ctx, m, w, now) {
-      const { walking, state, prop, wear, float, alpha, role, tool, grown, lift } = poseOf(m, w, now);
+      const { walking, state, prop, wear, float, alpha, role, tool, grown, lift, haste } = poseOf(m, w, now);
       const look = lookOf(m, wear);
       const facing = walking ? w.facing : w.face || 'right';
       // A session may be drawn bigger than its helpers (the theme's `roles`), its feet on the same spot.
       const f = role.size * grown;
       w.size = role.size;
       const x = Math.round(w.x - (T * f) / 2 + (walking ? 0 : w.jitter[0])), bob = (float ? Math.sin(now / 420 + hash(m.id)) * 1.5 - 2 : 0) - lift * T, y = Math.round(w.y - (T - 1) * f + (walking ? 0 : w.jitter[1]) + bob);
-      const ms = now + (hash(m.id) % 1000);
+      const ms = now * haste + (hash(m.id) % 1000);
       if (float && walking && cfg.travel.trail && MatesShow.on('trails')) drawTrail(ctx, w, y + (T * f) / 2, f, now, alpha);
       ctx.globalAlpha = alpha;
       if (role.glow && MatesShow.on('glow')) drawGlow(ctx, role.glow, w.x, y + (T * f) / 2, f);

@@ -51,7 +51,7 @@ Either way, each event is posted to the server with a 1 second timeout and the h
 
 ## Browser extension
 
-Shows the mates in a corner of the websites you pick, for Chrome and Firefox. Nothing shows on a site until you turn it on there: open the toolbar popup and flip the switch next to the site name, or press Alt+Shift+M on the page (change the key at `chrome://extensions/shortcuts`). The popup also lists who is working right now, and sets the theme, size and corner. The strip hides itself when the server is off or no agents are running.
+Shows the mates in a corner of the websites you pick, for Chrome and Firefox. Nothing shows on a site until you turn it on there: open the toolbar popup and flip the switch next to the site name, or press Alt+Shift+M on the page (change the key at `chrome://extensions/shortcuts`). The popup also lists who is working right now, and sets the theme, size and corner. Turn **Jump around the page** off there to keep everyone on the bottom of the window, or choose **Only when needed** to have them come in and wave only when they need you. The strip hides itself when the server is off or no agents are running.
 
 - **Chrome:** open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick the `extension` folder in this project (from Windows on WSL: `\\wsl.localhost\Ubuntu\home\<you>\...\tinyfolk\extension`; setup prints the exact path). After changing the code, press the reload icon on the extension.
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on" and pick `extension/manifest.json`. Firefox removes temporary add-ons when it restarts.
@@ -154,7 +154,7 @@ Open the settings, click **Notes** and tick **Write notes** to let Claude Haiku 
 
 This runs the `claude` command you already have, with the login you already have, so it needs the Claude Code CLI installed and logged in. It counts toward your plan. A text costs around $0.0001 at API prices, the panel shows the total, and it stops for the day at the limit you set ($2 by default). Nothing is asked while no page is open. To make these texts, prompts, replies and helper reports are sent to Claude; the texts stay on the local page and never reach the extension.
 
-A chat shows up when you send its first message, so new and cleared chats stay out of sight until then. A bubble gets a colour and a mark when the work is done, went wrong, was stopped or needs you.
+A chat shows up when you send its first message, so new and cleared chats stay out of sight until then. A bubble gets a colour and a mark when the work is done, went wrong, was stopped or needs you. Someone who waits for you waves harder the longer it takes.
 
 The settings also switch everything that is drawn on the page: names, bubbles, signs, colours, light, weather and shadows, and how sharp and how often the 3D world is drawn. Hovering over a character always shows everything.
 

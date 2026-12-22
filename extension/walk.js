@@ -1,7 +1,7 @@
 // Walking mates on a website: pixel mates walk on the top edges of the page's boxes (headers, headings, images,
 // cards) and along the bottom of the window. Plain script that sets globalThis.MatesWalk; content.js uses it.
 // It reads only where elements are (their boxes and whether they are pinned), never their text, and draws on one
-// see-through canvas inside a shadow root, so the page's own DOM is left alone. Clicks pass through except on a mate.
+// see-through canvas inside a shadow root, so the page's own DOM is left alone. With jumping off they only use the bottom. Clicks pass through except on a mate.
 (function () {
   'use strict';
 
@@ -20,7 +20,8 @@
   const BUBBLE = { ms: 6000, fade: 600, max: 34, again: 20000 }; // a working mate says again what it does every so often
   const OFFSCREEN_MS = 500; // a mate holds on this long when its edge scrolls away, then drops back in
   const HOP = { near: 30, cooldown: 1500 };
-  const CHEER_MS = 1500;
+  const CHEER_MS = 1500, FADE_MS = 600;
+  const LOOKS = { bg: '#fff7e6', text: '#1d1724', border: '#1d1724', alert: '#e0453a' };
   const HEADS = 'header, nav, h1, h2, h3, [role=banner], [role=navigation]';
   const BOXES = 'img, video, iframe, picture, figure, article, aside, section, table, pre, blockquote, footer';
   const CARDS = 'div, li, a';
@@ -60,6 +61,8 @@
     let theme = {}, meta = {};
     let mates = new Map();
     let scale = SCALES.m;
+    let onlyWaiting = false; // on: only those that need you come in, and they leave when that is over
+    let jumping = true; // off: everyone stays on the bottom of the window
     let platforms = [];
     let byEl = new Map();
     const floor = { el: null, kind: 'floor', fixed: true, left: 0, right: 0, top: 0, bottom: 0 };
@@ -99,6 +102,19 @@
       scanQueued = false;
       const vw = innerWidth, vh = innerHeight;
       const found = [];
+      if (jumping) readPage(found, vw, vh);
+      const rank = { head: 0, box: 1, card: 2 };
+      platforms = found.sort((a, b) => rank[a.kind] - rank[b.kind] || (b.right - b.left) - (a.right - a.left)).slice(0, MAX_PLATFORMS);
+      byEl = new Map(platforms.map((p) => [p.el, p]));
+      placeFloor();
+      // Mates keep standing on the same element, wherever it moved to; one that is gone drops down.
+      for (const w of walkers.values()) {
+        if (w.plat && w.plat !== floor) { const p = byEl.get(w.plat.el); if (p) w.plat = p; else fall(w); }
+        if (w.jump && w.jump.plat !== floor) { const p = byEl.get(w.jump.plat.el); if (p) w.jump.plat = p; else fall(w); }
+      }
+    }
+    // Every edge on the page that could hold a mate.
+    function readPage(found, vw, vh) {
       let cardChecks = 0;
       const consider = (el, kind) => {
         const r = el.getBoundingClientRect();
@@ -117,15 +133,6 @@
       document.querySelectorAll(BOXES).forEach((el) => consider(el, 'box'));
       const cards = document.querySelectorAll(CARDS);
       for (let i = 0; i < cards.length && i < MAX_CARD_READS; i++) consider(cards[i], 'card');
-      const rank = { head: 0, box: 1, card: 2 };
-      platforms = found.sort((a, b) => rank[a.kind] - rank[b.kind] || (b.right - b.left) - (a.right - a.left)).slice(0, MAX_PLATFORMS);
-      byEl = new Map(platforms.map((p) => [p.el, p]));
-      placeFloor();
-      // Mates keep standing on the same element, wherever it moved to; one that is gone drops down.
-      for (const w of walkers.values()) {
-        if (w.plat && w.plat !== floor) { const p = byEl.get(w.plat.el); if (p) w.plat = p; else fall(w); }
-        if (w.jump && w.jump.plat !== floor) { const p = byEl.get(w.jump.plat.el); if (p) w.jump.plat = p; else fall(w); }
-      }
     }
 
     function placeFloor() {
@@ -203,11 +210,27 @@
       return near;
     }
 
+    // Everyone who naps on the floor has a place there of its own, the same one until it wakes up.
+    function napPlace(w) {
+      if (w.nap === undefined) {
+        const taken = new Set(shown.filter((id) => id !== w.id).map((id) => walkers.get(id)?.nap));
+        w.nap = S().hash(w.id + 'nap') % MAX_SHOWN;
+        for (let i = 0; i < MAX_SHOWN && taken.has(w.nap); i++) w.nap = (w.nap + 1) % MAX_SHOWN;
+      }
+      return w.nap;
+    }
+
     // Where a mate wants to be: { plat, x, rest } or null to wander where it is.
     function goalFor(w, m) {
       const ok = platforms.filter(usable);
       if (m.state === 'alert') {
         // Waves where it stands (the bubble and glow already catch the eye); only a mate in the air picks the nearest edge.
+        if (w.plat === floor) {
+          // Not halfway out of the window: next to the others that wait on that side.
+          const side = w.x < innerWidth / 2 ? 1 : -1, edge = side > 0 ? 0 : innerWidth, inside = Math.abs(w.x - edge) >= mateW() * 1.4;
+          if (!inside && w.post === undefined) w.post = shown.filter((id) => id !== w.id && walkers.get(id)?.post !== undefined && walkers.get(id).side === side).length;
+          if (w.post !== undefined) { w.side ??= side; return { plat: floor, x: clamp((w.side > 0 ? 0 : innerWidth) + w.side * mateW() * (1.6 + w.post * 2.4), mateW(), innerWidth - mateW()), rest: 'wave' }; }
+        }
         if (w.plat && usable(w.plat)) return { plat: w.plat, x: w.x, rest: 'wave' };
         const near = ok.reduce((a, p) => (!a || Math.abs(topOf(p) - w.y) < Math.abs(topOf(a) - w.y) ? p : a), null) || floor;
         return { plat: near, rest: 'wave' };
@@ -217,9 +240,10 @@
         const bars = platforms.filter((p) => p.fixed && p.kind === 'head' && bottomOf(p) > 0 && bottomOf(p) < innerHeight * 0.5 && rightOf(p) - leftOf(p) >= mateW());
         // Each mate has its own heading, spread over the whole window, and some just nap on the floor, so they do not all pile up at the top.
         const heads = ok.filter((p) => p.kind === 'head').sort((a, b) => topOf(a) - topOf(b));
-        const hang = bars.length > 0 && S().hash(m.id + 'hang') % 3 === 0;
+        const hang = bars.length > 0 && !L().ending(theme, m) && S().hash(m.id + 'hang') % 3 === 0;
         const pickHead = heads.length && S().hash(m.id + 'floor') % 3 !== 0;
         const spot = hang ? bars[0] : pickHead ? heads[S().hash(m.id + 'head') % heads.length] : floor;
+        if (spot === floor) return { plat: floor, x: innerWidth * (0.1 + (0.8 * (napPlace(w) + 0.5)) / MAX_SHOWN), rest: 'sit' };
         const width = rightOf(spot) - leftOf(spot);
         const x = leftOf(spot) + width * (0.15 + (S().hash(m.id + 'nap') % 70) / 100);
         return { plat: spot, x, rest: hang ? 'hang' : 'sit', under: hang };
@@ -234,15 +258,20 @@
       return null;
     }
 
+    const leaves = (m) => m.state === 'done' || (onlyWaiting && m.state !== 'alert');
+
     function think(w, m, now) {
-      if (m.state === 'done') {
+      if (leaves(m)) {
         w.doneAt ||= now;
         if (now - w.doneAt < CHEER_MS) { w.mode = 'cheer'; return; }
+        if (!jumping) { w.mode = 'fade'; if (now - w.doneAt > CHEER_MS + FADE_MS) w.gone = true; return; }
         // Cheers, then jumps off the nearest side of the window.
         w.plat = null; w.mode = 'fly'; w.vx = (w.x < innerWidth / 2 ? -1 : 1) * 380; w.vy = -900; w.facing = w.vx < 0 ? 'left' : 'right';
         return;
       }
       w.doneAt = 0;
+      if (m.state !== 'sleepy') w.nap = undefined;
+      if (m.state !== 'alert') w.post = w.side = undefined;
       const goal = goalFor(w, m);
       if (goal && (goal.plat !== w.plat || !!goal.under !== !!w.under)) {
         if (now >= w.until) {
@@ -311,7 +340,7 @@
         }
       } else w.offSince = 0;
       if (w.mode === 'walk' && w.target != null) {
-        const speed = 22 * scaleOf(m) * (m.state === 'sleepy' ? 0.6 : 1) * w.pace;
+        const speed = 22 * scaleOf(m) * (m.state === 'sleepy' ? 0.6 : m.state === 'alert' ? 2 : 1) * w.pace;
         const d = w.target - w.off;
         w.facing = d < 0 ? 'left' : 'right';
         w.off += Math.sign(d) * Math.min(Math.abs(d), speed * dt);
@@ -324,7 +353,7 @@
 
     // Hops away when the mouse comes close, unless it is hovering the mate.
     function shy(w, now) {
-      if (!mouse || hovered === w.id || !w.plat || w.under || now < w.hopCool || !['idle', 'walk', 'sit'].includes(w.mode)) return;
+      if (!jumping || !mouse || hovered === w.id || !w.plat || w.under || now < w.hopCool || !['idle', 'walk', 'sit'].includes(w.mode)) return;
       const cx = w.x, cy = w.y - mateH() / 2;
       if (Math.hypot(mouse.x - cx, mouse.y - cy) > Math.max(HOP.near, mateW()) + 10) return;
       if (Math.abs(mouse.x - cx) < halfW() && mouse.y > w.y - mateH() && mouse.y < w.y) return; // right on top: that is a hover
@@ -356,7 +385,7 @@
       return l.look;
     }
 
-    const SPRITE_FOR = { walk: 'walk', sit: 'sleep', hang: 'idle', wave: 'alert', cheer: 'done', jump: 'idle', fall: 'idle', fly: 'done' };
+    const SPRITE_FOR = { walk: 'walk', sit: 'sleep', hang: 'idle', wave: 'alert', cheer: 'done', fade: 'done', jump: 'idle', fall: 'idle', fly: 'done' };
     function spriteState(w, m, frozen) {
       if (frozen && w.mode === 'walk') return 'idle';
       if (w.mode === 'idle') return L().spriteState(m, false) === 'sleep' ? 'idle' : L().spriteState(m, false);
@@ -374,7 +403,8 @@
       const s = scaleOf(m);
       const role = L().role(theme, m);
       const state = spriteState(w, m, hovered === w.id);
-      const ms = now + (S().hash(m.id) % 1000);
+      const step = L().urgency(theme, m), lift = w.mode === 'wave' ? L().hop(step, m.id, now) * 16 * s : 0;
+      const ms = now * (w.mode === 'wave' ? L().haste(step) : 1) + (S().hash(m.id) % 1000);
       const opts = { state, frame: S().frameAt(state, ms), facing: w.facing, scale: s, prop: state === 'work' ? L().sprite(theme, m).prop : null };
       if (role.glow && !(w.mode === 'hang' && w.under)) drawGlow(role.glow, w.x, w.y - 8 * s, 16 * s);
       if (hovered === w.id) {
@@ -392,7 +422,7 @@
         ctx.restore();
         return;
       }
-      const x = Math.round(w.x - 8 * s), y = Math.round(w.y - 16 * s);
+      const x = Math.round(w.x - 8 * s), y = Math.round(w.y - 16 * s - lift);
       S().draw(ctx, lookOf(m), { ...opts, x, y });
       if (state === 'alert') S().overlay(ctx, 'alert', { frame: S().frameAt('alert', ms), scale: s, x, y });
       if (state === 'sleep') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: s, x, y });
@@ -436,43 +466,53 @@
 
     const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-    // Bubbles over the heads, as on the page: what a working mate just started, and "needs you" until handled.
+    // Bubbles over the heads, as on the page: what a working mate just started, how its turn ended, and "needs you" until handled.
     function drawBubbles(now, placed = []) {
       const list = [];
       for (const id of shown) {
         const w = walkers.get(id), m = mates.get(id);
-        if (!w || !m || w.gone || hovered === id || w.mode === 'hang') continue;
-        const alert = m.state === 'alert';
+        if (!w || !m || w.gone || hovered === id || w.mode === 'hang' || w.mode === 'fade') continue;
+        const alert = m.state === 'alert', ending = L().ending(theme, m), stays = alert || !!ending;
         const age = now - w.bubbleAt;
-        if (!alert && (m.state !== 'working' || age > BUBBLE.ms + BUBBLE.fade)) continue;
-        list.push({ w, m, alert, age, alpha: alert ? 1 : clamp((BUBBLE.ms + BUBBLE.fade - age) / BUBBLE.fade, 0, 1) });
+        if (!stays && (m.state !== 'working' || age > BUBBLE.ms + BUBBLE.fade)) continue;
+        list.push({ w, m, alert, ending, age, alpha: stays ? 1 : clamp((BUBBLE.ms + BUBBLE.fade - age) / BUBBLE.fade, 0, 1) });
       }
-      list.sort((p, q) => (q.alert - p.alert) || (p.age - q.age));
+      list.sort((p, q) => (q.alert - p.alert) || (!!q.ending - !!p.ending) || (p.age - q.age));
+      const looks = { ...LOOKS };
+      for (const key of Object.keys(LOOKS)) if (typeof theme.bubble?.[key] === 'string') looks[key] = theme.bubble[key];
+      if (typeof theme.labels?.alert === 'string') looks.alert = theme.labels.alert;
       ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
       for (const it of list) {
-        let text = L().doing(theme, it.m);
+        const mood = L().mood(theme, it.m, looks), mark = mood.icon ? L().MARK + 5 : 0;
+        let text = it.ending || L().doing(theme, it.m);
         if (text.length > BUBBLE.max) text = text.slice(0, BUBBLE.max - 1) + '…';
         ctx.font = '12px system-ui, sans-serif';
         const s = scaleOf(it.m);
         const own = placed.find((p) => p.id === it.w.id && p.y < it.w.y); // its banner over its head: the bubble goes above it
         const hx = it.w.x, hy = own ? own.y + 4 : it.w.y - 16 * s - (it.alert ? 6 * s : 2);
         const fit = (q) => ({ ...q, x: clamp(q.x, 2, innerWidth - q.w - 2), y: Math.max(2, q.y) });
-        let w = ctx.measureText(text).width + 12, h = 20;
+        let w = ctx.measureText(text).width + 12 + mark, h = 20;
         let r = fit({ x: hx - w / 2, y: hy - h - 6, w, h });
         if (placed.some((p) => overlaps(p, r))) {
-          text = it.alert ? '!' : L().activity(theme, it.m).emoji || L().face(theme, it.m) || '…';
-          w = ctx.measureText(text).width + 10; h = 18;
+          text = mark ? '' : L().activity(theme, it.m).emoji || L().face(theme, it.m) || '…';
+          w = ctx.measureText(text).width + 10 + (mark ? L().MARK : 0); h = 18;
           r = fit({ x: hx - w / 2, y: hy - h - 6, w, h });
           if (!it.alert && placed.some((p) => overlaps(p, r))) continue;
         }
         placed.push(r);
         ctx.globalAlpha = it.alpha;
-        ctx.fillStyle = '#fff7e6'; ctx.strokeStyle = it.alert ? '#e0453a' : '#1d1724'; ctx.lineWidth = it.alert ? 2 : 1;
+        if (L().urgency(theme, it.m)?.pulse) { // waited long: a soft edge that swells
+          const k = 0.5 + 0.5 * Math.sin(now / 260);
+          ctx.globalAlpha = 0.18 + 0.27 * k; ctx.strokeStyle = mood.border; ctx.lineWidth = 5 + 5 * k;
+          roundRect(r.x, r.y, r.w, r.h, 6); ctx.stroke(); ctx.globalAlpha = 1;
+        }
+        ctx.fillStyle = mood.bg; ctx.strokeStyle = mood.border; ctx.lineWidth = mood.color ? 2 : 1;
         roundRect(r.x, r.y, r.w, r.h, 6); ctx.fill(); ctx.stroke();
         const tx = clamp(hx, r.x + 6, r.x + r.w - 6);
         ctx.beginPath(); ctx.moveTo(tx - 4, r.y + r.h); ctx.lineTo(tx, r.y + r.h + 5); ctx.lineTo(tx + 4, r.y + r.h); ctx.fill();
-        ctx.fillStyle = '#1d1724';
-        ctx.fillText(text, r.x + r.w / 2, r.y + r.h / 2 + 1);
+        if (mark) L().drawMark(ctx, mood, text ? r.x + 5 + L().MARK / 2 : r.x + r.w / 2, r.y + r.h / 2);
+        ctx.fillStyle = mood.text;
+        ctx.fillText(text, r.x + (r.w + (text ? mark : 0)) / 2, r.y + r.h / 2 + 1);
         ctx.globalAlpha = 1; ctx.lineWidth = 1;
       }
     }
@@ -551,8 +591,13 @@
         move(w, m, dt, now);
       }
       ctx.clearRect(0, 0, innerWidth, innerHeight);
+      if (shown.every((id) => !walkers.get(id) || walkers.get(id).gone)) { hovered = null; showCard(now); drawCounter(); stop(); return; } // nobody left: rest until the next update
       const order = shown.map((id) => [walkers.get(id), mates.get(id)]).filter(([w, m]) => w && m && !w.gone).sort((a, b) => a[0].y - b[0].y);
-      for (const [w, m] of order) drawMate(w, m, now);
+      for (const [w, m] of order) {
+        ctx.globalAlpha = w.mode === 'fade' ? clamp(1 - (now - w.doneAt - CHEER_MS) / FADE_MS, 0, 1) : 1;
+        drawMate(w, m, now);
+      }
+      ctx.globalAlpha = 1;
       drawBubbles(now, drawBanners());
       drawCounter();
       showCard(now);
@@ -596,20 +641,24 @@
 
     return {
       host,
-      // Called with every update: the theme, meta.json phrases, all workers by id and the size setting.
-      update(nextTheme, nextMeta, all, size) {
+      // Called with every update: the theme, meta.json phrases, all workers by id and the settings: size, jumping and when.
+      update(nextTheme, nextMeta, all, settings) {
+        const { size, jumping: mayJump = true } = settings;
+        onlyWaiting = settings.when === 'needed';
         theme = nextTheme || {};
         meta = nextMeta || {};
         for (const [k, v] of Object.entries(theme.colors || {})) host.style.setProperty(`--${k}`, v);
         mates = all;
+        if (mayJump !== jumping) { jumping = mayJump; queueScan(); } // the scan lets everyone up on the page drop down
         const nextScale = SCALES[size] || SCALES.m;
         if (nextScale !== scale) { scale = nextScale; queueScan(); }
         for (const id of [...walkers.keys()]) if (!mates.has(id)) { walkers.delete(id); looks.delete(id); }
         // Finished and gone, then busy again: it comes back.
-        for (const [id, w] of [...walkers]) if (mates.get(id).state !== 'done' && (w.gone || w.mode === 'fly')) walkers.delete(id);
+        for (const [id, w] of [...walkers]) if (!leaves(mates.get(id)) && (w.gone || w.mode === 'fly' || w.mode === 'fade')) walkers.delete(id);
         const now = performance.now();
-        shown = pick([...mates.values()].filter((m) => !walkers.get(m.id)?.gone));
-        extra = [...mates.values()].filter((m) => !walkers.get(m.id)?.gone).length - shown.length;
+        const here = [...mates.values()].filter((m) => !walkers.get(m.id)?.gone && (!onlyWaiting || m.state === 'alert' || walkers.has(m.id)));
+        shown = pick(here);
+        extra = here.length - shown.length;
         for (const id of shown) {
           const m = mates.get(id), w = walkerFor(m, now);
           const key = [m.state, m.activity, m.target && m.target.file, m.detail].join('|');

@@ -890,7 +890,7 @@ function create(container, before, art) {
     g.close = MatesShow.on('detail') && near > CLOSE * (g.close ? 0.9 : 1); // a little slack, so it does not switch back and forth
     // Building a mate takes a moment: with the world on screen, change at most one per frame.
     if (g instanceof Cutout || g.wears(f.look, f.prop, g.close) || !g.key || state !== 'ready' || !dressed++) g.dress(f.look, f.prop, g.close);
-    g.move(f, now / 1000 + (hash(f.id) % 100), dt, built.seats.get((w.spot || []).join(',')), view.angle);
+    g.move(f, (now / 1000) * (f.haste || 1) + (hash(f.id) % 100), dt, built.seats.get((w.spot || []).join(',')), view.angle);
   }
 
   function draw(list, now, dt, fx) {

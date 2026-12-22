@@ -120,13 +120,17 @@ async function takeActions(theme) {
 }
 
 // How a bubble looks, and what happens, when a turn ends.
-async function takeTurns() {
+async function takeTurns(theme) {
   const page = await openPage();
   for (const result of ['done', 'failed', 'stopped']) {
     await page.run(put, [{ id: 'one', activity: 'planning' }]); await sleep(solid ? 2500 : 900); await page.run(lookAt, 'one'); await sleep(solid ? 1500 : 300);
     await page.run((how) => { Object.assign(mates.get('one'), { state: 'sleepy', turn: { result: how, at: Date.now() } }); render(); }, result);
     tell(`turn ${result}`, await snap(page, `a turn that is ${result}`, 'one', 1200, 150, 'turns'));
   }
+  // The last step of how someone gets more urgent.
+  const longest = Math.max(0, ...(theme.moods?.waiting?.urgent || []).map((u) => u?.after || 0)) || 120;
+  await page.run(put, [{ id: 'one', activity: 'planning', state: 'alert', asked: Date.now() - (longest + 5) * 1000 }]); await sleep(solid ? 2500 : 900);
+  tell('waits very long', await snap(page, 'someone who waits very long', 'one', 9000, 250, 'turns'));
   await page.leave();
 }
 
