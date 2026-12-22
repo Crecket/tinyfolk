@@ -20,13 +20,13 @@ Use plain words, no field names. Use the question tool if you have one (up to fo
 A short message, before any question, in the same turn as step 2. It says:
 
 - **What they get:** a world of their own for their Claude agents, with its rooms, characters, light and weather. It appears in Tinyfolk's theme list and stays theirs when Tinyfolk updates.
-- **What it costs:** the four kinds from step 2 with their tokens, from the table in "What it costs". Say that it is an estimate and that on a subscription it counts toward their limit. Name the dollars only as what it would be at API prices.
+- **What it costs:** the kinds and levels from step 2 with their tokens, from the table in "What it costs". Say that it is an estimate and that on a subscription it counts toward their limit. Name the dollars only as what it would be at API prices.
 - **What it cannot do yet:** the list at the end of this section, in one sentence.
-- **What comes next:** a few questions, then a summary, and nothing is made before they say yes.
+- **How it goes:** a few questions, then a summary, and nothing is made before they say yes. The base comes first and works by itself. More detail goes on top in layers, and they can stop after any of them or add one weeks later.
 
-### Step 2. Which kind of theme?
+### Step 2. Which kind of theme, and how much detail?
 
-One question, with the cost in every option:
+Two questions, one after the other, because the cost of a level depends on the kind. First the kind, with its cost from Base to Rich in every option:
 
 1. **A new look for Fantasy or Space:** other names, colours and small changes. By far the cheapest.
 2. **2D with art that exists:** a new world and layout, with furniture and people Tinyfolk already has.
@@ -35,38 +35,46 @@ One question, with the cost in every option:
 
 If they want only 3D, that is possible too: it costs about the same as both, because the rooms are worked out in 2D first.
 
+Then the level of detail. Skip this for a new look. Suggest **Lively**, and give the tokens of each for the kind they picked. Say that starting small loses nothing:
+
+1. **Base:** the whole world works. Rooms, furniture, people with their clothes and tools, names, words and colours, a place to rest and an entrance. No effects, weather, feelings or pets.
+2. **Lively:** the base, then day and night, one kind of weather, an effect for every kind of work, coloured bubbles for done and failed, greetings and simple feelings.
+3. **Rich:** all of that, then many more kinds of people with small differences, pets, more weather, things that pile up or fly off, hand-overs with items of their own, special faces and signs. This is what Fantasy and Space have.
+
+A level is a starting point, not a fence: if they want the base with only a cat, they get the base with a cat.
+
 ### Step 3. What should it be about?
 
 Offer a few very different ideas that suit the kind they picked, and let them type their own. For a new look, ask which of the two themes to start from and what should change, then go to step 5.
 
 ### Step 4. The details
 
-Ask these in two or three rounds, the first four first. Fit the options to their idea.
+Ask only the rows of their level and the levels before it: four or five questions for Base, not more than three rounds for Rich. Leave the rest out without a word; they can ask for it later. Fit the options to their idea.
 
-| Ask | What is possible |
-|---|---|
-| How are the rooms connected? | Rooms in a grid with doors and paths between them, or separate places that people cross the open to reach, such as ships or islands. Rooms can be rectangles or have any outline. |
-| Which places are outdoors? | Any of them: a yard, a garden, a landing pad. They get a fence, hedge, low wall or whatever fits in place of walls, ground in place of a floor, and the weather reaches them. |
-| What is outside, between the rooms? | Any ground, water, sky or stars, ending at an edge or going on. People can walk or float there, and change clothes on the way: a spacesuit, a rain cloak. |
-| Who lives there? | The kinds of people, their clothes, headgear and tools, and how the main agents differ from their helpers: bigger, a cape, a glow. |
-| How much do people of one kind differ? | Everyone can get small differences that stay with them: glasses, a beard, freckles, earrings, other clothes and colours, a little taller or broader. Or everybody of one kind looks the same, such as robots or soldiers. |
-| Which rooms, and is there one they really want? | Suggest a list from their idea that covers every activity, and let them change it. |
-| Light: day and night? | A day and night with colours of their own, or always the same light. Lamps, fires and screens that glow at night. |
-| Weather? | Any kind that falls or drifts (rain, snow, ash, leaves, bubbles), fog, darker skies and lightning. For each: how often, how long and in which months. Or none. |
-| How do they rest? | At a table with food or a drink, in beds, on the floor, or a mix. |
-| How do they arrive? | Through a gate at the edge, in the middle of a place such as a jump gate, or in their room. Someone new comes in with an effect of its own, such as a portal, a beam or a puff of smoke, and a helper can appear next to the one that called it. |
-| What are their tools, and how do they use them? | Any tool per kind of work and per kind of person, swung, drilled, lifted like a staff, written with or held. |
-| What happens in the rooms while they work? | Sparks, dust, rings and light, furniture that shakes, something that flies off or past, things that pile up, and something for work that goes well or fails. Suggest one for each room that fits. |
-| How do you see that someone is done? | The bubble changes colour and gets a mark, with words of the theme ("Quest complete") and an effect such as confetti. Also for work that went wrong or was stopped. |
-| What do they do when you let them wait long? | They wave faster, hop, their bubble glows, and an effect such as a signal flare or a beacon. Or they stay calm. |
-| How lively are they? | They greet in passing, chat at the table, cheer when tests pass, cry for a moment when something fails, and yawn when their context is nearly full. With signs that fit the theme, or none of it. |
-| Are there pets? | Small animals, robots or spirits that stroll about, nap and visit people who rest. Which kinds, how many, where they live and how bold they are. Or none. |
-| What does a helper hand over when it is done? | Any item, also another one per kind of person: a scroll, a data chip, a potion. Or nothing. |
-| The page around it? | Colours, dark or light, the style of the letters, round or square corners. |
+| Level | Ask | What is possible |
+|---|---|---|
+| Base | How are the rooms connected? | Rooms in a grid with doors and paths between them, or separate places that people cross the open to reach, such as ships or islands. Rooms can be rectangles or have any outline. |
+| Base | Which places are outdoors? | Any of them: a yard, a garden, a landing pad. They get a fence, hedge, low wall or whatever fits in place of walls, ground in place of a floor, and the weather reaches them. |
+| Base | What is outside, between the rooms? | Any ground, water, sky or stars, ending at an edge or going on. People can walk or float there, and change clothes on the way: a spacesuit, a rain cloak. |
+| Base | Who lives there? | The kinds of people, their clothes, headgear and tools, and how the main agents differ from their helpers: bigger, a cape, a glow. |
+| Rich | How much do people of one kind differ? | Everyone can get small differences that stay with them: glasses, a beard, freckles, earrings, other clothes and colours, a little taller or broader. Or everybody of one kind looks the same, such as robots or soldiers. |
+| Base | Which rooms, and is there one they really want? | Suggest a list from their idea that covers every activity, and let them change it. |
+| Lively | Light: day and night? | A day and night with colours of their own, or always the same light. Lamps, fires and screens that glow at night. |
+| Lively | Weather? | Any kind that falls or drifts (rain, snow, ash, leaves, bubbles), fog, darker skies and lightning. For each: how often, how long and in which months. Or none. |
+| Base | How do they rest? | At a table with food or a drink, in beds, on the floor, or a mix. |
+| Lively | How do they arrive? | Through a gate at the edge, in the middle of a place such as a jump gate, or in their room. Someone new comes in with an effect of its own, such as a portal, a beam or a puff of smoke, and a helper can appear next to the one that called it. |
+| Lively | What are their tools, and how do they use them? | Any tool per kind of work and per kind of person, swung, drilled, lifted like a staff, written with or held. |
+| Lively | What happens in the rooms while they work? | Sparks, dust, rings and light, furniture that shakes, something that flies off or past, things that pile up, and something for work that goes well or fails. Suggest one for each room that fits. |
+| Lively | How do you see that someone is done? | The bubble changes colour and gets a mark, with words of the theme ("Quest complete") and an effect such as confetti. Also for work that went wrong or was stopped. |
+| Rich | What do they do when you let them wait long? | They wave faster, hop, their bubble glows, and an effect such as a signal flare or a beacon. Or they stay calm. |
+| Lively | How lively are they? | They greet in passing, chat at the table, cheer when tests pass, cry for a moment when something fails, and yawn when their context is nearly full. With signs that fit the theme, or none of it. |
+| Rich | Are there pets? | Small animals, robots or spirits that stroll about, nap and visit people who rest. Which kinds, how many, where they live and how bold they are. Or none. |
+| Rich | What does a helper hand over when it is done? | Any item, also another one per kind of person: a scroll, a data chip, a potion. Or nothing. |
+| Base | The page around it? | Colours, dark or light, the style of the letters, round or square corners. |
 
 ### Step 5. Sum up and start
 
-Sum up the theme in a few lines with the expected cost of what they chose, and ask whether to start. Begin only on their yes; until then they can still change anything.
+Sum up the theme in a few lines: the kind, the level, what is in each layer and the expected cost of it all, and ask whether to start. Begin only on their yes; until then they can still change anything.
 
 ### What a theme cannot do yet
 
@@ -458,16 +466,16 @@ Without writing more classes, `variety` makes every worker a little different. A
 
 For a new theme this is step 1 of "Ask first", and again step 5 for what they chose. Before you add a 3D mode to a theme that exists, say in one sentence what that costs. For a small change to a theme, leave this out.
 
-| Theme | New tokens | At API prices |
-|---|---|---|
-| A new look for a theme we have, no new art | not measured, well below the next line | under $1 |
-| 2D with art that exists | about 100,000 | $1 to $2 |
-| 2D with its own art | 200,000 to 350,000 | $3 to $5 |
-| Adding 3D to a 2D theme | 250,000 to 400,000 | $3 to $5 |
-| 2D and 3D with its own art | 450,000 to 750,000 | $6 to $10 |
-| As rich as Fantasy and Space are now: 2D and 3D, 15 or more classes with their own clothes and hair, pets | 800,000 to 1,200,000 | $10 to $16 |
+| Theme | Base | Lively | Rich | At API prices |
+|---|---|---|---|---|
+| A new look for a theme we have, no new art | not measured, well below the next line | the same | the same | under $1 |
+| 2D with art that exists | about 80,000 | about 120,000 | about 180,000 | $1 to $3 |
+| 2D with its own art | about 200,000 | about 350,000 | about 550,000 | $3 to $8 |
+| Adding 3D to a 2D theme | about 250,000 | about 400,000 | about 600,000 | $3 to $8 |
+| 2D and 3D with its own art | about 450,000 | about 750,000 | 800,000 to 1,200,000 | $6 to $16 |
 
 - These are estimates for Opus 5.6, from December 2026. New tokens are input, output and cache writes together, the number Tinyfolk shows under a character. The dollars also count tokens read again from the cache. On a subscription nobody is billed this, but it counts toward the plan's limits.
+- Each level includes the ones before it. How the cost splits over the levels is an estimate: no theme has been made level by level yet. When you finish a layer, note what it used and correct this table.
 - This table is the only place with these numbers. Other files point here, so change them only here.
 - Count about 13,000 new tokens for each new hat, hair style, outfit or face piece that is drawn in both 2D and 3D. Classes that combine parts we have cost next to nothing, so mix first and draw second.
 - Faces come for free: every theme has them. A pet in both modes, awake and asleep, is an estimated 10,000 to 15,000.
@@ -480,17 +488,20 @@ When the theme is done, say what it really used if you can see it, next to the e
 
 ## Steps
 
-Work in this order. Each step is checked before the next, because a mistake in the plan costs far more once the art is drawn.
+Work in this order, in layers. Each step is checked before the next, because a mistake in the plan costs far more once the art is drawn. Steps 1 to 6 are the base: finish it, show it, and only then add the layers they chose. Do not put in effects, feelings or pets "while you are there": a layer on a layout that still changes is paid for twice.
 
 1. **Ask, then decide what makes it different.** Go through the five steps of "Ask first" above. Then write down in a few lines: the place, what its rooms are, how people get from one to the next, what they wear, and what the outside looks like. A theme is not another theme in new colours. Space has no paths, no ground and no square rooms: ships of different shapes, small crew, spacesuits in between.
 2. **Give every activity a room.** Every activity in `meta.json` should land somewhere sensible, even if several share a room. Write each station's `about` in plain words: what the agent is really doing when it stands there.
 3. **Start from the starter.** `node scripts/new-theme.js <id> "<Name>"` makes the theme from [starter.json](starter.json), a small complete world with one of everything. Look up single fields in this guide, and single rooms in `themes/fantasy.json` (grid, paths, walls inside a room) or `themes/space.json` (outlines, no paths, travel outfits).
 4. **Lay out the rooms with art that exists**, then run `node scripts/check-theme.js <id>`. It finds missing files, activities without a room, holes in an outline and spots nobody can reach. Take a picture (`node scripts/try-theme.js <id> --only world`) and get the layout right before you draw anything.
 5. **Draw its own art** with the `pixel-art` skill: tiles first (they cover most of the screen), then bodies, headgear and tools, then furniture. Run `node sprites/check.js <the theme's folder>/sprites`.
-6. **Add names, light, weather and effects.** One good effect in every room says more than three in one. At least 20 names, short and easy to tell apart. Colours with enough contrast for text.
-7. **Take pictures** with `node scripts/try-theme.js <id>`, look at all of them, and fix what you see.
-8. **3D, if wanted**, only when 2D is right: [3d.md](3d.md).
-9. Say in your report what you checked and what you did not.
+6. **Finish the base.** At least 20 names, short and easy to tell apart. Colours with enough contrast for text. The starter comes with a few effects, some weather and feelings: for Base, take out what does not fit and leave it at that. If they want 3D, make the base in 3D now, once 2D is right: [3d.md](3d.md). Take pictures with `node scripts/try-theme.js <id>`, look at all of them and fix what you see.
+7. **Show the base and stop for a moment.** Give them the pictures, say what it used so far and what the next layer adds and costs. Go on when they say so. If they chose Base, this is the end.
+8. **Lively, one part at a time:** light and weather, then an effect for every activity, then moods, greetings and feelings. One good effect in every room says more than three in one. Check with `node scripts/try-theme.js <id> --only actions`, or `events` or `weather` for the part you made. Every part works in each mode the theme has. Show it before you go on.
+9. **Rich, one part at a time:** more classes that combine parts you have, then new parts, then `variety`, pets, hand-overs, piles and faces of its own. Ask which of these they care about most and start there, so the tokens go to what they notice.
+10. Say in your report what you checked and what you did not, and which level the theme has now, so they know what can still be added.
+
+To take a theme that exists to the next level, start at step 8 or 9.
 
 ## Scripts for checking and pictures
 
