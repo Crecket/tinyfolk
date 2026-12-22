@@ -31,11 +31,12 @@ const NAMES = ['Pip', 'Wren', 'Moss', 'Bean', 'Fig', 'Juno', 'Kiwi', 'Nori', 'Ol
 
 const mates = new Map();   // id -> mate
 const pending = new Map(); // session_id -> [{ toolUseId, name, type }] Agent tool calls waiting for their subagent
-const gone = new Set();    // agent ids already removed; late events for them are ignored
-const stopped = new Set(); // agent ids that sent SubagentStop; a SubagentStart arriving after it is ignored
+const gone = new Map();    // agent id -> when it stopped, for agents already removed; late events for them are ignored
+const stopped = new Map(); // agent id -> when it sent SubagentStop; a SubagentStart arriving just after it is ignored
 const hooked = new Set();  // mate ids that got a hook event: hooks win over the session scan for these
-const ended = new Set();   // session ids that sent SessionEnd; the scan ignores them until they send events again
+const ended = new Map();   // session id -> when it sent SessionEnd; the scan ignores it until it sends events again
 let scannedLive = new Set(); // session and subagent ids the last scan saw running; they never time out
+let scannedBusy = new Set(); // those of them that were at work; they do not doze off during a long tool call
 const clients = new Set(); // WebSocket sockets
 
 const hash = (s) => crypto.createHash('sha1').update(String(s)).digest().readUInt32BE(0);
@@ -397,8 +398,9 @@ function remove(id, delay = 4000, final = true) {
   setTimeout(() => {
     const m = mates.get(id);
     if (!m || m.state !== 'done' || Date.now() - m.last < delay - 100) return;
+    const stoppedAt = stopped.get(id) || m.last;
     forget(id);
-    if (m.parent && final) gone.add(id);
+    if (m.parent && final) gone.set(id, stoppedAt);
   }, delay);
 }
 
@@ -588,15 +590,41 @@ function helperFinished(kid, e, report) {
 
 const metaFailed = (err) => console.error(`could not use a helper's meta file: ${err.message}`);
 
+// Every hook is its own process, so events can arrive out of order: a start this soon after a stop is the late start
+// of the same run, a later one means the helper was given more work.
+const LATE_START_MS = 5e3;
+// Events of an ended session that arrive within this time were already on their way. Later ones mean it runs again.
+const LATE_EVENT_MS = 30e3;
+
+// Count what a helper used without showing it.
+function countUnseen(e) {
+  tokens.refresh(e.agent_id, e.agent_transcript_path || subagentFile(e.transcript_path, e.agent_id), false).then(() => { if (!mates.has(e.agent_id)) tokens.forget(e.agent_id); });
+}
+
+// Takes the Agent call of this event out of the calls that wait for their helper.
+function takePending(e) {
+  const list = pending.get(e.session_id) || [];
+  const i = list.findIndex((p) => p.toolUseId === e.tool_use_id);
+  return i >= 0 ? list.splice(i, 1)[0] : null;
+}
+
 function handle(e) {
   const ev = e.hook_event_name;
   const sid = e.session_id;
   if (!ev || !sid) return;
+  if (ev === 'SubagentStart') {
+    const stoppedAt = stopped.get(e.agent_id) || gone.get(e.agent_id);
+    if (stoppedAt && Date.now() - stoppedAt > LATE_START_MS) for (const list of [stopped, gone, finishedAt]) list.delete(e.agent_id);
+  }
   if (e.agent_id && gone.has(e.agent_id)) return;
+  if (Date.now() - (ended.get(sid) || 0) < LATE_EVENT_MS && !['SessionStart', 'UserPromptSubmit'].includes(ev)) {
+    if (ev === 'SubagentStop' && e.agent_id) countUnseen(e);
+    return;
+  }
   // Claude Code's own helpers have no type and only report that they stopped: count their tokens, show nothing.
   if (ev === 'SubagentStop' && e.agent_id && !e.agent_type && !mates.has(e.agent_id)) {
-    gone.add(e.agent_id);
-    tokens.refresh(e.agent_id, e.agent_transcript_path || subagentFile(e.transcript_path, e.agent_id), false).then(() => tokens.forget(e.agent_id));
+    gone.set(e.agent_id, Date.now());
+    countUnseen(e);
     return;
   }
   ended.delete(sid);
@@ -646,9 +674,7 @@ function handle(e) {
       if (endsWork(e.tool_name)) { set(actor, { state: 'done' }); remove(actor.id, waveMs(), false); break; }
       if (e.tool_name === 'Agent' || e.tool_name === 'Task') {
         // The response names the subagent that ran this call: fix the name if the first guess was wrong.
-        const list = pending.get(sid) || [];
-        const i = list.findIndex((p) => p.toolUseId === e.tool_use_id);
-        const p = i >= 0 ? list.splice(i, 1)[0] : null;
+        const p = takePending(e);
         const kid = mates.get(e.tool_response?.agentId);
         const name = p?.name || tagName(e.tool_input?.description) || tagName(e.tool_input?.prompt);
         if (kid && name && kid.name !== name) set(kid, { tag: name, name });
@@ -659,6 +685,11 @@ function handle(e) {
       set(actor, { state: 'working' });
       break;
     }
+    case 'PostToolUseFailure':
+    case 'PermissionDenied': // auto mode refused the call; a refusal by the user ends the turn with an Interrupt
+      takePending(e);
+      set(actor, { state: e.is_interrupt ? 'sleepy' : 'working' });
+      break;
     case 'PermissionRequest':
       set(actor, { state: 'alert', ...describe(e) });
       break;
@@ -697,7 +728,7 @@ function handle(e) {
       break;
     }
     case 'SubagentStop':
-      stopped.add(e.agent_id);
+      stopped.set(e.agent_id, Date.now());
       set(actor, { state: 'done' });
       remove(actor.id, waveMs());
       if (actor.parent) helperFinished(actor, e, str(e.last_assistant_message, 100000));
@@ -705,8 +736,20 @@ function handle(e) {
     case 'Stop':
       set(main, { state: 'sleepy' });
       break;
+    case 'StopFailure': // the turn ended on an API error, such as a rate limit
+      set(actor, { state: 'sleepy' });
+      break;
+    case 'Interrupt': // Esc: no Stop follows. Helpers it waited for end too; one that goes on shows again with its next event.
+      set(main, { state: 'sleepy' });
+      for (const m of mates.values()) {
+        if (m.parent !== sid || m.background || m.state === 'done') continue;
+        set(m, { state: 'done' });
+        remove(m.id, 4000, false);
+      }
+      pending.delete(sid);
+      break;
     case 'SessionEnd':
-      ended.add(sid);
+      ended.set(sid, Date.now());
       for (const m of mates.values()) {
         if (m.id === sid || m.parent === sid) { set(m, { state: 'done' }); remove(m.id); }
       }
@@ -724,7 +767,7 @@ setInterval(() => {
     // Finished mates normally leave after their wave (see remove); this catches any that missed it.
     if (m.state === 'done') { if (quiet > DONE_MAX_MS) forget(m.id); continue; }
     if (quiet > 30 * 60e3 && !scannedLive.has(m.id)) forget(m.id);
-    else if (m.state === 'working' && quiet > 10 * 60e3) set(m, { state: 'sleepy' });
+    else if (m.state === 'working' && quiet > 10 * 60e3 && !scannedBusy.has(m.id)) set(m, { state: 'sleepy' });
   }
 }, 15e3);
 
@@ -788,13 +831,15 @@ async function rescan() {
   scanning = true;
   try {
     const { live, dead } = await discover();
-    const seen = new Set();
+    const seen = new Set(), busy = new Set();
     for (const s of live) {
       if (ended.has(s.sessionId)) continue;
       seen.add(s.sessionId);
-      for (const id of applySession(s)) seen.add(id);
+      if (s.status === 'busy') busy.add(s.sessionId);
+      for (const id of applySession(s)) { seen.add(id); busy.add(id); }
     }
     scannedLive = seen;
+    scannedBusy = busy;
     // Sessions whose process is gone without a SessionEnd (closed window, crash): their mates leave.
     for (const m of mates.values()) {
       if (dead.has(m.id) || dead.has(m.parent)) retire(m);

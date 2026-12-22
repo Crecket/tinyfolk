@@ -22,8 +22,8 @@ const SETTINGS = path.join(CONFIG, 'settings.json');
 // The naming skill is linked (not copied) into the user's skills, so every project can use it.
 const SKILL = path.join(DIR, '.claude', 'skills', 'mates-naming');
 const SKILL_LINK = path.join(CONFIG, 'skills', 'mates-naming');
-const EVENTS = ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PermissionRequest', 'Notification', 'Stop', 'SubagentStart', 'SubagentStop', 'PreCompact'];
-const TOOL_EVENTS = ['PreToolUse', 'PostToolUse', 'PermissionRequest'];
+const EVENTS = ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest', 'PermissionDenied', 'Notification', 'Stop', 'StopFailure', 'Interrupt', 'SubagentStart', 'SubagentStop', 'PreCompact'];
+const TOOL_EVENTS = ['PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest', 'PermissionDenied'];
 const args = process.argv.slice(2);
 const yes = args.includes('--yes');
 

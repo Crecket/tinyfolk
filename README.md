@@ -163,4 +163,4 @@ A subagent is named from a `[Name]` tag at the start of its Agent call's descrip
 - `extension/look.js`: turns metadata and a theme into what to show; used by both the page and the extension.
 - `haiku.js`, `notes.js` and `tokens.js`: the Haiku calls and their cost, the prompts, and the token counts.
 - `haiku-spend.json`, `haiku-history.jsonl` and `tokens.json`: what Notes cost and wrote, and tokens per day. They stay local and are ignored by git.
-- `events.log`: every raw event received, shortened, for checking what Claude sends. It contains prompt text and tool inputs, stays local and is ignored by git. Delete it whenever you like.
+- `events.log`: every raw event received, for checking what Claude sends, with prompts, commands and file contents replaced by their length. It stays local and is ignored by git. Delete it whenever you like.
