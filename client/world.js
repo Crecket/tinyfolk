@@ -388,7 +388,7 @@
   const KEYS = { KeyW: [0, 1], KeyA: [-1, 0], KeyS: [0, -1], KeyD: [1, 0] };
   const held = new Set();
   let keyWorld = null;
-  const typing = (e) => e.target.closest?.('input, textarea, select, [contenteditable]');
+  const typing = (e) => e.target.closest?.('input:not([type=checkbox], [type=radio]), textarea, select, [contenteditable]');
   addEventListener('keydown', (e) => { if (KEYS[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) held.add(e.code); });
   addEventListener('keyup', (e) => held.delete(e.code));
   addEventListener('blur', () => held.clear());
@@ -428,11 +428,13 @@
       setSolid(!!extra.solid);
       meta = m || {};
       if (t !== theme) {
+        const other = !!theme.id && t?.id !== theme.id; // not when a file of the same theme was edited
         theme = t || {};
         cfg = settings(theme);
         pics.clear();
         mapKey = '';
         for (const k of Object.keys(levels)) delete levels[k];
+        if (other) enterAgain();
       }
       const known = first; first = false;
       const ids = new Set(workers.map((w) => w.id));
@@ -449,6 +451,27 @@
         else if (w.leaving) Object.assign(w, { leaving: false, goneAt: 0, path: null }); // came back before it was out
       }
     }
+
+    // Forgets everyone at once, without walking out. The next workers are placed where they are, as on a first load.
+    function clear() {
+      follow(null); hovered = lingering = null;
+      walkers.clear();
+      workers = [];
+      first = true;
+    }
+
+    // In another theme the old places mean nothing: everyone comes in through its gate, one after another. Without a gate
+    // they stand in their rooms at once.
+    function enterAgain() {
+      setZoom('fit');
+      const step = Math.min(150, 2500 / (walkers.size || 1));
+      let i = 0;
+      for (const [id, w] of [...walkers]) {
+        if (w.leaving) walkers.delete(id);
+        else walkers.set(id, { enter: true, wait: step * i++ });
+      }
+    }
+    const worldReady = () => !art.pending && (!painter || painter.upToDate());
 
     // Switches between flat and 3D. Without WebGL the world stays flat.
     function setSolid(on) {
@@ -702,6 +725,10 @@
       const dwell = L().scene(theme).dwell;
       const walking = w.path && w.path.length > 0;
       if (frozen(id, w, now)) return;
+      if (w.wait !== undefined) { // its new world comes first, then its turn
+        if (!worldReady() || (w.wait -= dt * 1000) > 0) return;
+        delete w.wait;
+      }
       if (!walking) {
         const next = L().station(theme, m, w.room);
         const spotWrong = w.room === next && w.activity !== m.activity && m.state === 'working' && !spotFits(w, m);
@@ -787,6 +814,7 @@
     function frame(nowPerf) {
       if (!alive) return;
       requestAnimationFrame(frame);
+      if (MatesShow.frameMs() && nowPerf - (frame.last || 0) < MatesShow.frameMs() - 4) return; // the user asked for fewer frames
       const dt = Math.min(0.25, (nowPerf - (frame.last || nowPerf)) / 1000);
       frame.last = nowPerf;
       const cw = container.clientWidth, chh = container.clientHeight;
@@ -914,8 +942,8 @@
       g.globalCompositeOperation = 'lighter';
       for (const f of map.furniture) {
         const lamp = art.furniture[f.id]?.light;
-        if (!lamp) continue;
-        const flicker = 0.92 + 0.08 * Math.sin(now / 90 + f.x * 7) * Math.sin(now / 230 + f.y * 5);
+        if (!lamp || !MatesShow.on('lamps')) continue;
+        const flicker = MatesSky.flicker(now, f.x * 7 + f.y * 5, 0.08);
         const x = (f.x + f.w / T / 2) * 4, y = (f.y + f.h / T / 2) * 4, r = Math.min(20, Math.max(1, +lamp.reach || 4)) * 4 * flicker;
         const glow = g.createRadialGradient(x, y, 0, x, y, r), color = rgbOf(lamp.color || '#ffc070');
         glow.addColorStop(0, css(color, Math.min(1, dark * 1.3))); glow.addColorStop(0.5, css(color, dark * 0.45)); glow.addColorStop(1, css(color, 0));
@@ -961,9 +989,9 @@
         const p = poseOf(m, w, now);
         w.size = p.role.size;
         w.box = { walking: p.walking };
-        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, float: p.float, trail: p.float && p.walking ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha, sinceSpawn: p.sinceSpawn,
+        return { id: m.id, w, look: lookOf(m, p.wear), state: p.state, walking: p.walking, float: p.float, trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha, sinceSpawn: p.sinceSpawn,
           prop: p.prop,
-          glow: MatesShow.on('colors') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
+          glow: MatesShow.on('glow') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
       painter.draw(figures, now, dt);
       for (const f of figures) {
@@ -1001,10 +1029,10 @@
       w.size = f;
       const x = Math.round(w.x - (T * f) / 2 + (walking ? 0 : w.jitter[0])), bob = float ? Math.sin(now / 420 + hash(m.id)) * 1.5 - 2 : 0, y = Math.round(w.y - (T - 1) * f + (walking ? 0 : w.jitter[1]) + bob);
       const ms = now + (hash(m.id) % 1000);
-      if (float && walking && cfg.travel.trail) drawTrail(ctx, w, y + (T * f) / 2, f, now, alpha);
+      if (float && walking && cfg.travel.trail && MatesShow.on('trails')) drawTrail(ctx, w, y + (T * f) / 2, f, now, alpha);
       const spawnFrame = Math.floor(sinceSpawn / (SPAWN_MS / 4));
       ctx.globalAlpha = alpha;
-      if (role.glow && MatesShow.on('colors') && spawnFrame >= 2) drawGlow(ctx, role.glow, w.x, y + (T * f) / 2, f);
+      if (role.glow && MatesShow.on('glow') && spawnFrame >= 2) drawGlow(ctx, role.glow, w.x, y + (T * f) / 2, f);
       if (hovered === m.id || lingering === m.id) {
         ctx.fillStyle = 'rgba(255,255,255,.25)';
         ctx.beginPath(); ctx.ellipse(w.x, w.y + 1, 8 * f, 3 * f, 0, 0, Math.PI * 2); ctx.fill();
@@ -1226,7 +1254,7 @@
       return placed;
     }
 
-    // The tag under a worker: its name and the number picked in the filter menu, each only when shown.
+    // The tag under a worker: its name and the number picked in the settings, each only when shown.
     const tagText = (m) => [MatesShow.on('names') && m.name, MatesNotes.onScreen(m.tokens).replace(' tokens', '')].filter(Boolean).join('  ');
 
     const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -1234,6 +1262,7 @@
     // An arrow at the edge of the view to each mate that needs you and is out of sight. A click goes there.
     function drawArrows(ctx, drawn) {
       arrows = [];
+      if (!MatesShow.on('arrows')) return;
       const cw = container.clientWidth, chh = container.clientHeight, b = cfg.bubble;
       ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (const { m, w } of drawn) {
@@ -1405,6 +1434,7 @@
 
     return {
       update,
+      clear,
       setZoom,
       zoomBy: (f) => setZoom(scaleNow() * f),
       zoom: scaleNow,

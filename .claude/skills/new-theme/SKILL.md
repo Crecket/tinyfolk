@@ -163,6 +163,7 @@ These work the same in 2D and 3D. A theme without them has plain days and no wea
 } }
 ```
 
+- Each kind that shows something gets its own switch in the settings, named by its `label`, or by its id when it has none (`solar-wind` reads "Solar wind").
 - `chance` is how likely it is compared with the other kinds. `minutes` is how long it lasts, from and to. `months` keeps it to those months. `fade` is how many seconds it takes to come and go. The same kind never follows itself when there is another.
 - `dim` takes light away and `fog` thickens the air (both 0 to 1), in the colour `color`. `flash` (`every` seconds, `strength`) is lightning; it stays off for people who asked their system for less motion.
 - `particles` is what falls or drifts: `shape` (`streak` or `dot`), `color`, `opacity`, `amount` (per tile), `size` and `length` in tiles, `fall` and `drift` (`[right, down]`) in tiles per second, `sway`, and `height` it falls from. With `fall` 0 it only drifts, for `life` seconds.

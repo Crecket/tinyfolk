@@ -31,6 +31,9 @@
   }
   const tints = (theme) => ({ night: theme.day?.night || DAY.night, dusk: theme.day?.dusk || DAY.dusk });
 
+  // How bright a lamp burns at this moment, around 1. seed makes every lamp different.
+  const flicker = (now, seed, depth = 0.1) => (globalThis.MatesShow?.on?.('flicker') === false ? 1 : 1 - depth + depth * Math.sin(now / 90 + seed) * Math.sin(now / 230 + seed * 2));
+
   // ---------- which weather it is ----------
 
   // The kinds that can happen now: those with a chance, in one of their `months` (1 to 12) when they name any.
@@ -72,7 +75,7 @@
       if (!w) continue;
       const fade = Math.min(num(w.kind.fade, FADE_S, 0.1, 600) * 1000, (w.end - w.start) / 2);
       const amount = Math.min((now - w.start) / fade, 1, 1 - (now - w.end) / fade); // goes while the next one comes
-      if (amount > 0) out.push({ id: w.id, kind: w.kind, amount: w.start === list[0].start ? Math.min(1, 1 - (now - w.end) / fade) : amount });
+      if (amount > 0 && globalThis.MatesShow?.weatherOn?.(theme, w.id) !== false) out.push({ id: w.id, kind: w.kind, amount: w.start === list[0].start ? Math.min(1, 1 - (now - w.end) / fade) : amount });
     }
     return out;
   }
@@ -84,7 +87,7 @@
       sum.dim = Math.max(sum.dim, num(kind.dim, 0, 0, 1) * amount);
       sum.fog = Math.max(sum.fog, num(kind.fog, 0, 0, 1) * amount);
       if (typeof kind.color === 'string' && (num(kind.dim, 0) || num(kind.fog, 0))) sum.color = kind.color;
-      if (isObject(kind.flash) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (isObject(kind.flash) && globalThis.MatesShow?.on?.('flash') !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const every = num(kind.flash.every, 20, 3, 3600) * 1000, n = Math.floor(now / every), since = now - (n + chance(n % 1000, 7) * 0.8) * every;
         if (since >= 0 && since < 450) sum.flash = Math.max(sum.flash, num(kind.flash.strength, 0.5, 0, 1) * amount * (1 - since / 450));
       }
@@ -120,5 +123,5 @@
   // Weather stays out of rooms, unless the room is `open` to the sky.
   const openTo = (map) => (x, y) => { const t = map.at(x, y); return !t || !t.room || map.rooms[t.room]?.open === true || t.type === 'corridor'; };
 
-  globalThis.MatesSky = { light, tints, weather, air, particles, openTo, MAX: MAX_PARTICLES };
+  globalThis.MatesSky = { light, flicker, tints, weather, air, particles, openTo, MAX: MAX_PARTICLES };
 })();
