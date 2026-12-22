@@ -33,6 +33,7 @@
   }
 
   function watch(stage) {
+    if (new URLSearchParams(location.search).get('loading') === 'off') return; // for pictures
     if (watching) return;
     if (!stage()) return;
     watching = true;

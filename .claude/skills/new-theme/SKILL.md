@@ -208,7 +208,7 @@ $C --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1000,640 --
 kill $PID
 ```
 
-- In the address: `mode=2d` or `3d`, `daylight=day` or `night`, `weather=<kind>`, `settings` to open the sidebar. For 3D use `--virtual-time-budget=40000`, a window of about 700 by 460 and `&frames=15` in the address, which makes it draw less often; with less time you only get the loading screen.
+- In the address: `mode=2d` or `3d`, `daylight=day` or `night`, `weather=<kind>`, `settings` to open the sidebar. For 3D add `&loading=off&frames=15` and use `--virtual-time-budget=12000`. This browser draws 3D without a graphics card, so one picture takes about half a minute, and a large theme longer: take it in a command of its own.
 - Emoji show as boxes in this browser. That is not a mistake in the theme.
 - Look at: day, night, each kind of weather, the list view, a crowd (`node scripts/demo.js 50 --port 4799`), people resting, and someone on the way between two rooms.
 
