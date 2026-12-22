@@ -67,7 +67,7 @@ Everything is optional; every lookup falls back to a default.
 | `kinds` | Emoji per file kind, plus `default`. |
 | `colors` | `bg`, `card`, `station`, `text`, `muted`, `accent`. The whole page is made from these six, in 2D, 3D and the list. `accent` fills the few things that ask for a click, with `bg` as the text on it, so those two must differ clearly. A light theme works too. |
 | `ui` | How the page around the world feels: `{ "font": "sans", "headings": "serif", "corners": 7 }`. The fonts are `sans`, `rounded`, `serif`, `narrow` and `mono`; `headings` is for titles and names, and follows `font` when left out. `corners` is 0 (square) to 16 (round) pixels, normally 8. Fantasy has serif titles, Space narrow letters and nearly square corners. |
-| `showTool` | `true` adds the raw tool name to the activity line (the Debug theme uses it). |
+| `showTool` | `true` adds the raw tool name to the activity line. |
 | `crowd` | How stations cope with many workers; see below. A station can have its own `crowd`, which overrides the theme-wide one key by key. |
 | `world` | Draws the scene as a world of rooms the mates walk between, in place of station boxes. Needs `"renderer": "sprites"`. See "The world" below. |
 | `modes` | How the world can be drawn, the default first: `["2d"]` (when left out), `["3d"]` or `["2d", "3d"]`. With both, the page shows a 2D/3D switch. See [3d.md](3d.md). |
@@ -93,7 +93,7 @@ Everything is optional; every lookup falls back to a default.
 | `stand` | 6 | World only: how many workers past the room's spots stand around on its free floor before the room adds its `extra` furniture. |
 | `grow` | 2 | World only: how many tiles a crowded room may grow, right and down, after its `extra` groups are used. Past that, workers share tiles. |
 
-Pick per station: `copies` where a crowd is normal and worth seeing (reading, running), `stack` where the workers matter little (resting), `shrink` for the rest. Debug uses a high `compact` so every worker keeps its activity line. The page also has zoom buttons (-, Fit, +); Fit shrinks the whole scene to the window, down to 40%, so themes need no zoom field.
+Pick per station: `copies` where a crowd is normal and worth seeing (reading, running), `stack` where the workers matter little (resting), `shrink` for the rest. A high `compact` keeps every worker's activity line. The page shrinks the boxes until they fit the window, down to 40%, so themes need no zoom field.
 
 Test a crowd with the demo script against a throwaway server, for example 50 workers: `node scripts/demo.js 50 --port 4799`. `--live 60` keeps them moving for a minute, `--end` removes them. Start that server with `CLAUDE_CONFIG_DIR` pointed at an empty folder, or it also shows your real running sessions.
 
@@ -207,7 +207,7 @@ Add `"modes": ["2d", "3d"]` and a `world3d` block. Rooms, places and spots are t
 
 ## Sprites and motion
 
-With `"renderer": "sprites"` each card shows the worker's pixel mate in place of the emoji, with the name next to it; the activity line stays on full cards and in the tooltip of smaller ones. A walking mate carries its name under it. States map to animations: working plays `work` with the prop, sleepy `sleep` with floating z, alert `alert` with the `!` bubble, done `done` (faded), and a new worker appears with a puff. Fantasy uses sprites with motion; Debug uses boxes without motion, so the current state is always visible at once.
+With `"renderer": "sprites"` each card shows the worker's pixel mate in place of the emoji, with the name next to it; the activity line stays on full cards and in the tooltip of smaller ones. A walking mate carries its name under it. States map to animations: working plays `work` with the prop, sleepy `sleep` with floating z, alert `alert` with the `!` bubble, done `done` (faded), and a new worker appears with a puff. Without motion the current state is always visible at once.
 
 ## The cast belongs to the theme
 

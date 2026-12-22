@@ -1,6 +1,6 @@
 # tinyfolk
 
-Little live mates for your Claude Code agents and subagents, in a web page and, through a browser extension, on the websites you pick. This is an early version, with two themes: Fantasy, a small pixel world where workers walk between rooms and show what they do in speech bubbles (hover to pause one and read its card), and Debug, plain boxes with exact names. Projects get their own colour, and the page can show them together, side by side (each in its own theme) or one at a time.
+Little live mates for your Claude Code agents and subagents, in a web page and, through a browser extension, on the websites you pick. This is an early version, with two themes: Fantasy, a small pixel world where workers walk between rooms and show what they do in speech bubbles (hover to pause one and read its card), and Space, a fleet of small ships whose crew flies from one to the next. Both also come in 3D. Projects get their own colour, and the page can show them together, side by side (each in its own theme) or one at a time.
 
 ## Install
 
@@ -111,7 +111,7 @@ A theme file in `themes/` sets, all optional:
 - `kinds`: an emoji per file kind, shown next to the file name.
 - `colors`: `bg`, `card`, `station`, `text`, `muted`, `accent`.
 
-Tinyfolk comes with Fantasy, Space and Debug.
+Tinyfolk comes with two themes, Fantasy and Space.
 
 ### Your own theme
 
@@ -132,7 +132,7 @@ Settings live in `mates.settings.json` in this folder, or in the plugin data fol
   "theme": "fantasy",
   "layout": "together",
   "haiku": { "on": false, "dailyLimit": 2 },
-  "projects": { "/home/me/Projects/gta7": { "name": "gta7", "color": "#d4a64a", "theme": "debug", "hidden": false } }
+  "projects": { "/home/me/Projects/gta7": { "name": "gta7", "color": "#d4a64a", "theme": "space", "hidden": false } }
 }
 ```
 

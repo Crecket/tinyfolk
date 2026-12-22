@@ -44,7 +44,7 @@
     if (m.state === 'sleepy') return 'resting';
     if (m.state === 'done') return 'done';
     const a = activity(theme, m);
-    // A theme can set showTool to add the raw tool name, as the Debug theme does.
+    // A theme can set showTool to add the raw tool name.
     const text = `${a.emoji ? a.emoji + ' ' : ''}${a.verb || m.activity}${theme.showTool && m.tool ? ` (${m.tool})` : ''}`;
     if (m.target) return `${text} ${kindIcon(theme, m.target.kind)} ${m.target.file}`.replace(/\s+/g, ' ');
     if (m.detail) return `${text} · ${m.detail}`;
@@ -61,7 +61,7 @@
     return stations[id] ? id : theme.rest && stations[theme.rest] ? theme.rest : Object.keys(stations)[0];
   }
 
-  // A class title may use {type}, which becomes the subagent type (the Debug theme shows types as they are).
+  // A class title may use {type}, which becomes the subagent type.
   function title(theme, m) {
     const t = cls(theme, m).title || (m.role === 'main' ? 'agent' : 'subagent');
     return t.replace('{type}', m.type || (m.role === 'main' ? 'main' : 'subagent'));
