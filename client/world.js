@@ -322,7 +322,7 @@
 
   // ---------- one world ----------
 
-  // opts: { onZoom(zoom), byId(id), zoom: number | "fit", base: "/sprites/" }
+  // opts: { onZoom(zoom), onAllLeft() once the last leaving worker is out, byId(id), zoom: number | "fit", base: "/sprites/" }
   function create(container, opts = {}) {
     const base = opts.base || '/sprites/';
     const canvas = document.createElement('canvas');
@@ -528,6 +528,8 @@
       w.speed = Math.max(WALK_SPEED * T * pace * (m.state === 'sleepy' ? 0.6 : 1), (len * T) / (MAX_WALK_MS / 1000));
     }
 
+    const anyLeaving = () => [...walkers.values()].some((w) => w.leaving);
+
     // A worker that is gone walks to the gate's end of the path, fades out there, and is forgotten.
     function leave(w, id, now, dt) {
       if (!map.gate || w.x === undefined) { walkers.delete(id); return; }
@@ -635,11 +637,13 @@
         if (w.key !== bubbleKey(m)) { const seen = w.key !== undefined || w.fresh; if (seen) w.bubbleAt = now; w.key = bubbleKey(m); w.since = seen ? now : m.last || now; }
         drawn.push({ m, w });
       }
+      const wereLeaving = anyLeaving();
       for (const [id, w] of walkers) {
         if (!w.leaving) continue;
         leave(w, id, now, dt);
         if (walkers.has(id)) drawn.push({ m: w.m, w });
       }
+      const allLeft = wereLeaving && !anyLeaving();
       // Back to front by where things touch the floor, so a table hides the legs of a mate behind it. A piece sorts
       // a few pixels above its bottom edge, so a mate on a stool (feet 3 px above the tile's bottom) sits on top.
       const depth = drawn.map((d) => ({ y: d.w.y, mate: d }));
@@ -652,6 +656,7 @@
       drawBubbles(ctx, drawn, now);
       showCard(drawn, now);
       placeInfo();
+      if (allLeft && opts.onAllLeft) opts.onAllLeft();
     }
 
     function drawMate(ctx, m, w, now) {
@@ -1003,6 +1008,7 @@
       setZoom,
       zoomBy: (f) => setZoom(scale * f),
       zoom: () => scale,
+      anyLeaving,
       destroy() { alive = false; removeEventListener('mouseup', onUp); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.
       debug: () => ({ hovered, levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y - T / 2), walking: !!(w.path && w.path.length) } : null; }).filter(Boolean),

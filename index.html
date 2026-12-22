@@ -806,6 +806,7 @@ function emptyNote(all, visible, anyShown) {
     <p>If you installed the Tinyfolk plugin, it starts when a Claude Code session starts, so start or continue one.</p>
     <p>If you use it from its folder instead, start it there with ${code('npm start')}</p>`;
   if (visible.length) return '';
+  if (usingWorld() && world?.anyLeaving()) return ''; // the last ones are still walking out
   if (all.length && anyShown) return ''; // the focused project just went quiet; others still run
   if (all.length) return `<h2>Every worker is hidden</h2>
     <p>${all.length} ${all.length === 1 ? 'worker is' : 'workers are'} running, but only in projects you chose to hide.</p>
@@ -842,6 +843,7 @@ function renderWorld(all, marks) {
     world = MatesWorld.create(document.getElementById('world'), {
       zoom: 'fit', // every load fills the window; a zoom from another screen size would leave the world tiny in a corner
       onZoom: (z) => { localStorage.setItem('mates-world-zoom', z); showZoom(); },
+      onAllLeft: () => render(),
       byId: (id) => mates.get(id),
     });
   }
