@@ -118,12 +118,12 @@ Rooms do not have to be rectangles in a grid. Space uses this for its ships.
   "plan": ["  #####", " ##...##", "##.....##", "#.......D", "##.....##", " ##...##", "  #####"] }
 ```
 
-- `plan` draws the room, one character per tile: `#` wall, `.` floor, `D` door, a space is outside. It replaces `w`, `h` and `span`. Every floor tile needs a wall or door between it and the outside. Such a room does not grow in a crowd. In 2D its outer corners are cut off slantwise; in 3D they stay square for now.
+- `plan` draws the room, one character per tile: `#` wall, `.` floor, `D` door, a space is outside. It replaces `w`, `h` and `span`. Every floor tile needs a wall or door between it and the outside. Such a room does not grow in a crowd. Its outer corners are cut off slantwise. In 3D its walls are smooth and follow the outline, with a hull below the floor (`world3d.hull`).
 - `at` puts the room on that tile of the world, outside the grid. Rooms with `at` get no doors or paths by themselves, so use `plan` with doors and `world.travel.free`.
-- `palette` gives this room's tiles their own colours, so one hull tile serves every ship. 2D only for now.
+- `palette` gives this room's tiles their own colours, so one hull tile serves every ship. In 3D the hull takes its colours from it too. Furniture always uses the theme's palette.
 - `furniture` and `spots` still count from one tile in from the top left of the plan. Pieces with `"layer": "wall"` may reach up to 9 tiles outside it: engines, solar panels.
 
-`world` keys that go with it: `size` (`[width, height]` in tiles; as large as needed when left out), `outside` as a list of tiles to mix (name one twice to see it more often), `endless` (the outside goes on past the edge, 2D only), and `furniture`, things that are outside, counted from the top left of the world. A gate with `"arrive": "middle"` lets workers appear in its middle.
+`world` keys that go with it: `size` (`[width, height]` in tiles; as large as needed when left out), `outside` as a list of tiles to mix (name one twice to see it more often), `endless` (the outside goes on past the edge; it only matters in 2D, because in 3D the ground or the stars always go on), and `furniture`, things that are outside, counted from the top left of the world. A gate with `"arrive": "middle"` lets workers appear in its middle.
 
 ### Between the rooms: travel outfits
 
@@ -136,7 +136,7 @@ Rooms do not have to be rectangles in a grid. Space uses this for its ships.
 
 - `wear` is the outfit they change into when they leave a room, and out of when they are in the next: spacesuits, rain cloaks, snow boots. It has the same `off`, `on` and `colors` as for resting places. A class can have its own in `sprite.travel`, in place of the shared one.
 - `free` leaves out the paths: workers cross the outside in a straight line from door to door.
-- `move` is `walk` or `float`. `speed` is compared with walking indoors. `trail` leaves puffs behind one that floats.
+- `move` is `walk` or `float`. `speed` is compared with walking indoors. `trail` leaves puffs behind one that floats in 2D. In 3D it is a flame in that `color` from the nozzles of its jetpack, and `length` is not used.
 
 ### Resting places
 
@@ -173,7 +173,20 @@ These work the same in 2D and 3D. A theme without them has plain days and no wea
 
 3D uses the same `world`, `stations`, rooms, furniture places and spots as 2D. Only the drawing differs, so a theme that has a 2D world needs `"modes": ["2d", "3d"]` and, for a good look, models. Without WebGL the page draws the 2D world, so a 3D-only theme should still name tiles that exist.
 
-`world3d` keys, all optional: `sky` (background colour), `wall` (wall height in tiles, 1.7), `sun` (`color`, `strength`, `from` as a direction), `ambient` (`sky`, `ground`, `strength`, `reflect` for how much metal and skin mirror the sky), `night` (the same `sky`, `sun` and `ambient` for the night, plus `lamps`, how many times brighter lamps burn), `dusk` (`sky`, `sun` colours), `tiles` (per tile id, how one tile is split and its surface: `[across, down, "wood"]` for floors, `[blocks, courses, "stone"]` for walls; the colours come from the 2D tile art), `grain` (which palette letters have which surface: `{ "wood": "wvu", "stone": "st" }`), `scatter` (`[{ "model": "tree", "chance": 0.09, "beyond": 3 }]`, placed on the outside tiles, `beyond` that many tiles past the edge of the map), and `figures` (`"models"`, or `"sprites"` for the pixel mates standing in the 3D world).
+`world3d` keys, all optional: `sky` (background colour), `wall` (wall height in tiles, 1.7), `sun` (`color`, `strength`, `from` as a direction), `ambient` (`sky`, `ground`, `strength`, `reflect` for how much metal and skin mirror the sky), `night` (the same `sky`, `sun` and `ambient` for the night, plus `lamps`, how many times brighter lamps burn), `dusk` (`sky`, `sun` colours), `tiles` (per tile id, how one tile is split and its surface: `[across, down, "wood"]` for floors, with a fourth number from 0 to 1 for how much the pieces differ in colour (0.45), `[blocks, courses, "stone"]` for walls; the colours come from the 2D tile art), `grain` (which palette letters have which surface: `{ "wood": "wvu", "stone": "st" }`), `scatter` (`[{ "model": "tree", "chance": 0.09, "beyond": 3 }]`, placed on the outside tiles, `beyond` that many tiles past the edge of the map), `figures` (`"models"`, or `"sprites"` for the pixel mates standing in the 3D world), and the keys for open space below.
+
+A world that floats in space has no ground, has stars on all sides and gives its drawn rooms a hull:
+
+```json
+"world3d": { "sky": "#060914", "wall": 1.0, "ground": false, "door": "airlock",
+  "stars": { "amount": 2600, "size": 2, "colors": ["#ffffff", "#9ec4ff"], "vary": 0.6, "always": true, "below": true },
+  "hull": { "keel": 1.0, "slope": 0.55, "under": "t", "inner": "q", "light": "l" } }
+```
+
+- `ground`: `false` leaves out the land. `scatter` still works, for pieces that drift.
+- `stars`: how many (`amount`, 700, at most 6000), `size` in pixels, `colors` to pick from, `vary` how much dimmer some are (0 to 1), `always` shows them by day too, `below` puts them under the world as well.
+- `hull`: for rooms with a `plan`. `keel` is how far it goes below the floor in tiles and `slope` how far it leans in there. `trim` (the rim), `under` and `inner` (the side you see from the room) are letters from the room's palette or `#rrggbb`; left out, they are the wall's own colour. `light` adds glowing lines in that colour.
+- `door` names a furniture model that stands on every door, its front to the outside.
 
 Shapes are in `models/furniture.json` and `models/characters.json`, under the same ids as the sprites. Furniture without a model shows its 2D picture standing up; a character part without one is left out. One tile is 1 unit, y is up, and the front is +z.
 
@@ -184,10 +197,11 @@ Shapes are in `models/furniture.json` and `models/characters.json`, under the sa
 - `{ "sheet": [top width, bottom width, length] }` is hanging cloth, with `folds`, `fold`, `wrap` (around the shoulders) and `flare`.
 - Lathes, tubes, plates and sheets are placed from their own zero, not from their bottom.
 - `at` is `[x, bottom, z]` from the middle of the piece's footprint, or from the joint for a character. `each` is a list of places instead. `mirror` adds a copy on the other side. `turn` is degrees around x, y, z.
-- `color` is a palette letter (the theme's `world.palette` for furniture, the sprite slots such as `C`, `A`, `S`, `H` for characters) or `#rrggbb`. `tone` makes it lighter or darker, `fade` darkens it towards the bottom, `bands` (`[[from y, to y, colour]]`) paints strips such as a hem. `metal` shines, `glow` ignores light, `flat` gives hard facets, `rough` makes a ball uneven, `round` sets a box's rounding, `grain` sets the surface (`plain`, `wood`, `stone`, `cloth`, `hair`, `leaf`, `skin`).
+- `color` is a palette letter (the theme's `world.palette` for furniture, the sprite slots such as `C`, `A`, `S`, `H` for characters) or `#rrggbb`. `tone` makes it lighter or darker, `fade` darkens it towards the bottom, `bands` (`[[from y, to y, colour]]`) paints strips such as a hem. `metal` shines, `glow` ignores light, `flat` gives hard facets, `rough` makes a ball uneven, `round` sets a box's rounding, `grain` sets the surface (`plain`, `wood`, `stone`, `cloth`, `hair`, `leaf`, `skin`, `panel` for painted metal plates).
+- `glass` is see-through. `open` on a `lathe` leaves out that many degrees at the front: an open coat, a helmet. `sides` makes a big ball, lathe or cylinder rounder.
 - `fine` shapes only exist from close by. Use it for buttons, laces and other things nobody sees from far away.
-- Furniture may have `light` (`color`, `strength`, `reach`, `at`), `seat` (sitting height), `bed` (height of the mattress) and `"shadow": false` for small scenery.
-- A character part lists shapes per joint: `torso`, `head`, `eyes`, `back`, `hand` for a tool, and `arm`, `fore`, `leg`, `shin`, which are made for the left side and mirrored for the right. `like` takes over another part's joints. A hat's `brim` is the height below which hair may show. A tool's `pose` picks the work move: `swing`, `hold`, `look`, `write` or `talk`.
+- Furniture may have `light` (`color`, `strength`, `reach`, `at`), `seat` (sitting height), `bed` (height of the mattress) and `"shadow": false` for small scenery. `"like": "thruster", "flip": true` makes it another piece's mirror image.
+- A character part lists shapes per joint: `torso`, `head`, `eyes`, `back`, `hand` for a tool, and `arm`, `fore`, `leg`, `shin`, which are made for the left side and mirrored for the right. `like` takes over another part's joints. A jetpack's `jet` is a list of places, counted from the `back` joint, where its flames come out. A hat's `brim` is the height below which hair may show. A tool's `pose` picks the work move: `swing`, `hold`, `look`, `write` or `talk`.
 
 ## Sprites and motion
 

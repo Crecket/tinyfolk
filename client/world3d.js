@@ -3,7 +3,7 @@
 // Shapes are data: models/furniture.json and models/characters.json, by the same ids as the sprites. Colours, light and
 // ground come from the theme's `world3d`. A piece without a model shows its flat picture, standing up.
 import * as THREE from './vendor/three/three.module.js';
-import { join, blockGeometry, rad, GRAINS, GROUPS } from './shapes3d.js';
+import { join, blockGeometry, hullGeometry, rad, GRAINS, GROUPS } from './shapes3d.js';
 import { createMaterials, createReflections } from './materials3d.js';
 
 const T = 16; // art pixels in a tile; one tile is one unit here
@@ -22,7 +22,11 @@ const DEFAULTS = {
   sky: '#a9c4d4', wall: 1.7, figures: 'models', tiles: {}, grain: {}, scatter: [],
   sun: { color: '#fff0d8', strength: 2.4, from: [-0.6, 1, 0.5] },
   ambient: { sky: '#dfe8ff', ground: '#6a6256', strength: 1.3 },
+  ground: true, door: '',
+  hull: { keel: 0.2, slope: 0 },
+  stars: { amount: 700, size: 1.6, colors: ['#dfe8ff'], vary: 0, always: false, below: false },
 };
+const LOW_WALL = 0.3; // what stays of a wall that comes down for the camera
 
 const NIGHT = { sky: '#0d1530', sun: { color: '#8fb0ff', strength: 0.75 }, ambient: { sky: '#3c528f', ground: '#1a1c2c', strength: 0.55 }, lamps: 2.4 };
 const DUSK = { sky: '#e0906a', sun: '#ff9a55' };
@@ -33,6 +37,7 @@ async function loadModels() {
   const get = (name) => fetch(`/models/${name}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
     .catch((err) => { console.warn(`[world3d] models/${name}.json:`, err.message); return {}; });
   const [furniture, characters] = await Promise.all([get('furniture'), get('characters')]);
+  for (const [id, m] of Object.entries(furniture)) if (furniture[m?.like]) furniture[id] = { ...furniture[m.like], ...m };
   Object.assign(models, { furniture, joints: characters.joints || {}, parts: characters.parts || {}, grain: characters.grain || {}, eyes: characters.eyes || [] });
   modelsVersion++;
 }
@@ -40,6 +45,7 @@ loadModels();
 
 const hash = (text) => globalThis.MatesSprite.hash(text);
 const chance = (text) => (hash(text) % 10000) / 10000;
+const spread = (i, k) => Math.abs(Math.sin(i * 127.1 + k * 311.7) * 43758.5453) % 1; // evener than chance() for a long row of numbers
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 const hexOf = (key, palette) => (/^#[0-9a-f]{6}$/i.test(key || '') ? key : palette[key] || '#9a8f80');
@@ -49,7 +55,7 @@ const painter = (palette, grain) => (key) => ({ color: hexOf(key, palette), grai
 // A group's meshes for one set of joined shapes.
 const meshesOf = (made, materials) => GROUPS.filter((k) => made[k]).map((k) => {
   const mesh = new THREE.Mesh(made[k], materials[k]);
-  mesh.castShadow = mesh.receiveShadow = k !== 'glow';
+  mesh.castShadow = mesh.receiveShadow = k !== 'glow' && k !== 'glass';
   return mesh;
 });
 
@@ -90,6 +96,7 @@ const POSES = {
 };
 const SIDES = ['arm', 'fore', 'leg', 'shin']; // joints that come in a left and a right
 const SEAT = 0.05; // how far a sitting figure's hips are above the seat
+const MAX_JETS = 4;
 const FLOOR_SEAT = 0.03; // sitting on the ground
 
 // A part's shapes for each joint. A part can be `like` another, and take over only some of its joints.
@@ -118,8 +125,8 @@ class Figure {
     this.disc = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.46, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
     this.disc.position.y = 0.025;
     this.root.add(this.disc);
-    this.jet = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.5, 8).translate(0, -0.25, 0).rotateX(Math.PI * 0.75), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.75, depthWrite: false }));
-    this.jet.position.y = 0.75; this.jet.visible = false;
+    this.jet = new THREE.InstancedMesh(new THREE.ConeGeometry(0.045, 0.5, 10).rotateX(Math.PI).translate(0, -0.25, 0), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.75, depthWrite: false }), MAX_JETS);
+    this.jet.rotation.order = 'YXZ'; this.jet.frustumCulled = false; this.jet.visible = false;
     this.root.add(this.jet);
   }
 
@@ -153,8 +160,19 @@ class Figure {
         (this.joints[def.in + side] || this.joints[def.in] || this.body).add(g);
       }
     }
+    this.placeJets(worn.flatMap((id) => shapesOf(id).jet || []));
     this.hip = models.joints.leg?.at[1] || 0.35;
     if (this.joints.armL) { this.joints.armL.rotation.z = 0.13; this.joints.armR.rotation.z = -0.13; }
+  }
+
+  // The flames of one that flies come out of the nozzles its parts name in `jet`, counted from the joint of the back.
+  placeJets(nozzles) {
+    const list = (nozzles.length ? nozzles : [[0, -0.2, -0.1]]).slice(0, MAX_JETS), middle = new THREE.Vector3(), m = new THREE.Matrix4();
+    for (const n of list) middle.add(new THREE.Vector3(...n).divideScalar(list.length));
+    list.forEach((n, i) => this.jet.setMatrixAt(i, m.makeTranslation(...new THREE.Vector3(...n).sub(middle))));
+    this.jet.count = list.length; this.jet.instanceMatrix.needsUpdate = true;
+    const { torso, back } = models.joints;
+    this.nozzle = middle.add(new THREE.Vector3(...(torso?.at || [0, 0.34, 0]))).add(new THREE.Vector3(...(back?.at || [0, 0.265, -0.1])));
   }
 
   keyFor(look, prop, close) { return `${look.key}|${prop || ''}|${close}|${modelsVersion}`; }
@@ -181,9 +199,10 @@ class Figure {
     // In bed the head goes on the pillow, however long the mate is.
     this.body.position.y += ((lying ? 0.1 : 0) + (f.float ? 0.45 + wave(t, 2.4, 0.06) : 0) + (goal.up || 0) + sit - this.body.position.y) * ease;
     this.body.position.z += ((lying ? 1.08 - 0.36 / f.size : 0) - this.body.position.z) * ease;
+    this.jet.position.copy(this.nozzle).applyEuler(this.body.rotation).add(this.body.position); this.jet.rotation.x = this.body.rotation.x;
   }
 
-  dispose() { this.undress(); for (const o of [this.disc, this.jet]) { o.geometry.dispose(); o.material.dispose(); } }
+  dispose() { this.undress(); this.jet.dispose(); for (const o of [this.disc, this.jet]) { o.geometry.dispose(); o.material.dispose(); } }
 }
 
 // The pixel mates as they are, standing in the 3D world and always facing the camera.
@@ -223,14 +242,20 @@ function pixelTexture(canvas) {
   return t;
 }
 
-function createStars() {
-  const places = [];
-  for (let i = 0; i < 700; i++) {
-    const a = chance(`star${i}a`) * Math.PI * 2, up = chance(`star${i}u`) ** 1.5, flat = Math.sqrt(1 - up * up);
-    places.push(Math.cos(a) * flat * 450, up * 450 + 6, Math.sin(a) * flat * 450);
+// The stars as the theme's `world3d.stars` wants them: over the land, or `below` it as well.
+function starPlaces({ amount, colors, vary, below }) {
+  const places = [], tints = [], tint = new THREE.Color();
+  for (let i = 0; i < clamp(+amount || 0, 0, 6000); i++) {
+    const [a, u] = below ? [spread(i, 1) * Math.PI * 2, spread(i, 2)] : [chance(`star${i}a`) * Math.PI * 2, chance(`star${i}u`)], up = below ? u * 2 - 1 : u ** 1.5, flat = Math.sqrt(1 - up * up), far = below ? 400 : 450;
+    places.push(Math.cos(a) * flat * far, up * far + (below ? 0 : 6), Math.sin(a) * flat * far);
+    tint.set(colors[hash(`star${i}c`) % colors.length]).multiplyScalar(1 - vary * chance(`star${i}v`));
+    tints.push(tint.r, tint.g, tint.b);
   }
-  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(places, 3));
-  return new THREE.Points(g, new THREE.PointsMaterial({ color: '#dfe8ff', size: 1.6, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false }));
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(places, 3)).setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
+}
+
+function createStars() {
+  return new THREE.Points(starPlaces(DEFAULTS.stars), new THREE.PointsMaterial({ vertexColors: true, size: DEFAULTS.stars.size, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false }));
 }
 
 // ---------- the painter ----------
@@ -268,25 +293,25 @@ function create(container, before, art) {
   function build(newMap, newTheme) { map = newMap; theme = newTheme; wanted = performance.now(); queue = null; }
 
   // Joins the furniture's shapes a few milliseconds per frame, so the page stays smooth. Returns true when all are done.
-  const furniturePaint = () => painter(theme.world?.palette || {}, theme.world3d?.grain || {});
+  const joined = (id, fine) => join(models.furniture[id].shapes, painter(theme.world?.palette || {}, theme.world3d?.grain || {}), { fine, flip: models.furniture[id].flip === true });
   function prepare() {
     const palette = theme.world?.palette || {}, grain = theme.world3d?.grain || {};
     const now = JSON.stringify([palette, grain, modelsVersion]);
     if (now !== keptFor) { keptFor = now; const old = [...kept.values()]; kept.clear(); prepare.old = [...old, ...sharp.values()]; sharp.clear(); }
     if (!queue) {
       const scattered = Array.isArray(theme.world3d?.scatter) ? theme.world3d.scatter.map((s) => s.model) : [];
-      queue = [...new Set([...map.furniture.map((f) => f.id), ...scattered])].filter((id) => models.furniture[id] && !kept.has(id));
+      queue = [...new Set([...map.furniture.map((f) => f.id), ...scattered, theme.world3d?.door])].filter((id) => models.furniture[id] && !kept.has(id));
       queued = queue.length;
     }
     const until = performance.now() + 10;
-    while (queue.length && performance.now() < until) { const id = queue.shift(); kept.set(id, join(models.furniture[id].shapes, furniturePaint(), { fine: false })); }
+    while (queue.length && performance.now() < until) { const id = queue.shift(); kept.set(id, joined(id, false)); }
     return !queue.length;
   }
 
   function rebuild() {
     wanted = 0; builtModels = modelsVersion;
     const w3 = theme.world3d && typeof theme.world3d === 'object' ? theme.world3d : {};
-    look = { ...DEFAULTS, ...w3, sun: { ...DEFAULTS.sun, ...w3.sun }, ambient: { ...DEFAULTS.ambient, ...w3.ambient } };
+    look = { ...DEFAULTS, ...w3, sun: { ...DEFAULTS.sun, ...w3.sun }, ambient: { ...DEFAULTS.ambient, ...w3.ambient }, hull: { ...DEFAULTS.hull, ...w3.hull }, stars: { ...DEFAULTS.stars, ...w3.stars } };
     const asked = new URLSearchParams(location.search).get('figures'); // ?figures=sprites compares the pixel mates
     if (asked) look.figures = asked;
     if (built) drop(built);
@@ -296,10 +321,23 @@ function create(container, before, art) {
     built.sides = []; built.pieces = []; built.lamps = []; built.seats = new Map(); built.beds = new Map();
     scene.add(built);
     setLight();
+    setStars();
     addTiles();
+    addHulls();
+    addDoors();
     addFurniture();
     addLand();
     for (const [id, f] of figures) if ((f instanceof Cutout) !== (look.figures === 'sprites')) { scene.remove(f.root); f.dispose(); figures.delete(id); }
+  }
+
+  let starsFor = '';
+  function setStars() {
+    const now = JSON.stringify(look.stars);
+    if (now === starsFor) return;
+    starsFor = now;
+    if (!Array.isArray(look.stars.colors) || !look.stars.colors.length) look.stars.colors = DEFAULTS.stars.colors;
+    stars.geometry.dispose();
+    stars.geometry = starPlaces(look.stars); stars.material.size = +look.stars.size || DEFAULTS.stars.size;
   }
 
   // Light, sky and lamps for the time of day. The same lamp in the sky is the sun by day and the moon by night.
@@ -324,6 +362,7 @@ function create(container, before, art) {
     ambient.intensity = at(night.ambient.strength, look.ambient.strength);
     scene.environmentIntensity = (look.ambient.reflect ?? 0.45) * at(0.3, 1);
     stars.material.opacity = Math.max(0, 1 - light.day * 1.6);
+    if (look.stars.always) stars.material.opacity = 1; // open space has them by day too
     stars.visible = stars.material.opacity > 0;
     stars.position.copy(view.target);
     for (const { lamp, strength, phase } of built.lamps) lamp.intensity = strength * at(night.lamps, 1) * (0.9 + 0.1 * Math.sin(now / 90 + phase) * Math.sin(now / 230 + phase * 2));
@@ -412,9 +451,9 @@ function create(container, before, art) {
   }
 
   // The colours of a tile's art, calmed towards their first, with a little light and dark per piece.
-  function pieceColor(list, key) {
-    const c = new THREE.Color(list[0]).lerp(new THREE.Color(list[hash(key) % list.length]), 0.45);
-    return c.multiplyScalar(0.92 + chance(key + 'v') * 0.16);
+  function pieceColor(list, key, variety = 0.45) {
+    const c = new THREE.Color(list[0]).lerp(new THREE.Color(list[hash(key) % list.length]), variety);
+    return c.multiplyScalar(1 + (chance(key + 'v') - 0.5) * 0.16 * Math.min(1, variety / 0.45));
   }
 
   // Floors and paths split into planks or slabs, walls into courses of blocks, as `world3d.tiles` says per tile.
@@ -423,13 +462,14 @@ function create(container, before, art) {
     for (let y = 0; y < map.H; y++) for (let x = 0; x < map.W; x++) {
       const t = map.tiles[y][x];
       if (t.type === 'outside') continue;
-      const id = art.tileArt(t), colors = art.tileColors(id, t.type), split = look.tiles[id], grain = split?.[2] || 'stone';
+      if (isHull(t)) continue;
+      const id = art.tileArt(t), colors = art.tileColors(id, t.type, map.rooms[t.room]?.palette), split = look.tiles[id], grain = split?.[2] || 'stone';
       if (t.type !== 'wall') {
         base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, w: 1.06, d: 1.06, h: 0.16, color: new THREE.Color(colors[0]).multiplyScalar(0.3), grain }); // dark joints
         const [nx, nz] = split || [1, 1], gap = nx * nz > 1 ? 0.025 : 0.012;
         for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
           const key = `${x},${y},${i},${j}`;
-          floor.push({ x: x + (i + 0.5) / nx, z: y + (j + 0.5) / nz, y: -0.2, h: 0.2 - chance(key + 'h') * 0.012, w: 1 / nx - gap, d: 1 / nz - gap, grain, color: pieceColor(colors, key) });
+          floor.push({ x: x + (i + 0.5) / nx, z: y + (j + 0.5) / nz, y: -0.2, h: 0.2 - chance(key + 'h') * 0.012, w: 1 / nx - gap, d: 1 / nz - gap, grain, color: pieceColor(colors, key, split?.[3]) });
         }
         continue;
       }
@@ -449,6 +489,38 @@ function create(container, before, art) {
     for (const s of upper.values()) built.sides.push({ x: s.x, z: s.z, mesh: addBlocks(s.blocks) });
   }
 
+  // Rooms with a drawn outline get smooth walls that follow it, slanted corners and all, and a hull below the floor.
+  const isHull = (t) => t.type === 'wall' && !t.inner && !!map.rooms[t.room]?.plan;
+  function addHulls() {
+    const { keel, slope, trim, under, inner, light: strip } = look.hull;
+    for (const room of Object.values(map.rooms)) {
+      if (!room.plan) continue;
+      const tiles = [];
+      for (let y = room.y0; y <= room.y1; y++) for (let x = room.x0; x <= room.x1; x++) if (map.at(x, y)?.room === room.id) tiles.push([x, y]);
+      const kind = (x, y) => { const t = map.at(x, y); return t?.room !== room.id ? 'outside' : isHull(t) ? 'wall' : t.type === 'door' ? 'door' : 'floor'; };
+      const id = room.wall, grain = look.tiles[id]?.[2] || 'stone', main = art.tileColors(id, 'wall', room.palette)[0];
+      const paint = (key) => ({ color: new THREE.Color(key ? hexOf(key, room.palette) : main), grain });
+      const parts = hullGeometry(tiles, kind, { low: Math.min(LOW_WALL, look.wall), high: look.wall, keel: +keel || 0, slope: +slope || 0 },
+        { side: paint(), trim: paint(trim), under: paint(under), inner: paint(inner), light: strip && paint(strip) });
+      for (const { x, z, ...made } of parts) for (const mesh of meshesOf(made, materials)) {
+        built.add(mesh);
+        if (x || z) built.sides.push({ x, z, mesh });
+      }
+    }
+  }
+
+  // `world3d.door` names a model that stands on every door, its front to the outside.
+  function addDoors() {
+    if (!models.furniture[look.door]) return;
+    const places = [];
+    for (let y = 0; y < map.H; y++) for (let x = 0; x < map.W; x++) {
+      if (map.tiles[y][x].type !== 'door') continue;
+      const [dx, dy] = [[0, 1], [0, -1], [1, 0], [-1, 0]].find(([i, j]) => map.at(x + i, y + j)?.room !== map.tiles[y][x].room) || [0, 1];
+      places.push(new THREE.Matrix4().makeRotationY(Math.atan2(dx, dy)).setPosition(x + 0.5, 0, y + 0.5));
+    }
+    if (places.length) addModel(look.door, places);
+  }
+
   // Which way a wall tile looks out of its room; a corner looks two ways.
   function sideOf(room, x, y) {
     const sx = !room ? 0 : x === room.x0 ? -1 : x === room.x1 ? 1 : 0, sz = !room ? 0 : y === room.y0 ? -1 : y === room.y1 ? 1 : 0;
@@ -465,8 +537,8 @@ function create(container, before, art) {
     const palette = theme.world?.palette || {};
     const groups = new Map();
     for (const f of map.furniture) {
-      const key = `${f.id}|${f.layer === 'wall'}`;
-      if (!groups.has(key)) groups.set(key, { id: f.id, wall: f.layer === 'wall', at: [] });
+      const wall = f.layer === 'wall' && !reachesOut(f), key = `${f.id}|${wall}`;
+      if (!groups.has(key)) groups.set(key, { id: f.id, wall, at: [] });
       groups.get(key).at.push(f);
     }
     const lamps = [];
@@ -486,12 +558,18 @@ function create(container, before, art) {
     for (let i = 0; i < lamps.length; i += every) addLamp(lamps[Math.floor(i)], palette);
   }
 
+  // Engines and solar panels are on the outside of a room; they stay when the wall behind them comes down.
+  function reachesOut(f) {
+    for (let j = 0; j < Math.ceil(f.h / T); j++) for (let i = 0; i < Math.ceil(f.w / T); i++) if ((map.at(f.x + i, f.y + j)?.type || 'outside') === 'outside') return true;
+    return false;
+  }
+
   // From close by, furniture swaps to its full detail, one kind per frame so it does not stutter.
   function sharpenPieces() {
     const close = scale() > CLOSE;
     const next = built.pieces.find((p) => p.sharp !== close);
     if (!next) return;
-    if (close && !sharp.has(next.id)) sharp.set(next.id, join(models.furniture[next.id].shapes, furniturePaint()));
+    if (close && !sharp.has(next.id)) sharp.set(next.id, joined(next.id, true));
     for (const p of built.pieces) if (p.id === next.id) { p.sharp = close; p.mesh.geometry = (close ? sharp : kept).get(p.id)[p.group]; }
   }
 
@@ -526,16 +604,9 @@ function create(container, before, art) {
     built.lamps.push({ lamp, strength: lamp.intensity, phase: f.x * 1.7 + f.y });
   }
 
-  // The land around the rooms, with what the theme scatters over it.
+  // The land around the rooms, with what the theme scatters over it. With `ground: false` there is only the sky.
   function addLand() {
-    const id = art.tileArt({ type: 'outside' }), colors = art.tileColors(id, 'outside');
-    const plane = new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2), base = new THREE.Color(colors[0]);
-    plane.setAttribute('color', new THREE.Float32BufferAttribute([0, 1, 2, 3].flatMap(() => base.toArray()), 3));
-    plane.setAttribute('grain', new THREE.Float32BufferAttribute([0, 1, 2, 3].map(() => GRAINS[look.tiles[id]?.[2]] ?? GRAINS.leaf), 1));
-    plane.setAttribute('grainAt', new THREE.Float32BufferAttribute([...plane.attributes.position.array].map((v) => v * 0.45), 3));
-    const ground = new THREE.Mesh(plane, materials.solid);
-    ground.position.set(map.W / 2, -0.06, map.H / 2); ground.receiveShadow = true;
-    built.add(ground);
+    if (look.ground !== false) addGround();
     const spots = new Map();
     for (let y = -BEYOND; y < map.H + BEYOND; y++) for (let x = -BEYOND; x < map.W + BEYOND; x++) {
       if ((map.at(x, y)?.type || 'outside') !== 'outside') continue;
@@ -552,6 +623,17 @@ function create(container, before, art) {
       }
     }
     for (const [name, list] of spots) if (models.furniture[name]) addModel(name, list, false);
+  }
+
+  function addGround() {
+    const id = art.tileArt({ type: 'outside' }), colors = art.tileColors(id, 'outside');
+    const plane = new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2), base = new THREE.Color(colors[0]);
+    plane.setAttribute('color', new THREE.Float32BufferAttribute([0, 1, 2, 3].flatMap(() => base.toArray()), 3));
+    plane.setAttribute('grain', new THREE.Float32BufferAttribute([0, 1, 2, 3].map(() => GRAINS[look.tiles[id]?.[2]] ?? GRAINS.leaf), 1));
+    plane.setAttribute('grainAt', new THREE.Float32BufferAttribute([...plane.attributes.position.array].map((v) => v * 0.45), 3));
+    const ground = new THREE.Mesh(plane, materials.solid);
+    ground.position.set(map.W / 2, -0.06, map.H / 2); ground.receiveShadow = true;
+    built.add(ground);
   }
 
   // ---- camera ----

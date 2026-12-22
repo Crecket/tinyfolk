@@ -1,4 +1,4 @@
-// The surfaces of the 3D world. Wood, stone, cloth, hair, leaves and skin are worked out in the shader, so there are no
+// The surfaces of the 3D world. Wood, stone, cloth, hair, leaves, skin and hull panels are worked out in the shader, so there are no
 // picture files and close-ups stay sharp. The kinds are GRAINS in shapes3d.js.
 import * as THREE from './vendor/three/three.module.js';
 
@@ -21,7 +21,11 @@ const NOISE = `
     if (kind < 3.5) { vec3 q = p * 420.; float weave = sin(q.x * 2.) * sin(q.y * 2.) * seen(q * .7); return vec3(layer(p * 11.) * .14 + layer(p * 38.) * .06 + weave * .05, weave * .00012, 0.); }
     if (kind < 4.5) { float a = layer(p * vec3(6., 60., 60.)), b = layer(p * vec3(12., 170., 170.)); return vec3(a * .36 + b * .28, a * .002 + b * .001, -a * .3); }
     if (kind < 5.5) { float a = layer(p * 7.), b = layer(p * 26.); return vec3(a * .4 + b * .45, a * .02 + b * .016, 0.); }
-    return vec3(layer(p * 9.) * .05, 0., layer(p * 40.) * .15);
+    if (kind < 6.5) return vec3(layer(p * 9.) * .05, 0., layer(p * 40.) * .15);
+    vec2 q = p.xy * vec2(.4, 1.); q.x += rnd(vec3(floor(q.y), 5., 1.)); // long painted plates, with seams between them
+    vec2 e = min(fract(q), 1. - fract(q)) * vec2(2.5, 1.), w = fwidth(p.xy) + .004;
+    float seam = (1. - smoothstep(.008, .008 + max(w.x, w.y), min(e.x, e.y))) * seen(p * 6.), plate = rnd(vec3(floor(q), 3.)) - .5;
+    return vec3(plate * .09 * seen(p * 2.) - seam * .3, -seam * .003, -.38 + plate * .1);
   }
 `;
 
@@ -56,6 +60,7 @@ export function createMaterials() {
     solid: addGrain(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, side: THREE.DoubleSide }), false),
     metal: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.9 }),
     glow: new THREE.MeshBasicMaterial({ vertexColors: true }),
+    glass: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.06, transparent: true, opacity: 0.28, depthWrite: false }),
     tile: addGrain(new THREE.MeshStandardMaterial({ roughness: 0.85 }), true),
   };
 }
