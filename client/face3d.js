@@ -37,17 +37,21 @@ export class Face {
   }
 
   make(shapes) {
-    const made = join(shapes, this.paint, { fine: true }), g = new THREE.Group();
+    const made = join(shapes, this.paint), g = new THREE.Group();
     for (const k of GROUPS) if (made[k]) g.add(new THREE.Mesh(made[k], this.materials[k]));
     this.group.add(g);
     return g;
   }
 
+  dispose() {
+    this.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
+    this.group.clear();
+  }
+
   show(def) {
     if (def === this.shown) return;
     this.shown = def;
-    this.group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
-    this.group.clear();
+    this.dispose();
     this.arc = def.eyes?.shape === 'arc';
     this.make(mouthShapes(def.mouth));
     this.arcs = this.arc ? this.make(arcShapes()) : null;
@@ -60,7 +64,7 @@ export class Face {
     this.show(def || NEUTRAL);
     const { eyes = {}, brows = {} } = this.shown, { eyes: lids, browL, browR } = this.joints, blink = t % 3.7 < 0.13;
     this.open += (num(eyes.open, 1, 0.05, 1.4) - this.open) * ease;
-    if (lids) { lids.scale.y = asleep || blink ? 0.08 : this.open; lids.visible = !this.arc || asleep; }
+    if (lids) { if (this.arc && !asleep) lids.scale.setScalar(1e-4); else lids.scale.set(1, asleep || blink ? 0.08 : this.open, 1); } // a joint cannot be hidden, only made tiny
     if (this.arcs) this.arcs.visible = !asleep;
     const tilt = num(brows.tilt, 0, -2, 2) * 0.32, up = num(brows.up, 0, -2, 3) * 0.012, lift = num(brows.lift, 0, -2, 3) * 0.012;
     for (const [b, way] of [[browL, -1], [browR, 1]]) {

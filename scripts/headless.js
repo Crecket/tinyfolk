@@ -22,10 +22,10 @@ export function findBrowser() {
   return found.find(has) || '';
 }
 
-// Returns { page({ width, height, before }), close() }. before: code that runs before the page's own.
-export async function openBrowser(file) {
+// Returns { page({ width, height, before }), close() }. before: code that runs before the page's own. card: draw with the graphics card.
+export async function openBrowser(file, { card = false } = {}) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'tinyfolk-browser-'));
-  const args = ['--remote-debugging-pipe', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--hide-scrollbars', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
+  const args = ['--remote-debugging-pipe', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--hide-scrollbars', ...(card ? ['--disable-frame-rate-limit', '--disable-gpu-vsync'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
   if (!/headless/.test(path.basename(file))) args.push('--headless=new');
   const child = spawn(file, args, { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
   const [, , , out, back] = child.stdio, waiting = new Map(), listeners = new Map();
@@ -68,8 +68,11 @@ export async function openBrowser(file) {
       while (!(await run(fn).catch(() => false))) { if (Date.now() > end) throw new Error(`Waited ${seconds} seconds for ${what}. ${errors[0] || ''}`); await new Promise((r) => setTimeout(r, 150)); }
     };
     const picture = async (clip) => Buffer.from((await ask('Page.captureScreenshot', { format: 'png', ...(clip && { clip: { ...clip, scale: 1 } }) })).data, 'base64');
+    // Real input: a click at a place in the page, and a key by its name, such as 'Tab' or 'ArrowDown'.
+    const click = async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await ask('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); };
+    const press = async (key) => { const code = { Tab: 9, Enter: 13, Escape: 27, ' ': 32, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[key] || key.toUpperCase().charCodeAt(0); for (const type of ['keyDown', 'keyUp']) await ask('Input.dispatchKeyEvent', { type, key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: code, ...(type === 'keyDown' && (key.length === 1 || key === 'Enter') && { text: key === 'Enter' ? '\r' : key }) }); };
     const leave = () => { listeners.delete(sessionId); return send('Target.closeTarget', { targetId }).catch(() => {}); };
-    return { leave, go: (url) => ask('Page.navigate', { url }), run, until, picture, size, errors };
+    return { leave, go: (url) => ask('Page.navigate', { url }), run, until, picture, click, press, size, errors };
   }
 
   async function close() {

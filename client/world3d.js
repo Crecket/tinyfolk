@@ -3,7 +3,8 @@
 // Shapes are data: models/furniture.json and models/characters.json, by the same ids as the sprites. Colours, light and
 // ground come from the theme's `world3d`. A piece without a model shows its flat picture, standing up.
 import * as THREE from './vendor/three/three.module.js';
-import { join, blockGeometry, hullGeometry, rad, GRAINS, GROUPS } from './shapes3d.js';
+import { join, rig, casterOf, joinLoose, blockGeometry, hullGeometry, rad, GRAINS, GROUPS, FAR, MIDDLE, CLOSE } from './shapes3d.js';
+import { createShapes, createPieces, levelFor, SHADOW_LAYER } from './pieces3d.js';
 import { createMaterials, createReflections } from './materials3d.js';
 import { Face } from './face3d.js';
 
@@ -16,9 +17,9 @@ const ZOOM_OUT = 1.2; // how much further away than "the whole map fits" the cam
 const MAX_LIGHTS = 10; // every lamp makes every pixel dearer
 const BEYOND = 14; // how many tiles the land goes on around the map
 const BUILD_WAIT_MS = 120; // art arrives file by file; wait for a pause before building again
-const CLOSE = 2.4; // from this many screen pixels per art pixel a mate gets its full detail
 const EFFECT_LIGHTS = 3; // lamps kept ready for effects; adding one later would stop the picture for a moment
-const SHADOW_SIZE = 4096; // pixels along a side of the shadow picture
+const SHADOW_MS = 1000 / 30; // from far away the shadows of people who move are drawn again this often
+const CHUNK = 12; // floors and walls are drawn in squares of this many tiles, to leave out those out of view
 const DEFAULTS = {
   sky: '#a9c4d4', wall: 1.7, figures: 'models', tiles: {}, grain: {}, scatter: [],
   sun: { color: '#fff0d8', strength: 2.4, from: [-0.6, 1, 0.5] },
@@ -56,9 +57,11 @@ const painter = (palette, grain) => (key) => ({ color: hexOf(key, palette), grai
 // A group's meshes for one set of joined shapes.
 const meshesOf = (made, materials) => GROUPS.filter((k) => made[k]).map((k) => {
   const mesh = new THREE.Mesh(made[k], materials[k]);
-  mesh.castShadow = mesh.receiveShadow = k !== 'glow' && k !== 'glass';
+  mesh.receiveShadow = k !== 'glow' && k !== 'glass';
+  if (mesh.receiveShadow) casts(mesh);
   return mesh;
 });
+function casts(mesh) { mesh.castShadow = true; mesh.layers.enable(SHADOW_LAYER); }
 
 // ---------- figures ----------
 
@@ -132,10 +135,12 @@ function underHat(list, brim) {
 class Figure {
   constructor(materials) {
     this.materials = materials;
-    this.root = new THREE.Group();
+    this.root = new THREE.Group(); this.root.name = 'people';
     this.body = new THREE.Group(); this.body.rotation.order = 'YXZ'; // turn first, then lean
     this.root.add(this.body);
     this.key = '';
+    this.level = FAR;
+    this.bodies = new Map(); // level -> the meshes of what it wears now
     this.heading = 0;
     this.disc = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.46, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
     this.disc.position.y = 0.025;
@@ -145,10 +150,28 @@ class Figure {
     this.root.add(this.jet);
   }
 
-  // Builds the joints from the mate's parts. A tool sits in the right hand. close: with full detail.
-  dress(look, prop, close) {
-    if (this.wears(look, prop, close)) return;
-    this.key = this.keyFor(look, prop, close);
+  // Builds the joints from the mate's parts, with the detail of `level`. A tool sits in the right hand.
+  dress(look, prop, level) {
+    if (this.wears(look, prop, level)) return;
+    if (this.key !== this.keyFor(look, prop)) this.outfit(look, prop);
+    if (!this.bodies.has(level)) this.bodies.set(level, this.bodyOf(level));
+    this.level = level;
+    for (const [l, meshes] of this.bodies) for (const mesh of meshes) mesh.visible = l === level;
+    if (this.face) this.face.group.visible = level !== FAR; // too small to see from there
+  }
+
+  // One body for all joints together: every point follows its own joint, so a mate is a few draw calls at most.
+  bodyOf(level) {
+    const skeleton = this.skeleton ||= new THREE.Skeleton(this.worn.map((w) => w.joint), this.worn.map(() => new THREE.Matrix4()));
+    const made = rig(this.worn.map((w) => join(w.shapes, this.paint, { detail: level, flip: w.flip }))), caster = casterOf(made);
+    const list = GROUPS.filter((k) => made[k]).map((k) => { const mesh = new THREE.SkinnedMesh(made[k], this.materials[k]); mesh.receiveShadow = k === 'solid' || k === 'metal'; return mesh; });
+    if (caster) { const mesh = new THREE.SkinnedMesh(caster, this.materials.solid); mesh.castShadow = true; mesh.layers.set(SHADOW_LAYER); list.push(mesh); }
+    for (const mesh of list) { mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.6, 0), 1.3); this.root.add(mesh); mesh.bind(skeleton, new THREE.Matrix4()); }
+    return list;
+  }
+
+  outfit(look, prop) {
+    this.key = this.keyFor(look, prop);
     this.body.scale.set(look.build || 1, look.height || 1, look.build || 1); // some are a little taller or broader than others
     const before = this.joints || {};
     this.undress();
@@ -163,8 +186,8 @@ class Figure {
     this.pose = POSES[tool?.pose] ? tool.pose : 'talk';
     if (tool) shapes.hand = tool.hand;
     const eyes = models.eyes[hash(look.id + 'eyes') % (models.eyes.length || 1)];
-    const paint = painter({ ...look.colors, I: eyes || '#5a4630' }, models.grain);
-    this.joints = {};
+    this.paint = painter({ ...look.colors, I: eyes || '#5a4630' }, models.grain);
+    this.joints = {}; this.worn = []; // worn: what sits on each joint
     for (const [name, def] of Object.entries(models.joints)) {
       const sided = SIDES.includes(name);
       for (const side of sided ? ['L', 'R'] : ['']) {
@@ -172,11 +195,11 @@ class Figure {
         g.position.set(side === 'R' ? -x : x, y, z);
         const old = before[name + side];
         if (old) { g.rotation.copy(old.rotation); g.scale.copy(old.scale); }
-        for (const mesh of meshesOf(join(shapes[name], paint, { fine: close, flip: side === 'R' }), this.materials)) g.add(mesh);
+        this.worn.push({ joint: g, shapes: shapes[name], flip: side === 'R' });
         (this.joints[def.in + side] || this.joints[def.in] || this.body).add(g);
       }
     }
-    this.face = this.joints.head && shapes.brow ? new Face(this.joints, paint, this.materials) : null;
+    this.face = this.joints.head && shapes.brow ? new Face(this.joints, this.paint, this.materials) : null;
     this.placeJets(worn.flatMap((id) => shapesOf(id).jet || []));
     this.hip = models.joints.leg?.at[1] || 0.35;
     if (this.joints.armL) { this.joints.armL.rotation.z = 0.13; this.joints.armR.rotation.z = -0.13; }
@@ -192,11 +215,14 @@ class Figure {
     this.nozzle = middle.add(new THREE.Vector3(...(torso?.at || [0, 0.34, 0]))).add(new THREE.Vector3(...(back?.at || [0, 0.265, -0.1])));
   }
 
-  keyFor(look, prop, close) { return `${look.key}|${prop || ''}|${close}|${modelsVersion}`; }
-  wears(...outfit) { return this.key === this.keyFor(...outfit); }
+  keyFor(look, prop) { return `${look.key}|${prop || ''}|${modelsVersion}`; }
+  wears(look, prop, level) { return this.level === level && this.bodies.has(level) && this.key === this.keyFor(look, prop); }
 
   undress() {
-    this.body.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
+    for (const mesh of [...this.bodies.values()].flat()) { mesh.geometry.dispose(); this.root.remove(mesh); }
+    this.bodies.clear();
+    this.skeleton?.dispose(); this.skeleton = null;
+    this.face?.dispose(); this.face = null;
     this.body.clear();
   }
 
@@ -295,19 +321,20 @@ function create(container, before, art) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 0.2, 600);
   scene.fog = new THREE.Fog('#ffffff', 100, 300);
   const sun = new THREE.DirectionalLight(), ambient = new THREE.HemisphereLight();
-  sun.castShadow = true; sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE); sun.shadow.bias = -0.0003;
+  sun.castShadow = true; sun.shadow.bias = -0.0003; sun.shadow.camera.layers.set(SHADOW_LAYER);
+  renderer.shadowMap.autoUpdate = false; // draw() says when they changed
   scene.add(sun, sun.target, ambient);
-  const materials = createMaterials();
+  // A set for each way of drawing: three.js looks a material up again every time it goes from one way to another.
+  const looks = { pieces: createMaterials(), loose: createMaterials(), people: createMaterials(), studio: createMaterials() }, materials = looks.loose;
   let reflections = null;
 
   const view = { target: new THREE.Vector3(), dist: 60, angle: 0, tilt: TILT.start };
   const tint = new THREE.Color(), stars = createStars();
-  scene.add(stars);
+  stars.name = 'stars'; scene.add(stars);
   const figures = new Map();
-  const kept = new Map(); // furniture id -> joined shapes, kept while the theme's palette and the models stay the same
-  const sharp = new Map(); // the same with the detail for close by, made when first needed
+  let shapes = null, oldShapes = null, pieces = null; // the furniture's joined shapes, kept while the theme's palette and the models stay the same
   let keptFor = '', queue = null, queued = 0, state = 'waiting', skyKey = ''; // state: waiting, building, compiling, ready
-  const shaken = new Map(); // furniture -> where it is in its meshes, so an effect can shake one piece
+  const shaken = new Map(); // furniture -> which piece it is, so an effect can shake one
   let look = DEFAULTS, map = null, theme = {}, built = null, wanted = 0, builtModels = -1;
   let width = 1, height = 1, dressed = 0;
 
@@ -316,18 +343,24 @@ function create(container, before, art) {
   function build(newMap, newTheme) { map = newMap; theme = newTheme; wanted = performance.now(); queue = null; }
 
   // Joins the furniture's shapes a few milliseconds per frame, so the page stays smooth. Returns true when all are done.
-  const joined = (id, fine) => join(models.furniture[id].shapes, painter(art.palette(), theme.world3d?.grain || {}), { fine, flip: models.furniture[id].flip === true });
+  // Only the detail that fits the view now; the rest is made when somebody comes closer.
   function prepare() {
     const palette = art.palette(), grain = theme.world3d?.grain || {};
     const now = JSON.stringify([palette, grain, modelsVersion]);
-    if (now !== keptFor) { keptFor = now; const old = [...kept.values()]; kept.clear(); prepare.old = [...old, ...sharp.values()]; sharp.clear(); }
+    if (now !== keptFor) {
+      keptFor = now; queue = null;
+      if (oldShapes) shapes?.dispose(); else oldShapes = shapes; // the world on the screen still draws the old ones
+      const paint = painter({ ...palette }, grain);
+      shapes = createShapes((id, level) => join(models.furniture[id].shapes, paint, { detail: level, flip: models.furniture[id].flip === true }));
+    }
     if (!queue) {
-      const scattered = Array.isArray(theme.world3d?.scatter) ? theme.world3d.scatter.map((s) => s.model) : [];
-      queue = [...new Set([...map.furniture.map((f) => f.id), ...map.edges.map(edgeModel), ...MatesEffects.pieces(theme), ...MatesPets.pieces(theme), ...scattered, theme.world3d?.door])].filter((id) => models.furniture[id] && !kept.has(id));
+      const scattered = Array.isArray(theme.world3d?.scatter) ? theme.world3d.scatter.map((s) => s.model) : [], level = levelFor(pixels() / view.dist, -1, MatesShow.detail());
+      const wanted = new Map([...map.furniture.map((f) => f.id), ...map.edges.map(edgeModel), ...scattered, theme.world3d?.door].map((id) => [id, level]));
+      queue = [...wanted, ...[...MatesEffects.pieces(theme), ...MatesPets.pieces(theme)].map((id) => [id, MIDDLE])].filter(([id, l]) => models.furniture[id] && !shapes.has(id, l));
       queued = queue.length;
     }
     const until = performance.now() + 10;
-    while (queue.length && performance.now() < until) { const id = queue.shift(); kept.set(id, joined(id, false)); }
+    while (queue.length && performance.now() < until) shapes.make(...queue.shift());
     return !queue.length;
   }
 
@@ -338,11 +371,12 @@ function create(container, before, art) {
     const asked = new URLSearchParams(location.search).get('figures'); // ?figures=sprites compares the pixel mates
     if (asked) look.figures = asked;
     if (built) drop(built);
-    for (const made of prepare.old || []) for (const g of Object.values(made)) g?.dispose();
-    prepare.old = null;
+    if (oldShapes !== shapes) oldShapes?.dispose();
+    oldShapes = null;
     clearShown(); shaken.clear();
     built = new THREE.Group();
-    built.sides = []; built.pieces = []; built.lamps = []; built.seats = new Map(); built.beds = new Map();
+    pieces = createPieces(built, shapes, looks.pieces);
+    built.sides = []; built.chunks = []; built.lamps = []; built.seats = new Map(); built.beds = new Map();
     scene.add(built);
     setLight();
     setStars();
@@ -460,7 +494,7 @@ function create(container, before, art) {
       const key = `${p.key}|${p.id}`;
       let g = shown.get(key);
       if (!g) { // a bird that flaps is two pieces in turn, so both stay
-        const made = kept.get(p.id);
+        const made = shapes.get(p.id, MIDDLE)?.shapes;
         if (!made) continue;
         g = new THREE.Group(); g.rotation.order = 'YXZ';
         for (const mesh of meshesOf(made, materials)) g.add(mesh);
@@ -469,14 +503,14 @@ function create(container, before, art) {
       g.position.set(p.x, p.up, p.y); g.rotation.set(rad(p.spin), p.turn, 0); g.scale.setScalar(p.size * Math.max(0.01, p.alpha));
     }
   }
-  function clearShown() { for (const g of shown.values()) scene.remove(g); shown.clear(); } // their shapes belong to `kept`
+  function clearShown() { for (const g of shown.values()) scene.remove(g); shown.clear(); } // their geometry belongs to `shapes`
   function shake(list) {
     for (const [f, s] of shaken) {
       const by = list.get(f) || 0;
       if (!by && !s.on) continue;
       s.on = !!by;
       spot.makeRotationZ(by * 1.5).setPosition(s.at); // it rocks on its foot
-      for (const mesh of s.meshes) { mesh.setMatrixAt(s.i, spot); mesh.instanceMatrix.needsUpdate = true; }
+      pieces.move(s.kind, s.i, spot);
     }
   }
 
@@ -503,8 +537,9 @@ function create(container, before, art) {
 
   function drop(group) {
     scene.remove(group);
-    const shared = new Set([...kept.values(), ...sharp.values(), ...(prepare.old || [])].flatMap((made) => Object.values(made)));
-    group.traverse((o) => { if (!shared.has(o.geometry)) o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } });
+    pieces.dispose();
+    for (const c of group.chunks) for (const g of c.made) g.dispose();
+    group.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } });
   }
 
   function setLight() {
@@ -518,33 +553,67 @@ function create(container, before, art) {
 
   // Shadows cover what is in view, so they get sharper from close by. Their area grows in steps and moves by whole shadow
   // pixels, or every edge would shimmer while the camera moves.
-  const across = new THREE.Vector3(), upward = new THREE.Vector3();
+  const across = new THREE.Vector3(), upward = new THREE.Vector3(), aimed = { key: '', reach: 0 };
   function aimSun() {
+    const size = MatesShow.shadowSize() || sun.shadow.mapSize.x;
+    if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     const all = Math.hypot(map.W, map.H) / 2 + 3, needed = Math.max(3, view.dist * 0.62 * Math.max(1, width / height * 0.7));
     const reach = Math.min(all, 3 * 1.5 ** Math.ceil(Math.log(needed / 3) / Math.log(1.5)));
     if (reach < all) sun.target.position.copy(view.target); else sun.target.position.set(map.W / 2, 0, map.H / 2);
     across.set(0, 1, 0).cross(light.from).normalize(); upward.crossVectors(light.from, across);
-    const pixel = (reach * 2) / SHADOW_SIZE, target = sun.target.position;
+    const pixel = (reach * 2) / size, target = sun.target.position;
     for (const axis of [across, upward]) { const at = target.dot(axis); target.addScaledVector(axis, Math.round(at / pixel) * pixel - at); }
     sun.position.copy(light.from).multiplyScalar(all * 2).add(sun.target.position);
     sun.shadow.normalBias = 0.008 + reach * 0.0007;
     Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: all * 4 });
     sun.shadow.camera.updateProjectionMatrix();
+    aimed.reach = reach; aimed.key = [...sun.position, ...target, reach, size].map((v) => v.toFixed(3)).join();
+  }
+  // Whether a ball around a place is in the box that the shadows are drawn for.
+  const inSun = (at, radius) => { const t = sun.target.position; return [across, upward].every((axis) => Math.abs(at.dot(axis) - t.dot(axis)) < aimed.reach + radius); };
+
+  // Shadows are only drawn again when they can have changed: the light, the view, a wall or a piece, and people who move.
+  let shadowKey = '', shadowsAt = 0;
+  function renewShadows(changed, moving, now) {
+    const key = `${aimed.key}|${built.id}|${built.sides.map((s) => +s.mesh.visible).join('')}`, wait = tilePixels() > 100 ? 0 : SHADOW_MS - 4; // from close by, a shadow must stay with its feet
+    if (key === shadowKey && !changed && !(moving && now - shadowsAt >= wait)) return;
+    shadowKey = key; shadowsAt = now;
+    renderer.shadowMap.needsUpdate = true;
   }
 
-  // blocks: [{ x, y, z, w, h, d, color, grain }] as one mesh; y is the bottom.
-  function addBlocks(blocks, parent = built) {
-    if (!blocks.length) return null;
-    const mesh = new THREE.InstancedMesh(blockGeometry(), materials.tile, blocks.length);
-    mesh.geometry.setAttribute('grain', new THREE.InstancedBufferAttribute(new Float32Array(blocks.map((b) => GRAINS[b.grain] ?? 0)), 1));
-    const m = new THREE.Matrix4();
-    blocks.forEach((b, i) => {
-      m.makeScale(b.w, b.h, b.d).setPosition(b.x, b.y + b.h / 2, b.z);
-      mesh.setMatrixAt(i, m); mesh.setColorAt(i, b.color);
+  // blocks: [{ x, y, z, w, h, d, color, grain }], a mesh for each square of the map; y is the bottom. laid: they lie in the ground.
+  function addBlocks(blocks, name, laid) {
+    const squares = new Map();
+    for (const b of blocks) { const key = `${Math.floor(b.x / CHUNK)},${Math.floor(b.z / CHUNK)}`; if (!squares.has(key)) squares.set(key, []); squares.get(key).push(b); }
+    return [...squares.values()].flatMap((list) => {
+      const grains = new THREE.InstancedBufferAttribute(new Float32Array(list.map((b) => GRAINS[b.grain] ?? 0)), 1);
+      const made = [true, false].map((far) => blockGeometry({ far, laid }).setAttribute('grain', grains));
+      const mesh = new THREE.InstancedMesh(made[MIDDLE], materials.tile, list.length), m = new THREE.Matrix4();
+      list.forEach((b, i) => {
+        m.makeScale(b.w, b.h, b.d).setPosition(b.x, b.y + b.h / 2, b.z);
+        mesh.setMatrixAt(i, m); mesh.setColorAt(i, b.color);
+      });
+      mesh.receiveShadow = true; mesh.name = name;
+      mesh.computeBoundingSphere();
+      built.add(mesh);
+      if (laid) { casts(mesh); built.chunks.push({ mesh, made, laid, level: MIDDLE }); return mesh; }
+      // Walls keep their cut edges, which show from anywhere; only what throws their shadow gets simpler.
+      const caster = new THREE.InstancedMesh(made[MIDDLE], materials.tile, list.length);
+      caster.instanceMatrix = mesh.instanceMatrix; caster.boundingSphere = mesh.boundingSphere; caster.name = name; caster.castShadow = true; caster.layers.set(SHADOW_LAYER);
+      built.add(caster); built.chunks.push({ mesh: caster, made, laid, level: MIDDLE });
+      return [mesh, caster];
     });
-    mesh.castShadow = mesh.receiveShadow = true;
-    parent.add(mesh);
-    return mesh;
+  }
+  // From far away floors are only their tops, and do not throw shadows in their own joints.
+  function sharpenBlocks() {
+    let changed = false;
+    for (const c of built.chunks) {
+      const { center, radius } = c.mesh.boundingSphere, away = Math.max(1, center.distanceTo(camera.position) - radius), level = Math.min(MIDDLE, levelFor(pixels() / away, c.level, MatesShow.detail()));
+      if (level === c.level) continue;
+      c.level = level; c.mesh.geometry = c.made[level]; if (c.laid) c.mesh.castShadow = level > FAR;
+      changed = true;
+    }
+    return changed;
   }
 
   // The colours of a tile's art, calmed towards their first, with a little light and dark per piece.
@@ -555,7 +624,7 @@ function create(container, before, art) {
 
   // Floors and paths split into planks or slabs, walls into courses of blocks, as `world3d.tiles` says per tile.
   function addTiles() {
-    const floor = [], base = [], open = [], upper = new Map();
+    const floor = [], base = [], feet = [], open = [], upper = new Map();
     for (let y = 0; y < map.H; y++) for (let x = 0; x < map.W; x++) {
       const t = map.tiles[y][x];
       if (t.type === 'outside') continue;
@@ -579,7 +648,7 @@ function create(container, before, art) {
       }
       const side = sideOf(map.rooms[t.room], x, y), [n, whole] = split || [2, 4], high = look.wall / whole;
       const courses = t.inner ? Math.max(1, Math.round(whole * 0.55)) : whole; // walls inside a room stay low, to look over
-      base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, w: 0.99, d: 0.99, h: 0.5, grain, color: pieceColor(colors, `${x},${y}`) });
+      feet.push({ x: x + 0.5, z: y + 0.5, y: -0.2, w: 0.99, d: 0.99, h: 0.5, grain, color: pieceColor(colors, `${x},${y}`) });
       if (!upper.has(side.key)) upper.set(side.key, { ...side, blocks: [] });
       const along = t.inner ? map.at(x - 1, y)?.type === 'wall' || map.at(x + 1, y)?.type === 'wall' : side.x === 0; // the wall runs from left to right
       for (let c = 0; c < courses; c++) for (let i = 0; i < n; i++) {
@@ -589,8 +658,8 @@ function create(container, before, art) {
           w: along ? 1 / n - 0.015 : deep, d: along ? deep : 1 / n - 0.015, grain, color: pieceColor(colors, key) });
       }
     }
-    addBlocks(floor); addBlocks(base); addOpenGround(open);
-    for (const s of upper.values()) built.sides.push({ x: s.x, z: s.z, mesh: addBlocks(s.blocks) });
+    addBlocks([...floor, ...base], 'floors', true); addBlocks(feet, 'walls', false); addOpenGround(open);
+    for (const s of upper.values()) for (const mesh of addBlocks(s.blocks, 'walls', false)) built.sides.push({ x: s.x, z: s.z, mesh });
   }
 
   // Grass, sand and other ground that goes on from tile to tile, in one sheet.
@@ -604,14 +673,14 @@ function create(container, before, art) {
     const sheet = new THREE.BufferGeometry();
     for (const [name, list, n] of [['position', places, 3], ['normal', normals, 3], ['color', colors, 3], ['grain', grains, 1], ['grainAt', grainAt, 3]]) sheet.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
     const mesh = new THREE.Mesh(sheet, materials.solid);
-    mesh.receiveShadow = true;
+    mesh.receiveShadow = true; mesh.name = 'ground';
     built.add(mesh);
   }
 
   // Rooms with a drawn outline get smooth walls that follow it, slanted corners and all, and a hull below the floor.
   const isHull = (t) => t.type === 'wall' && !t.inner && !t.edge && !!map.rooms[t.room]?.plan;
   function addHulls() {
-    const { keel, slope, trim, under, inner, light: strip } = look.hull;
+    const { keel, slope, trim, under, inner, light: strip } = look.hull, facing = new Map(); // what faces the same way comes down together, in every room
     for (const room of Object.values(map.rooms)) {
       if (!room.plan) continue;
       const tiles = [];
@@ -621,10 +690,15 @@ function create(container, before, art) {
       const paint = (key) => ({ color: new THREE.Color(key ? hexOf(key, room.palette) : main), grain });
       const parts = hullGeometry(tiles, kind, { low: Math.min(LOW_WALL, look.wall), high: look.wall, keel: +keel || 0, slope: +slope || 0 },
         { side: paint(), trim: paint(trim), under: paint(under), inner: paint(inner), light: strip && paint(strip) });
-      for (const { x, z, ...made } of parts) for (const mesh of meshesOf(made, materials)) {
-        built.add(mesh);
-        if (x || z) built.sides.push({ x, z, mesh });
+      for (const { x, z, ...made } of parts) for (const [group, g] of Object.entries(made)) {
+        const key = `${x},${z},${group}`;
+        if (!facing.has(key)) facing.set(key, { x, z, group, list: [] });
+        if (g) facing.get(key).list.push(g);
       }
+    }
+    for (const { x, z, group, list } of facing.values()) if (list.length) for (const mesh of meshesOf({ [group]: joinLoose(list) }, materials)) {
+      mesh.name = 'walls'; built.add(mesh);
+      if (x || z) built.sides.push({ x, z, mesh });
     }
   }
 
@@ -649,7 +723,10 @@ function create(container, before, art) {
   // Walls between the camera and their room come down to their base, so every room stays open to look into.
   function openWalls() {
     const cx = Math.sin(view.angle), cz = Math.cos(view.angle);
-    for (const s of built.sides) s.mesh.visible = !(s.x * cx > 0.2 || s.z * cz > 0.2);
+    for (const s of built.sides) {
+      const show = !(s.x * cx > 0.2 || s.z * cz > 0.2);
+      if (s.mesh.visible !== show) { s.mesh.visible = show; pieces.touch(); }
+    }
   }
 
   function addFurniture() {
@@ -665,8 +742,8 @@ function create(container, before, art) {
       const model = models.furniture[id];
       const middle = (f) => new THREE.Vector3(f.x + Math.ceil(f.w / T) / 2, 0, f.y + Math.ceil(f.h / T) / 2);
       const place = (f) => new THREE.Matrix4().setPosition(middle(f));
-      const meshes = model ? addModel(id, at.map(place)) : at.map((f) => addPicture(f, middle(f))).filter(Boolean);
-      if (model) at.forEach((f, i) => shaken.set(f, { meshes, i, at: middle(f), on: false }));
+      const meshes = model ? [addModel(id, at.map(place))] : at.map((f) => addPicture(f, middle(f))).filter(Boolean);
+      if (model) at.forEach((f, i) => shaken.set(f, { kind: meshes[0], i, at: middle(f), on: false }));
       if (wall) for (const mesh of meshes) built.sides.push({ x: 0, z: -1, mesh });
       for (const f of model ? at : []) {
         if (model.light) lamps.push({ f, light: model.light, at: middle(f) });
@@ -699,26 +776,7 @@ function create(container, before, art) {
     return false;
   }
 
-  // From close by, furniture swaps to its full detail, one kind per frame so it does not stutter.
-  function sharpenPieces() {
-    const close = scale() > CLOSE && MatesShow.on('detail');
-    const next = built.pieces.find((p) => p.sharp !== close);
-    if (!next) return;
-    if (close && !sharp.has(next.id)) sharp.set(next.id, joined(next.id, true));
-    for (const p of built.pieces) if (p.id === next.id) { p.sharp = close; p.mesh.geometry = (close ? sharp : kept).get(p.id)[p.group]; }
-  }
-
-  function addModel(id, matrices, sharpen = true) {
-    const made = kept.get(id) || {};
-    return meshesOf(made, materials).map((one) => {
-      const mesh = new THREE.InstancedMesh(one.geometry, one.material, matrices.length);
-      matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
-      mesh.castShadow = one.castShadow && models.furniture[id].shadow !== false; mesh.receiveShadow = one.receiveShadow;
-      if (sharpen) built.pieces.push({ mesh, id, group: GROUPS.find((k) => made[k] === one.geometry), sharp: false });
-      built.add(mesh);
-      return mesh;
-    });
-  }
+  const addModel = (id, matrices, name = 'furniture') => pieces.add(id, matrices, `${name}/${id}`, models.furniture[id].shadow !== false);
 
   function addPicture(f, at) {
     const pic = art.picture(f.id);
@@ -727,7 +785,7 @@ function create(container, before, art) {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: pixelTexture(pic), alphaTest: 0.5, side: THREE.DoubleSide }));
     if (f.layer === 'floor') { mesh.rotation.x = -Math.PI / 2; mesh.position.copy(at).setY(0.02); }
     else mesh.position.copy(at).setY(h / 2);
-    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.receiveShadow = true; casts(mesh);
     built.add(mesh);
     return mesh;
   }
@@ -757,7 +815,7 @@ function create(container, before, art) {
         break;
       }
     }
-    for (const [name, list] of spots) if (models.furniture[name]) addModel(name, list, false);
+    for (const [name, list] of spots) if (models.furniture[name]) addModel(name, list, 'scatter');
   }
 
   function addGround() {
@@ -767,7 +825,7 @@ function create(container, before, art) {
     plane.setAttribute('grain', new THREE.Float32BufferAttribute([0, 1, 2, 3].map(() => GRAINS[look.tiles[id]?.[2]] ?? GRAINS.leaf), 1));
     plane.setAttribute('grainAt', new THREE.Float32BufferAttribute([...plane.attributes.position.array].map((v) => v * 0.45), 3));
     const ground = new THREE.Mesh(plane, materials.solid);
-    ground.position.set(map.W / 2, -0.06, map.H / 2); ground.receiveShadow = true;
+    ground.position.set(map.W / 2, -0.06, map.H / 2); ground.receiveShadow = true; ground.name = 'ground';
     built.add(ground);
   }
 
@@ -827,6 +885,9 @@ function create(container, before, art) {
   }
   const perUnit = () => height / (2 * view.dist * Math.tan(rad(FOV) / 2));
   const scale = () => perUnit() / T;
+  // The same in pixels that are really drawn: of a tile at one tile from the camera, and of one where the camera looks.
+  const pixels = () => perUnit() * view.dist * renderer.getPixelRatio();
+  const tilePixels = () => pixels() / view.dist;
   function zoomTo(z, sx, sy) {
     if (!map) return;
     const from = groundAt(sx, sy);
@@ -869,9 +930,10 @@ function create(container, before, art) {
     return side * 0.7;
   }
 
+  const inView = new THREE.Frustum(), around = new THREE.Sphere();
   function placeFigure(f, now, dt) {
     let g = figures.get(f.id);
-    if (!g) { g = look.figures === 'sprites' ? new Cutout() : new Figure(materials); figures.set(f.id, g); scene.add(g.root); g.heading = restHeading(f.w); }
+    if (!g) { g = look.figures === 'sprites' ? new Cutout() : new Figure(looks.people); figures.set(f.id, g); scene.add(g.root); g.heading = restHeading(f.w); }
     const w = f.w, [jx, jy] = f.walking || !w.jitter ? [0, 0] : w.jitter;
     const at = toWorld(w.x + jx, w.y + jy, 0);
     const next = f.walking && w.path[0];
@@ -892,10 +954,14 @@ function create(container, before, art) {
     g.disc.visible = f.state !== 'lie' && !!(f.glow || f.lit || g instanceof Cutout);
     g.disc.material.color.set(f.lit ? '#ffffff' : f.glow || '#000000');
     g.disc.material.opacity = f.lit ? 0.8 : f.glow ? 0.7 : 0.25;
-    const near = scale() * f.size;
-    g.close = MatesShow.on('detail') && near > CLOSE * (g.close ? 0.9 : 1); // a little slack, so it does not switch back and forth
-    // Building a mate takes a moment: with the world on screen, change at most one per frame.
-    if (g instanceof Cutout || g.wears(f.look, f.prop, g.close) || !g.key || state !== 'ready' || !dressed++) g.dress(f.look, f.prop, g.close);
+    if (g instanceof Cutout) g.dress(f.look, f.prop);
+    else {
+      around.center.copy(at).setY(0.6); around.radius = 2;
+      const fits = levelFor((pixels() / Math.max(0.1, at.distanceTo(camera.position))) * f.size, g.level, MatesShow.detail());
+      const level = inView.intersectsSphere(around) ? fits : Math.min(fits, MIDDLE); // out of view only its shadow shows
+      // Building a mate takes a moment: with the world on screen, change at most one per frame.
+      if (g.wears(f.look, f.prop, level) || !g.key || state !== 'ready' || !dressed++) g.dress(f.look, f.prop, level);
+    }
     g.move(f, (now / 1000) * (f.haste || 1) + (hash(f.id) % 100), dt, built.seats.get((w.spot || []).join(',')), view.angle);
   }
 
@@ -922,9 +988,9 @@ function create(container, before, art) {
     if (!f || now - studio.drawn < CLOSE_UP_MS) return;
     const first = !studio.drawn, dt = first ? 1 : Math.min(0.1, (now - studio.drawn) / 1000), new3d = !studio.figure;
     studio.drawn = now;
-    const g = studio.figure ||= new Figure(materials);
+    const g = studio.figure ||= new Figure(looks.studio);
     if (new3d) { g.disc.visible = false; studio.scene.add(g.root); }
-    g.dress(f.look, f.prop, true);
+    g.dress(f.look, f.prop, CLOSE);
     const state = f.state === 'lie' ? 'sleep' : f.state; // lying down there would be only feet to see
     g.move({ ...f, state, size: 1, float: false }, (now / 1000) * (f.haste || 1) + (hash(f.id) % 100), dt);
     g.body.rotation.y = 0.4;
@@ -943,6 +1009,8 @@ function create(container, before, art) {
     studio.ready = true;
   }
 
+  const placePieces = () => pieces.update({ camera, pixels: pixels(), inSun, sunKey: aimed.key, detail: MatesShow.detail(), shadows: MatesShow.shadowSize() > 0, making: !wanted });
+
   function draw(list, now, dt, fx) {
     if (!map) return;
     resize();
@@ -953,17 +1021,20 @@ function create(container, before, art) {
     const here = new Set(list.map((f) => f.id));
     for (const [id, g] of figures) if (!here.has(id)) { scene.remove(g.root); g.dispose(); figures.delete(id); }
     dressed = 0;
+    inView.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const f of list) placeFigure(f, now, dt);
-    if (state === 'building') { state = 'compiling'; aim(); renderer.compileAsync(scene, camera).catch(() => {}).then(() => { state = 'compiled'; }); }
+    if (state === 'building') { state = 'compiling'; aim(); openWalls(); setDaylight(now, dt); aimSun(); placePieces(); renderer.compileAsync(scene, camera).catch(() => {}).then(() => { state = 'compiled'; }); }
     if (state === 'compiling') return;
     aim();
     openWalls();
-    sharpenPieces();
     setDaylight(now, dt);
     setWeather(now);
     if (fx) setEffects(fx);
     aimSun();
-    if (sun.castShadow !== MatesShow.on('shadows')) sun.castShadow = !sun.castShadow;
+    const shadows = MatesShow.shadowSize() > 0;
+    if (sun.castShadow !== shadows) { sun.castShadow = shadows; shadowKey = ''; }
+    const changed = [sharpenBlocks(), placePieces(), dressed > 0].some(Boolean);
+    if (shadows) renewShadows(changed, list.length > 0 || fx?.pieces.length > 0, performance.now());
     drawCloseUp(list, now);
     renderer.render(scene, camera);
     state = 'ready';
@@ -975,8 +1046,8 @@ function create(container, before, art) {
     for (const g of figures.values()) g.dispose();
     studio.figure?.dispose();
     if (built) drop(built);
-    for (const made of [...kept.values(), ...sharp.values()]) for (const g of Object.values(made)) g?.dispose();
-    for (const m of Object.values(materials)) m.dispose();
+    shapes?.dispose(); oldShapes?.dispose();
+    for (const m of Object.values(looks).flatMap((set) => Object.values(set))) m.dispose();
     stars.geometry.dispose(); stars.material.dispose();
     clearShown();
     for (const o of [...rings.flatMap((g) => g.children), ...beams]) { o.geometry.dispose(); o.material.dispose(); }

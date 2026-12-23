@@ -944,6 +944,7 @@
       if (MatesShow.frameMs() && nowPerf - (frame.last || 0) < MatesShow.frameMs() - 4) return; // the user asked for fewer frames
       const dt = Math.min(0.25, (nowPerf - (frame.last || nowPerf)) / 1000);
       frame.last = nowPerf;
+      if (painter) MatesShow.drew(nowPerf, !painter.upToDate());
       const cw = container.clientWidth, chh = container.clientHeight;
       if (!cw || !chh || !S() || !L()) return;
       const now = Date.now();

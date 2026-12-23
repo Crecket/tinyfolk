@@ -106,6 +106,9 @@ header .spacer { flex: 1; }
 #side .row > span:first-child { flex: 1; min-width: 0; }
 #side label.row, #side button.row { cursor: pointer; }
 #side .row.part { padding-left: 14px; }
+#side #g-quality .row { padding-left: 14px; }
+#side .hint { color: var(--muted); padding-bottom: 6px; }
+#side .hint:empty { display: none; }
 #side .row:has(:disabled) { opacity: .45; }
 #side button.row { width: 100%; padding: 0; background: none; border: 0; text-align: left; }
 #side button.row small { color: var(--muted); font-size: inherit; font-variant-numeric: tabular-nums; }
