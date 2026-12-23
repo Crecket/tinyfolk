@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createThemes } from '../server/themes.js';
 
-const RELEASED = false; // true once anyone can install Tinyfolk: takes the "not out yet" line off the landing page
+const RELEASED = true; // true once anyone can install Tinyfolk: takes the "not out yet" line off the landing page
 
 const SITE = (process.env.SITE_URL || 'https://tinyfolk.dev').replace(/\/+$/, '');
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = path.join(ROOT, 'dist');
