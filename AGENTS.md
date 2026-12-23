@@ -47,6 +47,15 @@ The ways are in the README under "Getting started". Pick one:
 
 Never set up both the plugin and the hooks of `scripts/setup.js` for the same Claude Code: every event would arrive twice. The plugin on Windows and the hooks inside WSL are fine together. Claude Code on the web cannot use Tinyfolk, because it runs on another computer.
 
+### Automatic updates
+
+Claude Code leaves auto-update off for marketplaces that are not its own, and a plugin cannot turn it on itself. So offer it as the last step of every install with the plugin:
+
+- **In a terminal:** `/plugin` > **Marketplaces** > `tinyfolk`, and turn on auto-update.
+- **In the desktop app**, whose docs name no button for it: with the user's OK, set `"autoUpdate": true` next to `source` on `extraKnownMarketplaces.tinyfolk` in the user's `settings.json` (`~/.claude/`, on Windows `%USERPROFILE%\.claude\`). Leave the rest of the file as it is. When the entry is missing, add it with `"source": { "source": "github", "repo": "Crecket/tinyfolk" }`.
+- **By hand:** `claude plugin update tinyfolk@tinyfolk`. A new version loads in the next session.
+- **Without the plugin or with Docker** nothing updates by itself: `git pull` in the folder, and for Docker `docker compose up -d --build` after that.
+
 ### Warning: Windows and WSL
 
 Check this first when someone on Windows says that the plugin does nothing. Reinstalling or updating it does not help.

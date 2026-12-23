@@ -21,6 +21,11 @@ It runs on your own computer, and it never slows Claude down.
 1. **Install [Node.js](https://nodejs.org)**, version 20 or newer. Skip this if you have it.
 2. **Add Tinyfolk to Claude.** In the Code tab of the Claude app: **+** next to the message box > **Plugins** > **Add marketplace**, type `Crecket/tinyfolk`, and add the plugin.
 3. **Start a new session and send a message.** Tinyfolk opens in your browser and your first character walks in.
+4. **Turn on automatic updates.** Claude leaves them off for plugins like this one, so without this step you stay on the version you installed. Paste this into Claude:
+
+   ```
+   Turn on auto-update for the tinyfolk marketplace: set "autoUpdate": true on its entry under extraKnownMarketplaces in my Claude Code user settings.json, and change nothing else.
+   ```
 
 That is all, on Windows, Mac and Linux. The page opens by itself only the first time; after that it is at http://localhost:4747.
 
@@ -36,6 +41,8 @@ Inside Claude Code, step 2 is:
 /plugin install tinyfolk@tinyfolk
 ```
 
+For step 4 you can also run `/plugin`, open **Marketplaces**, select `tinyfolk` and turn on auto-update.
+
 </details>
 
 <details>
@@ -48,6 +55,8 @@ node scripts/setup.js
 ```
 
 It connects Tinyfolk to Claude Code and lets you pick a theme. From then on Tinyfolk starts by itself with your next session, at http://localhost:4747. Use this or the plugin, not both, or everything happens twice. `node scripts/setup.js --uninstall` takes it out again.
+
+This way does not update by itself. To update, run `git pull` in the folder, or download the project again into the same place.
 
 </details>
 
@@ -80,7 +89,7 @@ On Windows, also find out whether my projects are in Windows folders, in WSL, or
 
 Recommend the one way that fits my setup best and say why in a sentence or two.
 
-Then take me through it one step at a time, in plain words. Ask me before you install or change anything. At the end, check that http://localhost:4747 opens and that a character walks in after I send a message in a new session, in the kind of folder you set it up for.
+Then take me through it one step at a time, in plain words. Ask me before you install or change anything. At the end, check that http://localhost:4747 opens and that a character walks in after I send a message in a new session, in the kind of folder you set it up for. Then help me turn on automatic updates, or tell me how to update if my way of installing has none.
 ```
 
 </details>
@@ -156,7 +165,7 @@ Tinyfolk only answers to your own computer. It shows names, such as a file, a pr
 ## Questions
 
 - **Nothing happens?** Start a new session and send a message; a chat only shows up after its first one. When Tinyfolk cannot start, for example without Node.js, Claude says why.
-- **How do I update?** Turn on auto-update for Tinyfolk under `/plugin` > **Marketplaces** in Claude Code, or run `claude plugin update tinyfolk@tinyfolk`. Your settings and themes stay.
+- **How do I update?** With automatic updates on (step 4 of [Getting started](#getting-started)), the plugin updates by itself, and a new version loads in the next session you start. To do it by hand, run `claude plugin update tinyfolk@tinyfolk` in a terminal. Your settings and themes stay.
 - **What are the numbers under the characters?** The tokens each one used. The settings can show dollars or how full its memory is instead. Dollars are API prices, not what you pay on a subscription.
 - **It feels slow.** Lower **Quality** in the settings, or use 2D.
 
