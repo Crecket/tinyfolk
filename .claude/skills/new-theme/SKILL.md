@@ -71,6 +71,8 @@ Ask only the rows of their level and the levels before it: four or five question
 | Lively | How lively are they? | They greet in passing, chat at the table, cheer when tests pass, cry for a moment when something fails, and yawn when their context is nearly full. With signs that fit the theme, or none of it. |
 | Rich | Are there pets? | Small animals, robots or spirits that stroll about, nap and visit people who rest. Which kinds, how many, where they live and how bold they are. Or none. |
 | Rich | What does a helper hand over when it is done? | Any item, also another one per kind of person: a scroll, a data chip, a potion. Or nothing. |
+| Rich | Does something funny happen to them when work fails? | Someone falls to pieces and gets back together, loses their head, melts to a puddle or spins round. All of them, or only the kinds it suits, such as robots or skeletons. Or nothing. |
+| Rich | Does finished work leave a mark in the world? | Things light up or change one by one as tasks get done: pumpkins, lanterns, flowers, flags. Or nothing. |
 | Base | The page around it? | Colours, dark or light, the style of the letters, round or square corners. |
 
 ### Step 5. Sum up and start
@@ -557,12 +559,13 @@ These come with Tinyfolk. Use them, and do not write your own server, browser or
 
 - `<id>-2d-day.png` and `-night.png`: the whole world with a crowd.
 - `<id>-2d-cast.png`: every class standing, walking, working, sitting, in bed, waiting, on its way between rooms and in the middle of its stunt. `--classes knight,wizard` takes only those.
+- `<id>-2d-rooms.png`: every room up close with people at work in it. `--rooms library,kitchen` takes only those, and `--light day` or `night` chooses the light; `night` is the default.
 - `<id>-2d-actions.png`: someone doing each action, at the moment its effect plays. `NOTHING` in the list means there was none.
 - `<id>-2d-turns.png`: the bubble and the effect when a turn is done, failed or stopped.
 - `<id>-2d-events.png`: work that goes well and that fails, a helper and a session coming in, the hand-over.
 - `<id>-2d-weather.png`: every kind of weather.
 
-Make it shorter with `--only world,cast,actions,turns,events,weather` and `--actions reading,web`; `--out <folder>` puts the pictures somewhere else. All of it takes about half a minute in 2D. **3D is slow**, because it is drawn without the graphics card: add `--mode 3d`, and do one part at a time with at most four actions, about a minute each.
+Make it shorter with `--only world,rooms,cast,actions,turns,events,weather` and `--actions reading,web`; `--out <folder>` puts the pictures somewhere else, and `--size 1600x900` makes the pictures of the world larger. All of it takes about half a minute in 2D. **3D is slow**, because it is drawn without the graphics card: add `--mode 3d`, and do one part at a time with at most four actions, about a minute each.
 
 - It needs Chrome, Edge or Chromium, or one from Playwright. `MATES_BROWSER` names another. Without any, ask the user to look at the page instead: pick the theme and turn on the demo in the settings.
 - In the page's address, for a look of your own: `demo`, `mode=2d` or `3d`, `daylight=day` or `night`, `weather=<kind>`, `settings`.

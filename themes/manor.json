@@ -1142,7 +1142,7 @@
   "weather": {
     "kinds": {
       "clear": {"chance": 5, "minutes": [8, 25]},
-      "fog": {"label": "Fog over the graves", "chance": 3, "minutes": [5, 15], "fade": 40, "dim": 0.08, "fog": 0.45, "color": "#8f94b8"},
+      "fog": {"label": "Fog over the graves", "chance": 3, "minutes": [5, 15], "fade": 40, "dim": 0.08, "fog": 0.62, "color": "#8f94b8"},
       "storm": {
         "label": "Thunder",
         "chance": 2,
