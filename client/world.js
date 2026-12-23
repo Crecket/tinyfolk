@@ -492,6 +492,7 @@
     let clicked = null; // a person that was clicked shows no card until the mouse has left it
     let infoLeftAt = 0; // when the mouse left the open room sign and its box
     let drag = null, alive = true;
+    let coming = false; // the 3D code is still loading, so nothing is drawn yet
     let painter = null, painterFailed = false; // draws the rooms and folk in 3D; null draws them flat
     let following = null, followZoom = null; // the person the view stays with
     let nextEntrance = 0; // when there is room for the next one to come in
@@ -499,11 +500,12 @@
 
     const byId = (id) => workers.find((m) => m.id === id) || (opts.byId && opts.byId(id)) || walkers.get(id)?.m || null;
 
-    // extra: { marks } shows each person's project colour as a small flag and on its name tag. { solid } draws in 3D.
+    // extra: { marks } shows each person's project colour as a small flag and on its name tag. { solid } draws in 3D; { coming } waits for that, instead of drawing it flat first.
     function update(list, t, m, extra = {}) {
       workers = list || [];
       marks = !!extra.marks;
       setSolid(!!extra.solid);
+      if (coming !== !!extra.coming) { coming = !coming; mapKey = ''; }
       meta = m || {};
       if (t !== theme) {
         const other = (!!theme.id && t?.id !== theme.id) || [...walkers.values()].some((w) => w.exit); // not when a file of the same theme was edited
@@ -575,7 +577,7 @@
         else walkers.set(id, { enter: true, wait: step * i++ });
       }
     }
-    const worldReady = () => !art.pending && (!painter || painter.upToDate());
+    const worldReady = () => !coming && !art.pending && (!painter || painter.upToDate());
 
     // Switches between flat and 3D. Without WebGL the world stays flat.
     function setSolid(on) {
@@ -618,7 +620,7 @@
       askArt(theme, cfg, (kind, id) => want(kind, id, base));
       const old = map;
       map = layout(theme, cfg, lv);
-      if (painter) painter.build(map, theme); else bg = drawBackground(map);
+      if (painter) painter.build(map, theme); else if (!coming) bg = drawBackground(map);
       if (old) keepPlaces(old);
       if (zoom === 'fit') fit();
     }
@@ -1051,7 +1053,7 @@
       if (following) followStep(dt);
       pointAt(now);
       if (painter) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawSolid(ctx, drawn, now, dt); }
-      else { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * panX, dpr * panY); const fx = drawFlat(ctx, drawn, now); drawSky(ctx, now, dt); drawShine(ctx, fx); }
+      else if (!coming) { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * panX, dpr * panY); const fx = drawFlat(ctx, drawn, now); drawSky(ctx, now, dt); drawShine(ctx, fx); }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       labels.draw(ctx, { theme, bubble: cfg.bubble, drawn: drawn.filter((d) => !d.w.exit?.begun), rooms: Object.values(map.rooms), wallUp: painter ? painter.wall * T : 0, openRoom, following, marks, hasCard: (id, w) => hovered === id || (lingering === id && now < w.lingerUntil), view: { w: cw, h: chh, scale: scaleNow() }, now });

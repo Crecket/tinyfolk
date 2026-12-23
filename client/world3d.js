@@ -14,10 +14,11 @@ const FOV = 30;
 const TILT = { start: 0.86, min: 0.12, max: 1.35 }; // camera angle from straight down, in radians
 const NEAREST = 4.5; // tiles between the camera and what it looks at when zoomed in all the way: one person fills the view
 const ZOOM_OUT = 1.2; // how much further away than "the whole map fits" the camera may go
-const MAX_LIGHTS = 10; // every lamp makes every pixel dearer
+const MAX_LIGHTS = 10; // every lamp makes every pixel dearer. There are always this many, some of them dark: another number needs other shaders
 const BEYOND = 14; // how many tiles the land goes on around the map
 const BUILD_WAIT_MS = 120; // art arrives file by file; wait for a pause before building again
 const EFFECT_LIGHTS = 3; // lamps kept ready for effects; adding one later would stop the picture for a moment
+const SHADER_WAIT_MS = 15000; // then the world opens anyway, even if it has to wait for one while it draws
 const SHADOW_MS = 1000 / 30; // from far away the shadows of people who move are drawn again this often
 const CHUNK = 12; // floors and walls are drawn in squares of this many tiles, to leave out those out of view
 const DEFAULTS = {
@@ -524,9 +525,11 @@ function create(container, before, art) {
   const dotMeshes = new Map(), shown = new Map(), rings = [], beams = [], lamps = [];
   for (let i = 0; i < EFFECT_LIGHTS; i++) { const l = new THREE.PointLight('#ffffff', 0, 3, 1.6); lamps.push(l); scene.add(l); }
   const glowing = () => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const makeRing = () => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48), glowing()), new THREE.Mesh(new THREE.CircleGeometry(0.92, 40), glowing())); return g; };
+  const makeBeam = () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 24, 1, true), glowing()); m.material.blending = THREE.AdditiveBlending; return m; };
   function setEffects(fx) {
     drawDots(fx.dots.filter((d) => !d.streak), 'dot'); drawDots(fx.dots.filter((d) => d.streak), 'streak');
-    pool(rings, fx.rings, () => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48), glowing()), new THREE.Mesh(new THREE.CircleGeometry(0.92, 40), glowing())); return g; }, (g, r) => {
+    pool(rings, fx.rings, makeRing, (g, r) => {
       const [edge, fill] = g.children, inner = 1 - Math.min(0.9, (r.width * 2) / Math.max(0.05, r.size));
       if (Math.abs((edge.userData.inner || 0) - inner) > 0.02) { edge.geometry.dispose(); edge.geometry = new THREE.RingGeometry(inner, 1, 48); edge.userData.inner = inner; }
       g.position.set(r.x, Math.max(0.03, r.up), r.y); g.scale.set((r.size / 2) * (r.upright ? 0.75 : 1), r.size / 2, 1);
@@ -534,7 +537,7 @@ function create(container, before, art) {
       edge.material.color.set(r.color); edge.material.opacity = r.alpha;
       fill.visible = !!r.fill; if (r.fill) { fill.material.color.set(r.fill); fill.material.opacity = r.alpha * 0.55; }
     });
-    pool(beams, fx.beams, () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 24, 1, true), glowing()); m.material.blending = THREE.AdditiveBlending; return m; }, (m, b) => {
+    pool(beams, fx.beams, makeBeam, (m, b) => {
       m.position.set(b.x, (b.base || 0) + b.height / 2, b.y); m.scale.set(b.width, b.height, b.width); m.material.color.set(b.color); m.material.opacity = b.alpha;
     });
     lamps.forEach((l, i) => { const o = fx.lights[i]; l.intensity = o ? o.strength * 5 : 0; if (o) { l.color.set(o.color); l.distance = o.reach * 1.6; l.position.set(o.x, o.up + 0.3, o.y); } });
@@ -547,13 +550,17 @@ function create(container, before, art) {
     have.forEach((o, i) => { o.visible = i < list.length; if (o.visible) set(o, list[i]); });
   }
   const heading = new THREE.Vector3();
-  function drawDots(list, shape) {
+  function dotMesh(shape) {
     let mesh = dotMeshes.get(shape);
-    if (!mesh) {
-      if (!list.length) return;
-      mesh = new THREE.InstancedMesh(shape === 'dot' ? new THREE.IcosahedronGeometry(0.5, 1) : new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), FolkEffects.MAX_DOTS);
-      mesh.frustumCulled = false; dotMeshes.set(shape, mesh); scene.add(mesh);
-    }
+    if (mesh) return mesh;
+    mesh = new THREE.InstancedMesh(shape === 'dot' ? new THREE.IcosahedronGeometry(0.5, 1) : new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), FolkEffects.MAX_DOTS);
+    mesh.setColorAt(0, tint); mesh.count = 0;
+    mesh.frustumCulled = false; dotMeshes.set(shape, mesh); scene.add(mesh);
+    return mesh;
+  }
+  function drawDots(list, shape) {
+    if (!list.length && !dotMeshes.has(shape)) return;
+    const mesh = dotMesh(shape);
     const thin = 1.3 / perUnit();
     list.forEach((d, i) => {
       const size = Math.max(thin, d.size) * Math.min(1, d.alpha * 1.5); // they shrink away instead of fading
@@ -592,11 +599,12 @@ function create(container, before, art) {
   }
 
   const along = new THREE.Vector3(), upright = new THREE.Vector3(0, 1, 0), turned = new THREE.Quaternion(), place = new THREE.Vector3(), sized = new THREE.Vector3(), spot = new THREE.Matrix4();
+  const makeFalling = (streak, most) => new THREE.InstancedMesh(streak ? new THREE.BoxGeometry(1, 1, 1) : new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), most);
   function drawFalling(w, area, open, now, grain) {
     const streak = (w.kind.particles.shape || 'streak') === 'streak', key = `${w.id}|${streak}`;
     let mesh = falling.get(key);
     if (!mesh) {
-      mesh = new THREE.InstancedMesh(streak ? new THREE.BoxGeometry(1, 1, 1) : new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), FolkSky.MAX);
+      mesh = makeFalling(streak, FolkSky.MAX);
       mesh.frustumCulled = false;
       falling.set(key, mesh); scene.add(mesh);
     }
@@ -870,6 +878,7 @@ function create(container, before, art) {
     }
     const every = Math.max(1, lamps.length / MAX_LIGHTS);
     for (let i = 0; i < lamps.length; i += every) addLamp(lamps[Math.floor(i)], palette);
+    for (let i = built.lamps.length; i < MAX_LIGHTS; i++) built.add(new THREE.PointLight('#000000', 0, 1, 1.6));
     if (pools.length) addPools(pools, palette);
   }
 
@@ -1146,6 +1155,43 @@ function create(container, before, art) {
     studio.ready = true;
   }
 
+  // ---- getting the shaders ready ----
+
+  // Everything that needs a shader, once for each way of drawing: what is in the world now, and what only shows up later. Without
+  // the later ones, the picture would stop for a moment at the first spark, the first rain or the first person with a glass.
+  function shadersToMake() {
+    const later = new THREE.Group(), shape = new THREE.BufferGeometry();
+    for (const name of ['position', 'normal', 'color']) shape.setAttribute(name, new THREE.Float32BufferAttribute(new Float32Array(3), 3)); // without them it would be another shader
+    for (const k of GROUPS) later.add(new THREE.SkinnedMesh(shape, looks.people[k]), new THREE.Mesh(shape, looks.loose[k]), new THREE.InstancedMesh(shape, looks.pieces[k], 1));
+    later.add(makeRing(), makeBeam(), makeFalling(true, 1));
+    dotMesh('dot');
+    const found = new Map();
+    for (const from of [scene, later]) from.traverse((o) => {
+      if (!o.isMesh && !o.isPoints) return;
+      const m = o.material, own = m.type === 'MeshStandardMaterial' ? m.uuid : `${m.type}${m.transparent}${m.side}${m.vertexColors}${!!m.map}${m.fog}`; // small ones that are alike share theirs
+      const key = `${own}|${!!o.isInstancedMesh}|${!!o.instanceColor}|${!!o.isSkinnedMesh}`;
+      if (!found.has(key)) found.set(key, o);
+    });
+    return [...found.values()];
+  }
+  let making = null, makingSince = 0;
+  const asked = new WeakSet();
+  // A few milliseconds of it per frame. Returns true when all of them are ready: Three's own compileAsync only looks at the last one
+  // of each material, and the first frame then waits for the others.
+  function makeShaders() {
+    if (!making) { making = shadersToMake(); makingSince = performance.now(); }
+    const until = performance.now() + 6;
+    while (making.length && performance.now() < until) renderer.compile(making.shift(), camera, scene);
+    if (making.length || (!renderer.info.programs.every((p) => p.isReady()) && performance.now() - makingSince < SHADER_WAIT_MS)) return false;
+    for (const p of renderer.info.programs) { // what goes into each; asking later, between frames, can take long
+      if (asked.has(p)) continue;
+      if (performance.now() > until) return false;
+      p.getUniforms(); p.getAttributes(); asked.add(p);
+    }
+    making = null;
+    return true;
+  }
+
   const placePieces = () => pieces.update({ camera, pixels: pixels(), inSun, sunKey: aimed.key, detail: FolkShow.detail(), shadows: FolkShow.shadowSize() > 0, making: !wanted });
 
   function draw(list, now, dt, fx, looks) {
@@ -1160,8 +1206,8 @@ function create(container, before, art) {
     dressed = 0;
     inView.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const f of list) placeFigure(f, now, dt);
-    if (state === 'building') { state = 'compiling'; aim(); openWalls(); setDaylight(now, dt); aimSun(); placePieces(); renderer.compileAsync(scene, camera).catch(() => {}).then(() => { state = 'compiled'; }); }
-    if (state === 'compiling') return;
+    if (state === 'building') { state = 'compiling'; aim(); openWalls(); setDaylight(now, dt); aimSun(); placePieces(); return; }
+    if (state === 'compiling') { if (makeShaders()) state = 'compiled'; return; }
     aim();
     openWalls();
     setDaylight(now, dt);

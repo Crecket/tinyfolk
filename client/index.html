@@ -365,7 +365,7 @@ function renderSplit(projs, visible) {
     pan.el.querySelector('.pboxes').hidden = asWorld;
     if (asWorld) {
       pan.world ||= FolkWorld.create(pan.el.querySelector('.pworld'), { zoom: 'fit', byId: (id) => folk.get(id) });
-      pan.world.update(here, t, meta, { solid: solid(t) });
+      pan.world.update(here, t, meta, in3d(t));
     } else {
       pan.el.querySelector('.pboxes').innerHTML = here.map((m) => card(m, 'full', true, t)).join('') || '<p>Nobody here.</p>';
     }
@@ -697,6 +697,7 @@ function solid(t) {
   }
   return world3d === 'ready';
 }
+const in3d = (t) => ({ solid: solid(t), coming: modeFor(t) === '3d' && world3d === 'loading' });
 
 // What the page still waits for, for the loading screen, or null when everything shown is complete.
 let offline = false, spritesSettled = false;
@@ -748,7 +749,7 @@ function renderWorld(all, marks) {
       byId: (id) => folk.get(id),
     });
   }
-  world.update(all, theme, meta, { marks, solid: solid(theme) });
+  world.update(all, theme, meta, { marks, ...in3d(theme) });
 }
 
 // The boxes of a theme without a world shrink until they fit the window, down to MIN_ZOOM.
