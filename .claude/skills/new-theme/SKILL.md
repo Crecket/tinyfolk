@@ -334,7 +334,7 @@ A place can also be one big thing that people walk on: an open book, a keyboard,
 
 ### Resting places
 
-A spot in the `rest` room may have a `pose`: `"eat"` (sitting at a table) or `"lie"` (asleep in a bed; the spot is the bed's top tile). Resting workers take any free one, and past those they sleep on the floor. `prop` is what they hold there, and `wear` a change of clothes: `off` takes off whole layers, `on` puts parts on, `colors` recolours. A part that only has a 3D model shows only in 3D.
+A spot in the `rest` room may have a `pose`: `"eat"` (sitting at a table) or `"lie"` (asleep in a bed; the spot is the bed's top tile). Resting workers take any free one, and past those they sleep on the floor. `prop` is what they hold there, and `wear` a change of clothes: `off` takes off whole layers, `on` puts parts on, `body` puts another base body in place of theirs, such as bare arms for a bath, and `colors` recolours. A part that only has a 3D model shows only in 3D.
 
 ```json
 { "x": 2, "y": 3, "pose": "eat", "prop": "mug" }

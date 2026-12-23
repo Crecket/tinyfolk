@@ -180,7 +180,7 @@ function checkTheme(id) {
 
   // Everything that can be worn or held.
   const worn = new Set([theme.body, ...list(theme.hair)].filter(Boolean)), props = new Set([...Object.values(acts).flatMap((v) => many(v?.prop)), ...many(theme.handover?.prop), ...Object.keys(isObject(theme.tools) ? theme.tools : {})]);
-  const wear = (w) => list(w?.on).forEach((p) => worn.add(p));
+  const wear = (w) => [...list(w?.on), ...(typeof w?.body === 'string' ? [w.body] : [])].forEach((p) => worn.add(p));
   for (const c of Object.values(theme.classes || {}).flat()) {
     for (const p of [c?.sprite?.body, ...list(c?.sprite?.parts), ...list(c?.sprite?.hair)].filter(Boolean)) worn.add(p);
     for (const p of [...many(c?.sprite?.prop), ...Object.values(c?.sprite?.tools || {}).flatMap(many)]) props.add(p);
