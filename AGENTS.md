@@ -18,6 +18,7 @@ The rules and the themes are plain data, and changes to them apply live. In `met
 - `themes/`, `sprites/`, `models/`: the themes, their pixel art and their 3D shapes. How they are made is in the `new-theme` and `pixel-art` skills.
 - `extension/`: the browser extension, always 2D. Browsers load it straight from this folder, and the page uses its code for looks and sprites too.
 - `scripts/`: setup, and the tools to make, check and test things.
+- `test/`: the unit tests, run against a real server with an empty data folder.
 - `site/`: the website and its demo.
 - `data/`: everything a copy of the repo saves. Never committed. The plugin uses its own data folder instead.
 

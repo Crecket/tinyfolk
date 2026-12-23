@@ -1292,7 +1292,7 @@
     }
 
     function drawMate(ctx, m, w, now) {
-      const { walking, state, prop, wear, float, alpha, role, tool, grown, lift, haste, droop, glance } = poseOf(m, w, now);
+      const { walking, state, prop, wear, float, alpha, role, tool, grown, lift, haste, glance } = poseOf(m, w, now);
       const look = lookOf(m, wear);
       const facing = glance && Math.abs(glance[0]) > 2 ? (glance[0] < 0 ? 'left' : 'right') : walking ? w.facing : w.face || 'right';
       // A session may be drawn bigger than its helpers (the theme's `roles`), its feet on the same spot.

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Checks the code before each commit. Turn it on once with: git config core.hooksPath .githooks
+npm run --silent lint

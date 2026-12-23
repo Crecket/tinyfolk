@@ -1,0 +1,30 @@
+{
+  "ignorePatterns": ["client/vendor/**", "dist/**", "data/**"],
+  "env": { "browser": true, "node": true, "es2024": true },
+  "categories": { "correctness": "error" },
+  "rules": {
+    "no-undef": "error",
+    "no-unused-vars": ["error", { "args": "none", "ignoreRestSiblings": true }],
+    "unicorn/no-useless-spread": "off",
+    "unicorn/no-useless-fallback-in-spread": "off"
+  },
+  "overrides": [
+    { "files": ["extension/**"], "globals": { "chrome": "readonly" } },
+    {
+      "files": ["client/**", "extension/**", "site/**"],
+      "globals": {
+        "Folk": "readonly", "MatesDebug": "readonly", "MatesDemo": "readonly", "MatesEffects": "readonly", "MatesLook": "readonly", "MatesNotes": "readonly",
+        "MatesPets": "readonly", "MatesShow": "readonly", "MatesSky": "readonly", "MatesSprite": "readonly", "MatesWalk": "readonly"
+      }
+    },
+    {
+      "files": ["client/list.js", "client/demo.js", "scripts/try-theme.js", "scripts/measure-3d.js", "scripts/test-app.js"],
+      "globals": {
+        "L": "readonly", "SPRITE_SCALE": "readonly", "esc": "readonly", "faceOf": "readonly", "focusId": "writable", "folderName": "readonly", "forget": "readonly", "known": "readonly",
+        "lastBusy": "readonly", "mates": "writable", "meta": "readonly", "pageTheme": "readonly", "panels": "readonly", "realMates": "readonly", "render": "readonly", "saysOf": "readonly",
+        "settings": "writable", "theme": "readonly", "themeFor": "readonly", "world": "readonly"
+      }
+    },
+    { "files": ["client/list.js"], "rules": { "no-unused-vars": ["error", { "vars": "local", "args": "none" }] } }
+  ]
+}

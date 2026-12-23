@@ -20,7 +20,7 @@ This is the point of the project: other people must be able to make their own th
 
 ## Code
 
-- No dependencies: Node 20 or newer, no `npm install`. The one library is a copy of Three.js in `client/vendor/three/`, loaded only when a page shows 3D. Keep it that way unless the maintainer agrees to a package.
+- No dependencies: Node 20 or newer, no `npm install`. `npx` fetches the linter and the official checkers when you run them. The one library is a copy of Three.js in `client/vendor/three/`, loaded only when a page shows 3D. Keep it that way unless the maintainer agrees to a package.
 - Readable code: clear names, small functions, comments only for a why the code cannot show.
 - Behaviour comes from data. A new tool, command or file type is a rule in `meta.json`; a new look is a theme. No theme names or theme-specific cases in code, and every lookup falls back to a default, so a theme can leave anything out.
 - The server never crashes on bad input: a broken theme, a broken `meta.json`, a missing folder or an odd event is logged and the last good state stays.
@@ -41,7 +41,13 @@ This is the point of the project: other people must be able to make their own th
 - `node scripts/measure-3d.js <id> [--quality all] [--time] [--pictures folder]` counts the triangles and draw calls of a 3D frame and what they are for. `--card` uses the real graphics card: agents only do that when the owner says so.
 - `data/events.log` holds every raw event the server received, shortened, when the server runs with `MATES_LOG=1` (capped at 2 MB). Read it to see what Claude Code really sends before relying on a field.
 
-Before you send a change, run `npm test`: both checks above, the install test (`scripts/test-install.js`) and a build of the website. When it is something you can see, also look at it with `scripts/try-theme.js` in 2D and 3D. GitHub runs `npm test` and the Docker version for every push and pull request (`.github/workflows/tests.yml`); it takes no pictures.
+Turn on the linter once, and it checks the code before each commit:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Before you send a change, run `npm test`: the unit tests in `test/`, both checks above, the install test (`scripts/test-install.js`) and a build of the website. `npm run test:app` opens every theme in a browser and looks for errors. A change to what the server does with an event, or to what it lets out, gets a line in `test/`. When it is something you can see, also look at it with `scripts/try-theme.js` in 2D and 3D. GitHub runs all of this for every push and pull request, with the Docker version and the official checks for the plugin and the Firefox extension (`npm run check:plugin`, `npm run check:extension`). It takes no pictures (`.github/workflows/tests.yml`).
 
 ## Writing
 

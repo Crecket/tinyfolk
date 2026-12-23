@@ -1,4 +1,4 @@
-# Runs on every push and pull request: the checks of `npm test` and the Docker version.
+# Runs on every push and pull request: the tests, the linter, the official checks of the plugin and the extension, every theme in a browser, and Docker.
 name: Tests
 on:
   push:
@@ -25,6 +25,32 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
+
+  lint:
+    name: Linter and official checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm run lint
+      - run: npm run check:extension
+        if: always()
+      - run: npm run check:plugin
+        if: always()
+
+  app:
+    name: Every theme opens
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm run test:app
 
   docker:
     name: Docker
