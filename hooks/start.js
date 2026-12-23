@@ -1,4 +1,4 @@
-// SessionStart hook of the tinyfolk plugin: makes sure the server runs, then forwards the event to it.
+// Runs when a session starts, from plugin.js: makes sure the server runs, then forwards the event to it.
 // Starts the server in the background when nothing answers, and reuses any tinyfolk server that already answers
 // on the port, also one running elsewhere such as in WSL when this runs on Windows. Replaces a server that the
 // plugin started earlier on this machine when this plugin copy is a newer version. Always exits 0 within a few seconds, so Claude never waits long.
@@ -16,8 +16,8 @@ const DATA = process.env.CLAUDE_PLUGIN_DATA || ROOT;
 const PAGE = `http://localhost:${PORT}`;
 const LOG_MAX = 1024 * 1024;
 
-// Hard stop, before the hook's own limit of 5 s in hooks.json.
-setTimeout(() => process.exit(0), 4500).unref();
+// Hard stop, before the limit in plugin.js.
+setTimeout(() => process.exit(0), 6500).unref();
 
 const say = (text) => process.stdout.write(JSON.stringify({ systemMessage: text }) + '\n');
 
@@ -104,6 +104,22 @@ async function forward(event) {
   }
 }
 
+// The first time only: shows the page, so nobody has to look for its address. Not when a script runs Claude, or over SSH.
+async function openOnce() {
+  const { CLAUDE_PLUGIN_DATA: data, CLAUDE_CODE_SESSION_ATTENDED: attended, SSH_CONNECTION: ssh } = process.env;
+  const mark = path.join(data || '', 'page-opened');
+  if (!data || ssh || !/^(1|true)$/i.test(attended || '') || fs.existsSync(mark)) return;
+  if ((await request('GET', '/version'))?.status !== 200) return; // not up yet: next time
+  fs.mkdirSync(data, { recursive: true });
+  fs.writeFileSync(mark, `${new Date().toISOString()}\n`);
+  const [program, ...args] = { win32: ['rundll32', 'url.dll,FileProtocolHandler'], darwin: ['open'] }[process.platform] || ['xdg-open'];
+  await new Promise((resolve) => {
+    const child = spawn(program, [...args, PAGE], { detached: true, stdio: 'ignore' });
+    child.on('spawn', resolve).on('error', resolve); // without a browser the link in the message is enough
+    child.unref();
+  });
+}
+
 async function main() {
   if (Number(process.versions.node.split('.')[0]) < 20) {
     say(`tinyfolk needs Node.js 20 or newer (found ${process.version}): https://nodejs.org`);
@@ -114,7 +130,7 @@ async function main() {
   const info = await running();
   if (info === null) {
     startServer(false);
-    say(`tinyfolk is running: ${PAGE}`);
+    say(`Tinyfolk is running: ${PAGE}`);
   } else if (info === 'other') {
     say(`tinyfolk cannot start: port ${PORT} is used by another program. Set MATES_PORT to a free port.`);
     return;
@@ -131,6 +147,7 @@ async function main() {
     }
   }
   await forward(await event);
+  await openOnce();
 }
 
 main().catch(() => {}).finally(() => process.exit(0));

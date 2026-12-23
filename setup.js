@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { createThemes, OWN_FOLDER } from './themes.js';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
-// The same hooks as the plugin's hooks/hooks.json, with an absolute path: exec form runs node with no shell.
+// The same events as the plugin sends (hooks/plugin.js), each through send.js with an absolute path: exec form runs node with no shell.
 const SEND = path.join(DIR, 'hooks', 'send.js');
 const MATES_SETTINGS = path.resolve(process.env.MATES_SETTINGS || path.join(DIR, 'mates.settings.json'));
 const CONFIG = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
