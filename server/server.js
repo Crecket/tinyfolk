@@ -1180,8 +1180,9 @@ server.on('upgrade', (req, socket) => {
   socket.on('error', drop);
 });
 
-// Ctrl+C, or a restart by npm run dev: save the token counts that were still waiting.
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { tokens.flush(); process.exit(0); });
+// Save the token counts that were still waiting, and leave a line in the log, so a stop never looks like a crash.
+const STOPS = { SIGINT: 'Ctrl+C', SIGTERM: 'another program, or a restart by npm run dev', SIGHUP: 'its terminal was closed' };
+for (const [signal, why] of Object.entries(STOPS)) process.on(signal, () => { tokens.flush(); console.log(`tinyfolk stopped: ${why}`); process.exit(0); });
 
 // A text heartbeat every 20 s keeps connections alive; Chrome only keeps an extension's background awake for real messages.
 setInterval(() => broadcast({ type: 'ping' }), 20e3);

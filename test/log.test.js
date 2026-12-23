@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { ROOT } from './server.js';
+import { ROOT, freePort, until } from './server.js';
 
 const folder = () => fs.mkdtempSync(path.join(os.tmpdir(), 'tinyfolk-log-'));
 const run = (args, env) => new Promise((yes) => {
@@ -27,5 +27,15 @@ test('the same error is written once, and a full file starts over', async () => 
   await run(['--input-type=module', '-e', `${use} for (let i = 0; i < 50; i++) console.error('again'); console.log('x'.repeat(1100000)); console.log('new');`], { WHERE: data });
   assert.match(read(data), /^[^\n]+ new\n$/);
   assert.equal(fs.readFileSync(path.join(data, 'tmp', 'logs', 'server.log.old'), 'utf8').match(/ERROR again/g).length, 1);
+  fs.rmSync(data, { recursive: true });
+});
+
+test('a stop is written down, so it does not look like a crash', { skip: process.platform === 'win32' }, async () => { // Windows ends a program without telling it
+  const data = folder(), child = spawn(process.execPath, ['server/server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, TINYFOLK_TEST: '1', TINYFOLK_DATA: data, TINYFOLK_PORT: String(await freePort()) } });
+  const ended = new Promise((yes) => child.on('exit', yes));
+  assert(await until(async () => { try { return read(data).includes(' on http://localhost:'); } catch { return false; } }));
+  child.kill('SIGINT');
+  assert.equal(await ended, 0);
+  assert.match(read(data), /tinyfolk stopped: Ctrl\+C\n$/);
   fs.rmSync(data, { recursive: true });
 });
