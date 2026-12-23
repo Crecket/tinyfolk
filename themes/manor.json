@@ -1128,9 +1128,9 @@
     },
     "grain": {"wood": "uwvxi", "stone": "qstDEQ", "leaf": "ghlLGF"},
     "scatter": [
-      {"model": "manor-dead-tree", "chance": 0.012, "beyond": 2},
-      {"model": "manor-dead-tree-wide", "chance": 0.01, "beyond": 3},
-      {"model": "manor-bush", "chance": 0.012, "beyond": 1},
+      {"model": "manor-dead-tree", "chance": 0.007, "beyond": 2},
+      {"model": "manor-dead-tree-wide", "chance": 0.006, "beyond": 3},
+      {"model": "manor-bush", "chance": 0.009, "beyond": 1},
       {"model": "manor-grave-crooked", "chance": 0.006, "beyond": 2},
       {"model": "manor-tuft", "chance": 0.03}
     ],
