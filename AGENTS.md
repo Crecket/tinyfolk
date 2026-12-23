@@ -26,7 +26,7 @@ The rules and the themes are plain data, and changes to them apply live. In `met
 - `hooks/plugin.js` runs inside Claude Code, without Node.js. The hooks for people without the plugin run `node` directly, with no shell, so they work the same on Windows, macOS and Linux.
 - A worker is `working`, `sleepy` (waits for the next prompt), `alert` (waits for an answer) or `done`. A session shows up at its first prompt, so new and cleared chats stay out of sight.
 - A subagent is named from a `[Name]` tag at the start of its Agent call's description; without one it gets a name from the theme's list.
-- Haiku is only asked while a page is open. A test server uses it only after `POST /settings {"haiku":{"on":true}}`, and those calls are real: keep them few.
+- Haiku is only asked while someone can see the page: not when it is closed, in a hidden tab or minimised. A test server uses it only after `POST /settings {"haiku":{"on":true}}`, and those calls are real: keep them few.
 - A new activity needs a rule that points at it and a look in each of our themes.
 - A theme's characters show only in that theme, unless another theme links them on purpose.
 - The accent colour as a filled shape is only for what asks for a click.

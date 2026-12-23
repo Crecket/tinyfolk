@@ -799,8 +799,11 @@ function forget(id) { for (const kept of [lastStation, movedAt, known, looks]) k
 function connect() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
   const status = document.getElementById('status');
-  ws.onopen = () => { connected = true; offline = false; status.classList.remove('off'); };
-  ws.onclose = () => { connected = false; offline = true; status.classList.add('off'); document.getElementById('status-text').textContent = 'Server not running, retrying'; render(); setTimeout(connect, 2000); };
+  // Notes wait while nobody can see the page.
+  const sayLooking = () => { if (ws.readyState === 1) ws.send(document.visibilityState); };
+  document.addEventListener('visibilitychange', sayLooking);
+  ws.onopen = () => { sayLooking(); connected = true; offline = false; status.classList.remove('off'); };
+  ws.onclose = () => { document.removeEventListener('visibilitychange', sayLooking); connected = false; offline = true; status.classList.add('off'); document.getElementById('status-text').textContent = 'Server not running, retrying'; render(); setTimeout(connect, 2000); };
   ws.onmessage = (e) => {
     MatesDebug.received(e.data.length);
     receive(JSON.parse(e.data));

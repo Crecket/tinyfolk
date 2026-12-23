@@ -510,8 +510,9 @@ const SUMMARY_MS = 60e3;
 const MAX_STEPS = 25;
 const FINISHED_SHOWN = 5;
 // The extension does not count: it stays connected all day and never shows these texts.
-const pageOpen = () => [...clients].some((s) => !s.isExtension);
-const haiku = createHaiku({ dir: DATA, persist: KEEP_FILES, config: () => settings.haiku, watched: pageOpen, onChange: sendTotals });
+// Neither does a page in a hidden tab or a minimised window: nobody reads them there. What happened meanwhile is summed up on return.
+const someoneLooks = () => [...clients].some((s) => !s.isExtension && !s.isHidden);
+const haiku = createHaiku({ dir: DATA, persist: KEEP_FILES, config: () => settings.haiku, watched: someoneLooks, onChange: sendTotals });
 const journals = new Map(); // session id -> what happened since its last summary
 // What Haiku wrote, kept over a restart. sessions: id -> { askedAt, summary, finished }. names: helper id -> { theme, name }.
 const written = createCache(KEEP_FILES ? path.join(DATA, 'haiku-cache.json') : null);
@@ -949,7 +950,7 @@ function clip(v, depth = 0, key = '') {
   return v;
 }
 
-// ---------- WebSocket (server -> client text frames only) ----------
+// ---------- WebSocket ----------
 
 function frame(str) {
   const data = Buffer.from(str);
@@ -958,6 +959,16 @@ function frame(str) {
     : len < 65536 ? Buffer.from([0x81, 126, len >> 8, len & 255])
     : Buffer.concat([Buffer.from([0x81, 127]), (() => { const b = Buffer.alloc(8); b.writeBigUInt64BE(BigInt(len)); return b; })()]);
   return Buffer.concat([head, data]);
+}
+
+// The short frames in what a page sent, as { opcode, text }. A page only says whether it is hidden, so a longer frame is not ours.
+function* framesIn(data) {
+  for (let at = 0; at + 6 <= data.length;) {
+    const len = data[at + 1] & 0x7f, from = at + 6;
+    if (!(data[at + 1] & 0x80) || len > 125 || from + len > data.length) break;
+    yield { opcode: data[at] & 0x0f, text: Buffer.from(data.subarray(from, from + len).map((b, i) => b ^ data[at + 2 + (i % 4)])).toString() };
+    at = from + len;
+  }
 }
 
 // Texts made from prompts and replies, and token counts, stay on the local page: the extension draws on other websites.
@@ -1142,8 +1153,12 @@ server.on('upgrade', (req, socket) => {
   socket.isExtension = /-extension:/.test(req.headers.origin || '');
   clients.add(socket);
   socket.write(frame(JSON.stringify({ v: 1, ...(socket.isExtension ? forExtension(snapshot()) : snapshot()) })));
-  // Clients never send data; any close frame (opcode 8) ends the connection.
-  socket.on('data', (d) => { if ((d[0] & 0x0f) === 8) socket.end(); });
+  socket.on('data', (d) => {
+    for (const { opcode, text } of framesIn(d)) {
+      if (opcode === 8) socket.end(); // the page closes the connection
+      if (opcode === 1) socket.isHidden = text === 'hidden';
+    }
+  });
   socket.on('end', () => socket.end());
   const drop = () => clients.delete(socket);
   socket.on('close', drop);

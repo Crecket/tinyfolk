@@ -43,6 +43,7 @@
     history.replaceState(null, '', url);
   }
   window.WebSocket = class {
+    send() {}
     constructor() { page = this; setTimeout(() => { this.onopen(); tell(); }); }
   };
 
