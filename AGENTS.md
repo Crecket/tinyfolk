@@ -46,6 +46,18 @@ The ways are in the README under "Getting started". Pick one:
 
 Never set up both the plugin and the hooks of `scripts/setup.js`: every event would arrive twice. Claude Code on the web cannot use Tinyfolk, because it runs on another computer.
 
+## Helping someone load the extension
+
+The steps are in the README under "Browser extension". Someone has to click them: you cannot load an extension from a command, and browser tools cannot open `chrome://` or `about:` pages.
+
+1. **Ask which browser**, and check that Tinyfolk runs: `http://localhost:4747/version` answers with its name.
+2. **Find or get the files.** Use the copy of the project they already have, or download it to a folder that stays. Not the plugin's own folder under `~/.claude/plugins`: that one can change with an update, and the browser keeps loading from the place they picked.
+3. **Give the full path** of the `extension` folder (Chrome, Edge) or of `extension/manifest.json` (Firefox), written for the system the browser runs on, so they can paste it into the file window. Files inside WSL are at `\\wsl.localhost\<distro>\home\...` for a browser on Windows. You can also open the folder for them: `explorer.exe`, `open` or `xdg-open`.
+4. **Give the address to type** (`chrome://extensions`, `edge://extensions` or `about:debugging#/runtime/this-firefox`) and the buttons to click, one step at a time.
+5. **Turn it on:** reload a normal website, click the Tinyfolk icon and turn on the switch next to the website's name.
+
+When nobody shows up: an agent has to be active, with **Only when needed** one has to be waiting, and a page that was already open needs a reload. After a change to the files, the extension needs a reload in the browser, and then the website too.
+
 ## Working with the owner
 
 - When the owner is brainstorming or answering a design question, discuss; build only on a clear go-ahead ("build it", "start", "add X").

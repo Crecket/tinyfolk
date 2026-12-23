@@ -98,14 +98,43 @@ Your themes are kept apart from Tinyfolk itself, so updates never touch them. To
 
 ## Browser extension
 
-For Chrome and Firefox. It is not in their stores yet, so you load it by hand from a copy of this project:
+For Chrome, Edge and Firefox. It is not in their stores yet, so you load it yourself. It takes about two minutes, and Tinyfolk has to be running.
 
-- **Chrome:** open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `extension` folder.
-- **Firefox:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and pick `extension/manifest.json`. Firefox forgets it when it restarts.
+First get the files: on [the project's page](https://github.com/Crecket/tinyfolk), click **Code** > **Download ZIP**, and unpack it somewhere it can stay.
 
-Then open its popup on a website and turn it on there. With **Only when needed**, they stay away until someone needs you.
+**Chrome or Edge**
 
-Your browser warns that it can read and change all websites. It needs that to draw on the ones you turn on; it never reads what is on the page.
+1. Type `chrome://extensions` in the address bar (`edge://extensions` in Edge) and press Enter.
+2. Turn on **Developer mode**.
+3. Click **Load unpacked** and pick the `extension` folder inside the folder you unpacked.
+4. Click the puzzle piece next to the address bar and pin **Tinyfolk**.
+
+**Firefox**
+
+1. Type `about:debugging#/runtime/this-firefox` in the address bar and press Enter.
+2. Click **Load Temporary Add-on** and pick the file `manifest.json` in the `extension` folder.
+3. Firefox forgets it when you close it, so do this again after a restart.
+
+**Turn it on for a website**
+
+Open the website, or reload it if it was already open. Click the Tinyfolk icon and turn on the switch next to the website's name. With **Only when needed**, they stay away until someone needs you.
+
+<details>
+<summary>It does not work, or you want to update it</summary>
+
+- **Nobody shows up:** check that http://localhost:4747 opens and that someone is there, then reload the website. Browsers do not allow extensions on their own pages, such as settings and new tabs.
+- **Still nobody in Firefox:** open `about:addons`, click **Tinyfolk** > **Permissions** and allow access to websites.
+- **Update:** download the project again into the same folder. Then click the reload arrow on Tinyfolk's card in `chrome://extensions`, or **Reload** in Firefox, and reload the website.
+- **"Read and change all your data on all websites":** it needs this to draw on the websites you turn on. It never reads what is on the page.
+
+</details>
+
+Or let Claude help you, with this prompt:
+
+```text
+Help me load the Tinyfolk browser extension: https://github.com/Crecket/tinyfolk
+Follow "Helping someone load the extension" in its AGENTS.md. Take me through it one step at a time.
+```
 
 ## What it costs
 
