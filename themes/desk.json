@@ -98,7 +98,7 @@
         },
         "travel": {
           "move": "ride",
-          "seat": 0,
+          "seat": 0.16,
           "speed": 1.8,
           "on": [
             "body/desk-skate"
@@ -128,7 +128,7 @@
         },
         "travel": {
           "move": "ride",
-          "seat": 0.3,
+          "seat": 0.4,
           "speed": 1.5,
           "on": [
             "body/desk-cotton-reel"
@@ -215,7 +215,7 @@
           },
           "travel": {
             "move": "ride",
-            "seat": 0,
+            "seat": 0.16,
             "speed": 1.8,
             "on": [
               "body/desk-skate"
@@ -302,7 +302,7 @@
           },
           "travel": {
             "move": "ride",
-            "seat": 0.3,
+            "seat": 0.4,
             "speed": 1.5,
             "on": [
               "body/desk-cotton-reel"
@@ -390,7 +390,7 @@
           },
           "travel": {
             "move": "ride",
-            "seat": 0,
+            "seat": 0.16,
             "speed": 1.8,
             "on": [
               "body/desk-skate"
@@ -477,7 +477,7 @@
           },
           "travel": {
             "move": "ride",
-            "seat": 0.3,
+            "seat": 0.4,
             "speed": 1.5,
             "on": [
               "body/desk-cotton-reel"
@@ -3527,35 +3527,6 @@
         "gravity": 5,
         "size": 0.09
       }
-    },
-    "drip": {
-      "switch": false,
-      "seconds": 1,
-      "ring": {
-        "color": "#87583a",
-        "size": 1.4,
-        "grow": true,
-        "width": 0.06,
-        "up": 0.05
-      },
-      "particles": {
-        "colors": [
-          "#87583a",
-          "#ecd3a8"
-        ],
-        "count": 8,
-        "speed": [
-          0.6,
-          1.2
-        ],
-        "spread": 60,
-        "life": [
-          0.4,
-          0.7
-        ],
-        "gravity": 4,
-        "size": 0.06
-      }
     }
   },
   "reacts": [
@@ -4179,7 +4150,7 @@
     "travel": {
       "free": true,
       "move": "ride",
-      "seat": 0,
+      "seat": 0.16,
       "speed": 1.8,
       "wear": {
         "on": [
@@ -4814,7 +4785,7 @@
     "ground": "desk-top",
     "sun": {
       "color": "#fff1d6",
-      "strength": 2.7,
+      "strength": 2.1,
       "from": [
         -0.6,
         1,
@@ -4823,8 +4794,8 @@
     },
     "ambient": {
       "sky": "#eaf2ff",
-      "ground": "#b08a62",
-      "strength": 1.05,
+      "ground": "#a07a58",
+      "strength": 0.72,
       "reflect": 0.5
     },
     "tiles": {

@@ -652,7 +652,7 @@ function create(container, before, art) {
       const t = map.tiles[y][x];
       if (t.type === 'outside') continue;
       if (isHull(t)) continue;
-      if ((t.edge || typeof look.ground === 'string') && look.ground !== false && t.art === art.tileArt({ type: 'outside' })) continue; // the land goes on under it
+      if ((t.edge || typeof look.ground === 'string') && look.ground !== false && art.tileArt(t) === art.tileArt({ type: 'outside' })) continue; // the land goes on under it
       const up = riseAt(x, y);
       const id = art.tileArt(t), colors = art.tileColors(id, t.type, map.rooms[t.room]?.palette), split = look.tiles[id], grain = split?.[2] || 'stone';
       if (split && !(split[0] > 0 && split[1] > 0)) { // [0, 0, ...] is ground without joints
@@ -706,7 +706,7 @@ function create(container, before, art) {
   function addHulls() {
     const { keel, slope, trim, under, inner, light: strip } = look.hull, facing = new Map(); // what faces the same way comes down together, in every room
     for (const room of Object.values(map.rooms)) {
-      if (!room.plan) continue;
+      if (!room.plan || (room.edge && typeof look.ground === 'string')) continue; // an outdoor place on a table top or a raft lies on it
       const tiles = [];
       for (let y = room.y0; y <= room.y1; y++) for (let x = room.x0; x <= room.x1; x++) if (map.at(x, y)?.room === room.id) tiles.push([x, y]);
       const kind = (x, y) => { const t = map.at(x, y); return t?.room !== room.id ? 'outside' : isHull(t) ? 'wall' : t.type === 'door' ? 'door' : 'floor'; };
