@@ -2,55 +2,37 @@
 
 For Claude and other AI tools, and for anyone who wants to know how it works inside. The rules for code, themes, testing and writing are in [CONTRIBUTING.md](CONTRIBUTING.md): follow those too. `CLAUDE.md` loads both files. The README is for users and stays short; details go here.
 
-## From an event to a character
+## The big picture
 
-1. **Hook events** come from Claude Code.
-2. **`server/meta.json`** turns each event into neutral metadata: what the worker is doing and on what.
-3. **A theme** decides how that looks.
+1. Claude Code sends an **event** through a hook: a prompt, a tool, a helper that starts or stops.
+2. The **server** turns it into neutral metadata with the rules in `server/meta.json`: who, what kind of work, on which file. It knows nothing about looks.
+3. A **theme** decides how that looks, and the page or the browser extension draws it.
 
-The last two are plain data, and changes to them apply live while the server runs.
-
-Every worker the server sends has at least these fields:
-
-```json
-{
-  "id": "a1b2c3", "parent": "session-id", "role": "sub", "type": "Explore",
-  "name": "Wren", "project": "my-app", "state": "working",
-  "activity": "editing", "tool": "Edit",
-  "target": { "file": "server.js", "ext": "js", "dir": "src", "kind": "code" },
-  "detail": null
-}
-```
-
-- `role`: `main` for a session's own agent, `sub` for a subagent. `type` is the subagent type (`Explore`, `Plan`, …).
-- `state`: `working`, `sleepy` (waits for the next prompt), `alert` (waits for an answer) or `done`.
-- `activity`: one word from the list in `meta.json`. `target`: the file being worked on, if any, with its `kind` from `meta.json`.
-- `detail`: a short hint when there is no file: a command's first words, a web host, a search pattern or a subagent's name.
-- A session shows up at its first prompt, so new and cleared chats stay out of sight.
-- A subagent is named from a `[Name]` tag at the start of its Agent call's description (the `mates-naming` skill teaches that). Without one it gets a name from the theme's list, picked by its id.
-
-In `server/meta.json` rules are tried top to bottom and the first match wins: `tools` (tool name to activity), `toolPatterns` (regexes for tools not listed, such as MCP tools), `commands` (regexes on a Bash command, which override `running`) and `kinds` (regexes on a file's path within the project). A new activity goes in the `activities` list, needs a rule that points at it, and a look in each of our themes.
+The rules and the themes are plain data, and changes to them apply live. In `meta.json` the first rule that matches wins.
 
 ## The parts
 
-- Claude Code hooks run `node hooks/send.js` (no shell, so the same on Windows, macOS and Linux), which posts each event to `server/server.js` on `127.0.0.1:4747`. The server keeps every worker's state and pushes it to the page and the extension over WebSocket.
-- In `server/`, `haiku.js` runs the `claude -p` calls and tracks what they cost, `haiku-cache.js` keeps its texts over a restart, `notes.js` holds the prompts, and `tokens.js` counts every agent's tokens from its transcript. `context.js` works out how full an agent's context is, compared with where Claude Code compacts it. Haiku is only asked while a page is open. A test server uses Haiku only after `POST /settings {"haiku":{"on":true}}`, and those calls are real: keep them few.
-- `themes/*.json` decide how metadata looks. A theme is the characters and the world together: its own cast (bodies, outfits, hats, props, session and helper looks), its own rooms, tiles and furniture, plus names, verbs and colours. A theme's characters show only in that theme, unless another theme links them on purpose. `extension/look.js` applies a theme to a worker and is shared by `index.html` and the extension. The server serves the page's own files from `client/` and the art from `sprites/`.
-- A theme's world can be 2D, 3D or both (`modes`). `client/world.js` moves the workers and draws the 2D world, names, bubbles and cards; `client/world3d.js` draws the 3D world under them, from the shapes in `models/*.json` (`client/shapes3d.js` builds them, `client/materials3d.js` holds the surfaces, `client/pieces3d.js` picks the detail of each piece by its size on the screen, `client/face3d.js` makes the faces). `client/auto-quality.js` is the Automatic quality. `client/sky.js` decides the time of day and the weather for both, `client/effects.js` what the work sets off in the rooms, and `client/life.js` how people greet, feel and get tired, and `client/pets.js` where the pets go. `client/labels.js` places signs, names, bubbles and arrows so they never overlap. `client/page.css` styles everything around the world, from the theme's `colors` and `ui`; the accent colour as a filled shape is only for what asks for a click. `client/demo.js` fills the page with made-up workers. The extension is always 2D.
-- `extension/` is loaded by browsers straight from this folder. `scripts/setup.js` installs the hooks into `~/.claude/settings.json`.
-- `hooks/plugin.js` is the plugin's part inside Claude Code: it runs without Node.js, starts the server through `hooks/start.js` and sends the events. People without the plugin get `hooks/send.js` from `scripts/setup.js`. `node scripts/test-install.js` checks a first start.
-- `site/` is the website: a landing page and `/demo`, the real page with `site/server.js` in place of the server. `node scripts/build-site.js` builds it into `dist/`. A new request from the page to the server needs an answer there too.
-- `data/` holds everything a copy of the repo saves and is never committed. `server/folders.js` knows the folders and moves files from before it existed.
+- `hooks/`: how events leave Claude Code, for people with the plugin and without it.
+- `server/`: keeps the state of every worker and pushes it to the pages. It also counts tokens and has Haiku write the Notes.
+- `client/`: the page, with the 2D and the 3D world. Movement, timing and rules are shared by both.
+- `themes/`, `sprites/`, `models/`: the themes, their pixel art and their 3D shapes. How they are made is in the `new-theme` and `pixel-art` skills.
+- `extension/`: the browser extension, always 2D. Browsers load it straight from this folder, and the page uses its code for looks and sprites too.
+- `scripts/`: setup, and the tools to make, check and test things.
+- `site/`: the website and its demo.
+- `data/`: everything a copy of the repo saves. Never committed. The plugin uses its own data folder instead.
 
-## Settings and saved files
+## Good to know
 
-The plugin saves in its own data folder, a copy of the repo in `data/`. `mates.settings.json` there holds the theme, the layout, the projects by full folder path (name, colour, theme, hidden) and Notes (`haiku`: `on`, `dailyLimit` in dollars). The page writes it, it can be edited by hand while the server runs, and a broken file is ignored. Next to it are `my-themes/`, the token counts, and what Notes wrote and cost.
-
-- `MATES_PORT`: another port than 4747, also for the hooks and the plugin.
-- `MATES_DATA`, `MATES_SETTINGS`, `MATES_THEMES`: another data folder, settings file or folder for people's own themes.
-- `MATES_TEST=1`: a throwaway server that leaves real sessions and settings alone. `MATES_LOG=1`: writes `events.log`.
-
-`scripts/setup.js` changes `~/.claude/settings.json`: it only adds its hooks, and keeps the original once as `settings.json.mates-backup`.
+- `hooks/plugin.js` runs inside Claude Code, without Node.js. The hooks for people without the plugin run `node` directly, with no shell, so they work the same on Windows, macOS and Linux.
+- A worker is `working`, `sleepy` (waits for the next prompt), `alert` (waits for an answer) or `done`. A session shows up at its first prompt, so new and cleared chats stay out of sight.
+- A subagent is named from a `[Name]` tag at the start of its Agent call's description; without one it gets a name from the theme's list.
+- Haiku is only asked while a page is open. A test server uses it only after `POST /settings {"haiku":{"on":true}}`, and those calls are real: keep them few.
+- A new activity needs a rule that points at it and a look in each of our themes.
+- A theme's characters show only in that theme, unless another theme links them on purpose.
+- The accent colour as a filled shape is only for what asks for a click.
+- The demo on the website is the real page with a stand-in for the server, so a new request from the page to the server needs an answer in `site/server.js` too.
+- `MATES_PORT` sets another port than 4747. `MATES_DATA`, `MATES_SETTINGS` and `MATES_THEMES` set other places to save. `MATES_TEST=1` leaves real sessions and settings alone, and `MATES_LOG=1` keeps the raw events.
+- `scripts/setup.js` only adds its hooks to `~/.claude/settings.json`, and keeps the original once as `settings.json.mates-backup`.
 
 ## Working with the owner
 

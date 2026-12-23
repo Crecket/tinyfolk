@@ -1,6 +1,6 @@
 ---
 name: new-theme
-description: Create or change a tinyfolk theme (themes/*.json): names, classes, stations, activity verbs, colours and sprite choices. Use when asked for a new setting such as an office, a factory or a space station, or to change how an existing theme looks.
+description: "Create or change a tinyfolk theme (themes/*.json): names, classes, stations, activity verbs, colours and sprite choices. Use when asked for a new setting such as an office, a factory or a space station, or to change how an existing theme looks."
 ---
 
 # Making a tinyfolk theme
