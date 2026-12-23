@@ -42,7 +42,7 @@
         "icon": "🧛",
         "sprite": {
           "parts": ["body/manor-tailcoat", "hair/manor-widows-peak", "face/manor-fangs", "back/manor-high-cape"],
-          "colors": {"S": "#ddd3e6", "s": "#a796bd", "E": "#8a1f33", "H": "#2c2440", "C": "#4a2140", "A": "#c23a4c"},
+          "colors": {"S": "#ddd3e6", "s": "#a796bd", "E": "#8a1f33", "I": "#d0304a", "H": "#2c2440", "C": "#4a2140", "A": "#c23a4c"},
           "prop": "manor-goblet",
           "tools": {"handover": "manor-letter"}
         },
@@ -53,7 +53,7 @@
         "icon": "🧛‍♀️",
         "sprite": {
           "parts": ["body/manor-gown", "hair/manor-veil-long", "face/manor-fangs", "back/manor-high-cape"],
-          "colors": {"S": "#e6d9e6", "s": "#b09cbd", "E": "#8a1f33", "H": "#33203c", "C": "#6a2338", "c": "#471626", "A": "#f0c86a", "a": "#b27c2e"},
+          "colors": {"S": "#e6d9e6", "s": "#b09cbd", "E": "#8a1f33", "I": "#d0304a", "H": "#33203c", "C": "#6a2338", "c": "#471626", "A": "#f0c86a", "a": "#b27c2e"},
           "prop": "manor-goblet",
           "tools": {"handover": "manor-letter"}
         }
@@ -1135,7 +1135,7 @@
       {"model": "manor-tuft", "chance": 0.03}
     ],
     "stars": {"amount": 1400, "size": 1.8, "colors": ["#ffffff", "#cdbdf2", "#ffe9b0"], "vary": 0.7},
-    "night": {"sky": "#1b1a38", "sun": {"color": "#a8b4ff", "strength": 1.15}, "ambient": {"sky": "#5b5c9a", "ground": "#2b3a44", "strength": 0.85}, "lamps": 2.6},
+    "night": {"sky": "#25234a", "sun": {"color": "#c3c8ff", "strength": 2.0}, "ambient": {"sky": "#8f8cc8", "ground": "#4a5560", "strength": 1.55}, "lamps": 2.4},
     "dusk": {"sky": "#c2607a", "sun": "#ff9a6a"}
   },
   "day": {"minutes": 12, "first": "night", "dark": 0.75, "night": "#8a86d2", "dusk": "#e8a0a0"},

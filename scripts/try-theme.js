@@ -177,7 +177,7 @@ async function takeRooms(theme) {
   if (!solid) { await page.run(put, rooms.flatMap(crowd)); await sleep(12000); }
   for (const room of rooms) {
     if (solid) {
-      await page.run(put, crowd(room));
+      await page.run(put, crowd(room)); await page.until(() => !!world.painter(), 20, 'the 3D world');
       await page.run((at) => { const r = world.debug().rooms.find((x) => x.id === at), v = world.painter().inside.view; world.follow(null); v.target.set(r.x0 + r.w / 2, 0.3, r.y0 + r.h / 2); v.dist = Math.max(r.w, r.h * 1.4) * 1.05; v.tilt = 0.9; }, room);
       await sleep(9000);
     }

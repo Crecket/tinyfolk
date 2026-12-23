@@ -209,7 +209,7 @@ class Figure {
     this.pose = POSES[tool?.pose] ? tool.pose : 'talk';
     if (tool) shapes.hand = tool.hand;
     const eyes = models.eyes[hash(look.id + 'eyes') % (models.eyes.length || 1)];
-    this.paint = painter({ ...look.colors, I: eyes || '#5a4630' }, models.grain);
+    this.paint = painter({ ...look.colors, I: look.colors.I || eyes || '#5a4630' }, models.grain);
     this.joints = {}; this.worn = []; // worn: what sits on each joint
     for (const [name, def] of Object.entries(models.joints)) {
       const sided = SIDES.includes(name);
