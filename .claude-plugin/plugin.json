@@ -4,8 +4,9 @@
   "version": "0.5.0",
   "description": "Little live characters for your Claude Code agents and subagents, on a local web page and in your browser.",
   "author": { "name": "Crecket" },
-  "homepage": "https://github.com/Crecket/tinyfolk",
+  "homepage": "https://tinyfolk.dev",
   "repository": "https://github.com/Crecket/tinyfolk",
+  "homepage": "https://tinyfolk.dev",
   "license": "MIT",
   "keywords": ["agents", "subagents", "visualization", "status"],
   "skills": ["./.claude/skills/mates-naming", "./.claude/skills/new-theme", "./.claude/skills/pixel-art"]

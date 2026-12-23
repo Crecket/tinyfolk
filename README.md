@@ -2,6 +2,8 @@
 
 Little live characters for your Claude Code agents. Every session and every helper it starts becomes someone who walks around, does the work you can see, and waves when they need you.
 
+**[tinyfolk.dev](https://tinyfolk.dev)**, with a [demo](https://tinyfolk.dev/demo) you can try without installing anything.
+
 ![The Fantasy world in 3D, with characters at work in its rooms](site/world.jpg)
 
 - **See what is going on.** They read in the library, hammer in the forge and nap when they wait for your next message. Speech bubbles say what they are working on.
