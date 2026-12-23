@@ -470,19 +470,20 @@ For a new theme this is step 1 of "Ask first", and again step 5 for what they ch
 |---|---|---|---|---|
 | A new look for a theme we have, no new art | not measured, well below the next line | the same | the same | under $1 |
 | 2D with art that exists | about 80,000 | about 120,000 | about 180,000 | $1 to $3 |
-| 2D with its own art | about 200,000 | about 350,000 | about 550,000 | $3 to $8 |
-| Adding 3D to a 2D theme | about 250,000 | about 400,000 | about 600,000 | $3 to $8 |
-| 2D and 3D with its own art | about 450,000 | about 750,000 | 800,000 to 1,200,000 | $6 to $16 |
+| 2D with its own art | about 130,000 | about 200,000 | about 280,000 | $3 to $6 |
+| Adding 3D to a 2D theme | about 130,000 | about 180,000 | about 250,000 | $3 to $6 |
+| 2D and 3D with its own art | about 220,000 | about 320,000 | about 400,000, measured once; count on up to 700,000 with many rounds of changes | $4 to $15 |
 
 - These are estimates for Opus 5.6, from December 2026. New tokens are input, output and cache writes together, the number Tinyfolk shows under a character. The dollars also count tokens read again from the cache. On a subscription nobody is billed this, but it counts toward the plan's limits.
-- Each level includes the ones before it. How the cost splits over the levels is an estimate: no theme has been made level by level yet. When you finish a layer, note what it used and correct this table.
+- Each level includes the ones before it. How the cost splits over the levels is an estimate: it was measured only for a whole Rich theme. When you finish a layer, note what it used and correct this table.
 - This table is the only place with these numbers. Other files point here, so change them only here.
 - Count about 13,000 new tokens for each new hat, hair style, outfit or face piece that is drawn in both 2D and 3D. Classes that combine parts we have cost next to nothing, so mix first and draw second.
 - Faces come for free: every theme has them. A pet in both modes, awake and asleep, is an estimated 10,000 to 15,000.
 - The amount of new art and the 3D mode decide the cost, not the setting: the 3D models of Fantasy and Space are about the same size.
 - Tools, effects, hand-overs and entrances are mostly a few lines of data. They fit in the ranges above; each new piece or tool drawn for them adds a little. This part is an estimate, not measured.
 - Many rounds of changes, or a long conversation that was about other things first, make it cost more. A new session for a theme is cheaper.
-- Measured so far, each including work on Tinyfolk itself: Space fleet in 2D with mostly existing art, 120,000 new tokens and $2.40. Space in 3D, 374,000 and $4.85. The detailed Fantasy in 3D, 405,000 and $7.91, with other features in the same stretch. 31 new parts in 2D and 3D and 15 classes, for Fantasy and Space together, 390,000 and about $5.
+- Measured with this guide, start to finish in one session: Islands, a Rich theme in 2D and 3D with its own art and four kinds of pets, 399,000 new tokens and $8.54, with Opus 5.5. The other numbers in that row and the two above it are scaled from it.
+- Measured before, each including work on Tinyfolk itself: Space fleet in 2D with mostly existing art, 120,000 new tokens and $2.40. Space in 3D, 374,000 and $4.85. The detailed Fantasy in 3D, 405,000 and $7.91, with other features in the same stretch. 31 new parts in 2D and 3D and 15 classes, for Fantasy and Space together, 390,000 and about $5.
 
 When the theme is done, say what it really used if you can see it, next to the estimate.
 

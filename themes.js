@@ -62,7 +62,7 @@ export function createThemes({ dir, own, log = console.error }) {
       if (isObject(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [solid && key === 'tiles' ? mine(art.tiles, k) : key === 'tools' && !parent ? tool(k) : k, walk(x, k, key, solid || k === 'world3d')]));
       if (typeof v !== 'string') return v;
       if (key === 'prop' || parent === 'tools') return tool(v); // `tools` of a class: { activity: tool }
-      if (key === 'piece' || (!solid && EDGE_KEYS.has(key)) || (key === 'on' && parent === 'reacts')) return mine(art.furniture, v);
+      if (key === 'piece' || key === 'asleep' || (!solid && EDGE_KEYS.has(key)) || (key === 'on' && parent === 'reacts')) return mine(art.furniture, v);
       if (solid ? key === 'door' || key === 'model' : key === 'id' && parent === 'furniture') return mine(art.furniture, v);
       if (!solid && TILE_KEYS.has(key)) return mine(art.tiles, v);
       return partName(id, art, v);
