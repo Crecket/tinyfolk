@@ -28,7 +28,7 @@ A short message, before any question, in the same turn as step 2. It says:
 
 Two questions, one after the other, because the cost of a level depends on the kind. First the kind, with its cost from Base to Rich in every option:
 
-1. **A new look for Fantasy or Space:** other names, colours and small changes. By far the cheapest.
+1. **A new look for Fantasy, Space or Islands:** other names, colours and small changes. By far the cheapest.
 2. **2D with art that exists:** a new world and layout, with furniture and people Tinyfolk already has.
 3. **2D with its own art:** it looks like its own place.
 4. **2D and 3D with its own art:** the most work and the most tokens. They can also start with 2D and add 3D later.
@@ -45,7 +45,7 @@ A level is a starting point, not a fence: if they want the base with only a cat,
 
 ### Step 3. What should it be about?
 
-Offer a few very different ideas that suit the kind they picked, and let them type their own. For a new look, ask which of the two themes to start from and what should change, then go to step 5.
+Offer a few very different ideas that suit the kind they picked, and let them type their own. For a new look, ask which of the three themes to start from and what should change, then go to step 5.
 
 ### Step 4. The details
 

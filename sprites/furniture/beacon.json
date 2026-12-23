@@ -1,0 +1,86 @@
+{
+ "size": [
+  32,
+  32
+ ],
+ "light": {
+  "color": "#fff2b0",
+  "reach": 7
+ },
+ "ms": 700,
+ "colors": {
+  "W": "#fffbe8"
+ },
+ "frames": {
+  "default": [
+   [
+    "................................",
+    ".............OOOOOO.............",
+    "...........OOyyyyyyOO...........",
+    "..........OyyWWWWWWyyO..........",
+    ".........OyWWWWWWWWWWyO.........",
+    "........OyWWWyyyyyyWWWyO........",
+    "........OyWWyyyyyyyyWWyO........",
+    "........OyWWyyWWWWyyWWyO........",
+    "........OyWWyyWWWWyyWWyO........",
+    "........OyWWyyyyyyyyWWyO........",
+    "........OyWWWyyyyyyWWWyO........",
+    ".........OyWWWWWWWWWWyO.........",
+    "..........OyyWWWWWWyyO..........",
+    "...........OOyyyyyyOO...........",
+    ".........OOkkkkkkkkkkOO.........",
+    "........OkmmmmmmmmmmmmkO........",
+    "........OkkkkkkkkkkkkkkO........",
+    ".........OmkO......OkmO.........",
+    ".........OmkO......OkmO.........",
+    ".........OmkO......OkmO.........",
+    ".........OmkO......OkmO.........",
+    ".........OmkO......OkmO.........",
+    "........OsssssssssssssssO.......",
+    ".......OqqqqqqqqqqqqqqqqqO......",
+    ".......OsssssssssssssssssO......",
+    ".......OtttttttttttttttttO......",
+    "........OOOOOOOOOOOOOOOOO.......",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................"
+   ],
+   [
+    "................................",
+    ".............OOOOOO.............",
+    "...........OOyyyyyyOO...........",
+    "..........OyyWWWWWWyyO..........",
+    ".........OyWWWWWWWWWWyO.........",
+    "........OyWWWffffffWWWyO........",
+    "........OyWWffffffffWWyO........",
+    "........OyWWffWWWWffWWyO........",
+    "........OyWWffWWWWffWWyO........",
+    "........OyWWffffffffWWyO........",
+    "........OyWWWffffffWWWyO........",
+    ".........OyWWWWWWWWWWyO.........",
+    "..........OyyWWWWWWyyO..........",
+    "...........OOyyyyyyOO...........",
+    ".........OOkkkkkkkkkkOO.........",
+    "........OkmmmmmmmmmmmmkO........",
+    "........OkkkkkkkkkkkkkkO........",
+    ".........OmkO......OkmO.........",
+    ".........OmkO......OkmO.........",
+    ".........OmkO......OkmO.........",
+    ".........OmkO......OkmO.........",
+    ".........OmkO......OkmO.........",
+    "........OsssssssssssssssO.......",
+    ".......OqqqqqqqqqqqqqqqqqO......",
+    ".......OsssssssssssssssssO......",
+    ".......OtttttttttttttttttO......",
+    "........OOOOOOOOOOOOOOOOO.......",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................"
+   ]
+  ]
+ }
+}

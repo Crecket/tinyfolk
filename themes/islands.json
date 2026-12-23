@@ -1,0 +1,3464 @@
+{
+  "format": 1,
+  "name": "Islands",
+  "about": "A lagoon of small islands. Villagers fish, mend nets and chart the sea; they swim, row and cross rope bridges from one island to the next.",
+  "renderer": "sprites",
+  "motion": true,
+  "modes": [
+    "2d",
+    "3d"
+  ],
+  "names": [
+    "Kai",
+    "Mele",
+    "Tavi",
+    "Noa",
+    "Lani",
+    "Rua",
+    "Iko",
+    "Pua",
+    "Sefa",
+    "Nalu",
+    "Tama",
+    "Ari",
+    "Hina",
+    "Moko",
+    "Lela",
+    "Tui",
+    "Ena",
+    "Koa",
+    "Malu",
+    "Reva",
+    "Ola",
+    "Vai",
+    "Niko",
+    "Ula",
+    "Pele",
+    "Sina"
+  ],
+  "body": "body/base",
+  "hair": [
+    "hair/buzz",
+    "hair/curls",
+    "hair/long",
+    "hair/bun",
+    "hair/braids",
+    "hair/wavy",
+    "hair/ponytail",
+    "hair/short"
+  ],
+  "classes": {
+    "main": {
+      "title": "Captain",
+      "icon": "🧭",
+      "sprite": {
+        "parts": [
+          "body/captain-coat",
+          "head/captain-hat"
+        ],
+        "colors": {
+          "C": "#2f4f7a",
+          "A": "#e2b443"
+        },
+        "prop": "spyglass",
+        "travel": {
+          "on": [
+            "body/canoe"
+          ],
+          "colors": {
+            "A": "#9c6c40",
+            "a": "#6e4a2a"
+          }
+        }
+      }
+    },
+    "Explore": {
+      "title": "Diver",
+      "icon": "🤿",
+      "sprite": {
+        "parts": [
+          "body/sarong",
+          "face/dive-mask"
+        ],
+        "colors": {
+          "C": "#2a9aa8"
+        },
+        "prop": "pearl",
+        "tools": {
+          "handover": "pearl"
+        }
+      }
+    },
+    "Plan": {
+      "title": "Navigator",
+      "icon": "🗺",
+      "sprite": {
+        "parts": [
+          "body/sarong",
+          "head/headscarf"
+        ],
+        "colors": {
+          "C": "#6a4a9a",
+          "A": "#e8c860"
+        },
+        "prop": "scroll",
+        "tools": {
+          "handover": "scroll"
+        }
+      }
+    },
+    "general-purpose": [
+      {
+        "title": "Fisher",
+        "icon": "🎣",
+        "sprite": {
+          "parts": [
+            "body/sarong",
+            "head/straw-hat"
+          ],
+          "prop": "fish",
+          "tools": {
+            "handover": "fish"
+          }
+        }
+      },
+      {
+        "title": "Net-mender",
+        "icon": "🪢",
+        "sprite": {
+          "parts": [
+            "body/sarong",
+            "head/headscarf"
+          ],
+          "colors": {
+            "A": "#f0d070"
+          },
+          "prop": "net",
+          "tools": {
+            "handover": "net"
+          }
+        }
+      },
+      {
+        "title": "Shell-gatherer",
+        "icon": "🐚",
+        "sprite": {
+          "parts": [
+            "body/sarong",
+            "head/flower-wreath",
+            "face/shell-necklace"
+          ],
+          "prop": "pearl",
+          "tools": {
+            "handover": "pearl"
+          }
+        }
+      },
+      {
+        "title": "Canoe-builder",
+        "icon": "🪓",
+        "sprite": {
+          "parts": [
+            "body/apron",
+            "head/bandana"
+          ],
+          "prop": "hammer",
+          "tools": {
+            "handover": "paddle"
+          }
+        }
+      }
+    ],
+    "default": [
+      {
+        "title": "Fisher",
+        "icon": "🎣",
+        "sprite": {
+          "parts": [
+            "body/sarong",
+            "head/straw-hat"
+          ],
+          "prop": "fish",
+          "tools": {
+            "handover": "fish"
+          }
+        }
+      },
+      {
+        "title": "Net-mender",
+        "icon": "🪢",
+        "sprite": {
+          "parts": [
+            "body/sarong",
+            "head/headscarf"
+          ],
+          "colors": {
+            "A": "#f0d070"
+          },
+          "prop": "net",
+          "tools": {
+            "handover": "net"
+          }
+        }
+      },
+      {
+        "title": "Shell-gatherer",
+        "icon": "🐚",
+        "sprite": {
+          "parts": [
+            "body/sarong",
+            "head/flower-wreath",
+            "face/shell-necklace"
+          ],
+          "prop": "pearl",
+          "tools": {
+            "handover": "pearl"
+          }
+        }
+      },
+      {
+        "title": "Canoe-builder",
+        "icon": "🪓",
+        "sprite": {
+          "parts": [
+            "body/apron",
+            "head/bandana"
+          ],
+          "prop": "hammer",
+          "tools": {
+            "handover": "paddle"
+          }
+        }
+      }
+    ]
+  },
+  "roles": {
+    "session": {
+      "size": 1.4,
+      "banner": true
+    }
+  },
+  "states": {
+    "sleepy": "💤",
+    "alert": "🐚",
+    "done": "🌺"
+  },
+  "rest": "longhouse",
+  "crowd": {
+    "overflow": "shrink",
+    "compact": 10
+  },
+  "stations": {
+    "lighthouse": {
+      "label": "Lighthouse",
+      "emoji": "🗼",
+      "x": 1,
+      "y": 1,
+      "about": "Thinking between steps, planning the course, handing out work to helpers, asking you questions and tidying up a full memory.",
+      "room": {
+        "at": [
+          2,
+          3
+        ],
+        "palette": {
+          "Z": "#8a8e96"
+        },
+        "floor": "floor-flags",
+        "wall": "wall-lighthouse",
+        "wallTop": "wall-lighthouse-top",
+        "plan": [
+          "   #####   ",
+          "  ##...##  ",
+          " ##.....## ",
+          "##.......##",
+          "#.........#",
+          "#.........D",
+          "#.........#",
+          "##.......##",
+          " ##.....## ",
+          "  ##...##  ",
+          "   #####   "
+        ],
+        "furniture": [
+          {
+            "id": "beacon",
+            "x": 3,
+            "y": 3,
+            "base": 2
+          },
+          {
+            "id": "map-table",
+            "x": 5,
+            "y": 6
+          },
+          {
+            "id": "lantern",
+            "x": 3,
+            "y": 1,
+            "layer": "wall"
+          }
+        ],
+        "spots": [
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 6,
+            "y": 4,
+            "face": "left"
+          },
+          {
+            "x": 4,
+            "y": 6,
+            "for": [
+              "planning"
+            ]
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 5,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 7,
+            "y": 5,
+            "face": "left"
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "thinking",
+          "offset": [
+            0.3,
+            0,
+            0.8
+          ],
+          "effect": "musing"
+        },
+        {
+          "when": "planning",
+          "on": "map-table",
+          "effect": "charting"
+        },
+        {
+          "when": "delegating",
+          "effect": "crews"
+        },
+        {
+          "when": "compacting",
+          "effect": "sorting"
+        }
+      ]
+    },
+    "lookout": {
+      "label": "Lookout",
+      "emoji": "🔭",
+      "x": 2,
+      "y": 1,
+      "about": "Searching: scanning the folders and files for what it needs, like a lookout scanning the sea.",
+      "room": {
+        "at": [
+          14,
+          3
+        ],
+        "palette": {
+          "Z": "#6e4a2a",
+          "c": "#e6d49a",
+          "i": "#b49a5a",
+          "u": "#cfae74"
+        },
+        "floor": "floor-deck",
+        "wall": "wall-weave",
+        "wallTop": "wall-weave-top",
+        "door": "door-bamboo",
+        "plan": [
+          "#######",
+          "#.....#",
+          "#.....#",
+          "#.....#",
+          "#.....#",
+          "#.....#",
+          "#.....#",
+          "###D###"
+        ],
+        "furniture": [
+          {
+            "id": "scope",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "scope",
+            "x": 4,
+            "y": 0,
+            "phase": 300
+          },
+          {
+            "id": "lantern",
+            "x": 2,
+            "y": -1,
+            "layer": "wall"
+          }
+        ],
+        "spots": [
+          {
+            "x": 1,
+            "y": 0,
+            "face": "left"
+          },
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 2,
+            "face": "left"
+          },
+          {
+            "x": 0,
+            "y": 4
+          },
+          {
+            "x": 4,
+            "y": 4,
+            "face": "left"
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "searching",
+          "on": "scope",
+          "offset": [
+            0,
+            0,
+            0.95
+          ],
+          "effect": "sweep"
+        }
+      ]
+    },
+    "library": {
+      "label": "Shell library",
+      "emoji": "🐚",
+      "x": 3,
+      "y": 1,
+      "about": "Reading files: the islands keep their knowledge on shelves of scrolls and shells.",
+      "room": {
+        "at": [
+          22,
+          3
+        ],
+        "palette": {
+          "Z": "#6e4a2a",
+          "c": "#b8c46e",
+          "i": "#7c8a3c",
+          "u": "#d6c27a"
+        },
+        "floor": "floor-deck",
+        "wall": "wall-weave",
+        "wallTop": "wall-weave-top",
+        "door": "door-bamboo",
+        "plan": [
+          "###########",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "#####D#####"
+        ],
+        "furniture": [
+          {
+            "id": "shell-shelf",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "shell-shelf",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "id": "shell-shelf",
+            "x": 5,
+            "y": 0
+          },
+          {
+            "id": "shell-shelf",
+            "x": 7,
+            "y": 0
+          },
+          {
+            "id": "reed-mat",
+            "x": 3,
+            "y": 3,
+            "layer": "floor"
+          },
+          {
+            "id": "lantern",
+            "x": 4,
+            "y": -1,
+            "layer": "wall"
+          }
+        ],
+        "spots": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 6,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 4,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 8,
+            "y": 1,
+            "face": "left"
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "face": "left"
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "reading",
+          "effect": "pages"
+        }
+      ]
+    },
+    "scribe": {
+      "label": "Scribe's hut",
+      "emoji": "🪶",
+      "x": 4,
+      "y": 1,
+      "about": "Writing new files and changing ones that exist, on palm-leaf paper.",
+      "room": {
+        "at": [
+          36,
+          3
+        ],
+        "palette": {
+          "Z": "#6e4a2a",
+          "c": "#d8a070",
+          "i": "#a0603a",
+          "u": "#e8c08a"
+        },
+        "floor": "floor-deck",
+        "wall": "wall-weave",
+        "wallTop": "wall-weave-top",
+        "door": "door-bamboo",
+        "plan": [
+          "#########",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "####D####"
+        ],
+        "furniture": [
+          {
+            "id": "leaf-desk",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "id": "leaf-desk",
+            "x": 4,
+            "y": 1,
+            "phase": 400
+          },
+          {
+            "id": "lantern",
+            "x": 3,
+            "y": -1,
+            "layer": "wall"
+          }
+        ],
+        "spots": [
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 5,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 6,
+            "y": 1,
+            "face": "left"
+          }
+        ],
+        "extra": [
+          {
+            "furniture": [
+              {
+                "id": "leaf-desk",
+                "x": 1,
+                "y": 4
+              }
+            ],
+            "spots": [
+              {
+                "x": 1,
+                "y": 5
+              },
+              {
+                "x": 2,
+                "y": 5
+              }
+            ]
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "writing",
+          "on": "leaf-desk",
+          "effect": "ink"
+        },
+        {
+          "when": "editing",
+          "on": "leaf-desk",
+          "effect": "scraps"
+        }
+      ]
+    },
+    "fire": {
+      "label": "Signal fire",
+      "emoji": "🔥",
+      "x": 1,
+      "y": 2,
+      "about": "Looking things up on the web: smoke signals to far islands, and answers coming back.",
+      "room": {
+        "at": [
+          3,
+          17
+        ],
+        "open": true,
+        "edge": "surf",
+        "palette": {
+          "Z": "#c9ad74"
+        },
+        "floor": "floor-sand",
+        "plan": [
+          "#########",
+          "#.......#",
+          "#.......#",
+          "#.......D",
+          "#.......#",
+          "#.......#",
+          "#########"
+        ],
+        "furniture": [
+          {
+            "id": "signal-fire",
+            "x": 2,
+            "y": 1,
+            "base": 2
+          },
+          {
+            "id": "palm",
+            "x": 5,
+            "y": 0,
+            "base": 1
+          },
+          {
+            "id": "drum",
+            "x": 0,
+            "y": 4
+          }
+        ],
+        "spots": [
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 4,
+            "y": 2,
+            "face": "left"
+          },
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 2,
+            "y": 3
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 1,
+            "y": 4
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "face": "left"
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "web",
+          "on": "signal-fire",
+          "offset": [
+            0,
+            0,
+            1.2
+          ],
+          "effect": "smoke"
+        },
+        {
+          "when": "web",
+          "on": "signal-fire",
+          "effect": "embers"
+        }
+      ]
+    },
+    "longhouse": {
+      "label": "Longhouse",
+      "emoji": "🛖",
+      "x": 2,
+      "y": 2,
+      "about": "Resting: villagers with nothing to do eat at the long tables or nap in the hammocks until you give them something.",
+      "crowd": {
+        "overflow": "stack",
+        "capacity": 6
+      },
+      "room": {
+        "at": [
+          20,
+          16
+        ],
+        "palette": {
+          "Z": "#6e4a2a",
+          "c": "#c99650",
+          "i": "#8a5a2a",
+          "u": "#a87038"
+        },
+        "floor": "floor-deck",
+        "wall": "wall-weave",
+        "wallTop": "wall-weave-top",
+        "door": "door-bamboo",
+        "plan": [
+          "#######D#######",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "D.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#######D#######"
+        ],
+        "furniture": [
+          {
+            "id": "hammock",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "hammock",
+            "x": 2,
+            "y": 0,
+            "phase": 700
+          },
+          {
+            "id": "hammock",
+            "x": 4,
+            "y": 0,
+            "phase": 1300
+          },
+          {
+            "id": "hammock",
+            "x": 8,
+            "y": 0,
+            "phase": 400
+          },
+          {
+            "id": "hammock",
+            "x": 10,
+            "y": 0,
+            "phase": 1000
+          },
+          {
+            "id": "hammock",
+            "x": 12,
+            "y": 0,
+            "phase": 200
+          },
+          {
+            "id": "feast-table",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "id": "feast-table",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "id": "feast-table",
+            "x": 9,
+            "y": 4
+          },
+          {
+            "id": "lantern",
+            "x": 3,
+            "y": -1,
+            "layer": "wall"
+          },
+          {
+            "id": "lantern",
+            "x": 9,
+            "y": -1,
+            "layer": "wall"
+          }
+        ],
+        "spots": [
+          {
+            "x": 5,
+            "y": 3,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 6,
+            "y": 3,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 7,
+            "y": 3,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 2,
+            "y": 3,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 3,
+            "y": 3,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 9,
+            "y": 3,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 10,
+            "y": 3,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 11,
+            "y": 3,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "pose": "lie",
+            "wear": {
+              "off": [
+                "head",
+                "back"
+              ]
+            }
+          },
+          {
+            "x": 2,
+            "y": 0,
+            "pose": "lie",
+            "wear": {
+              "off": [
+                "head",
+                "back"
+              ]
+            }
+          },
+          {
+            "x": 4,
+            "y": 0,
+            "pose": "lie",
+            "wear": {
+              "off": [
+                "head",
+                "back"
+              ]
+            }
+          },
+          {
+            "x": 8,
+            "y": 0,
+            "pose": "lie",
+            "wear": {
+              "off": [
+                "head",
+                "back"
+              ]
+            }
+          },
+          {
+            "x": 10,
+            "y": 0,
+            "pose": "lie",
+            "wear": {
+              "off": [
+                "head",
+                "back"
+              ]
+            }
+          },
+          {
+            "x": 12,
+            "y": 0,
+            "pose": "lie",
+            "wear": {
+              "off": [
+                "head",
+                "back"
+              ]
+            }
+          },
+          {
+            "x": 1,
+            "y": 5,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 3,
+            "y": 5,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 5,
+            "y": 5,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 7,
+            "y": 5,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 9,
+            "y": 5,
+            "pose": "eat",
+            "prop": "coconut"
+          },
+          {
+            "x": 11,
+            "y": 5,
+            "pose": "eat",
+            "prop": "coconut"
+          }
+        ]
+      }
+    },
+    "workshop": {
+      "label": "Boat workshop",
+      "emoji": "🛶",
+      "x": 3,
+      "y": 2,
+      "about": "Running commands, building, installing and other tools: canoes are shaped, tried on the water and fitted out here.",
+      "room": {
+        "at": [
+          38,
+          16
+        ],
+        "palette": {
+          "Z": "#6e4a2a",
+          "c": "#c8bca4",
+          "i": "#8a7e66",
+          "u": "#a89a80"
+        },
+        "floor": "floor-deck",
+        "wall": "wall-weave",
+        "wallTop": "wall-weave-top",
+        "door": "door-bamboo",
+        "plan": [
+          "##D##########",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#########D###"
+        ],
+        "furniture": [
+          {
+            "id": "canoe-build",
+            "x": 2,
+            "y": 3
+          },
+          {
+            "id": "canoe-build",
+            "x": 6,
+            "y": 3,
+            "phase": 300
+          },
+          {
+            "id": "paddle-rack",
+            "x": 3,
+            "y": -1,
+            "layer": "wall"
+          },
+          {
+            "id": "paddle-rack",
+            "x": 7,
+            "y": -1,
+            "layer": "wall"
+          },
+          {
+            "id": "fish-crate",
+            "x": 10,
+            "y": 0
+          },
+          {
+            "id": "rope-coil",
+            "x": 0,
+            "y": 6
+          },
+          {
+            "id": "lantern",
+            "x": 5,
+            "y": -1,
+            "layer": "wall"
+          }
+        ],
+        "spots": [
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "face": "left"
+          },
+          {
+            "x": 9,
+            "y": 3,
+            "face": "left"
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 7,
+            "y": 2
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 7,
+            "y": 4
+          }
+        ],
+        "extra": [
+          {
+            "furniture": [
+              {
+                "id": "canoe-build",
+                "x": 4,
+                "y": 6
+              }
+            ],
+            "spots": [
+              {
+                "x": 3,
+                "y": 6
+              },
+              {
+                "x": 7,
+                "y": 6,
+                "face": "left"
+              }
+            ]
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": [
+            "building",
+            "running"
+          ],
+          "on": "canoe-build",
+          "effect": "chips",
+          "every": [
+            1.4,
+            2.2
+          ]
+        },
+        {
+          "when": "installing",
+          "on": "fish-crate",
+          "effect": "unpack"
+        },
+        {
+          "when": "tool",
+          "effect": "tinker"
+        }
+      ]
+    },
+    "nets": {
+      "label": "Net racks",
+      "emoji": "🎣",
+      "x": 1,
+      "y": 3,
+      "about": "Testing: nets are hung out and checked for holes, the way tests check the code.",
+      "room": {
+        "at": [
+          4,
+          28
+        ],
+        "open": true,
+        "edge": "surf",
+        "palette": {
+          "Z": "#c9ad74"
+        },
+        "floor": "floor-sand",
+        "plan": [
+          "###########",
+          "#.........#",
+          "#.........#",
+          "#.........D",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "###########"
+        ],
+        "furniture": [
+          {
+            "id": "net-rack",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "id": "net-rack",
+            "x": 5,
+            "y": 1,
+            "phase": 500
+          },
+          {
+            "id": "fish-basket",
+            "x": 8,
+            "y": 0
+          },
+          {
+            "id": "palm",
+            "x": 6,
+            "y": 3,
+            "base": 1
+          }
+        ],
+        "spots": [
+          {
+            "x": 1,
+            "y": 2
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 5,
+            "y": 2
+          },
+          {
+            "x": 6,
+            "y": 2
+          },
+          {
+            "x": 0,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "face": "left"
+          },
+          {
+            "x": 2,
+            "y": 4
+          }
+        ],
+        "extra": [
+          {
+            "furniture": [
+              {
+                "id": "net-rack",
+                "x": 1,
+                "y": 5
+              }
+            ],
+            "spots": [
+              {
+                "x": 3,
+                "y": 5,
+                "face": "left"
+              }
+            ]
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "testing",
+          "on": "net-rack",
+          "effect": "shimmer"
+        },
+        {
+          "when": "testing",
+          "result": "ok",
+          "effect": "catch"
+        },
+        {
+          "when": "testing",
+          "result": "failed",
+          "effect": "tear"
+        },
+        {
+          "when": "testing",
+          "result": "ok",
+          "offset": [
+            -1,
+            0,
+            0
+          ],
+          "effect": "fishpile"
+        }
+      ]
+    },
+    "dock": {
+      "label": "Dock",
+      "emoji": "⚓",
+      "x": 2,
+      "y": 3,
+      "about": "Git and reporting back: the catch is packed, logged and shipped from here.",
+      "room": {
+        "at": [
+          24,
+          30
+        ],
+        "open": true,
+        "edge": "rail",
+        "palette": {
+          "Z": "#6e4a2a"
+        },
+        "floor": "floor-dock",
+        "plan": [
+          "###D###########",
+          "#.............#",
+          "D.............#",
+          "#.............#",
+          "#.............#",
+          "###############"
+        ],
+        "furniture": [
+          {
+            "id": "fish-crate",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "fish-crate",
+            "x": 5,
+            "y": 0
+          },
+          {
+            "id": "rope-coil",
+            "x": 12,
+            "y": 0
+          },
+          {
+            "id": "bollard",
+            "x": 12,
+            "y": 3
+          },
+          {
+            "id": "bollard",
+            "x": 6,
+            "y": 3
+          }
+        ],
+        "spots": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 4,
+            "y": 1
+          },
+          {
+            "x": 6,
+            "y": 1
+          },
+          {
+            "x": 9,
+            "y": 1
+          },
+          {
+            "x": 11,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 3
+          },
+          {
+            "x": 9,
+            "y": 3
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "git",
+          "on": "fish-crate",
+          "effect": "stamp"
+        },
+        {
+          "when": "reporting",
+          "effect": "horn"
+        },
+        {
+          "effect": "gulls"
+        },
+        {
+          "when": "git",
+          "offset": [
+            1,
+            0,
+            0
+          ],
+          "effect": "crates"
+        }
+      ]
+    }
+  },
+  "activities": {
+    "default": {
+      "verb": "working",
+      "emoji": "🛠",
+      "station": "workshop"
+    },
+    "thinking": {
+      "verb": "pondering",
+      "emoji": "💭",
+      "station": "lighthouse"
+    },
+    "reading": {
+      "verb": "reading",
+      "emoji": "📜",
+      "station": "library",
+      "prop": "book"
+    },
+    "searching": {
+      "verb": "scanning",
+      "emoji": "🔭",
+      "station": "lookout",
+      "prop": "spyglass"
+    },
+    "writing": {
+      "verb": "writing",
+      "emoji": "🪶",
+      "station": "scribe",
+      "prop": "quill"
+    },
+    "editing": {
+      "verb": "rewriting",
+      "emoji": "🪶",
+      "station": "scribe",
+      "prop": "quill"
+    },
+    "running": {
+      "verb": "trying it out",
+      "emoji": "🛶",
+      "station": "workshop",
+      "prop": "paddle"
+    },
+    "testing": {
+      "verb": "checking nets",
+      "emoji": "🎣",
+      "station": "nets",
+      "prop": "net"
+    },
+    "building": {
+      "verb": "shaping a canoe",
+      "emoji": "🔨",
+      "station": "workshop",
+      "prop": "hammer"
+    },
+    "installing": {
+      "verb": "fitting out",
+      "emoji": "📦",
+      "station": "workshop",
+      "prop": "hammer"
+    },
+    "git": {
+      "verb": "logging the catch",
+      "emoji": "⚓",
+      "station": "dock"
+    },
+    "web": {
+      "verb": "sending signals",
+      "emoji": "🔥",
+      "station": "fire"
+    },
+    "delegating": {
+      "verb": "sending out crews",
+      "emoji": "🧭",
+      "station": "lighthouse"
+    },
+    "planning": {
+      "verb": "charting a course",
+      "emoji": "🗺",
+      "station": "lighthouse",
+      "prop": "scroll"
+    },
+    "asking": {
+      "verb": "calling to you",
+      "emoji": "🐚",
+      "station": "lighthouse"
+    },
+    "reporting": {
+      "verb": "bringing it in",
+      "emoji": "📣",
+      "station": "dock"
+    },
+    "compacting": {
+      "verb": "sorting notes",
+      "emoji": "🧺",
+      "station": "lighthouse"
+    },
+    "tool": {
+      "verb": "using a tool",
+      "emoji": "🛠",
+      "station": "workshop"
+    }
+  },
+  "kinds": {
+    "code": "📜",
+    "test": "🎣",
+    "docs": "📖",
+    "config": "⚙",
+    "style": "🎨",
+    "markup": "🧾",
+    "data": "🐚",
+    "image": "🖼",
+    "default": "📄"
+  },
+  "tools": {
+    "hammer": {
+      "move": "swing",
+      "rate": 1.2,
+      "effect": "chips"
+    },
+    "paddle": {
+      "move": "swing",
+      "rate": 0.7,
+      "effect": "splash"
+    },
+    "net": {
+      "move": "hold"
+    },
+    "quill": {
+      "move": "write"
+    },
+    "book": {
+      "move": "hold"
+    },
+    "scroll": {
+      "move": "hold"
+    },
+    "spyglass": {
+      "move": "look"
+    }
+  },
+  "handover": {
+    "prop": "scroll",
+    "seconds": 1.8,
+    "keep": 2.5,
+    "effect": "gift"
+  },
+  "world": {
+    "size": [
+      56,
+      40
+    ],
+    "endless": true,
+    "outside": [
+      "water-1",
+      "water-1",
+      "water-1",
+      "water-2",
+      "water-3"
+    ],
+    "wall": "wall-weave",
+    "door": "door-bamboo",
+    "floor": "floor-deck",
+    "edges": {
+      "surf": {
+        "along": "surf",
+        "down": "surf-down",
+        "corner": "surf-corner",
+        "ground": "shallows",
+        "door": "floor-sand"
+      },
+      "rail": {
+        "along": "rope-rail",
+        "down": "rope-rail-down",
+        "corner": "rope-post",
+        "ground": "floor-dock",
+        "door": "floor-dock"
+      }
+    },
+    "travel": {
+      "free": true,
+      "move": "walk",
+      "speed": 0.9,
+      "wear": {
+        "off": [
+          "head",
+          "face"
+        ],
+        "on": [
+          "body/swim",
+          "face/snorkel"
+        ]
+      }
+    },
+    "furniture": [
+      {
+        "id": "bridge-v",
+        "x": 27,
+        "y": 11
+      },
+      {
+        "id": "bridge-v",
+        "x": 27,
+        "y": 12
+      },
+      {
+        "id": "bridge-v",
+        "x": 27,
+        "y": 13
+      },
+      {
+        "id": "bridge-v",
+        "x": 27,
+        "y": 14
+      },
+      {
+        "id": "bridge-v",
+        "x": 27,
+        "y": 15
+      },
+      {
+        "id": "bridge-v",
+        "x": 27,
+        "y": 25
+      },
+      {
+        "id": "bridge-v",
+        "x": 27,
+        "y": 26
+      },
+      {
+        "id": "bridge-v",
+        "x": 27,
+        "y": 27
+      },
+      {
+        "id": "bridge-v",
+        "x": 27,
+        "y": 28
+      },
+      {
+        "id": "bridge-v",
+        "x": 27,
+        "y": 29
+      },
+      {
+        "id": "bridge-h",
+        "x": 12,
+        "y": 20
+      },
+      {
+        "id": "bridge-h",
+        "x": 13,
+        "y": 20
+      },
+      {
+        "id": "bridge-h",
+        "x": 14,
+        "y": 20
+      },
+      {
+        "id": "bridge-h",
+        "x": 15,
+        "y": 20
+      },
+      {
+        "id": "bridge-h",
+        "x": 16,
+        "y": 20
+      },
+      {
+        "id": "bridge-h",
+        "x": 17,
+        "y": 20
+      },
+      {
+        "id": "bridge-h",
+        "x": 18,
+        "y": 20
+      },
+      {
+        "id": "bridge-h",
+        "x": 19,
+        "y": 20
+      },
+      {
+        "id": "bridge-v",
+        "x": 40,
+        "y": 11
+      },
+      {
+        "id": "bridge-v",
+        "x": 40,
+        "y": 12
+      },
+      {
+        "id": "bridge-v",
+        "x": 40,
+        "y": 13
+      },
+      {
+        "id": "bridge-v",
+        "x": 40,
+        "y": 14
+      },
+      {
+        "id": "bridge-v",
+        "x": 40,
+        "y": 15
+      },
+      {
+        "id": "bridge-v",
+        "x": 47,
+        "y": 25
+      },
+      {
+        "id": "bridge-v",
+        "x": 47,
+        "y": 26
+      },
+      {
+        "id": "bridge-v",
+        "x": 47,
+        "y": 27
+      },
+      {
+        "id": "bridge-v",
+        "x": 47,
+        "y": 28
+      },
+      {
+        "id": "canoe",
+        "x": 30,
+        "y": 36
+      },
+      {
+        "id": "canoe",
+        "x": 34,
+        "y": 36,
+        "phase": 600
+      },
+      {
+        "id": "canoe",
+        "x": 9,
+        "y": 26,
+        "phase": 300
+      },
+      {
+        "id": "lagoon-rock",
+        "x": 15,
+        "y": 14
+      },
+      {
+        "id": "lagoon-rock",
+        "x": 50,
+        "y": 12
+      },
+      {
+        "id": "lagoon-rock",
+        "x": 1,
+        "y": 36
+      },
+      {
+        "id": "lagoon-rock",
+        "x": 53,
+        "y": 37
+      },
+      {
+        "id": "lagoon-rock",
+        "x": 35,
+        "y": 13
+      },
+      {
+        "id": "islet",
+        "x": 49,
+        "y": 1
+      },
+      {
+        "id": "islet",
+        "x": 0,
+        "y": 22
+      },
+      {
+        "id": "islet-small",
+        "x": 14,
+        "y": 35
+      },
+      {
+        "id": "islet-small",
+        "x": 52,
+        "y": 20
+      },
+      {
+        "id": "islet-small",
+        "x": 33,
+        "y": 38
+      },
+      {
+        "id": "coral",
+        "x": 10,
+        "y": 15
+      },
+      {
+        "id": "coral",
+        "x": 45,
+        "y": 13
+      },
+      {
+        "id": "coral",
+        "x": 20,
+        "y": 37
+      },
+      {
+        "id": "coral",
+        "x": 41,
+        "y": 37
+      },
+      {
+        "id": "coral",
+        "x": 54,
+        "y": 31
+      },
+      {
+        "id": "coral",
+        "x": 1,
+        "y": 13
+      },
+      {
+        "id": "coral",
+        "x": 17,
+        "y": 27
+      },
+      {
+        "id": "coral",
+        "x": 36,
+        "y": 27
+      }
+    ],
+    "gate": {
+      "x": 4,
+      "y": 3,
+      "label": "Landing beach",
+      "emoji": "🏝",
+      "about": "New villagers wash ashore here, and those who are done paddle off from it.",
+      "arrive": "middle",
+      "room": {
+        "at": [
+          42,
+          29
+        ],
+        "open": true,
+        "edge": "surf",
+        "palette": {
+          "Z": "#c9ad74"
+        },
+        "floor": "floor-sand",
+        "plan": [
+          "#####D#####",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "###########"
+        ],
+        "furniture": [
+          {
+            "id": "palm",
+            "x": 0,
+            "y": 0,
+            "base": 1
+          },
+          {
+            "id": "palm",
+            "x": 7,
+            "y": 2,
+            "base": 1
+          },
+          {
+            "id": "tiki-torch",
+            "x": 3,
+            "y": 0,
+            "base": 1
+          },
+          {
+            "id": "tiki-torch",
+            "x": 5,
+            "y": 0,
+            "base": 1,
+            "phase": 200
+          }
+        ]
+      }
+    },
+    "palette": {
+      "O": "#1d2a33",
+      "u": "#c4935e",
+      "w": "#9c6c40",
+      "v": "#6e4a2a",
+      "x": "#4a3020",
+      "q": "#f2efe6",
+      "s": "#d6d0c2",
+      "t": "#a9a296",
+      "g": "#4f9a3a",
+      "h": "#3c7a2e",
+      "l": "#86c450",
+      "G": "#2f6d45",
+      "F": "#1f4a34",
+      "d": "#d2b980",
+      "e": "#b89d66",
+      "S": "#ead7a4",
+      "c": "#d9b66a",
+      "i": "#a8853f",
+      "r": "#cf4a36",
+      "a": "#8e2a26",
+      "f": "#ff8a2a",
+      "y": "#f5c040",
+      "W": "#f4fbf7",
+      "p": "#efe4c8",
+      "k": "#3a3a40",
+      "m": "#c3cad6",
+      "b": "#3f78b0",
+      "n": "#7a4f9a",
+      "j": "#36b3c2",
+      "J": "#2a97ad",
+      "K": "#9ee3dc",
+      "V": "#68d1cc",
+      "T": "#e8735a",
+      "Y": "#b8503c",
+      "P": "#f3a6c0",
+      "Z": "#6e4a2a"
+    }
+  },
+  "moods": {
+    "done": {
+      "say": "Back with the catch",
+      "icon": "check",
+      "color": "#2f8a6a",
+      "bg": "#e6f8ef",
+      "effect": "petals"
+    },
+    "failed": {
+      "say": "The net tore",
+      "icon": "cross",
+      "color": "#b8503c",
+      "bg": "#ffeadf",
+      "effect": "spray"
+    },
+    "stopped": {
+      "say": "Called back to shore",
+      "icon": "pause",
+      "color": "#6a7684",
+      "bg": "#eef0ee"
+    },
+    "waiting": {
+      "bg": "#ffe9ef",
+      "urgent": [
+        {
+          "after": 30,
+          "hop": 0.2,
+          "haste": 1.3
+        },
+        {
+          "after": 120,
+          "hop": 0.4,
+          "haste": 1.7,
+          "pulse": true,
+          "effect": "flare",
+          "every": [
+            5,
+            8
+          ]
+        },
+        {
+          "after": 600,
+          "hop": 0.6,
+          "haste": 2.2,
+          "pulse": true,
+          "effect": "flare",
+          "every": [
+            2.5,
+            4
+          ]
+        }
+      ]
+    }
+  },
+  "world3d": {
+    "sky": "#8fd3e8",
+    "wall": 1.3,
+    "sun": {
+      "color": "#fff0c8",
+      "strength": 2.7,
+      "from": [
+        -0.5,
+        1,
+        0.5
+      ]
+    },
+    "ambient": {
+      "sky": "#d8f2ff",
+      "ground": "#3f9aa8",
+      "strength": 1.1,
+      "reflect": 0.5
+    },
+    "hull": {
+      "keel": 1.2,
+      "slope": 0.25,
+      "under": "Z"
+    },
+    "tiles": {
+      "water-1": [
+        0,
+        0,
+        "plain"
+      ],
+      "floor-sand": [
+        0,
+        0,
+        "stone"
+      ],
+      "shallows": [
+        0,
+        0,
+        "plain"
+      ],
+      "floor-deck": [
+        1,
+        4,
+        "wood"
+      ],
+      "floor-dock": [
+        3,
+        1,
+        "wood"
+      ],
+      "floor-flags": [
+        2,
+        2,
+        "stone"
+      ],
+      "wall-weave": [
+        2,
+        4,
+        "wood"
+      ],
+      "wall-weave-top": [
+        2,
+        4,
+        "wood"
+      ],
+      "wall-lighthouse": [
+        2,
+        5,
+        "stone"
+      ],
+      "wall-lighthouse-top": [
+        2,
+        5,
+        "stone"
+      ],
+      "door-bamboo": [
+        1,
+        4,
+        "wood"
+      ]
+    },
+    "grain": {
+      "wood": "uwvxci",
+      "stone": "qstdeS",
+      "leaf": "ghlGF"
+    },
+    "scatter": [
+      {
+        "model": "coral",
+        "chance": 0.004
+      },
+      {
+        "model": "lagoon-rock",
+        "chance": 0.0025
+      },
+      {
+        "model": "islet-small",
+        "chance": 0.0015,
+        "beyond": 4
+      }
+    ],
+    "night": {
+      "sky": "#0c1f3c",
+      "sun": {
+        "color": "#9ab8ff",
+        "strength": 0.7
+      },
+      "ambient": {
+        "sky": "#3a5a90",
+        "ground": "#123048",
+        "strength": 0.6
+      },
+      "lamps": 2.6
+    },
+    "dusk": {
+      "sky": "#f6a07a",
+      "sun": "#ffa060"
+    }
+  },
+  "colors": {
+    "bg": "#f3e7cc",
+    "card": "#fbf4e2",
+    "station": "#ead9b4",
+    "text": "#24363c",
+    "muted": "#76705f",
+    "accent": "#11727e"
+  },
+  "ui": {
+    "font": "rounded",
+    "headings": "rounded",
+    "corners": 12,
+    "closeUp": "#cfe9e6"
+  },
+  "labels": {
+    "signBg": "rgba(36,54,60,.86)",
+    "signText": "#fbf4e2"
+  },
+  "variety": {
+    "height": [
+      0.95,
+      1.05
+    ],
+    "build": [
+      0.94,
+      1.06
+    ],
+    "parts": [
+      {
+        "chance": 0.5,
+        "of": [
+          "face/shell-necklace",
+          "face/freckles",
+          "face/earrings",
+          "face/beard-short",
+          "face/moustache",
+          "face/glasses",
+          "face/freckles",
+          "face/earrings",
+          "face/tattoo",
+          "face/tattoo"
+        ]
+      },
+      {
+        "chance": 0.35,
+        "of": [
+          "head/flower-wreath"
+        ]
+      }
+    ],
+    "colors": {
+      "C": [
+        "#d0603a",
+        "#2a9aa8",
+        "#3f8a52",
+        "#4a7ab0",
+        "#c8a03a",
+        "#b84a6a",
+        "#7a4f9a",
+        "#e07a50",
+        "#2f7a7a",
+        "#a8583a",
+        "#5a9a3a",
+        "#d88aa0"
+      ],
+      "A": [
+        "#f0d070",
+        "#f4f0e6",
+        "#e8735a",
+        "#68d1cc",
+        "#f3a6c0",
+        "#ffb84a",
+        "#9ad06a"
+      ]
+    }
+  },
+  "day": {
+    "minutes": 10,
+    "night": "#1d3a72",
+    "dusk": "#ff9466"
+  },
+  "weather": {
+    "kinds": {
+      "clear": {
+        "chance": 6,
+        "minutes": [
+          10,
+          30
+        ]
+      },
+      "showers": {
+        "label": "Tropical showers",
+        "chance": 3,
+        "minutes": [
+          3,
+          8
+        ],
+        "fade": 10,
+        "dim": 0.22,
+        "fog": 0.08,
+        "color": "#6a8a9a",
+        "particles": {
+          "shape": "streak",
+          "color": "#d8f0f4",
+          "opacity": 0.5,
+          "amount": 0.6,
+          "fall": 11,
+          "drift": [
+            0.8,
+            0
+          ],
+          "length": 0.4,
+          "size": 0.022
+        }
+      },
+      "storm": {
+        "label": "Storms",
+        "chance": 1,
+        "months": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "minutes": [
+          3,
+          8
+        ],
+        "fade": 20,
+        "dim": 0.5,
+        "fog": 0.25,
+        "color": "#5a6e7c",
+        "flash": {
+          "every": 22,
+          "strength": 0.75
+        },
+        "particles": {
+          "shape": "streak",
+          "color": "#c8dcec",
+          "opacity": 0.55,
+          "amount": 1.3,
+          "fall": 15,
+          "drift": [
+            3.5,
+            0
+          ],
+          "length": 0.6,
+          "size": 0.025
+        }
+      },
+      "petals": {
+        "label": "Drifting petals",
+        "chance": 3,
+        "months": [
+          3,
+          4,
+          5
+        ],
+        "minutes": [
+          6,
+          18
+        ],
+        "fade": 25,
+        "particles": {
+          "shape": "dot",
+          "color": "#f3a6c0",
+          "opacity": 0.9,
+          "amount": 0.12,
+          "fall": 0.6,
+          "drift": [
+            1.1,
+            0.2
+          ],
+          "sway": 0.25,
+          "height": 6,
+          "size": 0.07
+        }
+      }
+    }
+  },
+  "effects": {
+    "musing": {
+      "label": "Thoughts",
+      "every": [
+        1.4,
+        2.4
+      ],
+      "seconds": 1.9,
+      "particles": {
+        "colors": [
+          "#fff6c8",
+          "#ffe08a",
+          "#ffffff"
+        ],
+        "count": 8,
+        "speed": [
+          0.15,
+          0.4
+        ],
+        "spread": 50,
+        "life": [
+          0.9,
+          1.7
+        ],
+        "gravity": -0.2,
+        "size": 0.05,
+        "area": 0.2,
+        "over": 0.4,
+        "swirl": 2.5,
+        "glow": true
+      }
+    },
+    "charting": {
+      "label": "Charts on the table",
+      "every": [
+        1.8,
+        3
+      ],
+      "seconds": 1.5,
+      "ring": {
+        "color": "#68d1cc",
+        "size": 1.6,
+        "grow": true,
+        "width": 0.05,
+        "up": 0.85
+      },
+      "particles": {
+        "colors": [
+          "#3f78b0",
+          "#68d1cc",
+          "#efe4c8"
+        ],
+        "count": 8,
+        "speed": [
+          0.3,
+          0.7
+        ],
+        "spread": 40,
+        "life": [
+          0.5,
+          1.1
+        ],
+        "gravity": 0.4,
+        "size": 0.05,
+        "area": 0.5,
+        "over": 0.4
+      }
+    },
+    "crews": {
+      "label": "Crews sent out",
+      "every": [
+        2,
+        3.5
+      ],
+      "seconds": 1.6,
+      "ring": {
+        "color": "#f4fbf7",
+        "size": 2.2,
+        "grow": true,
+        "width": 0.06,
+        "up": 0.05
+      },
+      "particles": {
+        "colors": [
+          "#9ee3dc",
+          "#f4fbf7"
+        ],
+        "count": 10,
+        "speed": [
+          1,
+          1.8
+        ],
+        "spread": 90,
+        "life": [
+          0.4,
+          0.8
+        ],
+        "gravity": 2,
+        "size": 0.05
+      }
+    },
+    "conch": {
+      "label": "Calling to you",
+      "every": [
+        1.4,
+        2
+      ],
+      "seconds": 1.4,
+      "ring": {
+        "color": "#f3a6c0",
+        "size": 2,
+        "grow": true,
+        "width": 0.07,
+        "up": 0.05
+      },
+      "light": {
+        "color": "#ffb0c8",
+        "reach": 2
+      }
+    },
+    "sorting": {
+      "label": "Sorting notes",
+      "every": [
+        1.2,
+        2
+      ],
+      "seconds": 1.6,
+      "particles": {
+        "colors": [
+          "#efe4c8",
+          "#d9b66a",
+          "#ffffff"
+        ],
+        "count": 10,
+        "speed": [
+          0.3,
+          0.8
+        ],
+        "spread": 120,
+        "life": [
+          0.8,
+          1.4
+        ],
+        "gravity": 0.5,
+        "size": 0.06,
+        "swirl": 3,
+        "area": 0.3
+      }
+    },
+    "sweep": {
+      "label": "The lookout glass",
+      "every": [
+        1.6,
+        2.8
+      ],
+      "seconds": 0.9,
+      "particles": {
+        "colors": [
+          "#ffffff",
+          "#bfe4ff"
+        ],
+        "count": 9,
+        "speed": [
+          0.4,
+          1.1
+        ],
+        "spread": 180,
+        "life": [
+          0.25,
+          0.6
+        ],
+        "gravity": 0,
+        "size": 0.045,
+        "glow": true
+      },
+      "light": {
+        "color": "#d8f0ff",
+        "reach": 1.6
+      }
+    },
+    "pages": {
+      "label": "Turning pages",
+      "every": [
+        1.4,
+        2.4
+      ],
+      "particles": {
+        "colors": [
+          "#efe4c8",
+          "#f3a6c0",
+          "#ffffff"
+        ],
+        "count": 8,
+        "speed": [
+          0.2,
+          0.6
+        ],
+        "spread": 85,
+        "life": [
+          0.8,
+          1.6
+        ],
+        "gravity": -0.1,
+        "size": 0.07,
+        "area": 0.2,
+        "over": 0.3,
+        "swirl": 1.5
+      }
+    },
+    "ink": {
+      "label": "Squid ink",
+      "every": [
+        0.9,
+        1.7
+      ],
+      "particles": {
+        "colors": [
+          "#24363c",
+          "#3f4a6a",
+          "#1d2a33"
+        ],
+        "count": 7,
+        "speed": [
+          0.6,
+          1.3
+        ],
+        "spread": 55,
+        "life": [
+          0.3,
+          0.6
+        ],
+        "gravity": 5,
+        "size": 0.045
+      }
+    },
+    "scraps": {
+      "label": "Leaf scraps",
+      "every": [
+        1,
+        1.8
+      ],
+      "particles": {
+        "colors": [
+          "#86c450",
+          "#4f9a3a",
+          "#d9b66a"
+        ],
+        "count": 7,
+        "speed": [
+          0.4,
+          0.9
+        ],
+        "spread": 70,
+        "life": [
+          0.8,
+          1.5
+        ],
+        "gravity": 0.8,
+        "swirl": 2,
+        "size": 0.055
+      }
+    },
+    "splash": {
+      "label": "Paddle splashes",
+      "every": "strike",
+      "particles": {
+        "colors": [
+          "#9ee3dc",
+          "#f4fbf7",
+          "#36b3c2"
+        ],
+        "count": 12,
+        "speed": [
+          1,
+          2.4
+        ],
+        "spread": 60,
+        "life": [
+          0.3,
+          0.7
+        ],
+        "gravity": 6,
+        "size": 0.05
+      }
+    },
+    "chips": {
+      "label": "Wood chips",
+      "every": "strike",
+      "shake": {
+        "amount": 0.05,
+        "speed": 30
+      },
+      "particles": {
+        "colors": [
+          "#c4935e",
+          "#e8c08a",
+          "#9c6c40"
+        ],
+        "count": 9,
+        "speed": [
+          0.8,
+          2
+        ],
+        "spread": 80,
+        "life": [
+          0.3,
+          0.7
+        ],
+        "gravity": 6,
+        "size": 0.05
+      }
+    },
+    "unpack": {
+      "label": "Unpacking",
+      "every": [
+        1.8,
+        3
+      ],
+      "seconds": 1.2,
+      "particles": {
+        "colors": [
+          "#d9b66a",
+          "#a8853f",
+          "#efe4c8"
+        ],
+        "count": 12,
+        "speed": [
+          0.5,
+          1.2
+        ],
+        "spread": 95,
+        "life": [
+          0.5,
+          1
+        ],
+        "gravity": 1,
+        "size": 0.08,
+        "opacity": 0.85
+      }
+    },
+    "tinker": {
+      "label": "Odd jobs",
+      "every": [
+        1,
+        1.8
+      ],
+      "particles": {
+        "colors": [
+          "#c3cad6",
+          "#ffd27a"
+        ],
+        "count": 6,
+        "speed": [
+          0.5,
+          1.1
+        ],
+        "spread": 70,
+        "life": [
+          0.3,
+          0.6
+        ],
+        "gravity": 4,
+        "size": 0.045
+      }
+    },
+    "shimmer": {
+      "label": "Nets in the wind",
+      "every": [
+        1.6,
+        2.6
+      ],
+      "shake": {
+        "amount": 0.04,
+        "speed": 8
+      },
+      "particles": {
+        "colors": [
+          "#9ee3dc",
+          "#f4fbf7"
+        ],
+        "count": 6,
+        "speed": [
+          0.2,
+          0.6
+        ],
+        "spread": 160,
+        "life": [
+          0.4,
+          0.9
+        ],
+        "gravity": 3,
+        "size": 0.04
+      }
+    },
+    "catch": {
+      "label": "Tests that pass",
+      "seconds": 1.6,
+      "show": {
+        "piece": [
+          "fish-leap"
+        ],
+        "to": [
+          1.2,
+          0,
+          1.4
+        ],
+        "arc": 1,
+        "spin": 0,
+        "mirror": true
+      },
+      "ring": {
+        "color": "#68d1cc",
+        "size": 2.2,
+        "grow": true,
+        "up": 0.05
+      },
+      "particles": {
+        "colors": [
+          "#9ee3dc",
+          "#f4fbf7",
+          "#ffd76a"
+        ],
+        "count": 18,
+        "speed": [
+          1.4,
+          2.8
+        ],
+        "spread": 35,
+        "life": [
+          0.6,
+          1.2
+        ],
+        "gravity": 4,
+        "size": 0.06
+      }
+    },
+    "tear": {
+      "label": "Tests that fail",
+      "seconds": 1.4,
+      "shake": {
+        "amount": 0.12,
+        "speed": 30
+      },
+      "particles": {
+        "colors": [
+          "#6a7684",
+          "#4a5a5a",
+          "#a9a296"
+        ],
+        "count": 12,
+        "speed": [
+          0.4,
+          1.1
+        ],
+        "spread": 70,
+        "life": [
+          0.6,
+          1.2
+        ],
+        "gravity": 1.5,
+        "size": 0.09,
+        "opacity": 0.8
+      }
+    },
+    "stamp": {
+      "label": "Logging the catch",
+      "every": [
+        1.6,
+        2.6
+      ],
+      "seconds": 1,
+      "ring": {
+        "color": "#f5c040",
+        "size": 1.2,
+        "grow": true,
+        "width": 0.06,
+        "up": 0.5
+      },
+      "particles": {
+        "colors": [
+          "#f5c040",
+          "#cf4a36"
+        ],
+        "count": 6,
+        "speed": [
+          0.5,
+          1
+        ],
+        "spread": 80,
+        "life": [
+          0.3,
+          0.6
+        ],
+        "gravity": 3,
+        "size": 0.045
+      }
+    },
+    "horn": {
+      "label": "Bringing it in",
+      "every": [
+        1.6,
+        2.8
+      ],
+      "particles": {
+        "colors": [
+          "#f5c040",
+          "#cf4a36",
+          "#36b3c2",
+          "#f4fbf7"
+        ],
+        "count": 14,
+        "speed": [
+          1.2,
+          2.2
+        ],
+        "spread": 35,
+        "life": [
+          0.7,
+          1.3
+        ],
+        "gravity": 3,
+        "size": 0.055
+      }
+    },
+    "smoke": {
+      "label": "Smoke signals",
+      "every": [
+        1.2,
+        2
+      ],
+      "seconds": 2.4,
+      "particles": {
+        "colors": [
+          "#e8e4dc",
+          "#c8c2b8",
+          "#a8a29a"
+        ],
+        "count": 10,
+        "speed": [
+          0.6,
+          1.2
+        ],
+        "spread": 12,
+        "life": [
+          1.4,
+          2.4
+        ],
+        "gravity": -0.6,
+        "size": 0.16,
+        "opacity": 0.75,
+        "over": 0.8,
+        "area": 0.15
+      }
+    },
+    "embers": {
+      "label": "Embers",
+      "every": [
+        0.8,
+        1.6
+      ],
+      "particles": {
+        "colors": [
+          "#ff8a3a",
+          "#ffc060"
+        ],
+        "count": 7,
+        "speed": [
+          0.4,
+          1
+        ],
+        "spread": 30,
+        "life": [
+          0.8,
+          1.6
+        ],
+        "gravity": -0.3,
+        "area": 0.25,
+        "over": 0.6,
+        "size": 0.05,
+        "glow": true
+      }
+    },
+    "petals": {
+      "label": "Finished work",
+      "seconds": 1.8,
+      "ring": {
+        "color": "#f3a6c0",
+        "size": 2.4,
+        "grow": true,
+        "up": 0.05
+      },
+      "particles": {
+        "colors": [
+          "#f3a6c0",
+          "#ffd76a",
+          "#ffffff",
+          "#e8735a",
+          "#86c450"
+        ],
+        "count": 34,
+        "speed": [
+          1.8,
+          3.2
+        ],
+        "spread": 28,
+        "life": [
+          1,
+          1.8
+        ],
+        "gravity": 2.4,
+        "swirl": 2,
+        "size": 0.065
+      },
+      "light": {
+        "color": "#ffe0a0",
+        "reach": 2.6
+      }
+    },
+    "spray": {
+      "label": "Work that fails",
+      "seconds": 1.6,
+      "particles": {
+        "colors": [
+          "#6a8a9a",
+          "#4a5a6a",
+          "#9fb0b8"
+        ],
+        "count": 16,
+        "speed": [
+          0.3,
+          0.9
+        ],
+        "spread": 50,
+        "life": [
+          0.8,
+          1.6
+        ],
+        "gravity": -0.3,
+        "area": 0.15,
+        "over": 0.3,
+        "size": 0.12,
+        "opacity": 0.8
+      }
+    },
+    "wave": {
+      "switch": false,
+      "seconds": 1.8,
+      "ring": {
+        "color": "#9ee3dc",
+        "fill": "#36b3c2",
+        "size": 2.4,
+        "width": 0.14,
+        "grow": true,
+        "up": 0.03
+      },
+      "particles": {
+        "colors": [
+          "#f4fbf7",
+          "#9ee3dc",
+          "#36b3c2"
+        ],
+        "count": 30,
+        "speed": [
+          1,
+          2.4
+        ],
+        "spread": 50,
+        "life": [
+          0.5,
+          1.1
+        ],
+        "gravity": 5,
+        "size": 0.07,
+        "over": 0.4
+      }
+    },
+    "ripple": {
+      "switch": false,
+      "seconds": 1.2,
+      "ring": {
+        "color": "#f4fbf7",
+        "size": 1.6,
+        "width": 0.08,
+        "grow": true,
+        "up": 0.03
+      },
+      "particles": {
+        "colors": [
+          "#f4fbf7",
+          "#9ee3dc"
+        ],
+        "count": 14,
+        "speed": [
+          0.8,
+          1.6
+        ],
+        "spread": 60,
+        "life": [
+          0.4,
+          0.8
+        ],
+        "gravity": 5,
+        "size": 0.05
+      }
+    },
+    "gift": {
+      "switch": false,
+      "seconds": 1.2,
+      "particles": {
+        "colors": [
+          "#ffd76a",
+          "#f3a6c0",
+          "#ffffff"
+        ],
+        "count": 12,
+        "speed": [
+          0.3,
+          0.9
+        ],
+        "spread": 110,
+        "life": [
+          0.5,
+          1
+        ],
+        "gravity": 0.5,
+        "size": 0.05,
+        "glow": true
+      },
+      "light": {
+        "color": "#ffd76a",
+        "reach": 1.6
+      }
+    },
+    "flare": {
+      "label": "Signal flares",
+      "seconds": 2,
+      "particles": {
+        "colors": [
+          "#ff5a3a",
+          "#ffb03a",
+          "#fff0c0"
+        ],
+        "count": 26,
+        "speed": [
+          2.6,
+          4.2
+        ],
+        "spread": 10,
+        "life": [
+          0.7,
+          1.4
+        ],
+        "over": 0.5,
+        "gravity": 2.4,
+        "size": 0.06,
+        "glow": true
+      },
+      "light": {
+        "color": "#ff6a3a",
+        "reach": 3.5
+      }
+    },
+    "gulls": {
+      "label": "Gulls",
+      "every": [
+        6,
+        12
+      ],
+      "seconds": 4,
+      "show": {
+        "piece": [
+          "gull-up",
+          "gull-down"
+        ],
+        "ms": 160,
+        "to": [
+          12,
+          -4,
+          5
+        ],
+        "mirror": true
+      }
+    },
+    "crates": {
+      "label": "Crates of fish",
+      "pile": {
+        "piece": "fish-crate",
+        "max": 4,
+        "grow": 6,
+        "keep": 25,
+        "high": 0.4,
+        "size": 0.8
+      }
+    },
+    "fishpile": {
+      "label": "Baskets of fish",
+      "pile": {
+        "piece": "fish-basket",
+        "max": 3,
+        "grow": 7,
+        "keep": 25,
+        "high": 0.3,
+        "size": 0.8
+      }
+    }
+  },
+  "reacts": [
+    {
+      "when": "asking",
+      "offset": [
+        -0.4,
+        0,
+        0
+      ],
+      "effect": "conch"
+    },
+    {
+      "result": "failed",
+      "effect": "spray",
+      "chance": 0.5
+    }
+  ],
+  "arrive": {
+    "seconds": 1.8,
+    "move": "grow",
+    "helpers": "parent",
+    "session": {
+      "effect": "wave"
+    },
+    "helper": {
+      "effect": "ripple",
+      "seconds": 1.2
+    }
+  },
+  "life": {
+    "meet": {
+      "show": [
+        "👋",
+        "🤙",
+        "🌺",
+        "😄"
+      ],
+      "chance": 0.7,
+      "again": 90,
+      "stop": 0.8
+    },
+    "chat": {
+      "show": [
+        "🥥",
+        "🐟",
+        "🌴",
+        "😂",
+        "🎶",
+        "🐚"
+      ],
+      "reply": [
+        "😂",
+        "👍",
+        "😮",
+        "🤙",
+        "😋"
+      ],
+      "every": [
+        6,
+        16
+      ]
+    },
+    "faces": {
+      "waiting": "worried",
+      "resting": "content",
+      "done": "smile",
+      "asking": "worried",
+      "searching": "squint"
+    },
+    "feelings": [
+      {
+        "when": "works",
+        "face": "joy",
+        "hold": 5,
+        "activity": [
+          "testing",
+          "building"
+        ],
+        "show": [
+          "💪",
+          "😄",
+          "🎣"
+        ],
+        "hop": 0.25
+      },
+      {
+        "when": "fails",
+        "face": "cry",
+        "hold": 6,
+        "show": [
+          "😖",
+          "💦",
+          "🌊"
+        ],
+        "chance": 0.7
+      },
+      {
+        "when": "done",
+        "face": "joy",
+        "hold": 8,
+        "show": [
+          "🎉",
+          "🌺",
+          "🤙"
+        ],
+        "hop": 0.5,
+        "seconds": 2.4
+      },
+      {
+        "when": "failed",
+        "face": "cry",
+        "hold": 10,
+        "show": [
+          "😱",
+          "🌊"
+        ],
+        "seconds": 2.4
+      },
+      {
+        "when": "stopped",
+        "face": "puzzled",
+        "hold": 4,
+        "show": [
+          "🤷",
+          "👌"
+        ]
+      },
+      {
+        "when": "working",
+        "face": "puzzled",
+        "hold": 4,
+        "activity": "thinking",
+        "show": [
+          "💡",
+          "🧐",
+          "❓"
+        ],
+        "every": [
+          15,
+          40
+        ]
+      },
+      {
+        "when": "working",
+        "face": "surprised",
+        "hold": 4,
+        "activity": [
+          "reading",
+          "searching"
+        ],
+        "show": [
+          "🤓",
+          "😲",
+          "🐠"
+        ],
+        "every": [
+          30,
+          80
+        ]
+      },
+      {
+        "when": "resting",
+        "pose": "lie",
+        "show": [
+          "💭",
+          "🌙",
+          "🐚"
+        ],
+        "every": [
+          20,
+          60
+        ]
+      },
+      {
+        "when": "refreshed",
+        "face": "joy",
+        "hold": 4,
+        "show": [
+          "✨",
+          "☀️"
+        ],
+        "hop": 0.4,
+        "seconds": 2.4
+      }
+    ],
+    "tired": [
+      {
+        "at": 0.7,
+        "face": "sleepy",
+        "show": [
+          "🥱"
+        ],
+        "every": [
+          25,
+          50
+        ],
+        "pace": 0.85,
+        "droop": 0.35
+      },
+      {
+        "at": 0.88,
+        "face": "sleepy",
+        "show": [
+          "🥱",
+          "😵‍💫",
+          "🥵"
+        ],
+        "every": [
+          10,
+          20
+        ],
+        "pace": 0.65,
+        "droop": 0.9
+      }
+    ]
+  },
+  "pets": {
+    "count": [
+      4,
+      6
+    ],
+    "kinds": {
+      "crab": {
+        "piece": "crab",
+        "asleep": "crab-asleep",
+        "max": 3,
+        "rooms": [
+          "nets",
+          "fire",
+          "dock"
+        ],
+        "speed": 0.9,
+        "roams": 0,
+        "visits": 0.25,
+        "naps": 0.2,
+        "pause": [
+          0.5,
+          3
+        ],
+        "hop": 0.02,
+        "pleases": {
+          "face": "surprised",
+          "hold": 4,
+          "show": [
+            "🦀",
+            "😄"
+          ]
+        }
+      },
+      "gull": {
+        "piece": "gull",
+        "asleep": "gull-asleep",
+        "max": 2,
+        "rooms": [
+          "dock",
+          "nets"
+        ],
+        "speed": 1.1,
+        "roams": 0.2,
+        "visits": 0.3,
+        "naps": 0.25,
+        "hop": 0.05,
+        "pleases": {
+          "face": "smile",
+          "hold": 4,
+          "show": [
+            "🐟",
+            "😆"
+          ]
+        }
+      },
+      "turtle": {
+        "piece": "turtle",
+        "asleep": "turtle-asleep",
+        "max": 1,
+        "rooms": [
+          "fire",
+          "nets"
+        ],
+        "speed": 0.3,
+        "roams": 0,
+        "visits": 0.15,
+        "naps": 0.55,
+        "nap": [
+          40,
+          120
+        ],
+        "pleases": {
+          "face": "content",
+          "hold": 6,
+          "show": [
+            "🐢",
+            "❤️"
+          ]
+        }
+      },
+      "parrot": {
+        "piece": "parrot",
+        "asleep": "parrot-asleep",
+        "max": 1,
+        "rooms": [
+          "longhouse",
+          "library",
+          "workshop"
+        ],
+        "speed": 1.4,
+        "roams": 0.3,
+        "visits": 0.5,
+        "likes": "resting",
+        "naps": 0.2,
+        "hop": 0.1,
+        "pleases": {
+          "face": "joy",
+          "hold": 5,
+          "show": [
+            "🦜",
+            "😂",
+            "🎶"
+          ],
+          "hop": 0.15
+        }
+      }
+    }
+  },
+  "faces": {
+    "squint": {
+      "eyes": {
+        "open": 0.45
+      },
+      "brows": {
+        "tilt": -0.25,
+        "up": -0.1
+      },
+      "mouth": {
+        "curve": 0.15,
+        "width": 0.6,
+        "side": 0.4
+      },
+      "pixels": {
+        "at": [
+          8,
+          4
+        ],
+        "frames": [
+          [
+            ".....",
+            ".....",
+            ".O.O.",
+            ".....",
+            "..dd."
+          ]
+        ]
+      }
+    }
+  }
+}

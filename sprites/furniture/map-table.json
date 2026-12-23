@@ -1,0 +1,28 @@
+{
+ "size": [
+  32,
+  16
+ ],
+ "frames": {
+  "default": [
+   [
+    "................................",
+    "................................",
+    "..OOOOOOOOOOOOOOOOOOOOOOOOOOOO..",
+    "..OpppppppppppppppppppppppppppO.",
+    "..OppbbbppppJJJppppppppppbbppO..",
+    "..OpbbbbbpppJpJppppppprpppbppO..",
+    "..OppbbbppppJJJpppppppppppbppO..",
+    "..OpppppppppppppprrrpppppppppO..",
+    "..OOOOOOOOOOOOOOOOOOOOOOOOOOOO..",
+    "..OuuuuuuuuuuuuuuuuuuuuuuuuuuO..",
+    "..OwwwwwwwwwwwwwwwwwwwwwwwwwwO..",
+    "..OvO......................OvO..",
+    "..OvO......................OvO..",
+    "..OOO......................OOO..",
+    "................................",
+    "................................"
+   ]
+  ]
+ }
+}

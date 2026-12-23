@@ -1,0 +1,29 @@
+{
+ "size": [
+  16,
+  16
+ ],
+ "layer": "floor",
+ "frames": {
+  "default": [
+   [
+    "...ci......ci...",
+    "...ci......ci...",
+    "...ciOOOOOOci...",
+    "...cOuuuuwwvO...",
+    "...cOwwwwvvvO...",
+    "...ciOOOOOOci...",
+    "...cOuuuuwwvO...",
+    "...cOwwwwvvvO...",
+    "...ciOOOOOOci...",
+    "...cOuuuuwwvO...",
+    "...cOwwwwvvvO...",
+    "...ciOOOOOOci...",
+    "...cOuuuuwwvO...",
+    "...cOwwwwvvvO...",
+    "...ciOOOOOOci...",
+    "...ci......ci..."
+   ]
+  ]
+ }
+}

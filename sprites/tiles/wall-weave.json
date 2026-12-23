@@ -1,0 +1,33 @@
+{
+ "size": [
+  16,
+  16
+ ],
+ "colors": {
+  "c": "#d9b66a",
+  "i": "#a8853f",
+  "u": "#c4935e"
+ },
+ "frames": {
+  "default": [
+   [
+    "uuuuccciuuuuccci",
+    "uuuuccciuuuuccci",
+    "uuuuccciuuuuccci",
+    "iiiiccciiiiiccci",
+    "ccciuuuuccciuuuu",
+    "ccciuuuuccciuuuu",
+    "ccciuuuuccciuuuu",
+    "ccciiiiiccciiiii",
+    "uuuuccciuuuuccci",
+    "uuuuccciuuuuccci",
+    "uuuuccciuuuuccci",
+    "iiiiccciiiiiccci",
+    "ccciuuuuccciuuuu",
+    "ccciuuuuccciuuuu",
+    "ccciuuuuccciuuuu",
+    "ccciiiiiccciiiii"
+   ]
+  ]
+ }
+}

@@ -52,7 +52,7 @@ This is the point of the project: other people must be able to make their own th
 - Never slow down or block Claude: the hook has a short timeout and always exits 0.
 - Only names and paths leave the server: file names, folder paths, the first words of a command, a host name. Never file contents, full commands or prompts. One exception, off by default: with Notes on, prompts, replies and helper reports go to Claude Haiku through the user's own `claude` login to make short texts. Those texts and the token counts show only on the local page; `forExtension` in `server.js` keeps them from the extension. The server binds to 127.0.0.1 and refuses requests from other websites.
 - Claude Code's own files (`~/.claude/sessions`, transcripts, subagent `meta.json`) are undocumented: use them as a first guess, keep a fallback, and say so in a comment.
-- Visuals stay very basic until the feature behind them works. Two themes, Fantasy and Space, until those are right.
+- Visuals stay very basic until the feature behind them works. Three themes, Fantasy, Space and Islands, until those are right.
 - Take ideas from other projects and pictures, never their art, names or code.
 
 ## Writing
