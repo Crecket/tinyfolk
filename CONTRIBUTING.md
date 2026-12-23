@@ -41,7 +41,7 @@ This is the point of the project: other people must be able to make their own th
 - `node scripts/measure-3d.js <id> [--quality all] [--time] [--pictures folder]` counts the triangles and draw calls of a 3D frame and what they are for. `--card` uses the real graphics card: agents only do that when the owner says so.
 - `data/events.log` holds every raw event the server received, shortened, when the server runs with `MATES_LOG=1` (capped at 2 MB). Read it to see what Claude Code really sends before relying on a field.
 
-There is no test suite to run in one go. Before you send a change, run the two checks above, look at it with `scripts/try-theme.js` in 2D and 3D when it is something you can see, and run `node scripts/test-install.js` when it touches `hooks/` or how the server starts.
+Before you send a change, run `npm test`: both checks above, the install test (`scripts/test-install.js`) and a build of the website. When it is something you can see, also look at it with `scripts/try-theme.js` in 2D and 3D. GitHub runs all of this for every push and pull request, plus the Docker version, and keeps the pictures of each world for a week (`.github/workflows/tests.yml`).
 
 ## Writing
 

@@ -11,6 +11,7 @@
   "scripts": {
     "start": "node server/server.js",
     "dev": "node --watch --watch-preserve-output server/server.js",
-    "setup": "node scripts/setup.js"
+    "setup": "node scripts/setup.js",
+    "test": "node scripts/check-theme.js && node sprites/check.js && node scripts/test-install.js && node scripts/build-site.js"
   }
 }
