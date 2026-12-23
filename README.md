@@ -153,7 +153,7 @@ Tinyfolk only answers to your own computer. It shows names, such as a file, a pr
 
 ## Questions
 
-- **Nothing happens?** Start a new session and send a message; a chat only shows up after its first one. If Node.js is missing or too old, Claude says so.
+- **Nothing happens?** Start a new session and send a message; a chat only shows up after its first one. When Tinyfolk cannot start, for example without Node.js, Claude says why.
 - **How do I update?** Turn on auto-update for Tinyfolk under `/plugin` > **Marketplaces** in Claude Code, or run `claude plugin update tinyfolk@tinyfolk`. Your settings and themes stay.
 - **What are the numbers under the characters?** The tokens each one used. The settings can show dollars or how full its memory is instead. Dollars are API prices, not what you pay on a subscription.
 - **It feels slow.** Lower **Quality** in the settings, or use 2D.

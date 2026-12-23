@@ -8,6 +8,7 @@ const NODE_PLACES = ['node', '/usr/local/bin/node', '/opt/homebrew/bin/node', 'C
 const GET_NODE = 'Install it from https://nodejs.org, then restart Claude.';
 const RESTART_MS = 60000; // a server that stopped halfway a session is started again, at most this often
 let lastStart = 0;
+let trouble = null; // why Tinyfolk is off, as last told: told once, and kept under the prompt until it runs
 let last = Promise.resolve(); // the event sent last: the next one waits for it, so they arrive in order
 
 export function register(on) {
@@ -55,7 +56,7 @@ const port = async ($) => (await $.env.get('MATES_PORT')) || 4747;
 async function send($, event) {
   try { await post($, event); } catch {
     if (event.hook_event_name === 'SessionEnd' || Date.now() - lastStart < RESTART_MS) return;
-    await start($, event, () => {}); // looks first: a server that is only slow is left alone
+    await start($, event, true); // looks first: a server that is only slow is left alone
   }
 }
 
@@ -69,14 +70,32 @@ async function session($) {
 }
 
 // start.js makes sure the server runs and passes this event on to it. It prints what there is to tell, if anything.
-async function start($, event, say = (text, options) => $.ui.toast(text, options)) {
+// quiet: a restart halfway a session only has something to tell when it does not work.
+async function start($, event, quiet = false) {
   lastStart = Date.now();
   const { node, problem } = await findNode($);
-  if (problem && await post($, event).then(() => true, () => false)) return; // someone else started the server, such as Docker
-  if (problem) { say(`${problem} ${GET_NODE}`, { timeoutMs: 30000 }); return; }
-  const { stdout } = await $.process.run([node, `${$.plugin.root}/hooks/start.js`], { env: await $.process.hookEnv(), stdin: JSON.stringify(event), timeoutMs: 8000 });
-  const text = stdout.trim() && JSON.parse(stdout).systemMessage;
-  if (text) say(text, { timeoutMs: 10000 });
+  if (problem && await post($, event).then(() => true, () => false)) { solved($); return; } // someone else started the server, such as Docker
+  if (problem) { warn($, `${problem} ${GET_NODE}`); return; }
+  let told = {};
+  try {
+    const { stdout } = await $.process.run([node, `${$.plugin.root}/hooks/start.js`], { env: await $.process.hookEnv(), stdin: JSON.stringify(event), timeoutMs: 8000 });
+    if (stdout.trim()) told = JSON.parse(stdout);
+  } catch (err) { told = { problem: true, systemMessage: `Tinyfolk could not start: ${String(err?.message || err).slice(0, 160)}` }; }
+  if (told.problem) { warn($, told.systemMessage); return; }
+  solved($);
+  if (told.systemMessage && !quiet) $.ui.toast(told.systemMessage, { timeoutMs: 10000 });
+}
+
+function warn($, text) {
+  if (text === trouble) return;
+  trouble = text;
+  $.ui.toast(text, { timeoutMs: 30000 });
+  $.ui.status(text);
+}
+
+function solved($) {
+  if (trouble) $.ui.status(undefined);
+  trouble = null;
 }
 
 async function findNode($) {

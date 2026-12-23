@@ -19,7 +19,8 @@ const LOG_MAX = 1024 * 1024;
 // Hard stop, before the limit in plugin.js.
 setTimeout(() => process.exit(0), 6500).unref();
 
-const say = (text) => process.stdout.write(JSON.stringify({ systemMessage: text }) + '\n');
+// problem: Tinyfolk is off until someone does something. plugin.js keeps that on the screen.
+const say = (text, problem = false) => process.stdout.write(JSON.stringify({ systemMessage: text, ...(problem && process.env.CLAUDE_PLUGIN_DATA && { problem }) }) + '\n');
 
 function version() {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version || '0.0.0'; } catch { return '0.0.0'; }
@@ -76,10 +77,35 @@ function startServer(replacing) {
   fs.mkdirSync(DATA, { recursive: true });
   const logFile = path.join(DATA, 'server.log');
   try { if (fs.statSync(logFile).size > LOG_MAX) fs.truncateSync(logFile, 0); } catch {}
-  const out = fs.openSync(logFile, 'a');
+  const out = fs.openSync(logFile, 'a'), logged = fs.fstatSync(out).size;
   const env = { ...process.env, MATES_DATA: DATA, MATES_STARTED_BY: 'plugin', MATES_RETRY: replacing ? '1' : '' };
   const child = spawn(process.execPath, [path.join(ROOT, 'server', 'server.js')], { cwd: DATA, env, detached: true, stdio: ['ignore', out, out], windowsHide: true });
   child.unref();
+  const server = { stopped: false, why: () => reason(logFile, logged) };
+  child.on('exit', () => { server.stopped = true; }).on('error', () => { server.stopped = true; });
+  return server;
+}
+
+// Why the server stopped, from what it wrote since it started: the line that names the error, or else its last line.
+function reason(logFile, from) {
+  let lines = [];
+  try { lines = fs.readFileSync(logFile).subarray(from).toString().split('\n').map((l) => l.trim()).filter(Boolean); } catch {}
+  const line = lines.find((l) => /^\w*Error\b|used by another program/.test(l)) || lines.at(-1);
+  return `${line ? line.slice(0, 160).replace(/\.$/, '') : 'it stopped right away'}. More is in ${logFile}`;
+}
+
+// Tells how the start went, once that is known. A second server that finds the first one stops too, and that is fine.
+async function tellStart(server, news) {
+  const until = Date.now() + 4000;
+  let up = false;
+  while (!up && Date.now() < until) {
+    const { stopped } = server;
+    up = (await request('GET', '/version'))?.status === 200;
+    if (!up && stopped) { say(`Tinyfolk could not start: ${server.why()}`, true); return false; }
+    if (!up) await new Promise((r) => setTimeout(r, 100));
+  }
+  say(up ? news : `Tinyfolk is still starting. Its page will be at ${PAGE}`);
+  return true;
 }
 
 function readStdin(limit = 1000) {
@@ -122,28 +148,29 @@ async function openOnce() {
 
 async function main() {
   if (Number(process.versions.node.split('.')[0]) < 20) {
-    say(`tinyfolk needs Node.js 20 or newer (found ${process.version}): https://nodejs.org`);
+    say(`Tinyfolk needs Node.js 20 or newer (found ${process.version}): https://nodejs.org`, true);
     return;
   }
   const event = readStdin();
   const mine = version();
-  const info = await running();
+  let info = await running();
+  if (info === 'silent') info = await running(); // busy for a moment, or stuck
   if (info === null) {
-    startServer(false);
-    say(`Tinyfolk is running: ${PAGE}`);
+    if (!(await tellStart(startServer(false), `Tinyfolk is running: ${PAGE}`))) return;
   } else if (info === 'other') {
-    say(`tinyfolk cannot start: port ${PORT} is used by another program. Set MATES_PORT to a free port.`);
+    say(`Tinyfolk cannot start: another program uses port ${PORT}. Close that program, or set MATES_PORT to a free port, and start a new session.`, true);
     return;
-  } else if (info !== 'silent' && newer(mine, info.version)) {
+  } else if (info === 'silent') {
+    say(`Tinyfolk does not answer on port ${PORT}. If it stays like this, restart your computer or close the program that uses that port.`, true);
+  } else if (newer(mine, info.version)) {
     const elsewhere = otherSystem(info.root);
     if (info.startedBy === 'plugin' && !elsewhere) {
       await request('POST', '/shutdown');
-      startServer(true);
-      say(`tinyfolk updated to ${mine}: ${PAGE}`);
+      if (!(await tellStart(startServer(true), `Tinyfolk is updated to ${mine}: ${PAGE}`))) return;
     } else if (elsewhere) {
-      say(`tinyfolk ${info.version} is running on another system. Restart it there to get ${mine}.`);
+      say(`Tinyfolk ${info.version} is running on another system. Restart it there to get ${mine}.`);
     } else {
-      say(`tinyfolk ${info.version} is running, started by hand. Restart it to get ${mine}.`);
+      say(`Tinyfolk ${info.version} is running, started by hand. Restart it to get ${mine}.`);
     }
   }
   await forward(await event);

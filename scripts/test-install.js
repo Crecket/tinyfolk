@@ -18,8 +18,8 @@ const get = (route) => fetch(`http://127.0.0.1:${PORT}${route}`);
 const until = async (what, test) => { for (let i = 0; i < 60; i++) { if (await test().catch(() => false)) return; await new Promise((r) => setTimeout(r, 150)); } throw new Error(`Waited too long for ${what}.`); };
 
 // What the plugin gets from Claude Code. node: what runs when it asks for Node.js, or null when there is none.
-function claude({ node = process.execPath, version = null } = {}) {
-  const hooks = {}, toasts = [];
+function claude({ node = process.execPath, version = null, extra = {} } = {}) {
+  const hooks = {}, toasts = [], lines = []; // lines: what is pinned under the prompt, undefined when it is taken away
   const run = (argv, { env = {}, stdin = '' } = {}) => new Promise((yes, no) => {
     if (argv[0] !== 'node' || !node) { no(new Error('not found')); return; }
     if (argv[1] === '--version' && version) { yes({ exitCode: 0, stdout: `${version}\n` }); return; }
@@ -31,14 +31,14 @@ function claude({ node = process.execPath, version = null } = {}) {
     plugin: { name: 'tinyfolk', root: ROOT },
     env: { get: async () => PORT },
     http: { fetch: (url, init) => fetch(url, init) },
-    process: { run, hookEnv: async () => ({ CLAUDE_PLUGIN_DATA: data, CLAUDE_CODE_SESSION_ATTENDED: '0' }) },
+    process: { run, hookEnv: async () => ({ CLAUDE_PLUGIN_DATA: data, CLAUDE_CODE_SESSION_ATTENDED: '0', ...extra }) },
     session: { id: async () => 'install-test', cwd: async () => ROOT, info: async () => ({ transcriptPath: '' }) },
-    ui: { toast: (text) => toasts.push(text) },
+    ui: { toast: (text) => toasts.push(text), status: (text) => lines.push(text) },
   };
   register((name, hook) => { hooks[name] = hook; });
   const raise = async (name, e) => { const passed = await hooks[name]($, e, async (x) => x); assert.equal(passed, e, `${name} has to pass on unchanged`); };
   const event = (name, more) => raise(`classic.${name}`, { hook_event_name: name, session_id: 'install-test', cwd: ROOT, ...more });
-  return { toasts, event, tool: (e) => raise('tool.call', e) };
+  return { toasts, lines, event, tool: (e) => raise('tool.call', e) };
 }
 
 async function check(name, work) {
@@ -58,6 +58,9 @@ async function main() {
     await c.event('SessionStart', { source: 'startup' });
     await until('the message', async () => c.toasts.length);
     assert.match(c.toasts[0], /needs Node\.js.*nodejs\.org/);
+    assert.deepEqual(c.lines, c.toasts, 'it stays under the prompt');
+    await c.event('UserPromptSubmit', { prompt: 'hello' });
+    assert.equal(c.toasts.length, 1, 'it is told once');
   });
   await check('an old Node.js is named', async () => {
     const c = claude({ version: 'v18.1.0' });
@@ -65,12 +68,29 @@ async function main() {
     await until('the message', async () => c.toasts.length);
     assert.match(c.toasts[0], /20 or newer.*v18\.1\.0/);
   });
+  await check('a server that breaks off says why', async () => {
+    const c = claude({ extra: { MATES_HOST: '203.0.113.1' } }); // an address this computer does not have
+    await c.event('SessionStart', { source: 'startup' });
+    await until('the message', async () => c.toasts.length);
+    assert.match(c.toasts[0], /could not start: .*EADDRNOTAVAIL.*server\.log/);
+    assert.deepEqual(c.lines, c.toasts);
+  });
+  await check('a port that another program uses is named', async () => {
+    const other = http.createServer((_, res) => res.writeHead(404).end());
+    const port = await new Promise((yes) => { other.listen(0, '127.0.0.1', () => yes(other.address().port)); });
+    const c = claude({ extra: { MATES_PORT: String(port) } });
+    await c.event('SessionStart', { source: 'startup' });
+    await until('the message', async () => c.toasts.length);
+    assert.match(c.toasts[0], new RegExp(`another program uses port ${port}`));
+    other.close();
+  });
   const c = claude();
   await check('the first session starts the server and says where the page is', async () => {
     await c.event('SessionStart', { source: 'startup' });
     await until('the server', async () => (await get('/version')).ok);
     await until('the message', async () => c.toasts.length);
     assert.match(c.toasts[0], new RegExp(`http://localhost:${PORT}`));
+    assert.deepEqual(c.lines, [undefined], 'the trouble from before is taken away');
   });
   await check('the page and its art are there', async () => {
     assert.match(await (await get('/')).text(), /<title>/);
