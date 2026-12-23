@@ -3321,7 +3321,7 @@
         "color": "#fff0a6",
         "width": 1.1,
         "height": 3.4,
-        "opacity": 0.4
+        "opacity": 0.14
       },
       "particles": {
         "colors": [
@@ -3392,7 +3392,7 @@
         "color": "#ff8a7a",
         "width": 0.5,
         "height": 4,
-        "opacity": 0.5
+        "opacity": 0.16
       },
       "light": {
         "color": "#ff8a7a",

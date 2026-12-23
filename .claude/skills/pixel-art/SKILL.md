@@ -44,6 +44,7 @@ Parts belong to the themes that list them. A worker only wears the parts its the
 - Optional `"hides": ["hair"]` on a head part leaves out the worker's hair layer, for helmets and hoods that cover it all. A part that hides hair but should still show some draws that hair itself with `H` and `h`, like the wizard hat's tuft.
 - Optional `"brim": 4` on a hat is the row, in the hat's own grid, above which no hair is drawn, so high hair does not stick out of the top.
 - A second body part listed in a class, such as `body/robe`, is drawn over `body/base` as clothing; `body/base` still gives the anchors. It needs every body state, one frame per base frame.
+- A body with a head of its own kind can say how faces are drawn on it: `"face": { "mouth": "E" }` gives the slot for the mouth (a pumpkin's glows like its eyes), and `"face": false` keeps the one that is drawn.
 - The body's head sits at rows 2 to 9 with the face on the right (eyes at x 9 and 11, rows 5 and 6), torso at rows 10 to 12, legs at 13 to 15. Fit wearables to that. A theme can make people a pixel taller or shorter: row 13 is then doubled or left out, so keep nothing there that only makes sense once.
 
 ## Colour slots

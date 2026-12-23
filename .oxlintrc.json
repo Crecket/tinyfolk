@@ -13,8 +13,8 @@
     {
       "files": ["client/**", "extension/**", "site/**"],
       "globals": {
-        "Folk": "readonly", "FolkDebug": "readonly", "FolkDemo": "readonly", "FolkEffects": "readonly", "FolkLook": "readonly", "FolkNotes": "readonly",
-        "FolkPets": "readonly", "FolkShow": "readonly", "FolkSky": "readonly", "FolkSprite": "readonly", "FolkWalk": "readonly"
+        "Folk": "readonly", "FolkActs": "readonly", "FolkDebug": "readonly", "FolkDemo": "readonly", "FolkEffects": "readonly", "FolkLook": "readonly", "FolkNotes": "readonly",
+        "FolkPets": "readonly", "FolkShow": "readonly", "FolkSky": "readonly", "FolkSprite": "readonly", "FolkTally": "readonly", "FolkWalk": "readonly"
       }
     },
     {

@@ -26,6 +26,7 @@
       if (rule.face !== undefined && pick(rule.face)) w.feel = { face: pick(rule.face), until: now + num(rule.hold, 4, 0.5, 120) * 1000 };
       const text = pick(rule.show), ms = num(rule.seconds, 1.8, 0.3, 20) * 1000;
       if (text) w.sign = { text, at: now + wait, until: now + wait + ms };
+      if (rule.act) globalThis.FolkActs.start(w, rule.act, now);
       if (num(rule.hop, 0)) w.joy = { at: now + wait, high: num(rule.hop, 0, 0, 3) };
       if (rule.effect !== undefined && w.at && effects.allowed(theme, rule.effect)) effects.start(theme, rule.effect, { from: { x: w.at[0], y: w.at[1], up: 0.8 * (w.size || 1) }, now });
     }
@@ -83,11 +84,13 @@
     }
 
     // Without the signs, only the face is left.
-    const seen = (rule) => (FolkShow.on('feelings') ? rule : { face: rule.face, hold: rule.hold });
+    const seen = (rule) => (FolkShow.on('feelings') ? rule : { face: rule.face, hold: rule.hold, act: rule.act });
     const goesOn = { working: (p) => p.m.state === 'working' && !p.walks, resting: (p) => p.rests, waiting: (p) => p.m.state === 'alert' };
+    // A class can have feelings of its own; for what they are about, they come in place of everyone's.
     function feel(theme, rules, p, now) {
-      const news = newsOf(p, now);
-      rules.forEach((rule, i) => {
+      const news = newsOf(p, now), own = list(globalThis.FolkLook.cls(theme, p.m).feelings).filter(isObject), handled = new Set(own.flatMap((r) => list(r.when)));
+      [...own, ...rules].forEach((rule, i) => {
+        if (i >= own.length && list(rule?.when).some((name) => handled.has(name) && !goesOn[name])) return;
         if (!isObject(rule) || (rule.activity !== undefined && !list(rule.activity).includes(p.m.activity)) || (rule.pose !== undefined && rule.pose !== p.w.pose)) return;
         if (list(rule.when).some((name) => news.includes(name))) { if (happens(rule)) express(theme, p.w, seen(rule), now); return; }
         if (list(rule.when).some((name) => goesOn[name]?.(p))) fromTimeToTime(theme, p, seen(rule), `${p.id}|${i}`, now, rule.every);
@@ -114,7 +117,7 @@
         if (isObject(life.chat)) chat(theme, life.chat, people, now);
       }
       for (const p of people) {
-        if (FolkShow.on('feelings') || FolkShow.on('faces')) feel(theme, list(life.feelings), p, now);
+        if (['feelings', 'faces', 'acts'].some((key) => FolkShow.on(key))) feel(theme, list(life.feelings), p, now);
         const step = FolkShow.on('tired') && globalThis.FolkLook.tiredness(theme, p.m);
         if (step && p.m.state !== 'alert') fromTimeToTime(theme, p, { every: [15, 30], ...step }, `${p.id}|tired`, now);
       }

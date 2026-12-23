@@ -1,0 +1,25 @@
+{
+  "size": [16, 16],
+  "layer": "floor",
+  "colors": {"D": "#423d5c", "O": "#15101f", "q": "#9a92b4", "s": "#777092", "t": "#565072"},
+  "frames": {
+    "default": [[
+      "....OqqqqqqO....",
+      "...qqqqqqqqqq...",
+      "..OssssssssssO..",
+      "...OOOOOOOOOO...",
+      "...OssssttttO...",
+      "...OssssttttO...",
+      "...OssssttttO...",
+      "...OssssttttO...",
+      "...ODDDDDDDDO...",
+      "...OssssttttO...",
+      "...OssssttttO...",
+      "...OssssttttO...",
+      "...OssssttttO...",
+      "...OssssttttO...",
+      "...OOOOOOOOOO...",
+      "................"
+    ]]
+  }
+}

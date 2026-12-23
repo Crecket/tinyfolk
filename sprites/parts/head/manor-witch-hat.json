@@ -1,0 +1,25 @@
+{
+ "size": [16, 16],
+ "origin": [0, -6],
+ "brim": 9,
+ "frames": {
+  "default": [[
+   ".....OOO........",
+   "....OCCCOO......",
+   "...OCCcOCcO.....",
+   "...OCcO.OO......",
+   "...OCCCO........",
+   "....OCCCO.......",
+   "....OCCCCO......",
+   "...OCCCCCcO.....",
+   "...OAAMMAAO.....",
+   ".OOCCCCCCCCcOO..",
+   "OCCCCCCCCCCCCCcO",
+   ".OOOOOOOOOOOOOO.",
+   "................",
+   "................",
+   "................",
+   "................"
+  ]]
+ }
+}

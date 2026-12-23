@@ -1,0 +1,23 @@
+{
+ "size": [16, 16],
+ "frames": {
+  "default": [[
+   "................",
+   "................",
+   "................",
+   "................",
+   "................",
+   ".OO..........OO.",
+   "OAAO........OAAO",
+   "OAAAO......OAAAO",
+   "OCAAAO....OAAACO",
+   ".OCAAAOOOOAAACO.",
+   "..OCAAAAAAAACO..",
+   "..OCCAAAAAACCO..",
+   ".OCCCAAAAAACCCO.",
+   ".OCCCAAAAAACCCO.",
+   "OCCCCCAAAACCCCCO",
+   "OOCCOOCCCCOOCCOO"
+  ]]
+ }
+}

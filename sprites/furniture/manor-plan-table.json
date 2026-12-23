@@ -1,0 +1,41 @@
+{
+  "size": [48, 32],
+  "light": {"color": "#ffb45a", "reach": 2.4},
+  "colors": {"A": "#b27c2e", "O": "#15101f", "W": "#fff3c4", "c": "#efe3c6", "f": "#ff8c2e", "g": "#33524c", "i": "#b9a184", "p": "#eadfc4", "r": "#b8394c", "u": "#96604c", "v": "#4f2f2e", "w": "#6f4438", "x": "#351f24", "z": "#303a70"},
+  "frames": {
+    "default": [[
+      "................................................",
+      "................................................",
+      "................................................",
+      "................................................",
+      "......................................W...OOOO..",
+      ".......OOOOOOOOOOOOOOOOOOOOOOOOOO.....f..OppppO.",
+      "OOOOOOOOWWWWWWWWWWWWWWWWWWWWWWWWOOOOOOpOOOpppcOO",
+      "OuuuuuuOccccccccccccccccccrcrcccOuuuuupuuOOpOcOO",
+      "OwwwwwwOcccggccccccccccccccrrcccOwwwwwpwwOpppcOO",
+      "OwwwwwwOcccggccrcccccciiicrrrcccOwwwwwpwwwOpcOwO",
+      "OwwwwwwOccccccrcrrcccccccrccccccOwwwwAAAwwwwwwwO",
+      "OwwwwwwOcccccrccccrcccccrcccccccOwwwwwwwwwwwwwwO",
+      "OwwwwwwOccccrccccccrrcrrccccccccOwwwwwwwwwwwwwwO",
+      "OwwwwwwOcccrccccczzzcrccccccccccOwwwwwwwwwwwwwwO",
+      "OwwwwwwOccrcccccczzzccccccccccccOwwwwwwwwwwwwwwO",
+      "OwwwwwwOccccccccccccccccccccccccOwwwwwwwwwwwwwwO",
+      "OwwwwwwOcciiiiccccccccccccccccccOwwwwwwwwwwwwwwO",
+      "OwwwwwwOOOOOOOOOOOOOOOOOOOOOOOOOOwwwwwwwwwwwwwwO",
+      "OwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwO",
+      "OvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvO",
+      "OxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxO",
+      "OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
+      "...OvvO..................................OvvO...",
+      "...OvvO..................................OvvO...",
+      "...OvvO..................................OvvO...",
+      "...OvvO..................................OvvO...",
+      "...OvvO..................................OvvO...",
+      "...OvvO..................................OvvO...",
+      "...OvvO..................................OvvO...",
+      "...OvvO..................................OvvO...",
+      "...OOOO..................................OOOO...",
+      "................................................"
+    ]]
+  }
+}

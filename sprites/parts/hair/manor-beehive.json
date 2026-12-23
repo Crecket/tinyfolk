@@ -1,0 +1,24 @@
+{
+ "size": [16, 16],
+ "origin": [0, -3],
+ "frames": {
+  "default": [[
+   "...OOOOOO.......",
+   "..OHHWHHHO......",
+   "..OHWWHHHhO.....",
+   ".OHHWHHHHHO.....",
+   ".OHWWHHHHhO.....",
+   ".OHHWHHHHHOO....",
+   "..OHHHHHHHHHO...",
+   "..OHHHHHHSHHO...",
+   "..OHHHhSSSSH....",
+   "..OHHhS.........",
+   "..OHhS..........",
+   "..OHhO..........",
+   "...OO...........",
+   "................",
+   "................",
+   "................"
+  ]]
+ }
+}

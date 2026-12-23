@@ -72,6 +72,8 @@ Ask only the rows of their level and the levels before it: four or five question
 | Lively | How lively are they? | They greet in passing, chat at the table, cheer when tests pass, cry for a moment when something fails, and yawn when their context is nearly full. With signs that fit the theme, or none of it. |
 | Rich | Are there pets? | Small animals, robots or spirits that stroll about, nap and visit people who rest. Which kinds, how many, where they live and how bold they are. Or none. |
 | Rich | What does a helper hand over when it is done? | Any item, also another one per kind of person: a scroll, a data chip, a potion. Or nothing. |
+| Rich | Does something funny happen to them when work fails? | Someone falls to pieces and gets back together, loses their head, melts to a puddle or spins round. All of them, or only the kinds it suits, such as robots or skeletons. Or nothing. |
+| Rich | Does finished work leave a mark in the world? | Things light up or change one by one as tasks get done: pumpkins, lanterns, flowers, flags. Or nothing. |
 | Base | The page around it? | Colours, dark or light, the style of the letters, round or square corners. |
 
 ### Step 5. Sum up and start
@@ -138,6 +140,7 @@ Everything is optional; every lookup falls back to a default.
 | `stations` | Keyed by id. Each has `label`, `emoji`, `x`, `y` (grid cell, from 1) and `about` (shown under the info button). |
 | `rest` | Station where sleepy workers go. |
 | `activities` | Keyed by activity, plus `default`. Each has `verb`, `emoji`, `station`, and optionally `prop`, a held tool that replaces the class prop for that activity (a quill when writing). |
+| `tally` | Things in the world that change with every finished task, such as pumpkins that light up. See "Marks of finished work". |
 | `tools`, `effects`, `reacts`, `handover`, `arrive`, `depart`, `swap` | How tools are used, what the work sets off in a room, what helpers hand over, how someone new comes in, and how the crew and the page change to another theme. See "Tools, effects and entrances" below. |
 | `kinds` | Emoji per file kind, plus `default`. |
 | `colors` | `bg`, `card`, `station`, `text`, `muted`, `accent`. The whole page is made from these six, in 2D, 3D and the list. `accent` fills the few things that ask for a click, with `bg` as the text on it, so those two must differ clearly. A light theme works too. |
@@ -264,12 +267,41 @@ A bubble shows at a glance whether someone is still at work or finished. Every m
 - `show` is a list; one of it is picked each time. Emoji work best, very short words are fine ("hm?"). `reply` is what the other one answers. `seconds` is how long a sign stays (1.8).
 - `meet`: two people who pass each other. `near` in tiles, `again` in seconds before the same two greet again, `stop` how long who walks stands still for it.
 - `chat`: two people who rest close to each other and do not lie down, such as at a table in an inn. Put the seats within `near` tiles of each other.
+- `feelings`: `act` is a stunt with the whole body, see "Stunts" below. A class can have `feelings` of its own next to its `sprite`; for what they are about (`when`), they come in place of the ones here.
 - `feelings`: `when` is one or more of `works` and `fails` (one command or tool), `done`, `failed` and `stopped` (the whole turn), `refreshed` (the context was just compacted), or something that goes on: `working`, `resting`, `waiting`. Those that go on come back as often as `every` says. `activity` and `pose` narrow it down, `chance` leaves some out, `hop` is a jump for joy in tiles, `effect` a name in `effects`.
 - `tired`: how full the context is. `at` 1 is the moment Claude Code compacts by itself; the last step someone has reached counts. `pace` below 1 makes them slower, `droop` (0 to 1) lets the head hang, which only 3D can show.
 - `face` in a feeling is the face someone makes, for `hold` seconds (4). A step of `tired` can have one too, and `faces` gives the normal face for `waiting`, `resting`, `done`, `working` or an activity by name. What just happened wins, then being tired, then `faces`. There are `neutral`, `smile`, `joy`, `content`, `sad`, `cry`, `angry`, `surprised`, `worried`, `puzzled` and `sleepy`.
 - Make your own face, or change one of these, in the theme's `faces`, next to `life`: `"faces": { "smug": { "eyes": { "open": 0.6 }, "brows": { "up": 0.5, "lift": 1.5 }, "mouth": { "curve": 0.8, "side": 0.7 }, "pixels": { "at": [8, 4], "frames": [[".....", ".s.s.", ".....", ".....", "..dd."]] } } }`. In 3D: `eyes.open` (1 is normal), `eyes.shape` `"arc"` for eyes shut with joy, `brows.up`, `brows.tilt` (plus is sad, minus is angry), `brows.lift` for one brow, `mouth.curve` (plus is a smile), `mouth.open`, `mouth.width`, `mouth.side`, `tears` and `blush`. In 2D: `pixels` are drawn over the face in the letters of the character, with `d` for the mouth, `t` for tears and `r` for red; several `frames` move, each for `every` milliseconds. `sprites/faces.json` has all of ours to copy from.
 - Keep it rare. People who show something all the time are noise; a sign every half minute per person is plenty.
 - Each part has its own switch in the settings: **Greetings and chats**, **Feelings**, **Faces** and **Tiredness**. The extension does not show them.
+
+### Stunts
+
+A feeling may have an `act`: what someone does with the whole body. It suits a robot that breaks down as well as a skeleton.
+
+```json
+"classes": { "Explore": { "title": "Skeleton", "sprite": { "body": "body/bones" },
+  "feelings": [{ "when": "fails", "face": "surprised", "act": { "move": "apart", "seconds": 3.4 }, "show": ["🦴"], "effect": "dust" }] } }
+```
+
+- `move` is `apart` (falls to pieces on the floor and puts itself back together, the head last), `pop` (the head jumps off, turns round and lands again), `melt` (sinks to a puddle and comes up again) or `spin` (twice round). Just the name works too: `"act": "pop"`.
+- `seconds`: how long it takes (3.4, 1.8, 3 and 1.2; at most 6). Whoever does it stands still for that long, so give it to what happens now and then.
+- It works with every body in 2D and 3D, and nothing has to be drawn for it. A body with loose parts, such as bones or armour, looks best in pieces.
+- The switch **Stunts** turns it off, and then the feeling's face, sign and effect are left. People who asked their system for less motion never see one. The extension does not show them.
+
+### Marks of finished work
+
+`tally` changes something in the world with every task that is done, so people see at a glance how much got finished:
+
+```json
+"tally": { "label": "Pumpkins that light up", "when": "done", "turns": { "pumpkin": "pumpkin-lit" }, "minutes": 45, "effect": "ignite" }
+```
+
+- `turns` says which furniture becomes which: a dark lamp a burning one, a bud a flower. Each time the nearest piece that can still change does. When all have changed, the one that would go back first stays longer. The first kind has to stand somewhere, in a room or in `world.furniture`: put down 8 to 15.
+- `when`: `done` (when left out), `failed` or `stopped` for a whole turn, `works` or `fails` for a single command.
+- `minutes` is how long it stays that way (30). `effect` plays at the piece. `label` is the name of its switch.
+- Draw both in the same size and place, so only the light changes. In 2D a `light` in the second file shines at night. In 3D it lights nothing around it, so give its model `glow` shapes and, for a pool of light on the ground, a flat disc of `glass`.
+- Several at once is a list of these. What was finished in the last minutes before the page opened shows too.
 
 ### Outdoor places
 
@@ -298,6 +330,7 @@ Rooms do not have to be rectangles in a grid. Space uses this for its ships.
 ```
 
 - `plan` draws the room, one character per tile: `#` wall, `.` floor, `D` door, a space is outside. It replaces `w`, `h` and `span`. Every floor tile needs a wall or door between it and the outside. Such a room does not grow in a crowd. Its outer corners are cut off slantwise. In 3D its walls are smooth and follow the outline, with a hull below the floor (`world3d.hull`).
+- `"corners": "square"` keeps the outer corners, for a house in which rooms stand against each other. Let two rooms share a wall by putting the second one tile over the edge of the first.
 - `at` puts the room on that tile of the world, outside the grid. Rooms with `at` get no doors or paths by themselves, so use `plan` with doors and `world.travel.free`.
 - `palette` gives this room's tiles their own colours, so one hull tile serves every ship. In 3D the hull takes its colours from it too. Furniture always uses the theme's palette.
 - `furniture` and `spots` still count from one tile in from the top left of the plan. Pieces with `"layer": "wall"` may reach up to 9 tiles outside it: engines, solar panels.
@@ -330,7 +363,9 @@ A place can also be one big thing that people walk on: an open book, a keyboard,
 
 - `wear` is the outfit they change into when they leave a room, and out of when they are in the next: spacesuits, rain cloaks, snow boots. It has the same `off`, `on` and `colors` as for resting places. A class can have its own in `sprite.travel`, in place of the shared one.
 - `free` leaves out the paths: workers cross the outside in a straight line from door to door.
-- `move` is `walk`, `float` or `ride`: sitting in or on what they wear, such as a car or a paper plane. `ride` has `seat` (how high they sit, in tiles, 0.2) and `lift` (how high it flies, 0). A class can have its own `move`, `speed`, `seat` and `lift` in `sprite.travel`, so one drives and another flies: `"travel": { "move": "ride", "lift": 0.7, "on": ["body/paper-plane"] }`.
+- `wear.body` is another body altogether, for one that turns into a bat or a ball of light. Take off what does not belong to it with `off`, such as `["hair", "head", "face", "back"]`: hair stays on unless you name it. Draw the body as any other: `walk` is what shows on the way.
+- `effect` is a name in `effects` that plays where they change, such as a puff of smoke.
+- `move` is `walk`, `float` (hangs in the air), `fly` (beats its wings: in 2D the `walk` frames, in 3D the arms go up and down) or `ride`: sitting in or on what they wear, such as a car or a paper plane. `ride` has `seat` (how high they sit, in tiles, 0.2) and `lift` (how high it flies, 0). A class can have its own `move`, `speed`, `seat` and `lift` in `sprite.travel`, so one drives and another flies: `"travel": { "move": "ride", "lift": 0.7, "on": ["body/paper-plane"] }`.
 - `speed` is compared with walking indoors. `trail` leaves puffs behind one that floats in 2D. In 3D it is a flame in that `color` from the nozzles of its jetpack, and `length` is not used.
 
 ### Resting places
@@ -425,7 +460,7 @@ Each time the page opens, `count` pets are picked by chance from the kinds, at m
 
 These work the same in 2D and 3D. A theme without them has plain days and no weather.
 
-`day`: `minutes` is how long a whole day takes when the user picks Cycle (10), `night` and `dusk` the colours laid over the 2D world. `"day": false` means there is no night, for a place where that makes no sense. In 3D the night's light comes from `world3d.night` and `world3d.dusk`. Furniture that shines at night has a `light` (`color`, `reach` in tiles) in its file in `sprites/furniture/`, and a `light` in its 3D model.
+`day`: `minutes` is how long a whole day takes when the user picks Cycle (10), `night` and `dusk` the colours laid over the 2D world. `"day": false` means there is no night, for a place where that makes no sense. `first` is the time of day the theme opens with, `day`, `night`, `cycle` or `clock`, for as long as someone has not picked one: `"day": { "first": "night" }` for a haunted house. `dark` is the part of the whole day that is night in Cycle (0.5): 0.8 for a place where the sun hardly comes up. The other times have to look right too. In 3D the night's light comes from `world3d.night` and `world3d.dusk`. Furniture that shines at night has a `light` (`color`, `reach` in tiles) in its file in `sprites/furniture/`, and a `light` in its 3D model.
 
 `weather.kinds` names every kind of weather, under any id you like. The page draws up each day's weather from the date, so all tabs show the same.
 
@@ -542,12 +577,14 @@ These come with Tinyfolk. Use them, and do not write your own server, browser or
 `try-theme.js` starts a server and a browser of its own, stops both, and leaves the user's sessions and graphics card alone. It prints where its pictures are; look at them with Read:
 
 - `<id>-2d-day.png` and `-night.png`: the whole world with a crowd.
+- `<id>-2d-cast.png`: every class standing, walking, working, sitting, in bed, waiting, on its way between rooms and in the middle of its stunt. `--classes knight,wizard` takes only those.
+- `<id>-2d-rooms.png`: every room up close with people at work in it. `--rooms library,kitchen` takes only those, and `--light day` or `night` chooses the light; `night` is the default.
 - `<id>-2d-actions.png`: someone doing each action, at the moment its effect plays. `NOTHING` in the list means there was none.
 - `<id>-2d-turns.png`: the bubble and the effect when a turn is done, failed or stopped.
 - `<id>-2d-events.png`: work that goes well and that fails, a helper and a session coming in, the hand-over.
 - `<id>-2d-weather.png`: every kind of weather.
 
-Make it shorter with `--only world,actions,turns,events,weather` and `--actions reading,web`; `--out <folder>` puts the pictures somewhere else. All of it takes about half a minute in 2D. **3D is slow**, because it is drawn without the graphics card: add `--mode 3d`, and do one part at a time with at most four actions, about a minute each.
+Make it shorter with `--only world,rooms,cast,actions,turns,events,weather` and `--actions reading,web`; `--out <folder>` puts the pictures somewhere else, and `--size 1600x900` makes the pictures of the world larger. All of it takes about half a minute in 2D. **3D is slow**, because it is drawn without the graphics card: add `--mode 3d`, and do one part at a time with at most four actions, about a minute each.
 
 - It needs Chrome, Edge or Chromium, or one from Playwright. `TINYFOLK_BROWSER` names another. Without any, ask the user to look at the page instead: pick the theme and turn on the demo in the settings.
 - In the page's address, for a look of your own: `demo`, `mode=2d` or `3d`, `daylight=day` or `night`, `weather=<kind>`, `settings`.

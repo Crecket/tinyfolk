@@ -1,0 +1,1755 @@
+{
+  "format": 1,
+  "name": "Haunted Manor",
+  "about": "A crooked house on a hill where it is nearly always night. Ghosts, bones and bandages keep it running, and every finished task lights a pumpkin.",
+  "renderer": "sprites",
+  "motion": true,
+  "modes": ["2d", "3d"],
+  "names": [
+    "Mortimer",
+    "Ophelia",
+    "Grimsby",
+    "Lenore",
+    "Barnabas",
+    "Hester",
+    "Igor",
+    "Wilhelmina",
+    "Edgar",
+    "Morwenna",
+    "Crispin",
+    "Agatha",
+    "Thaddeus",
+    "Odette",
+    "Rufus",
+    "Prudence",
+    "Balthazar",
+    "Ambrosia",
+    "Percival",
+    "Drusilla",
+    "Casper",
+    "Mabel",
+    "Ignatius",
+    "Tabitha",
+    "Erasmus",
+    "Cordelia"
+  ],
+  "body": "body/base",
+  "hair": ["hair/manor-widows-peak", "hair/manor-veil-long", "hair/manor-beehive", "hair/manor-tangle"],
+  "classes": {
+    "main": [
+      {
+        "title": "Count",
+        "icon": "🧛",
+        "sprite": {
+          "parts": ["body/manor-tailcoat", "hair/manor-widows-peak", "face/manor-fangs", "back/manor-high-cape"],
+          "colors": {"S": "#ddd3e6", "s": "#a796bd", "E": "#8a1f33", "I": "#d0304a", "H": "#2c2440", "C": "#4a2140", "A": "#c23a4c"},
+          "prop": "manor-goblet",
+          "tools": {"handover": "manor-letter"}
+        },
+        "feelings": [{"when": "works", "show": ["🍷", "🦇"], "chance": 0.15}]
+      },
+      {
+        "title": "Countess",
+        "icon": "🧛‍♀️",
+        "sprite": {
+          "parts": ["body/manor-gown", "hair/manor-veil-long", "face/manor-fangs", "back/manor-high-cape"],
+          "colors": {"S": "#e6d9e6", "s": "#b09cbd", "E": "#8a1f33", "I": "#d0304a", "H": "#33203c", "C": "#6a2338", "c": "#471626", "A": "#f0c86a", "a": "#b27c2e"},
+          "prop": "manor-goblet",
+          "tools": {"handover": "manor-letter"}
+        }
+      },
+      {
+        "title": "Bride",
+        "icon": "👰",
+        "sprite": {
+          "parts": ["body/manor-gown", "hair/manor-beehive", "back/manor-high-cape"],
+          "colors": {"S": "#c9d6b8", "s": "#8fa585", "H": "#2a2438", "C": "#e4dcec", "c": "#b3a8c4", "A": "#8a7aa8", "a": "#5f5280", "E": "#3a2a5a"},
+          "prop": "manor-candle"
+        }
+      }
+    ],
+    "Explore": [
+      {
+        "title": "Ghost",
+        "icon": "👻",
+        "sprite": {
+          "body": "body/manor-ghost",
+          "hair": [],
+          "colors": {"S": "#e6eeff", "s": "#b4c0ea", "A": "#a9b8f0", "a": "#7484c4", "E": "#2a2a55"},
+          "prop": "manor-lantern",
+          "variety": {"parts": [], "colors": {}},
+          "travel": {"move": "float"},
+          "tools": {"handover": "manor-candle"}
+        },
+        "feelings": [
+          {"when": "fails", "face": "surprised", "act": "melt", "show": ["😱", "💧"], "effect": "steam"},
+          {"when": "done", "face": "joy", "act": "spin", "show": ["🎉", "👻"], "hop": 0.4}
+        ]
+      },
+      {
+        "title": "Lost guest",
+        "icon": "👻",
+        "sprite": {
+          "body": "body/manor-ghost",
+          "hair": [],
+          "parts": ["head/manor-top-hat", "face/manor-monocle"],
+          "colors": {"S": "#d6f3e6", "s": "#96cdb8", "A": "#58a892", "a": "#4a8f86", "E": "#1d3f3a"},
+          "prop": "manor-lantern",
+          "variety": {"parts": [], "colors": {}},
+          "travel": {"move": "float"},
+          "tools": {"handover": "manor-key"}
+        },
+        "feelings": [
+          {"when": "fails", "face": "surprised", "act": "melt", "show": ["😱", "💧"], "effect": "steam"},
+          {"when": "done", "face": "joy", "act": "spin", "show": ["🎉", "👻"], "hop": 0.4}
+        ]
+      }
+    ],
+    "Plan": {
+      "title": "Witch",
+      "icon": "🧙‍♀️",
+      "sprite": {
+        "parts": ["body/manor-gown", "hair/manor-tangle", "head/manor-witch-hat", "face/manor-warts"],
+        "colors": {"S": "#b7cf9a", "s": "#82a06c", "H": "#c2572c", "h": "#8a3a20", "C": "#4b3a78", "c": "#33265a", "A": "#8df5b8", "a": "#3fb39a", "E": "#2a1c3a"},
+        "prop": "manor-orb",
+        "travel": {"move": "float", "on": ["back/manor-broom"]},
+        "tools": {"planning": "manor-feather", "handover": "manor-potion"},
+        "variety": {"height": [0.94, 0.97]}
+      },
+      "feelings": [{"when": "fails", "face": "angry", "show": ["💢", "🐸"], "effect": "brew"}]
+    },
+    "general-purpose": [
+      {
+        "title": "Butler",
+        "icon": "💀",
+        "sprite": {
+          "body": "body/manor-bones",
+          "hair": [],
+          "colors": {"S": "#efe6d0", "s": "#b7a98e", "C": "#3a3560", "c": "#262244", "A": "#c23a4c", "E": "#7df0ff"},
+          "prop": "manor-bell",
+          "variety": {"parts": [{"chance": 0.45, "of": ["head/manor-top-hat", "head/manor-bow"]}]},
+          "travel": {"body": "body/manor-bat", "off": ["head", "back", "face", "body", "hair"], "move": "fly", "colors": {"C": "#cfc4a8", "c": "#94876a", "E": "#2a7a8a"}},
+          "tools": {"handover": "manor-letter"}
+        },
+        "feelings": [{"when": ["fails", "failed"], "act": {"move": "apart", "seconds": 3.6}, "show": ["🦴", "💀"], "effect": "rattle"}]
+      },
+      {
+        "title": "Mummy",
+        "icon": "🧻",
+        "sprite": {
+          "body": "body/manor-mummy",
+          "hair": [],
+          "colors": {"S": "#dccfa8", "s": "#a08f66", "E": "#ffd24a"},
+          "prop": "manor-candle",
+          "variety": {"parts": [{"chance": 0.25, "of": ["head/manor-bow", "head/manor-top-hat"]}]},
+          "travel": {"body": "body/manor-bat", "off": ["head", "back", "face", "body", "hair"], "move": "fly", "colors": {"C": "#c4b48a", "c": "#8a7a54", "E": "#4a3a1a"}},
+          "tools": {"handover": "manor-key"}
+        },
+        "feelings": [{"when": "fails", "act": "spin", "show": ["🌀", "🧻"], "effect": "steam"}]
+      },
+      {
+        "title": "Pumpkin head",
+        "icon": "🎃",
+        "sprite": {
+          "body": "body/manor-pumpkin",
+          "hair": [],
+          "colors": {"S": "#ff8f2e", "s": "#cf5a22", "H": "#5f9a4a", "h": "#33622f", "E": "#fff2a0", "C": "#5c4a4c", "c": "#3a2c32", "A": "#6cb04a"},
+          "prop": "manor-lantern",
+          "variety": {"parts": []},
+          "travel": {"body": "body/manor-wisp", "off": ["head", "back", "face", "body", "hair"], "move": "float", "colors": {"S": "#ffb04a", "s": "#d8652c", "E": "#5a2410"}},
+          "tools": {"handover": "manor-candy"}
+        },
+        "feelings": [{"when": "fails", "act": "pop", "show": ["🎃", "😵"], "effect": "steam"}]
+      },
+      {
+        "title": "Werewolf",
+        "icon": "🐺",
+        "sprite": {
+          "body": "body/manor-wolf",
+          "hair": [],
+          "colors": {"S": "#94839a", "s": "#64566e", "H": "#64566e", "E": "#ffd24a", "C": "#a8443e", "c": "#6e2a2c", "A": "#6a4a34"},
+          "prop": "manor-shovel",
+          "variety": {"parts": [], "height": [1.03, 1.06]},
+          "travel": {"move": "walk"},
+          "tools": {"handover": "manor-candy"}
+        },
+        "feelings": [{"when": "fails", "show": ["🌕", "😤"], "hop": 0.2}, {"when": "done", "show": ["🐾", "🌕"], "hop": 0.6, "face": "joy"}]
+      },
+      {
+        "title": "Patchwork",
+        "icon": "🧟",
+        "sprite": {
+          "body": "body/manor-patchwork",
+          "hair": [],
+          "colors": {"S": "#8fbf86", "s": "#5f8f64", "H": "#2a2638", "h": "#1c1928", "C": "#6a587e", "c": "#443856", "A": "#7a5a3a", "E": "#241a2a"},
+          "prop": "manor-ladle",
+          "variety": {"parts": [], "height": [1.05, 1.1], "build": [1.05, 1.1]},
+          "travel": {"body": "body/manor-bat", "off": ["head", "back", "face", "body", "hair"], "move": "fly", "colors": {"C": "#5f8f64", "c": "#3d6146", "E": "#e8f0a0"}},
+          "tools": {"handover": "manor-potion"}
+        },
+        "feelings": [{"when": "fails", "act": "apart", "show": ["🔩", "🪡"], "effect": "rattle"}]
+      },
+      {
+        "title": "Phantom maid",
+        "icon": "🧹",
+        "sprite": {
+          "body": "body/manor-ghost",
+          "hair": ["hair/manor-veil-long"],
+          "parts": ["head/manor-maid-cap"],
+          "colors": {"S": "#f0e2f4", "s": "#c0a4d0", "H": "#8a6a9e", "h": "#64487a", "A": "#c23a4c", "a": "#8a6ab0", "E": "#4a2050"},
+          "prop": "manor-candle",
+          "variety": {"parts": []},
+          "travel": {"move": "float"},
+          "tools": {"handover": "manor-goblet"}
+        },
+        "feelings": [
+          {"when": "fails", "face": "surprised", "act": "melt", "show": ["😱", "💧"], "effect": "steam"},
+          {"when": "done", "face": "joy", "act": "spin", "show": ["🎉", "👻"], "hop": 0.4}
+        ]
+      }
+    ],
+    "default": [
+      {
+        "title": "Butler",
+        "icon": "💀",
+        "sprite": {
+          "body": "body/manor-bones",
+          "hair": [],
+          "colors": {"S": "#efe6d0", "s": "#b7a98e", "C": "#3a3560", "c": "#262244", "A": "#c23a4c", "E": "#7df0ff"},
+          "prop": "manor-bell",
+          "variety": {"parts": [{"chance": 0.45, "of": ["head/manor-top-hat", "head/manor-bow"]}]},
+          "travel": {"body": "body/manor-bat", "off": ["head", "back", "face", "body", "hair"], "move": "fly", "colors": {"C": "#cfc4a8", "c": "#94876a", "E": "#2a7a8a"}},
+          "tools": {"handover": "manor-letter"}
+        },
+        "feelings": [{"when": ["fails", "failed"], "act": {"move": "apart", "seconds": 3.6}, "show": ["🦴", "💀"], "effect": "rattle"}]
+      },
+      {
+        "title": "Mummy",
+        "icon": "🧻",
+        "sprite": {
+          "body": "body/manor-mummy",
+          "hair": [],
+          "colors": {"S": "#dccfa8", "s": "#a08f66", "E": "#ffd24a"},
+          "prop": "manor-candle",
+          "variety": {"parts": [{"chance": 0.25, "of": ["head/manor-bow", "head/manor-top-hat"]}]},
+          "travel": {"body": "body/manor-bat", "off": ["head", "back", "face", "body", "hair"], "move": "fly", "colors": {"C": "#c4b48a", "c": "#8a7a54", "E": "#4a3a1a"}},
+          "tools": {"handover": "manor-key"}
+        },
+        "feelings": [{"when": "fails", "act": "spin", "show": ["🌀", "🧻"], "effect": "steam"}]
+      },
+      {
+        "title": "Pumpkin head",
+        "icon": "🎃",
+        "sprite": {
+          "body": "body/manor-pumpkin",
+          "hair": [],
+          "colors": {"S": "#ff8f2e", "s": "#cf5a22", "H": "#5f9a4a", "h": "#33622f", "E": "#fff2a0", "C": "#5c4a4c", "c": "#3a2c32", "A": "#6cb04a"},
+          "prop": "manor-lantern",
+          "variety": {"parts": []},
+          "travel": {"body": "body/manor-wisp", "off": ["head", "back", "face", "body", "hair"], "move": "float", "colors": {"S": "#ffb04a", "s": "#d8652c", "E": "#5a2410"}},
+          "tools": {"handover": "manor-candy"}
+        },
+        "feelings": [{"when": "fails", "act": "pop", "show": ["🎃", "😵"], "effect": "steam"}]
+      },
+      {
+        "title": "Werewolf",
+        "icon": "🐺",
+        "sprite": {
+          "body": "body/manor-wolf",
+          "hair": [],
+          "colors": {"S": "#94839a", "s": "#64566e", "H": "#64566e", "E": "#ffd24a", "C": "#a8443e", "c": "#6e2a2c", "A": "#6a4a34"},
+          "prop": "manor-shovel",
+          "variety": {"parts": [], "height": [1.03, 1.06]},
+          "travel": {"move": "walk"},
+          "tools": {"handover": "manor-candy"}
+        },
+        "feelings": [{"when": "fails", "show": ["🌕", "😤"], "hop": 0.2}, {"when": "done", "show": ["🐾", "🌕"], "hop": 0.6, "face": "joy"}]
+      },
+      {
+        "title": "Patchwork",
+        "icon": "🧟",
+        "sprite": {
+          "body": "body/manor-patchwork",
+          "hair": [],
+          "colors": {"S": "#8fbf86", "s": "#5f8f64", "H": "#2a2638", "h": "#1c1928", "C": "#6a587e", "c": "#443856", "A": "#7a5a3a", "E": "#241a2a"},
+          "prop": "manor-ladle",
+          "variety": {"parts": [], "height": [1.05, 1.1], "build": [1.05, 1.1]},
+          "travel": {"body": "body/manor-bat", "off": ["head", "back", "face", "body", "hair"], "move": "fly", "colors": {"C": "#5f8f64", "c": "#3d6146", "E": "#e8f0a0"}},
+          "tools": {"handover": "manor-potion"}
+        },
+        "feelings": [{"when": "fails", "act": "apart", "show": ["🔩", "🪡"], "effect": "rattle"}]
+      },
+      {
+        "title": "Phantom maid",
+        "icon": "🧹",
+        "sprite": {
+          "body": "body/manor-ghost",
+          "hair": ["hair/manor-veil-long"],
+          "parts": ["head/manor-maid-cap"],
+          "colors": {"S": "#f0e2f4", "s": "#c0a4d0", "H": "#8a6a9e", "h": "#64487a", "A": "#c23a4c", "a": "#8a6ab0", "E": "#4a2050"},
+          "prop": "manor-candle",
+          "variety": {"parts": []},
+          "travel": {"move": "float"},
+          "tools": {"handover": "manor-goblet"}
+        },
+        "feelings": [
+          {"when": "fails", "face": "surprised", "act": "melt", "show": ["😱", "💧"], "effect": "steam"},
+          {"when": "done", "face": "joy", "act": "spin", "show": ["🎉", "👻"], "hop": 0.4}
+        ]
+      }
+    ]
+  },
+  "variety": {"height": [0.95, 1.05], "build": [0.95, 1.05]},
+  "roles": {"session": {"size": 1.4, "banner": true}},
+  "states": {"sleepy": "💤", "alert": "🕯", "done": "🎃"},
+  "rest": "dining",
+  "crowd": {"overflow": "shrink", "compact": 10},
+  "stations": {
+    "tower": {
+      "label": "Clock tower",
+      "emoji": "🕰",
+      "x": 1,
+      "y": 1,
+      "about": "Thinking between steps, plotting what to do next, and winding the clock back when the memory is full.",
+      "room": {
+        "at": [17, 9],
+        "palette": {"Z": "#565072"},
+        "floor": "manor-floor-boards",
+        "wall": "manor-wall",
+        "plan": [
+          "   #####   ",
+          "  ##...##  ",
+          " ##.....## ",
+          "##.......##",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "##.......##",
+          " ##.....## ",
+          "  ##...##  ",
+          "   ##D##   "
+        ],
+        "furniture": [
+          {"id": "manor-house-clock", "x": -1, "y": -8, "layer": "wall"},
+          {"id": "manor-clock-rug", "x": 2, "y": 3, "layer": "floor"},
+          {"id": "manor-gears", "x": 3, "y": 0},
+          {"id": "manor-grandfather", "x": 1, "y": 2, "base": 1},
+          {"id": "manor-grandfather", "x": 7, "y": 2, "base": 1, "phase": 350},
+          {"id": "manor-plan-table", "x": 3, "y": 4, "base": 1}
+        ],
+        "spots": [
+          {"x": 2, "y": 5, "for": ["planning"]},
+          {"x": 6, "y": 5, "face": "left"},
+          {"x": 3, "y": 2},
+          {"x": 5, "y": 2, "face": "left"},
+          {"x": 4, "y": 3},
+          {"x": 3, "y": 6},
+          {"x": 5, "y": 6, "face": "left"},
+          {"x": 2, "y": 3},
+          {"x": 6, "y": 3, "face": "left"},
+          {"x": 1, "y": 5},
+          {"x": 7, "y": 5, "face": "left"}
+        ]
+      },
+      "reacts": [
+        {"when": "thinking", "offset": [0.25, 0, 0.85], "effect": "musing"},
+        {"when": "planning", "on": "manor-plan-table", "effect": "plotting"},
+        {"when": "compacting", "on": "manor-gears", "effect": "winding"}
+      ]
+    },
+    "library": {
+      "label": "Library",
+      "emoji": "📚",
+      "x": 2,
+      "y": 1,
+      "about": "Reading files. The books come to you here, whether you called them or not.",
+      "room": {
+        "at": [27, 11],
+        "corners": "square",
+        "palette": {"Z": "#2f6b46"},
+        "floor": "manor-floor-parquet",
+        "wall": "manor-wall",
+        "plan": [
+          "##############",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#######D######"
+        ],
+        "furniture": [
+          {"id": "manor-house-library", "x": -1, "y": -6, "layer": "wall"},
+          {"id": "manor-rug-green", "x": 4, "y": 3, "layer": "floor"},
+          {"id": "manor-shelf", "x": 0, "y": 0},
+          {"id": "manor-shelf-tall", "x": 2, "y": 0},
+          {"id": "manor-shelf", "x": 8, "y": 0},
+          {"id": "manor-shelf-tall", "x": 10, "y": 0},
+          {"id": "manor-candelabra", "x": 5, "y": 0},
+          {"id": "manor-flying-books", "x": 5, "y": 1},
+          {"id": "manor-shelf", "x": 0, "y": 4},
+          {"id": "manor-shelf-tall", "x": 10, "y": 4},
+          {"id": "manor-wingchair", "x": 4, "y": 4},
+          {"id": "manor-wingchair", "x": 7, "y": 4},
+          {"id": "manor-book-stack", "x": 5, "y": 4},
+          {"id": "manor-lectern", "x": 4, "y": 0},
+          {"id": "manor-lectern", "x": 7, "y": 0},
+          {"id": "manor-book-stack", "x": 11, "y": 7},
+          {"id": "manor-candles", "x": 0, "y": 7}
+        ],
+        "spots": [
+          {"x": 1, "y": 2},
+          {"x": 3, "y": 2, "face": "left"},
+          {"x": 9, "y": 2},
+          {"x": 11, "y": 2, "face": "left"},
+          {"x": 4, "y": 1},
+          {"x": 7, "y": 1, "face": "left"},
+          {"x": 4, "y": 4},
+          {"x": 7, "y": 4, "face": "left"},
+          {"x": 2, "y": 5, "face": "left"},
+          {"x": 9, "y": 5},
+          {"x": 5, "y": 6},
+          {"x": 3, "y": 6},
+          {"x": 8, "y": 6, "face": "left"}
+        ],
+        "extra": [{"furniture": [{"id": "manor-lectern", "x": 2, "y": 7}], "spots": [{"x": 3, "y": 7, "face": "left"}]}]
+      },
+      "reacts": [
+        {"when": "reading", "effect": "pages"},
+        {"when": "reading", "effect": "bookflight", "every": [4, 8]},
+        {"when": "reading", "offset": [0.9, 0, 0], "effect": "bookpile"}
+      ]
+    },
+    "hall": {
+      "label": "Great hall",
+      "emoji": "🛎",
+      "x": 3,
+      "y": 1,
+      "about": "Handing out work to helpers and hearing what they have to tell. One ring of the bell and somebody rises.",
+      "room": {
+        "at": [40, 9],
+        "corners": "square",
+        "palette": {"Z": "#742338"},
+        "floor": "manor-floor-checker",
+        "wall": "manor-wall",
+        "plan": [
+          "###############",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#######D#######"
+        ],
+        "furniture": [
+          {"id": "manor-house-hall", "x": -1, "y": -8, "layer": "wall"},
+          {"id": "manor-stairs", "x": 4, "y": 0},
+          {"id": "manor-carpet", "x": 5, "y": 3, "layer": "floor"},
+          {"id": "manor-carpet", "x": 5, "y": 5, "layer": "floor"},
+          {"id": "manor-bells", "x": 0, "y": -1, "layer": "wall"},
+          {"id": "manor-bells", "x": 10, "y": -1, "layer": "wall", "phase": 700},
+          {"id": "manor-armour", "x": 3, "y": 3, "base": 1},
+          {"id": "manor-armour", "x": 9, "y": 3, "base": 1},
+          {"id": "manor-armour", "x": 3, "y": 7, "base": 1},
+          {"id": "manor-armour", "x": 9, "y": 7, "base": 1},
+          {"id": "manor-letter-table", "x": 0, "y": 2},
+          {"id": "manor-letter-table", "x": 11, "y": 2},
+          {"id": "manor-candelabra", "x": 2, "y": 0},
+          {"id": "manor-candelabra", "x": 10, "y": 0, "phase": 130},
+          {"id": "manor-wingchair", "x": 0, "y": 6},
+          {"id": "manor-wingchair", "x": 12, "y": 6},
+          {"id": "manor-globe", "x": 12, "y": 9},
+          {"id": "manor-urn", "x": 0, "y": 10},
+          {"id": "manor-urn", "x": 12, "y": 10},
+          {"id": "manor-grandfather", "x": 0, "y": 7, "base": 1},
+          {"id": "manor-grandfather", "x": 12, "y": 7, "base": 1, "phase": 350}
+        ],
+        "spots": [
+          {"x": 1, "y": 1, "for": ["delegating"]},
+          {"x": 11, "y": 1, "face": "left", "for": ["delegating"]},
+          {"x": 6, "y": 4},
+          {"x": 7, "y": 4, "face": "left"},
+          {"x": 1, "y": 3},
+          {"x": 12, "y": 3, "face": "left"},
+          {"x": 2, "y": 5},
+          {"x": 10, "y": 5, "face": "left"},
+          {"x": 5, "y": 7},
+          {"x": 8, "y": 7, "face": "left"},
+          {"x": 6, "y": 9},
+          {"x": 2, "y": 9},
+          {"x": 10, "y": 9, "face": "left"}
+        ]
+      },
+      "reacts": [
+        {"when": "delegating", "on": ["manor-bells"], "offset": [0, 0.2, 0.5], "effect": "ringing"},
+        {"when": "delegating", "effect": "summons"},
+        {"when": "reporting", "effect": "announce"},
+        {"when": "reporting", "effect": "post", "every": [3, 6]}
+      ]
+    },
+    "study": {
+      "label": "Study",
+      "emoji": "🪶",
+      "x": 4,
+      "y": 1,
+      "about": "Writing new files and changing ones that exist, by candle light and a green fire.",
+      "room": {
+        "at": [54, 11],
+        "corners": "square",
+        "palette": {"Z": "#303a70"},
+        "floor": "manor-floor-parquet",
+        "wall": "manor-wall",
+        "plan": [
+          "#############",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "######D######"
+        ],
+        "furniture": [
+          {"id": "manor-house-study", "x": -1, "y": -6, "layer": "wall"},
+          {"id": "manor-fireplace", "x": 4, "y": 0},
+          {"id": "manor-rug-blue", "x": 4, "y": 2, "layer": "floor"},
+          {"id": "manor-desk", "x": 0, "y": 1},
+          {"id": "manor-desk", "x": 9, "y": 1, "phase": 200},
+          {"id": "manor-desk", "x": 0, "y": 4, "phase": 100},
+          {"id": "manor-desk", "x": 9, "y": 4, "phase": 300},
+          {"id": "manor-globe", "x": 8, "y": 0},
+          {"id": "manor-book-stack", "x": 2, "y": 0},
+          {"id": "manor-wingchair", "x": 4, "y": 2},
+          {"id": "manor-wingchair", "x": 6, "y": 2},
+          {"id": "manor-book-stack", "x": 10, "y": 7},
+          {"id": "manor-shelf", "x": 0, "y": 6}
+        ],
+        "spots": [
+          {"x": 0, "y": 2},
+          {"x": 1, "y": 2},
+          {"x": 9, "y": 2, "face": "left"},
+          {"x": 10, "y": 2, "face": "left"},
+          {"x": 0, "y": 5},
+          {"x": 1, "y": 5},
+          {"x": 9, "y": 5, "face": "left"},
+          {"x": 10, "y": 5, "face": "left"},
+          {"x": 4, "y": 2},
+          {"x": 6, "y": 2, "face": "left"},
+          {"x": 4, "y": 5}
+        ],
+        "extra": [{"furniture": [{"id": "manor-desk", "x": 4, "y": 6}], "spots": [{"x": 4, "y": 7}, {"x": 5, "y": 7, "face": "left"}]}]
+      },
+      "reacts": [
+        {"when": "writing", "on": "manor-desk", "effect": "ink"},
+        {"when": "editing", "on": "manor-desk", "effect": "crossings"},
+        {"when": ["writing", "editing"], "offset": [0.8, 0.2, 0], "effect": "pagepile"}
+      ]
+    },
+    "seance": {
+      "label": "Seance room",
+      "emoji": "🔮",
+      "x": 5,
+      "y": 1,
+      "about": "Looking things up on the web, by asking the crystal ball. It knows a lot and mumbles.",
+      "room": {
+        "at": [66, 9],
+        "palette": {"Z": "#4a2b6b"},
+        "floor": "manor-floor-damask",
+        "wall": "manor-wall",
+        "plan": [
+          "   #####   ",
+          "  ##...##  ",
+          " ##.....## ",
+          "##.......##",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "##.......##",
+          " ##.....## ",
+          "  ##...##  ",
+          "   ##D##   "
+        ],
+        "furniture": [
+          {"id": "manor-house-seance", "x": -1, "y": -8, "layer": "wall"},
+          {"id": "manor-star-rug", "x": 2, "y": 2, "layer": "floor"},
+          {"id": "manor-crystal", "x": 3, "y": 3, "base": 1},
+          {"id": "manor-stool", "x": 2, "y": 4},
+          {"id": "manor-stool", "x": 6, "y": 4},
+          {"id": "manor-stool", "x": 3, "y": 5},
+          {"id": "manor-stool", "x": 5, "y": 5},
+          {"id": "manor-candelabra", "x": 1, "y": 2},
+          {"id": "manor-candelabra", "x": 7, "y": 2, "phase": 130},
+          {"id": "manor-candles", "x": 1, "y": 6},
+          {"id": "manor-candles", "x": 7, "y": 6}
+        ],
+        "spots": [
+          {"x": 2, "y": 4},
+          {"x": 6, "y": 4, "face": "left"},
+          {"x": 3, "y": 5},
+          {"x": 5, "y": 5, "face": "left"},
+          {"x": 4, "y": 5},
+          {"x": 3, "y": 2},
+          {"x": 5, "y": 2, "face": "left"},
+          {"x": 4, "y": 1},
+          {"x": 2, "y": 6},
+          {"x": 6, "y": 6, "face": "left"}
+        ]
+      },
+      "reacts": [
+        {"when": "web", "on": "manor-crystal", "offset": [0, -0.3, 1.05], "effect": "visions"},
+        {"when": "web", "on": "manor-crystal", "offset": [0, -0.3, 1], "effect": "spirit", "every": [3, 6]}
+      ]
+    },
+    "graveyard": {
+      "label": "Graveyard",
+      "emoji": "🪦",
+      "x": 1,
+      "y": 2,
+      "about": "Searching the code, by digging for it, and git: what must never be forgotten is carved in stone.",
+      "room": {
+        "at": [1, 7],
+        "open": true,
+        "edge": "iron",
+        "floor": "manor-earth",
+        "plan": [
+          "##############",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#######D######"
+        ],
+        "furniture": [
+          {"id": "manor-grave", "x": 0, "y": 1},
+          {"id": "manor-grave-cross", "x": 3, "y": 1},
+          {"id": "manor-grave-crooked", "x": 9, "y": 1},
+          {"id": "manor-grave", "x": 11, "y": 1},
+          {"id": "manor-dead-tree", "x": 4, "y": 0, "base": 1},
+          {"id": "manor-grave-cross", "x": 0, "y": 5},
+          {"id": "manor-grave", "x": 3, "y": 5},
+          {"id": "manor-angel", "x": 5, "y": 5, "base": 1},
+          {"id": "manor-grave", "x": 8, "y": 5},
+          {"id": "manor-grave-crooked", "x": 11, "y": 5},
+          {"id": "manor-grave-crooked", "x": 0, "y": 9},
+          {"id": "manor-grave", "x": 3, "y": 9},
+          {"id": "manor-grave-cross", "x": 8, "y": 9},
+          {"id": "manor-grave", "x": 11, "y": 9},
+          {"id": "manor-dug-earth", "x": 8, "y": 2, "layer": "floor"},
+          {"id": "manor-dug-earth", "x": 1, "y": 6, "layer": "floor"},
+          {"id": "manor-dug-earth", "x": 9, "y": 7, "layer": "floor"},
+          {"id": "manor-mushrooms", "x": 7, "y": 2},
+          {"id": "manor-mushrooms", "x": 2, "y": 10},
+          {"id": "manor-pumpkin", "x": 6, "y": 9},
+          {"id": "manor-candles", "x": 4, "y": 6},
+          {"id": "manor-skulls", "x": 7, "y": 6}
+        ],
+        "spots": [
+          {"x": 0, "y": 2, "for": ["git"]},
+          {"x": 3, "y": 2, "for": ["git"]},
+          {"x": 11, "y": 2, "face": "left", "for": ["git"]},
+          {"x": 10, "y": 2, "face": "left", "for": ["searching"]},
+          {"x": 8, "y": 3, "for": ["searching"]},
+          {"x": 1, "y": 7, "for": ["searching"]},
+          {"x": 3, "y": 6, "face": "left", "for": ["git"]},
+          {"x": 11, "y": 6, "face": "left", "for": ["git"]},
+          {"x": 9, "y": 8, "for": ["searching"]},
+          {"x": 11, "y": 8, "face": "left", "for": ["searching"]},
+          {"x": 0, "y": 6, "for": ["searching"]},
+          {"x": 8, "y": 10, "for": ["git"]},
+          {"x": 3, "y": 10, "for": ["git"]},
+          {"x": 7, "y": 4},
+          {"x": 5, "y": 8},
+          {"x": 10, "y": 11, "face": "left"}
+        ]
+      },
+      "reacts": [
+        {"when": "searching", "effect": "digging"},
+        {"when": "searching", "effect": "finds", "every": [3, 6]},
+        {"when": "searching", "offset": [0.7, 0.1, 0], "effect": "bonepile"},
+        {"when": "git", "on": ["manor-grave", "manor-grave-cross", "manor-grave-crooked"], "offset": [0, 0.1, 0.4], "effect": "carving"},
+        {"effect": "crows", "every": [8, 16]}
+      ]
+    },
+    "kitchen": {
+      "label": "Potion kitchen",
+      "emoji": "🧪",
+      "x": 2,
+      "y": 2,
+      "about": "Running commands, building, installing and other tools: something is always on the boil.",
+      "room": {
+        "at": [20, 29],
+        "corners": "square",
+        "palette": {"Z": "#7a4458"},
+        "floor": "manor-floor-kitchen",
+        "wall": "manor-wall",
+        "plan": [
+          "##############",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............D",
+          "#............#",
+          "#............#",
+          "#............#",
+          "#............#",
+          "##############"
+        ],
+        "furniture": [
+          {"id": "manor-house-kitchen", "x": -1, "y": -5, "layer": "wall"},
+          {"id": "manor-stove", "x": 0, "y": 0},
+          {"id": "manor-potions", "x": 2, "y": 0},
+          {"id": "manor-cauldron", "x": 5, "y": 1},
+          {"id": "manor-potions", "x": 10, "y": 0},
+          {"id": "manor-supplies", "x": 8, "y": 0},
+          {"id": "manor-bench", "x": 0, "y": 3},
+          {"id": "manor-cauldron", "x": 8, "y": 3, "phase": 300},
+          {"id": "manor-bench", "x": 2, "y": 7},
+          {"id": "manor-supplies", "x": 0, "y": 5},
+          {"id": "manor-supplies", "x": 10, "y": 8},
+          {"id": "manor-candles", "x": 7, "y": 7},
+          {"id": "manor-skulls", "x": 7, "y": 0}
+        ],
+        "spots": [
+          {"x": 4, "y": 2, "for": ["running", "building"]},
+          {"x": 7, "y": 2, "face": "left", "for": ["running", "building"]},
+          {"x": 7, "y": 4, "for": ["running", "building"]},
+          {"x": 10, "y": 4, "face": "left", "for": ["running", "building"]},
+          {"x": 0, "y": 4, "for": ["tool", "building"]},
+          {"x": 2, "y": 4, "face": "left", "for": ["tool", "building"]},
+          {"x": 8, "y": 1, "for": ["installing"]},
+          {"x": 9, "y": 1, "face": "left", "for": ["installing"]},
+          {"x": 1, "y": 6, "for": ["installing"]},
+          {"x": 0, "y": 2},
+          {"x": 2, "y": 8, "for": ["tool"]},
+          {"x": 4, "y": 8, "face": "left", "for": ["tool"]},
+          {"x": 5, "y": 3},
+          {"x": 9, "y": 5, "face": "left"},
+          {"x": 9, "y": 8, "for": ["installing"]}
+        ]
+      },
+      "reacts": [
+        {"when": "running", "on": "manor-cauldron", "offset": [0, -0.2, 0.9], "effect": "bubbles"},
+        {"when": "building", "on": "manor-cauldron", "offset": [0, -0.2, 0.9], "effect": "brew"},
+        {"when": "installing", "on": "manor-supplies", "offset": [0, 0, 0.6], "effect": "unpack"},
+        {"when": "installing", "offset": [0.8, 0, 0], "effect": "parcels"},
+        {"when": "tool", "effect": "tinker"},
+        {"when": "building", "offset": [-0.8, 0.1, 0], "effect": "bottles"}
+      ]
+    },
+    "dining": {
+      "label": "Dining hall",
+      "emoji": "🍷",
+      "x": 4,
+      "y": 2,
+      "about": "Resting: whoever has nothing to do sits down to a midnight dinner or lies down in a coffin until you give them something.",
+      "crowd": {"overflow": "stack", "capacity": 6},
+      "room": {
+        "at": [58, 29],
+        "corners": "square",
+        "palette": {"Z": "#7a4458"},
+        "floor": "manor-floor-boards",
+        "wall": "manor-wall",
+        "plan": [
+          "##################",
+          "#................#",
+          "#................#",
+          "#................#",
+          "#................#",
+          "D................#",
+          "#................#",
+          "#................#",
+          "#................#",
+          "#................#",
+          "#................#",
+          "##################"
+        ],
+        "furniture": [
+          {"id": "manor-house-dining", "x": -1, "y": -5, "layer": "wall"},
+          {"id": "manor-coffin-violet", "x": 0, "y": 0},
+          {"id": "manor-coffin", "x": 2, "y": 0},
+          {"id": "manor-coffin-violet", "x": 4, "y": 0},
+          {"id": "manor-coffin", "x": 6, "y": 0},
+          {"id": "manor-coffin-violet", "x": 8, "y": 0},
+          {"id": "manor-coffin", "x": 10, "y": 0},
+          {"id": "manor-organ", "x": 12, "y": 0, "base": 2},
+          {"id": "manor-table", "x": 2, "y": 5},
+          {"id": "manor-table", "x": 9, "y": 5},
+          {"id": "manor-chair", "x": 2, "y": 4},
+          {"id": "manor-chair", "x": 4, "y": 4},
+          {"id": "manor-chair", "x": 6, "y": 4},
+          {"id": "manor-chair", "x": 9, "y": 4},
+          {"id": "manor-chair", "x": 11, "y": 4},
+          {"id": "manor-chair", "x": 13, "y": 4},
+          {"id": "manor-stool", "x": 2, "y": 6},
+          {"id": "manor-stool", "x": 4, "y": 6},
+          {"id": "manor-stool", "x": 6, "y": 6},
+          {"id": "manor-stool", "x": 9, "y": 6},
+          {"id": "manor-stool", "x": 11, "y": 6},
+          {"id": "manor-stool", "x": 13, "y": 6},
+          {"id": "manor-candelabra", "x": 7, "y": 3},
+          {"id": "manor-candelabra", "x": 15, "y": 3, "phase": 130},
+          {"id": "manor-candelabra", "x": 0, "y": 7, "phase": 60},
+          {"id": "manor-rug-green", "x": 6, "y": 7, "layer": "floor"},
+          {"id": "manor-wingchair", "x": 6, "y": 8},
+          {"id": "manor-wingchair", "x": 9, "y": 8},
+          {"id": "manor-book-stack", "x": 7, "y": 8},
+          {"id": "manor-supplies", "x": 14, "y": 8},
+          {"id": "manor-pumpkin", "x": 0, "y": 9}
+        ],
+        "spots": [
+          {"x": 9, "y": 4, "pose": "eat", "prop": "manor-goblet"},
+          {"x": 11, "y": 4, "pose": "eat", "prop": "manor-goblet"},
+          {"x": 4, "y": 4, "pose": "eat", "prop": "manor-goblet"},
+          {"x": 6, "y": 4, "pose": "eat", "prop": "manor-goblet"},
+          {"x": 2, "y": 4, "pose": "eat", "prop": "manor-goblet"},
+          {"x": 13, "y": 4, "pose": "eat", "prop": "manor-goblet"},
+          {"x": 0, "y": 0, "pose": "lie", "wear": {"off": ["head", "back"], "on": ["head/manor-nightcap", "rest/manor-lid"]}},
+          {"x": 2, "y": 0, "pose": "lie", "wear": {"off": ["head", "back"], "on": ["head/manor-nightcap", "rest/manor-lid"]}},
+          {"x": 4, "y": 0, "pose": "lie", "wear": {"off": ["head", "back"], "on": ["head/manor-nightcap", "rest/manor-lid"]}},
+          {"x": 6, "y": 0, "pose": "lie", "wear": {"off": ["head", "back"], "on": ["head/manor-nightcap", "rest/manor-lid"]}},
+          {"x": 8, "y": 0, "pose": "lie", "wear": {"off": ["head", "back"], "on": ["head/manor-nightcap", "rest/manor-lid"]}},
+          {"x": 10, "y": 0, "pose": "lie", "wear": {"off": ["head", "back"], "on": ["head/manor-nightcap", "rest/manor-lid"]}},
+          {"x": 9, "y": 6, "pose": "eat", "prop": "manor-candy"},
+          {"x": 11, "y": 6, "pose": "eat", "prop": "manor-goblet"},
+          {"x": 4, "y": 6, "pose": "eat", "prop": "manor-candy"},
+          {"x": 6, "y": 6, "pose": "eat", "prop": "manor-goblet"},
+          {"x": 2, "y": 6, "pose": "eat", "prop": "manor-candy"},
+          {"x": 13, "y": 6, "pose": "eat", "prop": "manor-goblet"},
+          {"x": 6, "y": 8, "pose": "eat", "prop": "manor-goblet"},
+          {"x": 9, "y": 8, "face": "left", "pose": "eat", "prop": "manor-goblet"}
+        ]
+      },
+      "reacts": [{"on": "manor-organ", "offset": [0, 0, 1.4], "effect": "organ", "every": [2, 5]}]
+    },
+    "crypt": {
+      "label": "Crypt",
+      "emoji": "⚰",
+      "x": 1,
+      "y": 3,
+      "about": "Testing: knock on a lid and see who answers. A happy ghost means it passed.",
+      "room": {
+        "at": [1, 29],
+        "corners": "square",
+        "palette": {"Z": "#565072"},
+        "floor": "manor-floor-flags",
+        "wall": "manor-wall-old",
+        "plan": [
+          "###############",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............D",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "###############"
+        ],
+        "furniture": [
+          {"id": "manor-house-crypt", "x": -1, "y": -5, "layer": "wall"},
+          {"id": "manor-sarcophagus", "x": 0, "y": 1},
+          {"id": "manor-sarcophagus", "x": 5, "y": 1, "phase": 600},
+          {"id": "manor-sarcophagus", "x": 10, "y": 1, "phase": 1100},
+          {"id": "manor-sarcophagus", "x": 1, "y": 5, "phase": 300},
+          {"id": "manor-sarcophagus", "x": 7, "y": 5, "phase": 900},
+          {"id": "manor-urn", "x": 3, "y": 0},
+          {"id": "manor-urn", "x": 9, "y": 0},
+          {"id": "manor-candles", "x": 4, "y": 2},
+          {"id": "manor-candles", "x": 9, "y": 2},
+          {"id": "manor-skulls", "x": 0, "y": 8},
+          {"id": "manor-skulls", "x": 12, "y": 8},
+          {"id": "manor-urn", "x": 5, "y": 6},
+          {"id": "manor-candelabra", "x": 4, "y": 7},
+          {"id": "manor-candles", "x": 11, "y": 6}
+        ],
+        "spots": [
+          {"x": 1, "y": 3},
+          {"x": 6, "y": 3},
+          {"x": 11, "y": 3, "face": "left"},
+          {"x": 3, "y": 2, "face": "left"},
+          {"x": 8, "y": 2, "face": "left"},
+          {"x": 2, "y": 7},
+          {"x": 8, "y": 7},
+          {"x": 4, "y": 5, "face": "left"},
+          {"x": 10, "y": 6, "face": "left"},
+          {"x": 6, "y": 7},
+          {"x": 12, "y": 3, "face": "left"},
+          {"x": 3, "y": 7}
+        ]
+      },
+      "reacts": [
+        {"when": "testing", "on": "manor-sarcophagus", "effect": "knocking"},
+        {"when": "testing", "result": "ok", "on": "manor-sarcophagus", "effect": "released"},
+        {"when": "testing", "result": "failed", "on": "manor-sarcophagus", "effect": "batswarm"},
+        {"when": "testing", "result": "ok", "offset": [-0.9, 0, 0], "effect": "trophies"}
+      ]
+    }
+  },
+  "activities": {
+    "default": {"verb": "puttering about", "emoji": "🛠", "station": "kitchen"},
+    "thinking": {"verb": "brooding", "emoji": "🕯", "station": "tower"},
+    "reading": {"verb": "leafing through a tome", "emoji": "📖", "station": "library", "prop": "manor-tome"},
+    "searching": {"verb": "digging around", "emoji": "⛏", "station": "graveyard", "prop": "manor-shovel"},
+    "writing": {"verb": "writing by candle light", "emoji": "🪶", "station": "study", "prop": "manor-feather"},
+    "editing": {"verb": "scratching things out", "emoji": "✒", "station": "study", "prop": "manor-feather"},
+    "running": {"verb": "stirring the cauldron", "emoji": "🧪", "station": "kitchen", "prop": "manor-ladle"},
+    "testing": {"verb": "knocking on coffins", "emoji": "⚰", "station": "crypt", "prop": "manor-lantern"},
+    "building": {"verb": "brewing", "emoji": "⚗", "station": "kitchen", "prop": "manor-potion"},
+    "installing": {"verb": "unpacking ingredients", "emoji": "📦", "station": "kitchen", "prop": "manor-key"},
+    "git": {"verb": "carving it in stone", "emoji": "🪦", "station": "graveyard", "prop": "manor-chisel"},
+    "web": {"verb": "asking the crystal ball", "emoji": "🔮", "station": "seance", "prop": "manor-orb"},
+    "delegating": {"verb": "ringing for the staff", "emoji": "🛎", "station": "hall", "prop": "manor-bell"},
+    "planning": {"verb": "plotting", "emoji": "🗺", "station": "tower", "prop": "manor-feather"},
+    "asking": {"verb": "would like a word", "emoji": "🕯", "station": "hall", "prop": "manor-candle"},
+    "reporting": {"verb": "bringing the news", "emoji": "✉", "station": "hall", "prop": "manor-letter"},
+    "compacting": {"verb": "winding back the clock", "emoji": "🕰", "station": "tower", "prop": "manor-key"},
+    "tool": {"verb": "trying a gadget", "emoji": "🔧", "station": "kitchen", "prop": "manor-ladle"}
+  },
+  "kinds": {"code": "📜", "test": "⚰", "docs": "📖", "config": "🗝", "style": "🎭", "markup": "🕸", "data": "🏺", "image": "🖼", "default": "📄"},
+  "colors": {"bg": "#17121f", "card": "#231b30", "station": "#2e2540", "text": "#f1e8dc", "muted": "#aba0b8", "accent": "#ffa53a"},
+  "ui": {"font": "sans", "headings": "serif", "corners": 5, "closeUp": "#4c4468"},
+  "world": {
+    "size": [78, 42],
+    "endless": true,
+    "outside": ["manor-grass-1", "manor-grass-1", "manor-grass-1", "manor-grass-2", "manor-grass-3"],
+    "wall": "manor-wall",
+    "door": "manor-door",
+    "floor": "manor-floor-boards",
+    "edges": {"iron": {"along": "manor-iron-fence", "down": "manor-iron-fence-down", "corner": "manor-iron-fence-post", "ground": "manor-grass-1", "door": "manor-gravel"}},
+    "travel": {
+      "free": true,
+      "move": "fly",
+      "speed": 1.35,
+      "trail": {"color": "#8a6ab8", "length": 0.8},
+      "effect": "change",
+      "wear": {"body": "body/manor-bat", "off": ["head", "back", "face", "body", "hair"], "colors": {"C": "#6a4a96", "c": "#46306a", "E": "#ffd24a"}}
+    },
+    "furniture": [
+      {"id": "manor-drive-ring", "x": 42, "y": 22, "layer": "floor"},
+      {"id": "manor-drive", "x": 45, "y": 31, "layer": "floor"},
+      {"id": "manor-drive", "x": 45, "y": 33, "layer": "floor"},
+      {"id": "manor-drive", "x": 45, "y": 21, "layer": "floor"},
+      {"id": "manor-fountain", "x": 45, "y": 23, "base": 3},
+      {"id": "manor-pumpkin", "x": 44, "y": 21},
+      {"id": "manor-pumpkin", "x": 50, "y": 21},
+      {"id": "manor-pumpkin", "x": 40, "y": 23},
+      {"id": "manor-pumpkin", "x": 54, "y": 23},
+      {"id": "manor-pumpkin", "x": 38, "y": 28},
+      {"id": "manor-pumpkin", "x": 55, "y": 30},
+      {"id": "manor-pumpkin", "x": 18, "y": 22},
+      {"id": "manor-pumpkin", "x": 31, "y": 23},
+      {"id": "manor-pumpkin", "x": 62, "y": 23},
+      {"id": "manor-pumpkin", "x": 73, "y": 22},
+      {"id": "manor-lamp-post", "x": 42, "y": 29, "base": 1},
+      {"id": "manor-lamp-post", "x": 52, "y": 29, "base": 1, "phase": 500},
+      {"id": "manor-lamp-post", "x": 35, "y": 21, "base": 1, "phase": 200},
+      {"id": "manor-lamp-post", "x": 60, "y": 21, "base": 1, "phase": 900},
+      {"id": "manor-lamp-post", "x": 16, "y": 22, "base": 1, "phase": 700},
+      {"id": "manor-dead-tree-wide", "x": 36, "y": 30, "base": 1},
+      {"id": "manor-dead-tree", "x": 55, "y": 33, "base": 1},
+      {"id": "manor-dead-tree", "x": 14, "y": 2, "base": 1},
+      {"id": "manor-dead-tree-wide", "x": 74, "y": 2, "base": 1},
+      {"id": "manor-dead-tree-wide", "x": 1, "y": 1, "base": 1},
+      {"id": "manor-bush", "x": 39, "y": 20},
+      {"id": "manor-bush", "x": 55, "y": 20},
+      {"id": "manor-bush", "x": 56, "y": 27},
+      {"id": "manor-bush", "x": 36, "y": 26},
+      {"id": "manor-bush", "x": 38, "y": 38},
+      {"id": "manor-bush", "x": 54, "y": 39},
+      {"id": "manor-bush", "x": 19, "y": 24},
+      {"id": "manor-bush", "x": 68, "y": 22},
+      {"id": "manor-pond", "x": 63, "y": 22, "layer": "floor"},
+      {"id": "manor-cart", "x": 21, "y": 22},
+      {"id": "manor-pumpkin-patch", "x": 27, "y": 22},
+      {"id": "manor-pumpkin-patch", "x": 36, "y": 36},
+      {"id": "manor-mushrooms", "x": 17, "y": 30},
+      {"id": "manor-mushrooms", "x": 35, "y": 34},
+      {"id": "manor-mushrooms", "x": 57, "y": 24},
+      {"id": "manor-mushrooms", "x": 71, "y": 23},
+      {"id": "manor-signpost", "x": 40, "y": 27},
+      {"id": "manor-angel", "x": 75, "y": 22, "base": 1},
+      {"id": "manor-grave-cross", "x": 16, "y": 37},
+      {"id": "manor-grave-crooked", "x": 17, "y": 39},
+      {"id": "manor-path-stones", "x": 22, "y": 21, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 23, "y": 22, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 26, "y": 24, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 29, "y": 25, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 32, "y": 26, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 35, "y": 25, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 38, "y": 25, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 34, "y": 23, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 35, "y": 33, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 37, "y": 33, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 39, "y": 32, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 40, "y": 30, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 53, "y": 27, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 55, "y": 26, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 58, "y": 25, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 60, "y": 24, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 60, "y": 22, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 71, "y": 21, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 70, "y": 24, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 17, "y": 32, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 18, "y": 34, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 16, "y": 34, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 10, "y": 22, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 12, "y": 23, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 9, "y": 24, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 56, "y": 34, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 57, "y": 32, "layer": "floor"},
+      {"id": "manor-path-stones", "x": 8, "y": 21, "layer": "floor"},
+      {"id": "manor-tuft", "x": 3, "y": 23, "layer": "floor"},
+      {"id": "manor-tuft", "x": 6, "y": 25, "layer": "floor"},
+      {"id": "manor-tuft", "x": 13, "y": 25, "layer": "floor"},
+      {"id": "manor-tuft", "x": 24, "y": 24, "layer": "floor"},
+      {"id": "manor-tuft", "x": 34, "y": 37, "layer": "floor"},
+      {"id": "manor-tuft", "x": 39, "y": 35, "layer": "floor"},
+      {"id": "manor-tuft", "x": 57, "y": 38, "layer": "floor"},
+      {"id": "manor-tuft", "x": 76, "y": 25, "layer": "floor"},
+      {"id": "manor-tuft", "x": 75, "y": 27, "layer": "floor"},
+      {"id": "manor-tuft", "x": 56, "y": 22, "layer": "floor"},
+      {"id": "manor-tuft", "x": 33, "y": 28, "layer": "floor"},
+      {"id": "manor-tuft", "x": 17, "y": 27, "layer": "floor"},
+      {"id": "manor-tuft", "x": 20, "y": 26, "layer": "floor"},
+      {"id": "manor-tuft", "x": 16, "y": 4, "layer": "floor"},
+      {"id": "manor-tuft", "x": 15, "y": 18, "layer": "floor"},
+      {"id": "manor-tuft", "x": 76, "y": 18, "layer": "floor"}
+    ],
+    "gate": {
+      "x": 3,
+      "y": 3,
+      "label": "Iron gate",
+      "emoji": "🦇",
+      "about": "New arrivals come in through the fog here, and those who are done fade back into it.",
+      "arrive": "middle",
+      "room": {
+        "at": [41, 34],
+        "open": true,
+        "edge": "iron",
+        "floor": "manor-gravel",
+        "plan": ["######D######", "#...........#", "#...........#", "#...........#", "#...........#", "#...........#", "#############"],
+        "furniture": [
+          {"id": "manor-gate-arch", "x": 3, "y": 2, "layer": "wall"},
+          {"id": "manor-pumpkin", "x": 0, "y": 0},
+          {"id": "manor-pumpkin", "x": 10, "y": 0},
+          {"id": "manor-candles", "x": 1, "y": 4},
+          {"id": "manor-candles", "x": 9, "y": 4},
+          {"id": "manor-signpost", "x": 9, "y": 2}
+        ]
+      }
+    },
+    "palette": {
+      "O": "#15101f",
+      "u": "#96604c",
+      "w": "#6f4438",
+      "v": "#4f2f2e",
+      "x": "#351f24",
+      "q": "#9a92b4",
+      "s": "#777092",
+      "t": "#565072",
+      "D": "#423d5c",
+      "E": "#2f2b45",
+      "g": "#33524c",
+      "h": "#294440",
+      "l": "#4e7560",
+      "L": "#6f9a6a",
+      "d": "#5e4c56",
+      "e": "#493a46",
+      "r": "#b8394c",
+      "a": "#742338",
+      "f": "#ff8c2e",
+      "y": "#f5bd42",
+      "A": "#b27c2e",
+      "p": "#eadfc4",
+      "W": "#fff3c4",
+      "k": "#2b2738",
+      "m": "#b6bccf",
+      "b": "#5468b4",
+      "z": "#303a70",
+      "n": "#75479c",
+      "N": "#4a2b6b",
+      "c": "#efe3c6",
+      "i": "#b9a184",
+      "G": "#66c04e",
+      "F": "#2f6b46",
+      "j": "#8df5b8",
+      "J": "#3fb39a",
+      "P": "#de8fb6",
+      "T": "#d8652c",
+      "Y": "#8f3b20",
+      "V": "#cdbdf2",
+      "K": "#1d1930",
+      "Q": "#d8d2e4",
+      "B": "#7a4458",
+      "R": "#59303f",
+      "Z": "#565072"
+    }
+  },
+  "world3d": {
+    "sky": "#8d8fb0",
+    "wall": 1.25,
+    "sun": {"color": "#ffe6c0", "strength": 2.2, "from": [-0.55, 1, 0.6]},
+    "ambient": {"sky": "#c9c6e6", "ground": "#4a5a50", "strength": 1, "reflect": 0.35},
+    "hull": {"keel": 0.35, "slope": 0.05, "under": "D"},
+    "tiles": {
+      "manor-grass-1": [0, 0, "leaf"],
+      "manor-earth": [0, 0, "stone"],
+      "manor-gravel": [0, 0, "stone"],
+      "manor-floor-boards": [1, 4, "wood"],
+      "manor-floor-parquet": [2, 2, "wood", 0.7],
+      "manor-floor-checker": [1, 1, "stone", 0.2],
+      "manor-floor-kitchen": [3, 3, "stone"],
+      "manor-floor-damask": [0, 0, "cloth"],
+      "manor-floor-flags": [2, 2, "stone"],
+      "manor-wall": [2, 5, "stone"],
+      "manor-wall-old": [2, 5, "stone"],
+      "manor-door": [1, 4, "wood"]
+    },
+    "grain": {"wood": "uwvxi", "stone": "qstDEQ", "leaf": "ghlLGF"},
+    "scatter": [
+      {"model": "manor-dead-tree", "chance": 0.007, "beyond": 2},
+      {"model": "manor-dead-tree-wide", "chance": 0.006, "beyond": 3},
+      {"model": "manor-bush", "chance": 0.009, "beyond": 1},
+      {"model": "manor-grave-crooked", "chance": 0.006, "beyond": 2},
+      {"model": "manor-tuft", "chance": 0.03}
+    ],
+    "stars": {"amount": 1400, "size": 1.8, "colors": ["#ffffff", "#cdbdf2", "#ffe9b0"], "vary": 0.7},
+    "night": {"sky": "#25234a", "sun": {"color": "#c3c8ff", "strength": 2.0}, "ambient": {"sky": "#8f8cc8", "ground": "#4a5560", "strength": 1.55}, "lamps": 2.4},
+    "dusk": {"sky": "#c2607a", "sun": "#ff9a6a"}
+  },
+  "day": {"minutes": 12, "first": "night", "dark": 0.68, "night": "#a39ee0", "dusk": "#e8a0a0"},
+  "weather": {
+    "kinds": {
+      "clear": {"chance": 5, "minutes": [8, 25]},
+      "fog": {"label": "Fog over the graves", "chance": 3, "minutes": [5, 15], "fade": 40, "dim": 0.08, "fog": 0.62, "color": "#8f94b8"},
+      "storm": {
+        "label": "Thunder",
+        "chance": 2,
+        "minutes": [3, 8],
+        "fade": 20,
+        "dim": 0.25,
+        "fog": 0.12,
+        "color": "#5a5f80",
+        "flash": {"every": 18, "strength": 0.75},
+        "particles": {"shape": "streak", "color": "#b8c4ee", "opacity": 0.45, "amount": 1, "fall": 14, "drift": [3.5, 0], "length": 0.55, "size": 0.022}
+      },
+      "leaves": {
+        "label": "Falling leaves",
+        "chance": 2,
+        "months": [9, 10, 11],
+        "minutes": [6, 18],
+        "fade": 15,
+        "particles": {"shape": "dot", "color": "#d8652c", "opacity": 0.9, "amount": 0.14, "fall": 0.8, "drift": [1.1, 0.2], "sway": 0.5, "size": 0.1, "height": 5}
+      },
+      "lights": {
+        "label": "Will-o'-the-wisps",
+        "chance": 2,
+        "minutes": [5, 14],
+        "fade": 20,
+        "particles": {
+          "shape": "dot",
+          "color": "#8df5b8",
+          "opacity": 0.85,
+          "amount": 0.05,
+          "fall": 0,
+          "drift": [0.25, 0.1],
+          "sway": 0.4,
+          "size": 0.1,
+          "height": 1.6,
+          "life": 6
+        }
+      },
+      "snow": {
+        "label": "Snow",
+        "chance": 3,
+        "months": [12, 1, 2],
+        "minutes": [8, 25],
+        "fade": 20,
+        "dim": 0.05,
+        "fog": 0.12,
+        "color": "#a8b0d0",
+        "particles": {"shape": "dot", "color": "#ffffff", "opacity": 0.9, "amount": 0.5, "fall": 1.2, "drift": [0.4, 0.1], "sway": 0.2, "height": 7, "size": 0.065}
+      }
+    }
+  },
+  "bubble": {"bg": "#f3e9d0", "text": "#2a1d33", "border": "#6a5270", "ms": 6000},
+  "labels": {"bg": "rgba(27,20,38,.88)", "text": "#f6ecd9", "signBg": "#33264a", "signText": "#ffe3a8", "dot": 8, "dotColor": "#ffa53a", "alert": "#ff8c2e"},
+  "moods": {
+    "done": {"say": "Job well haunted", "icon": "check", "color": "#3f7f45", "bg": "#ecf3d2", "effect": "midnight", "ms": 45000},
+    "failed": {"say": "That went down badly", "color": "#a8323f", "bg": "#fbe2d6", "effect": "gloom"},
+    "stopped": {"say": "Sent back to the crypt", "color": "#6a5a8a"},
+    "waiting": {
+      "color": "#b85a10",
+      "bg": "#ffe9c4",
+      "urgent": [{"after": 30, "hop": 0.2, "haste": 1.3}, {"after": 120, "hop": 0.4, "haste": 1.7, "pulse": true, "effect": "flare", "every": [5, 8]}]
+    }
+  },
+  "life": {
+    "meet": {"show": ["👋", "🎩", "🦇"], "reply": ["🙇", "👻"], "chance": 0.7, "again": 90, "near": 1.8, "stop": 0.8},
+    "chat": {"show": ["🍷", "🕸", "🌕", "🥀", "🕯"], "reply": ["😂", "👍", "💀", "🙄"], "every": [6, 16], "near": 3},
+    "feelings": [
+      {"when": "done", "face": "joy", "hold": 8, "show": ["🎉", "🎃", "🏆"], "hop": 0.5, "seconds": 2.4},
+      {"when": "failed", "face": "sad", "hold": 10, "show": ["🥀", "😢"]},
+      {"when": "stopped", "face": "puzzled", "hold": 5, "show": ["❔"]},
+      {"when": "works", "face": "smile", "hold": 3, "show": ["✨", "👌"], "chance": 0.2},
+      {"when": "fails", "face": "surprised", "hold": 5, "show": ["😬", "💥"], "chance": 0.8},
+      {"when": "refreshed", "face": "joy", "hold": 5, "show": ["🕛", "✨"], "hop": 0.3},
+      {"when": "working", "activity": "thinking", "show": ["💭", "🕯", "💡"], "every": [15, 40]},
+      {"when": "working", "activity": "web", "face": "surprised", "hold": 3, "show": ["👁", "🔮"], "every": [14, 34]},
+      {"when": "working", "activity": "searching", "show": ["🦴", "🪱", "🕳"], "every": [14, 34]},
+      {"when": "resting", "pose": "lie", "show": ["💭", "😴", "🐑"], "every": [20, 60]},
+      {"when": "resting", "pose": "eat", "face": "content", "hold": 4, "show": ["🍷", "🍰"], "every": [18, 45]},
+      {"when": "waiting", "show": ["🕯", "👀"], "every": [8, 18]}
+    ],
+    "tired": [
+      {"at": 0.7, "face": "sleepy", "show": ["🥱"], "every": [25, 50], "pace": 0.85, "droop": 0.35},
+      {"at": 0.88, "face": "sleepy", "show": ["🥱", "😵‍💫"], "every": [10, 20], "pace": 0.65, "droop": 0.9, "effect": "weary"}
+    ],
+    "faces": {"waiting": "worried", "resting": "content", "working": "neutral", "asking": "worried", "testing": "puzzled"}
+  },
+  "pets": {
+    "count": [3, 5],
+    "kinds": {
+      "cat": {
+        "piece": "manor-cat",
+        "asleep": "manor-cat-asleep",
+        "max": 2,
+        "rooms": ["library", "study", "dining", "hall"],
+        "speed": 1.4,
+        "visits": 0.45,
+        "naps": 0.35,
+        "nap": [25, 80],
+        "pleases": {"face": "smile", "hold": 6, "show": ["🐈‍⬛", "❤️", "😊"]}
+      },
+      "spider": {
+        "piece": "manor-spider",
+        "rooms": ["crypt", "kitchen", "tower", "library"],
+        "max": 2,
+        "speed": 1.6,
+        "hop": 0.28,
+        "visits": 0.4,
+        "naps": 0.1,
+        "size": 0.85,
+        "pleases": {"face": "surprised", "hold": 3, "show": ["🕷", "😳"], "hop": 0.25}
+      },
+      "spook": {
+        "piece": "manor-ghostlet",
+        "rooms": ["seance", "crypt", "hall", "graveyard"],
+        "max": 2,
+        "speed": 1,
+        "floats": 0.4,
+        "roams": 0.5,
+        "visits": 0.5,
+        "naps": 0.05,
+        "size": 0.85,
+        "pleases": {"face": "smile", "hold": 5, "show": ["👻", "💜"]}
+      },
+      "raven": {
+        "piece": "manor-raven",
+        "asleep": "manor-raven-asleep",
+        "rooms": ["graveyard", "seance"],
+        "speed": 1.1,
+        "hop": 0.1,
+        "visits": 0.25,
+        "naps": 0.3,
+        "pleases": {"face": "puzzled", "hold": 4, "show": ["🐦‍⬛", "🗝"]}
+      }
+    }
+  },
+  "tally": {"label": "Pumpkins for finished work", "when": "done", "turns": {"manor-pumpkin": "manor-pumpkin-lit"}, "minutes": 60, "effect": "ignite"},
+  "tools": {
+    "manor-shovel": {"move": "swing", "rate": 0.8},
+    "manor-chisel": {"move": "swing", "rate": 1.5},
+    "manor-ladle": {"move": "swing", "rate": 0.55},
+    "manor-feather": {"move": "write"},
+    "manor-tome": {"move": "hold"},
+    "manor-potion": {"move": "cast", "rate": 0.4},
+    "manor-orb": {"move": "cast", "rate": 0.35},
+    "manor-bell": {"move": "swing", "rate": 1.8},
+    "manor-lantern": {"move": "look"},
+    "manor-candle": {"move": "hold"},
+    "manor-letter": {"move": "talk"},
+    "manor-key": {"move": "swing", "rate": 0.7}
+  },
+  "effects": {
+    "musing": {
+      "label": "Thoughts",
+      "every": [1.4, 2.4],
+      "seconds": 1.9,
+      "particles": {
+        "colors": ["#cdbdf2", "#f5bd42", "#ffffff"],
+        "count": 8,
+        "speed": [0.15, 0.4],
+        "spread": 50,
+        "life": [0.9, 1.7],
+        "gravity": -0.2,
+        "size": 0.05,
+        "area": 0.2,
+        "over": 0.4,
+        "swirl": 2.5,
+        "glow": true
+      }
+    },
+    "plotting": {
+      "label": "Plots on the map",
+      "every": [1.8, 3],
+      "seconds": 1.5,
+      "ring": {"color": "#e0506a", "size": 1.7, "grow": true, "width": 0.05, "up": 0.9},
+      "particles": {
+        "colors": ["#e0506a", "#f5bd42", "#efe3c6"],
+        "count": 9,
+        "speed": [0.3, 0.7],
+        "spread": 40,
+        "life": [0.5, 1.1],
+        "gravity": 0.4,
+        "size": 0.05,
+        "area": 0.5,
+        "over": 0.4,
+        "glow": true
+      }
+    },
+    "winding": {
+      "label": "Winding the clock",
+      "every": [1.1, 1.8],
+      "seconds": 1,
+      "shake": {"amount": 0.03, "speed": 26},
+      "particles": {
+        "colors": ["#f5bd42", "#b27c2e", "#fff3c4"],
+        "count": 9,
+        "speed": [0.5, 1.2],
+        "spread": 150,
+        "life": [0.4, 0.8],
+        "gravity": 2.5,
+        "size": 0.05,
+        "glow": true
+      }
+    },
+    "pages": {
+      "label": "Turning pages",
+      "every": [1.4, 2.4],
+      "particles": {
+        "colors": ["#efe3c6", "#fff3c4", "#8df5b8"],
+        "count": 7,
+        "speed": [0.2, 0.6],
+        "spread": 85,
+        "life": [0.8, 1.6],
+        "gravity": -0.1,
+        "size": 0.06,
+        "area": 0.2,
+        "over": 0.3,
+        "swirl": 1.5
+      }
+    },
+    "bookflight": {
+      "label": "Flying books",
+      "seconds": 3.2,
+      "show": {"piece": ["manor-book-open"], "to": [1.6, -0.8, 1.5], "arc": 0.5, "mirror": true, "fade": true, "size": 0.9},
+      "particles": {
+        "colors": ["#8df5b8", "#ffffff"],
+        "count": 7,
+        "speed": [0.2, 0.5],
+        "spread": 160,
+        "life": [0.6, 1.2],
+        "gravity": 0.2,
+        "size": 0.04,
+        "over": 1.5,
+        "glow": true
+      }
+    },
+    "bookpile": {"label": "Piles of books", "pile": {"piece": "manor-closed-book", "max": 6, "grow": 6, "keep": 25, "high": 0.17, "size": 0.8}},
+    "ink": {
+      "label": "Ink",
+      "every": [0.9, 1.7],
+      "particles": {"colors": ["#8a5cc0", "#4a2b6b", "#cdbdf2"], "count": 7, "speed": [0.6, 1.3], "spread": 55, "life": [0.3, 0.6], "gravity": 5, "size": 0.045}
+    },
+    "crossings": {
+      "label": "Torn-up pages",
+      "every": [1, 1.9],
+      "particles": {"colors": ["#efe3c6", "#fff3c4", "#e0506a"], "count": 8, "speed": [0.5, 1.1], "spread": 75, "life": [0.8, 1.4], "gravity": 1.4, "size": 0.07, "swirl": 2}
+    },
+    "pagepile": {"label": "Stacks of paper", "pile": {"piece": "manor-page", "max": 5, "grow": 7, "keep": 25, "high": 0.08, "size": 0.8}},
+    "ringing": {
+      "label": "Bells for the staff",
+      "every": [1.2, 2],
+      "seconds": 1.1,
+      "shake": {"amount": 0.05, "speed": 34},
+      "ring": {"color": "#f5bd42", "size": 1.4, "grow": true, "width": 0.05, "up": 0.9},
+      "particles": {"colors": ["#f5bd42", "#fff3c4"], "count": 7, "speed": [0.7, 1.4], "spread": 120, "life": [0.3, 0.6], "gravity": 1, "size": 0.045, "glow": true}
+    },
+    "summons": {
+      "label": "Calling helpers up",
+      "every": [2.4, 4],
+      "seconds": 1.7,
+      "ring": {"color": "#cdbdf2", "fill": "#4a2b6b", "size": 1.7, "grow": true, "width": 0.07, "up": 0.04},
+      "particles": {
+        "colors": ["#cdbdf2", "#8df5b8"],
+        "count": 10,
+        "speed": [0.6, 1.2],
+        "spread": 20,
+        "life": [0.6, 1.1],
+        "gravity": -0.4,
+        "size": 0.05,
+        "area": 0.6,
+        "glow": true
+      }
+    },
+    "announce": {
+      "label": "News for the house",
+      "every": [1.6, 2.8],
+      "particles": {"colors": ["#f5bd42", "#e0506a", "#8df5b8", "#fff3c4"], "count": 13, "speed": [1.2, 2.2], "spread": 35, "life": [0.7, 1.3], "gravity": 3, "size": 0.055}
+    },
+    "post": {
+      "label": "Letters by bat",
+      "seconds": 2.6,
+      "show": {"piece": ["manor-bat-up", "manor-bat-down"], "to": [3, -1.5, 2.6], "ms": 120, "arc": 0.3, "mirror": true, "fade": true},
+      "particles": {"colors": ["#efe3c6", "#c23a4c"], "count": 6, "speed": [0.2, 0.6], "spread": 140, "life": [0.7, 1.3], "gravity": 1, "size": 0.06, "over": 0.6}
+    },
+    "visions": {
+      "label": "Visions in the crystal",
+      "every": [1.3, 2.2],
+      "seconds": 1.9,
+      "particles": {
+        "colors": ["#7de8c8", "#cdbdf2", "#ffffff"],
+        "count": 12,
+        "speed": [0.2, 0.6],
+        "spread": 140,
+        "life": [0.9, 1.7],
+        "gravity": -0.4,
+        "size": 0.05,
+        "area": 0.3,
+        "over": 0.5,
+        "swirl": 3.5,
+        "glow": true
+      },
+      "light": {"color": "#7de8c8", "reach": 2.4}
+    },
+    "spirit": {
+      "label": "Spirits with an answer",
+      "seconds": 3,
+      "show": {"piece": ["manor-ghostlet"], "to": [0.5, -0.2, 1.7], "arc": 0.1, "mirror": true, "fade": true, "size": 0.85},
+      "ring": {"color": "#7de8c8", "size": 1.5, "grow": true, "width": 0.05, "up": 0}
+    },
+    "digging": {
+      "label": "Digging",
+      "every": [0.7, 1.2],
+      "particles": {"colors": ["#5e4c56", "#493a46", "#96604c"], "count": 11, "speed": [1.1, 2.4], "spread": 45, "life": [0.4, 0.8], "gravity": 6.5, "size": 0.07}
+    },
+    "finds": {
+      "label": "What the digging turns up",
+      "seconds": 1.3,
+      "show": {"piece": ["manor-bone"], "to": [0.8, 0.2, 0.1], "arc": 1.1, "spin": 2, "mirror": true, "size": 0.8}
+    },
+    "bonepile": {"label": "Heaps of bones", "pile": {"piece": "manor-bone", "max": 5, "grow": 7, "keep": 25, "high": 0.12, "size": 0.8}},
+    "carving": {
+      "label": "Carving in stone",
+      "every": "strike",
+      "shake": {"amount": 0.03, "speed": 30},
+      "light": {"color": "#ffd9a0", "reach": 1.2},
+      "particles": {"colors": ["#d8d2e4", "#9a92b4", "#ffd27a"], "count": 10, "speed": [0.9, 2.1], "spread": 75, "life": [0.3, 0.6], "gravity": 6, "size": 0.05}
+    },
+    "bubbles": {
+      "label": "Bubbling cauldrons",
+      "every": [0.7, 1.3],
+      "seconds": 1.4,
+      "particles": {
+        "colors": ["#66c04e", "#8df5b8", "#c8ffb0"],
+        "count": 10,
+        "speed": [0.4, 1],
+        "spread": 22,
+        "life": [0.7, 1.3],
+        "gravity": -0.5,
+        "size": 0.08,
+        "area": 0.45,
+        "over": 0.5,
+        "opacity": 0.85,
+        "glow": true
+      }
+    },
+    "brew": {
+      "label": "Coloured smoke",
+      "every": [1.2, 2],
+      "seconds": 2.4,
+      "light": {"color": "#de8fb6", "reach": 2.4},
+      "particles": {
+        "colors": ["#de8fb6", "#8a5cc0", "#7de8c8"],
+        "count": 12,
+        "speed": [0.6, 1.2],
+        "spread": 16,
+        "life": [1.2, 2.2],
+        "gravity": -0.6,
+        "size": 0.15,
+        "opacity": 0.6,
+        "over": 0.8,
+        "area": 0.3
+      }
+    },
+    "bottles": {"label": "Rows of potions", "pile": {"piece": "manor-potion", "max": 3, "grow": 8, "keep": 25, "high": 0.3, "size": 0.9}},
+    "unpack": {
+      "label": "Unpacking",
+      "every": [1.6, 2.6],
+      "seconds": 1.2,
+      "shake": {"amount": 0.05, "speed": 20},
+      "particles": {"colors": ["#ff8c2e", "#66c04e", "#b27c2e"], "count": 11, "speed": [0.7, 1.5], "spread": 60, "life": [0.5, 1], "gravity": 3.5, "size": 0.08}
+    },
+    "parcels": {"label": "Piles of parcels", "pile": {"piece": "manor-parcel", "max": 4, "grow": 6, "keep": 25, "high": 0.42, "size": 0.75}},
+    "tinker": {
+      "label": "Odd jobs",
+      "every": [1, 1.8],
+      "particles": {"colors": ["#b6bccf", "#f5bd42"], "count": 7, "speed": [0.5, 1.1], "spread": 70, "life": [0.3, 0.6], "gravity": 4, "size": 0.045}
+    },
+    "knocking": {
+      "label": "Rattling lids",
+      "every": [1.5, 2.6],
+      "seconds": 0.8,
+      "shake": {"amount": 0.07, "speed": 26},
+      "particles": {"colors": ["#8df5b8", "#9a92b4"], "count": 8, "speed": [0.3, 0.8], "spread": 95, "life": [0.4, 0.9], "gravity": 1, "size": 0.05, "area": 0.7}
+    },
+    "released": {
+      "label": "Tests that pass",
+      "seconds": 2.4,
+      "show": {"piece": ["manor-ghostlet"], "to": [0, -0.3, 2.6], "mirror": true, "fade": true, "size": 1.2},
+      "ring": {"color": "#8df5b8", "size": 2.4, "grow": true, "up": 0.05},
+      "light": {"color": "#8df5b8", "reach": 3},
+      "particles": {
+        "colors": ["#8df5b8", "#fff3c4", "#ffffff"],
+        "count": 22,
+        "speed": [1.3, 2.6],
+        "spread": 35,
+        "life": [0.7, 1.4],
+        "gravity": 1.4,
+        "size": 0.06,
+        "glow": true
+      }
+    },
+    "batswarm": {
+      "label": "Tests that fail",
+      "seconds": 1.9,
+      "shake": {"amount": 0.14, "speed": 30},
+      "show": {"piece": ["manor-bat-up", "manor-bat-down"], "to": [2.4, -1, 2.2], "ms": 90, "arc": 0.6, "mirror": true, "size": 1.1},
+      "particles": {
+        "colors": ["#4a2b6b", "#2b2738", "#777092"],
+        "count": 18,
+        "speed": [0.7, 1.7],
+        "spread": 70,
+        "life": [0.7, 1.3],
+        "gravity": 0.6,
+        "size": 0.1,
+        "opacity": 0.8
+      }
+    },
+    "trophies": {"label": "Skulls that agree", "pile": {"piece": "manor-skulls", "max": 3, "grow": 9, "keep": 25, "high": 0.4, "size": 0.7}},
+    "organ": {
+      "label": "Organ music",
+      "seconds": 2.2,
+      "particles": {
+        "colors": ["#cdbdf2", "#f5bd42", "#7de8c8"],
+        "count": 7,
+        "speed": [0.4, 0.8],
+        "spread": 35,
+        "life": [1.2, 2],
+        "gravity": -0.15,
+        "size": 0.07,
+        "area": 0.9,
+        "over": 0.8,
+        "swirl": 2,
+        "glow": true
+      }
+    },
+    "pleading": {
+      "label": "Calling to you",
+      "every": [1.4, 2],
+      "seconds": 1.4,
+      "ring": {"color": "#ff9a3a", "size": 2, "grow": true, "width": 0.07, "up": 0.05},
+      "light": {"color": "#ffb45a", "reach": 2.2},
+      "particles": {"colors": ["#ffb45a", "#fff3c4"], "count": 8, "speed": [0.6, 1.2], "spread": 40, "life": [0.5, 0.9], "gravity": 1, "size": 0.05, "glow": true}
+    },
+    "flare": {
+      "label": "Bats when it takes long",
+      "seconds": 1.8,
+      "show": {"piece": ["manor-bat-up", "manor-bat-down"], "to": [1.4, -0.4, 2.6], "ms": 90, "arc": 0.4, "mirror": true},
+      "light": {"color": "#ff8a3a", "reach": 3.4},
+      "particles": {
+        "colors": ["#ff8c2e", "#f5bd42", "#fff3c4"],
+        "count": 24,
+        "speed": [2.4, 4],
+        "spread": 12,
+        "life": [0.7, 1.3],
+        "gravity": 2.6,
+        "size": 0.06,
+        "glow": true,
+        "over": 0.4
+      }
+    },
+    "midnight": {
+      "label": "Finished work",
+      "seconds": 2,
+      "show": {"piece": ["manor-ghostlet"], "to": [0.4, -0.2, 2.2], "mirror": true, "fade": true},
+      "ring": {"color": "#f5bd42", "size": 2.6, "grow": true, "up": 0.05},
+      "light": {"color": "#ffb45a", "reach": 3},
+      "particles": {
+        "colors": ["#ff8c2e", "#8a5cc0", "#8df5b8", "#f5bd42", "#fff3c4"],
+        "count": 36,
+        "speed": [1.8, 3.3],
+        "spread": 28,
+        "life": [1, 1.8],
+        "gravity": 2.4,
+        "size": 0.065,
+        "swirl": 2
+      }
+    },
+    "gloom": {
+      "label": "Work that fails",
+      "seconds": 1.8,
+      "particles": {
+        "colors": ["#565072", "#2f2b45", "#777092"],
+        "count": 18,
+        "speed": [0.3, 0.9],
+        "spread": 50,
+        "life": [0.8, 1.6],
+        "gravity": -0.3,
+        "size": 0.13,
+        "area": 0.15,
+        "over": 0.3,
+        "opacity": 0.8
+      }
+    },
+    "rattle": {
+      "label": "Falling bones",
+      "seconds": 1.2,
+      "particles": {"colors": ["#efe3c6", "#b9a184", "#ffffff"], "count": 14, "speed": [0.6, 1.6], "spread": 80, "life": [0.4, 0.8], "gravity": 6, "size": 0.05}
+    },
+    "steam": {
+      "label": "Steam",
+      "seconds": 1.6,
+      "particles": {
+        "colors": ["#d8d2e4", "#ffffff"],
+        "count": 12,
+        "speed": [0.6, 1.3],
+        "spread": 25,
+        "life": [0.7, 1.3],
+        "gravity": -0.8,
+        "size": 0.12,
+        "opacity": 0.6,
+        "over": 0.5
+      }
+    },
+    "ignite": {
+      "label": "Pumpkins that catch",
+      "switch": false,
+      "seconds": 1.4,
+      "ring": {"color": "#ff9a3a", "size": 1.7, "grow": true, "up": 0.04},
+      "light": {"color": "#ff9a3a", "reach": 3},
+      "particles": {
+        "colors": ["#ff8c2e", "#f5bd42", "#fff3c4"],
+        "count": 22,
+        "speed": [1, 2.4],
+        "spread": 40,
+        "life": [0.5, 1.1],
+        "gravity": 1.5,
+        "size": 0.06,
+        "glow": true
+      }
+    },
+    "change": {
+      "label": "Puffs when they change shape",
+      "seconds": 0.9,
+      "particles": {
+        "colors": ["#4a2b6b", "#75479c", "#cdbdf2"],
+        "count": 14,
+        "speed": [0.4, 1.1],
+        "spread": 160,
+        "life": [0.4, 0.8],
+        "gravity": -0.3,
+        "size": 0.11,
+        "opacity": 0.75,
+        "area": 0.15
+      }
+    },
+    "mist": {
+      "switch": false,
+      "seconds": 2,
+      "ring": {"color": "#cdbdf2", "fill": "#303a70", "size": 2.2, "width": 0.12, "grow": true, "up": 0.03},
+      "light": {"color": "#9ab0ff", "reach": 3},
+      "particles": {
+        "colors": ["#cdbdf2", "#ffffff", "#7484c4"],
+        "count": 30,
+        "speed": [0.4, 1.2],
+        "spread": 70,
+        "life": [0.8, 1.7],
+        "gravity": -0.4,
+        "size": 0.13,
+        "over": 0.6,
+        "area": 0.5,
+        "opacity": 0.6
+      }
+    },
+    "lid": {
+      "switch": false,
+      "seconds": 1.4,
+      "ring": {"color": "#8df5b8", "size": 1.5, "width": 0.08, "grow": true, "up": 0.03},
+      "particles": {"colors": ["#5e4c56", "#8df5b8", "#66c04e"], "count": 18, "speed": [0.8, 1.9], "spread": 45, "life": [0.5, 1], "gravity": 4, "size": 0.07}
+    },
+    "puffofbats": {
+      "switch": false,
+      "seconds": 1.6,
+      "show": {"piece": ["manor-bat-up", "manor-bat-down"], "to": [1.6, -1, 3], "ms": 80, "arc": 0.5, "mirror": true, "fade": true},
+      "particles": {
+        "colors": ["#2b2738", "#4a2b6b", "#75479c"],
+        "count": 22,
+        "speed": [0.6, 1.6],
+        "spread": 110,
+        "life": [0.6, 1.2],
+        "gravity": -0.4,
+        "size": 0.13,
+        "opacity": 0.8
+      }
+    },
+    "gift": {
+      "switch": false,
+      "seconds": 1.2,
+      "light": {"color": "#ffb45a", "reach": 1.6},
+      "particles": {
+        "colors": ["#c23a4c", "#f5bd42", "#ffffff"],
+        "count": 12,
+        "speed": [0.3, 0.9],
+        "spread": 110,
+        "life": [0.5, 1],
+        "gravity": 0.5,
+        "size": 0.05,
+        "glow": true
+      }
+    },
+    "weary": {
+      "label": "Tired sighs",
+      "seconds": 1.6,
+      "particles": {"colors": ["#7484c4", "#cdbdf2"], "count": 5, "speed": [0.2, 0.4], "spread": 30, "life": [0.8, 1.4], "gravity": -0.2, "size": 0.07, "opacity": 0.6}
+    },
+    "crows": {"label": "Bats overhead", "seconds": 5, "show": {"piece": ["manor-bat-up", "manor-bat-down"], "to": [14, -5, 5], "ms": 130, "arc": 0.6, "mirror": true}}
+  },
+  "reacts": [{"when": "asking", "effect": "pleading"}],
+  "handover": {"prop": "manor-letter", "seconds": 1.8, "keep": 2.5, "effect": "gift"},
+  "arrive": {"seconds": 2, "helpers": "parent", "session": {"move": "fade", "effect": "mist"}, "helper": {"move": "grow", "effect": "lid"}},
+  "depart": {"seconds": 1.3, "move": "jump", "effect": "puffofbats", "session": {"move": "spin", "seconds": 1.6}},
+  "swap": {"gradient": ["#17121f", "#5a2a6a", "#d8652c"]}
+}

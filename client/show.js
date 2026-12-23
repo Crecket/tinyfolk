@@ -29,6 +29,8 @@
     { key: 'faces', label: 'Faces', about: 'They smile, cry, look tired and more' },
     { key: 'tired', label: 'Tiredness', about: 'Someone whose context is nearly full gets tired' },
   ];
+  const ACTS = { key: 'acts', label: 'Stunts', about: 'Someone who falls to pieces, loses his head or melts, and gets back together' }; // only in a theme with an `act`
+  const TALLY = { key: 'tally', label: 'Marks of finished work', about: 'Things in the world that change when a task is done' }; // only in a theme with a `tally`
   const EFFECTS = [
     { key: 'entrance', label: 'Entrances', about: 'How someone new comes in' },
     { key: 'swap', label: 'Theme changes', about: 'Everyone leaves and a gradient opens on the next world' },
@@ -65,7 +67,7 @@
     cycle: icon('<path d="M13.5 6.5A5.8 5.8 0 0 0 3 5M2.5 9.5A5.8 5.8 0 0 0 13 11M3 2v3h3M13 14v-3h-3"/>'),
     clock: icon('<circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.4"/>'),
   };
-  const ITEMS = [...SHOWN, PETS, ...LIFE, ...EFFECTS, ...LIGHT, ...WEATHER];
+  const ITEMS = [...SHOWN, PETS, ...LIFE, ACTS, TALLY, ...EFFECTS, ...LIGHT, ...WEATHER];
   const HIDDEN = 'tinyfolk-hidden', UNFOLDED = 'tinyfolk-unfolded', OPEN = 'tinyfolk-sidebar';
   const query = new URLSearchParams(location.search);
   const escape = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -75,14 +77,17 @@
   const hidden = readSet(HIDDEN), unfolded = readSet(UNFOLDED);
   // Shadows and detail were switches before; one that was off stays off.
   for (const [old, now] of [['shadows', 'off'], ['detail', 'low']]) if (hidden.delete(old)) { localStorage.setItem(HIDDEN, JSON.stringify([...hidden])); localStorage.setItem(CHOICES[old].store, now); }
-  const chosen = {};
+  const chosen = {}, picked = new Set(); // picked: what this person chose, so not the default
   for (const [name, c] of Object.entries(CHOICES)) {
     const v = query.get(name) || localStorage.getItem(c.store);
-    chosen[name] = c.list.some(([id]) => id === v) ? v : c.list[0][0];
+    if (c.list.some(([id]) => id === v)) picked.add(name);
+    chosen[name] = picked.has(name) ? v : c.list[0][0];
   }
   let theme = {}, mode = '', changed = () => {}, started = false;
 
   const on = (key) => !hidden.has(key);
+  // The time of day someone picked, or else the one the theme opens with (`day.first`).
+  const daylight = (t = theme) => (!picked.has('daylight') && CHOICES.daylight.list.some(([id]) => id === t.day?.first) ? t.day.first : chosen.daylight);
 
   // ---------- a theme's own weather, by the names it gives ----------
 
@@ -99,7 +104,7 @@
   const effectKey = (t, id) => `effect/${t.id || ''}/${id}`;
   function effectItems() {
     const own = Object.entries(theme.effects && typeof theme.effects === 'object' ? theme.effects : {}).filter(([, e]) => e && typeof e === 'object' && e.switch !== false);
-    return [EFFECTS[0], ...(theme.pets ? [PETS] : []), ...(theme.life ? LIFE : []), ...(theme.handover ? [EFFECTS[1]] : []), ...(own.length ? [EFFECTS[2], ...own.map(([id, e]) => ({ key: effectKey(theme, id), label: nameOf(id, e), part: 'effects' }))] : [])];
+    return [EFFECTS[0], ...(theme.pets ? [PETS] : []), ...(theme.life ? LIFE : []), ...(FolkActs.has(theme) ? [ACTS] : []), ...(FolkTally.rulesOf(theme).length ? [{ ...TALLY, label: FolkTally.label(theme) || TALLY.label }] : []), ...(theme.handover ? [EFFECTS[1]] : []), ...(own.length ? [EFFECTS[2], ...own.map(([id, e]) => ({ key: effectKey(theme, id), label: nameOf(id, e), part: 'effects' }))] : [])];
   }
 
   // ---------- drawing the sidebar ----------
@@ -134,7 +139,7 @@
     return shown.filter((i) => !i.part).map((i) => { const parts = shown.filter((p) => p.part === i.key); return parts.length ? group(i, parts) : check(i); }).join('');
   }
   const choice = (name, list = CHOICES[name].list) => `<label class="row" title="${escape(CHOICES[name].about)}"><span>${CHOICES[name].label}</span><select name="${name}">${list.map(([v, label]) => `<option value="${v}"${v === chosen[name] ? ' selected' : ''}>${label}</option>`).join('')}</select></label>`;
-  const dayRow = () => `<div class="row"><span id="day-label">${CHOICES.daylight.label}</span><div class="icons" role="radiogroup" aria-labelledby="day-label">${CHOICES.daylight.list.map(([v, label]) => `<label title="${label}"><input type="radio" name="daylight" value="${v}" aria-label="${label}"${v === chosen.daylight ? ' checked' : ''}><span>${DAY_ICONS[v]}</span></label>`).join('')}</div></div>`;
+  const dayRow = () => `<div class="row"><span id="day-label">${CHOICES.daylight.label}</span><div class="icons" role="radiogroup" aria-labelledby="day-label">${CHOICES.daylight.list.map(([v, label]) => `<label title="${label}"><input type="radio" name="daylight" value="${v}" aria-label="${label}"${v === daylight() ? ' checked' : ''}><span>${DAY_ICONS[v]}</span></label>`).join('')}</div></div>`;
 
   const lights = () => LIGHT.filter((i) => i.key !== 'trails' || theme.world?.travel?.trail);
   // Boxes and lists have no light, no weather and nothing to draw faster.
@@ -215,7 +220,7 @@
     });
     side.addEventListener('change', (e) => {
       const c = CHOICES[e.target.name], check = e.target.type === 'checkbox' && e.target.closest('details');
-      if (c) { chosen[e.target.name] = e.target.value; localStorage.setItem(c.store, e.target.value); if (c === CHOICES.quality) auto.begin(); tellQuality(); }
+      if (c) { chosen[e.target.name] = e.target.value; picked.add(e.target.name); localStorage.setItem(c.store, e.target.value); if (c === CHOICES.quality) auto.begin(); tellQuality(); }
       else if (check) {
         if (e.target.checked) hidden.delete(e.target.value); else hidden.add(e.target.value);
         localStorage.setItem(HIDDEN, JSON.stringify([...hidden]));
@@ -249,7 +254,7 @@
 
   globalThis.FolkShow = {
     on, setup, setTheme, setMode, weatherOn: (t, kind) => on(weatherKey(t, kind)), effectOn: (t, id) => on(effectKey(t, id)),
-    number: () => chosen.number, daylight: () => chosen.daylight,
+    number: () => chosen.number, daylight,
     // Sharpness is a part of all pixels, shadows how many pixels their picture is wide, detail as levelFor in pieces3d.js takes it.
     sharpness: () => SHARPNESS[set('sharpness')], shadowSize: () => SHADOWS[set('shadows')], detail: () => DETAIL[set('detail')], frameMs,
     drew: (at, busy) => { if (mode === '3d' && chosen.quality === 'auto') auto.drew(at, busy); },
