@@ -69,7 +69,7 @@ When nobody shows up: an agent has to be active, with **Only when needed** one h
 ## Git and issues
 
 - Commits have no attribution lines for AI tools.
-- Commit and push to `origin master` after each finished change. Never force-push.
+- Commit and push to `origin master` after each finished change. Never force-push. Each push raises the version once with `node scripts/bump-version.js`; subagents and branches leave it alone. When GitHub raised it first, `git pull --rebase` before you go on.
 - A finished issue that no commit closes is closed with `gh issue close N -c "<one line>"`.
 - New work the owner agrees to becomes an issue: a plain title, a short description, and a "Done when" line for anything bigger than a small fix.
 - Issues labelled `on hold` wait until the owner picks them up.
