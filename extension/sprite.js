@@ -68,13 +68,17 @@
     return list.length ? list[hash(id + '#' + salt) % list.length] : null;
   }
 
+  // A robe or a coat is only what goes over a body: nothing is drawn where the head is. Named as the whole body, it gets one under it.
+  const isClothing = (part) => !!part && part.frames.default[0].slice(2, 10).every(row => /^\.*$/.test(row));
+
   // spec: { parts: ["head/helmet", "back/cape"], colors: { C: "#7a8aa0" }, body: "body/base", hair: ["hair/short"] }.
   // Hair is picked per worker unless spec.parts names one or a head part hides it: from spec.hair, the theme's own
   // styles, or from every hair part when it has none. Slots without a colour get a ramp picked by id.
   function compose(id, spec = {}) {
     id = String(id);
     const listed = (spec.parts || []).filter(p => typeof p === 'string');
-    const chosen = [store.parts[spec.body] ? spec.body : 'body/base', ...listed];
+    const body = store.parts[spec.body] ? spec.body : 'body/base';
+    const chosen = [...(isClothing(store.parts[body]) ? ['body/base'] : []), body, ...listed];
     const hidden = new Set(listed.flatMap(p => (store.parts[p] && store.parts[p].hides) || []));
     if (!listed.some(p => p.startsWith('hair/')) && !hidden.has('hair')) {
       const pool = Array.isArray(spec.hair) ? spec.hair.filter(p => store.parts[p] && p.startsWith('hair/')) : partsIn('hair');

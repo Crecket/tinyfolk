@@ -29,7 +29,7 @@
       { "title": "knight", "icon": "🛡️", "sprite": { "body": "body/base", "parts": ["head/helmet", "back/cape"], "colors": { "C": "#6f7f99" }, "prop": "sword" } },
       {"title": "ruler", "icon": "👑", "sprite": {"body": "body/dress", "parts": ["head/crown", "back/cape"], "colors": {"C": "#8a2f3f", "A": "#e0b040"}, "prop": "sword"}},
       {"title": "paladin", "icon": "⚜️", "sprite": {"body": "body/plate", "parts": ["head/circlet", "back/cape"], "colors": {"C": "#5f86b8", "A": "#e8d080"}, "prop": "sword"}},
-      {"title": "archmage", "icon": "🌟", "sprite": {"body": "body/robe", "parts": ["head/wizard-hat", "face/beard-long", "back/cape"], "colors": {"C": "#4a4a9a", "A": "#e0c050"}, "prop": "staff-crystal"}},
+      {"title": "archmage", "icon": "🌟", "sprite": {"parts": ["head/wizard-hat", "body/robe", "face/beard-long", "back/cape"], "colors": {"C": "#4a4a9a", "A": "#e0c050"}, "prop": "staff-crystal"}},
       {"title": "captain", "icon": "⚔️", "sprite": {"body": "body/chain", "parts": ["head/feather-cap", "back/cape"], "colors": {"C": "#7a3a2a", "A": "#e0b040"}, "prop": "sword"}},
       {"title": "chieftain", "icon": "🪓", "sprite": {"body": "body/tunic", "parts": ["head/dwarf-helm", "face/beard-braid", "back/cape"], "colors": {"C": "#6a5a3a", "A": "#c9853a"}, "prop": "sword"}}
     ],
@@ -40,8 +40,8 @@
     ],
     "Plan": [
       { "title": "wizard", "icon": "🧙", "sprite": { "parts": ["head/wizard-hat"], "colors": { "C": "#5b4a9e" }, "prop": "book" } },
-      {"title": "oracle", "icon": "🔮", "sprite": {"body": "body/robe", "parts": ["head/circlet"], "colors": {"C": "#7a4a8a", "A": "#e0c050"}, "prop": "staff-crystal"}},
-      {"title": "strategist", "icon": "📜", "sprite": {"body": "body/robe", "parts": ["head/wizard-bent", "face/glasses"], "colors": {"C": "#3f5f7a", "A": "#d9b060"}, "prop": "staff-crystal"}}
+      {"title": "oracle", "icon": "🔮", "sprite": {"parts": ["head/circlet", "body/robe"], "colors": {"C": "#7a4a8a", "A": "#e0c050"}, "prop": "staff-crystal"}},
+      {"title": "strategist", "icon": "📜", "sprite": {"parts": ["head/wizard-bent", "body/robe", "face/glasses"], "colors": {"C": "#3f5f7a", "A": "#d9b060"}, "prop": "staff-crystal"}}
     ],
     "general-purpose": [
       { "title": "squire", "icon": "🗡️", "sprite": { "parts": ["head/cap", "back/shield"], "prop": "hammer" } },
