@@ -258,7 +258,7 @@
   // The same frame as a picture, for one that is drawn in pieces, and the rows in it where the head ends and where the feet stand.
   function still(worker, opts = {}) {
     const state = opts.state || 'idle', n = frameCount(worker, state), frame = (((opts.frame || 0) % n) + n) % n;
-    return { picture: frameCanvas(worker, state, frame, opts.facing === 'left' ? 'left' : 'right', null, null, opts.face), neck: PAD + 10 + anchorFor(worker, state, frame).head[1] - worker.longer, floor: PAD + SIZE };
+    return { picture: frameCanvas(worker, state, frame, opts.facing === 'left' ? 'left' : 'right', null, undefined, opts.face), neck: PAD + 10 + anchorFor(worker, state, frame).head[1] - worker.longer, floor: PAD + SIZE };
   }
 
   const scaleOf = (opts) => (Number.isFinite(+opts.scale) && +opts.scale > 0 ? +opts.scale : 1);
