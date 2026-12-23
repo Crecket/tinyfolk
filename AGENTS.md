@@ -47,6 +47,15 @@ The ways are in the README under "Getting started". Pick one:
 
 Never set up both the plugin and the hooks of `scripts/setup.js` for the same Claude Code: every event would arrive twice. The plugin on Windows and the hooks inside WSL are fine together. Claude Code on the web cannot use Tinyfolk, because it runs on another computer.
 
+### Warning: Windows and WSL
+
+Check this first when someone on Windows says that the plugin does nothing. Reinstalling or updating it does not help.
+
+- **The plugin only starts the server from a session in a Windows folder**, such as `D:\projects\shop`. The Claude app does not load plugins for sessions in WSL (`/home/...`, `\\wsl.localhost\...`), so the plugin starts nothing there and gives no message.
+- **With only the plugin**, someone has to start a session in a Windows folder and send a message first. The server then keeps running after that session closes, until the computer restarts or something stops it.
+- **WSL sessions need the hooks too:** `node scripts/setup.js`, once, inside WSL. They then show up in the server on Windows when it runs. When it does not, the next session that starts in WSL starts a server there.
+- **Where to look:** the folder of the session, then `/version` on port 4747 (`root` says which copy runs), then the log. The plugin's is `%USERPROFILE%\.claude\plugins\data\tinyfolk-tinyfolk\tmp\logs\server.log`; when it does not exist, this version of the plugin has never started a server. From WSL, ask Windows with `curl.exe`, because `127.0.0.1` in WSL is usually not that of Windows.
+
 ## Helping someone load the extension
 
 The steps are in the README under "Browser extension". Someone has to click them: you cannot load an extension from a command, and browser tools cannot open `chrome://` or `about:` pages.
