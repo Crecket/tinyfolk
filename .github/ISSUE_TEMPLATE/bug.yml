@@ -1,0 +1,28 @@
+name: Something is wrong
+description: It does not start, looks odd or does the wrong thing
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: A picture helps. Check that it shows no private project names.
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How did you install Tinyfolk?
+      options: [The plugin, Without the plugin, Docker, Only the website or the demo]
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your system
+      placeholder: Windows 11, Chrome, Node.js 24
+  - type: input
+    id: where
+    attributes:
+      label: Theme and view
+      placeholder: Space, 3D
