@@ -15,7 +15,8 @@ import { createThemes, OWN_FOLDER } from '../server/themes.js';
 import { ROOT, DATA_FOLDER, bringOldFiles } from '../server/folders.js';
 
 // The same events as the plugin sends (hooks/plugin.js), each through send.js with an absolute path: exec form runs node with no shell.
-const SEND = path.join(ROOT, 'hooks', 'send.js');
+// A session that starts goes through start.js, which also starts the server when it does not run yet.
+const SEND = path.join(ROOT, 'hooks', 'send.js'), START = path.join(ROOT, 'hooks', 'start.js');
 const TINYFOLK_SETTINGS = path.resolve(process.env.TINYFOLK_SETTINGS || path.join(DATA_FOLDER, 'settings.json'));
 const CONFIG = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 const SETTINGS = path.join(CONFIG, 'settings.json');
@@ -76,18 +77,18 @@ function writeWhole(file, value) {
   fs.renameSync(tmp, file);
 }
 
-const hookEntry = (event) => {
-  const hook = { type: 'command', command: 'node', args: [SEND], timeout: 3 };
+const hookEntry = (event, starts = true) => {
+  const hook = starts && event === 'SessionStart' ? { type: 'command', command: 'node', args: [START], timeout: 10 } : { type: 'command', command: 'node', args: [SEND], timeout: 3 };
   return TOOL_EVENTS.includes(event) ? { matcher: '*', hooks: [hook] } : { hooks: [hook] };
 };
 
-// Our hooks, also older ones: hook.sh from any copy named tinyfolk, and send.js from any such copy.
+// Our hooks, also older ones: hook.sh from any copy named tinyfolk, and send.js and start.js from any such copy.
 const mine = (text) => typeof text === 'string' && text.includes('tinyfolk');
 const oursHook = (h) => {
   const command = h?.command, script = h?.args?.[0];
-  if (script === SEND) return true;
+  if (script === SEND || script === START) return true;
   if (mine(command) && command.endsWith('hook.sh')) return true;
-  return mine(script) && /[\\/]hooks[\\/]send\.js$/.test(script);
+  return mine(script) && /[\\/]hooks[\\/](send|start)\.js$/.test(script);
 };
 // Takes our hooks out of settings.hooks and returns how many there were. Other hooks in the same entry stay.
 function removeOurs(settings) {
@@ -179,9 +180,9 @@ function themes() {
 
 // ---------- main ----------
 
-// Prints a settings block with the hooks, for testing one session: claude --settings <file>
+// Prints a settings block with the hooks, for testing one session with a server that already runs: claude --settings <file>
 if (args.includes('--print-hooks')) {
-  const hooks = Object.fromEntries(EVENTS.map((event) => [event, [hookEntry(event)]]));
+  const hooks = Object.fromEntries(EVENTS.map((event) => [event, [hookEntry(event, false)]]));
   console.log(JSON.stringify({ hooks }, null, 2));
   rl.close();
   process.exit(0);
@@ -245,7 +246,7 @@ rl.close();
 const ext = path.join(ROOT, 'extension');
 console.log(`
 Done. Next:
-  Start the server:   npm start
+  The server starts with your next Claude Code session. To start it now: npm start
   Open:               http://localhost:${process.env.TINYFOLK_PORT || 4747}
   Chrome extension:   chrome://extensions > Developer mode > Load unpacked > ${shown(ext)}
   Firefox extension:  about:debugging#/runtime/this-firefox > Load Temporary Add-on > ${shown(path.join(ext, 'manifest.json'))}

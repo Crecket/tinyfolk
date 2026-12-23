@@ -1,4 +1,4 @@
-// Runs when a session starts, from plugin.js: makes sure the server runs, then forwards the event to it.
+// Runs when a session starts, from plugin.js or as a hook of its own (scripts/setup.js): makes sure the server runs, then forwards the event to it.
 // Starts the server in the background when nothing answers, and reuses any tinyfolk server that already answers
 // on the port, also one running elsewhere such as in WSL when this runs on Windows. Replaces a server that the
 // plugin started earlier on this machine when this plugin copy is a newer version. Always exits 0 within a few seconds, so Claude never waits long.
@@ -8,11 +8,12 @@ import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { askWindows, forWindows } from './windows.js';
 
 const PORT = Number(process.env.TINYFOLK_PORT || 4747);
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // CLAUDE_PLUGIN_DATA stays across plugin updates; without it (run by hand) the server saves in the project's data folder.
-const DATA = process.env.CLAUDE_PLUGIN_DATA || path.join(ROOT, 'data');
+const DATA = process.env.CLAUDE_PLUGIN_DATA || process.env.TINYFOLK_DATA || path.join(ROOT, 'data');
 const PAGE = `http://localhost:${PORT}`;
 const LOG_MAX = 1024 * 1024;
 
@@ -146,6 +147,13 @@ async function openOnce() {
   });
 }
 
+// In WSL: whether Tinyfolk runs on Windows. Then this session shows up there, next to those of Windows.
+async function runsOnWindows() {
+  if (process.env.CLAUDE_PLUGIN_DATA) return false; // the plugin's own events cannot take that way
+  const res = await askWindows('GET', '/version', null, { again: true });
+  try { return JSON.parse(res.text).name === 'tinyfolk'; } catch { return false; }
+}
+
 async function main() {
   if (Number(process.versions.node.split('.')[0]) < 20) {
     say(`Tinyfolk needs Node.js 20 or newer (found ${process.version}): https://nodejs.org`, true);
@@ -155,6 +163,10 @@ async function main() {
   const mine = version();
   let info = await running();
   if (info === 'silent') info = await running(); // busy for a moment, or stuck
+  if (info === null && await runsOnWindows()) {
+    await askWindows('POST', '/event', forWindows(await event), { again: true });
+    return;
+  }
   if (info === null) {
     if (!(await tellStart(startServer(false), `Tinyfolk is running: ${PAGE}`))) return;
   } else if (info === 'other') {

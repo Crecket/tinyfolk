@@ -34,6 +34,7 @@ The rules and the themes are plain data, and changes to them apply live. In `met
 - The demo on the website is the real page with a stand-in for the server, so a new request from the page to the server needs an answer in `site/server.js` too.
 - `TINYFOLK_PORT` sets another port than 4747. `TINYFOLK_DATA`, `TINYFOLK_SETTINGS` and `TINYFOLK_THEMES` set other places to save. `TINYFOLK_TEST=1` leaves real sessions and settings alone, and `TINYFOLK_LOG=1` keeps the raw events.
 - `Dockerfile` and `compose.yaml` run only the server, next to a Claude Code outside the container. `server/from-host.js` turns the paths in its events into ones that work inside. A new folder the server needs has to be copied in the `Dockerfile`.
+- In WSL the hooks look for a server in WSL first and then for one on Windows, which they reach through Windows' own `curl.exe` (`hooks/windows.js`). So the plugin on Windows and the hooks in WSL together show everyone on one page. When neither runs, a session that starts in WSL starts one there. A server started by hand takes over from one that a session started from the same folder.
 - `scripts/setup.js` only adds its hooks to `~/.claude/settings.json`, and keeps the original once as `settings.json.tinyfolk-backup`.
 
 ## Helping someone install it
@@ -42,9 +43,9 @@ The ways are in the README under "Getting started". Pick one:
 
 - **The plugin with Node.js** is the normal way, on Windows, Mac and Linux.
 - **The plugin with Docker** is for someone who has Docker and does not want Node.js.
-- **Without the plugin** (`node scripts/setup.js`, then `npm start`) is for Claude Code inside WSL, which does not load plugins, and for working on Tinyfolk itself. Node.js and the project then have to be inside WSL too.
+- **Without the plugin** (`node scripts/setup.js`, once; the next session starts the server) is for Claude Code inside WSL, which does not load plugins, and for working on Tinyfolk itself. Node.js and the project then have to be inside WSL too.
 
-Never set up both the plugin and the hooks of `scripts/setup.js`: every event would arrive twice. Claude Code on the web cannot use Tinyfolk, because it runs on another computer.
+Never set up both the plugin and the hooks of `scripts/setup.js` for the same Claude Code: every event would arrive twice. The plugin on Windows and the hooks inside WSL are fine together. Claude Code on the web cannot use Tinyfolk, because it runs on another computer.
 
 ## Helping someone load the extension
 

@@ -1194,7 +1194,17 @@ server.on('error', (err) => {
   if (err.code !== 'EADDRINUSE') throw err;
   if (Date.now() < retryUntil) { setTimeout(() => server.listen(PORT, HOST), 200); return; }
   // Port taken: either tinyfolk is already running (fine) or something else is.
-  http.get({ host: '127.0.0.1', port: PORT, path: '/state', timeout: 1000 }, (res) => {
+  http.get({ host: '127.0.0.1', port: PORT, path: '/version', timeout: 1000 }, async (res) => {
+    let text = '', other = null;
+    for await (const chunk of res) text += chunk;
+    try { other = JSON.parse(text); } catch {}
+    // One that a session started from this same folder makes room for one that is started by hand, such as npm run dev.
+    if (STARTED_BY === 'manual' && !retryUntil && other?.startedBy === 'plugin' && other.root === ROOT) {
+      retryUntil = Date.now() + 5000;
+      http.request({ host: '127.0.0.1', port: PORT, method: 'POST', path: '/shutdown', agent: false }, (r) => r.resume()).on('error', () => {}).end();
+      setTimeout(() => server.listen(PORT, HOST), 200);
+      return;
+    }
     if (res.statusCode === 200) console.log(`tinyfolk is already running on http://localhost:${PORT}`);
     else console.error(`Port ${PORT} is used by another program. Start with TINYFOLK_PORT=<port> npm start`);
     process.exit(res.statusCode === 200 ? 0 : 1);

@@ -45,10 +45,9 @@ Download this project and run this in its folder:
 
 ```bash
 node scripts/setup.js
-npm start
 ```
 
-The first command connects Tinyfolk to Claude Code and lets you pick a theme. The second starts it, and has to keep running. Use this or the plugin, not both, or everything happens twice. `node scripts/setup.js --uninstall` takes it out again.
+It connects Tinyfolk to Claude Code and lets you pick a theme. From then on Tinyfolk starts by itself with your next session, at http://localhost:4747. Use this or the plugin, not both, or everything happens twice. `node scripts/setup.js --uninstall` takes it out again.
 
 </details>
 
