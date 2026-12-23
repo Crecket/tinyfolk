@@ -31,6 +31,54 @@ function logo(word) {
   return `<svg viewBox="0 0 ${x - 1} 7" aria-hidden="true" shape-rendering="crispEdges"><path d="${d}"/></svg>`;
 }
 
+// ---------- the worlds on the homepage: every theme, made from its own data ----------
+
+const FIRST = 'fantasy'; // what someone sees on their first visit, in the colours of the page itself
+const escaped = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+// The first sentences of what a theme says about itself, as many as fit under a picture.
+function caption(about) {
+  let text = '';
+  for (const sentence of String(about || '').match(/[^.!?]+[.!?]+/g) || []) { if (text && (text + sentence).length > 170) break; text += sentence; }
+  return text.trim();
+}
+
+function worldsOf(themes) {
+  const ids = [...new Set([FIRST, ...Object.keys(themes)])].filter((id) => themes[id]);
+  return ids.map((id) => {
+    const picture = fs.existsSync(path.join(ROOT, 'site', `world-${id}.jpg`));
+    if (!picture) console.warn(`The homepage shows ${id} without a picture: add site/world-${id}.jpg, 1280x650.`);
+    return { id, theme: themes[id], name: escaped(themes[id].name || id), about: escaped(caption(themes[id].about)), picture };
+  });
+}
+
+const light = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255; };
+const mix = (a, part, b) => `color-mix(in srgb, ${a} ${part}%, ${b})`;
+
+// The page in the colours of a theme: its background behind characters is the sky, and the first colour of its gradient the ground.
+function look({ id, theme }) {
+  const c = theme.colors, dark = light(c.bg) < 0.5, ground = theme.swap?.gradient?.[0] || c.station, at = `:root[data-world="${id}"]`;
+  return `${at} { color-scheme: ${dark ? 'dark' : 'light'}; --sky: ${theme.ui?.closeUp || c.station}; --haze: ${c.bg}; --ink: ${c.text}; --soft: ${mix(c.muted, 65, c.text)}; --grass: ${ground}; --blade: ${mix(ground, 72, dark ? '#fff' : '#000')}; --soil: ${c.bg}; --card: ${c.card}; --line: ${mix(c.muted, 35, c.card)}; --go: ${c.accent}; --on-go: ${light(c.accent) > 0.55 ? '#1a1410' : '#fff'}; --star: ${dark ? '#fff6d6' : 'transparent'}; }
+${at} .grass { background: linear-gradient(var(--blade) 0 4px, var(--grass) 4px); }`;
+}
+
+function withWorlds(html, worlds) {
+  const picture = (w, more = '') => `<img${more} src="/files/world-${w.id}.jpg" width="1280" height="650" alt="The world of ${w.name} seen from above, with characters at work">`;
+  const parts = {
+    '/* WORLDS */[]': JSON.stringify(worlds.map((w) => w.id)),
+    '/* LOOKS */': [...worlds.filter((w) => w.id !== FIRST).map(look), ...worlds.map(({ id }) => `:root:not([data-world="${id}"]) .in-${id}, :root[data-world="${id}"] .not-${id} { display: none; }`)].join('\n'),
+    '<!-- SWITCH -->': worlds.map((w, i) => `<label><input type="radio" name="world" value="${w.id}"${i ? '' : ' checked'}>${w.name}</label>`).join(''),
+    '<!-- PICTURES -->': worlds.filter((w) => w.picture).map((w, i) => picture(w, ` class="in-${w.id}"${i ? ' loading="lazy"' : ''}`)).join('\n      '),
+    '<!-- CAPTIONS -->': worlds.map((w) => `<span class="in-${w.id}">${w.about}</span>`).join(''),
+    '<!-- CARDS -->': worlds.filter((w) => w.picture).map((w) => `<figure class="not-${w.id}"><a class="world" href="/demo?theme=${w.id}" aria-label="Open the demo in ${w.name}">${picture(w, ' loading="lazy"')}</a><figcaption><b>${w.name}.</b> ${w.about}</figcaption></figure>`).join('\n      '),
+  };
+  for (const [place, text] of Object.entries(parts)) {
+    if (!html.includes(place)) throw new Error(`site/index.html has no place for ${place}`);
+    html = html.replace(place, () => text);
+  }
+  return html;
+}
+
 function build() {
   const files = {}; // address -> what is in it
   const themes = createThemes({ dir: ROOT, own: path.join(ROOT, 'site', 'no-own-themes') }).load({}); // only ours, never the themes of whoever builds this
@@ -38,7 +86,8 @@ function build() {
   files['files/themes.json'] = JSON.stringify({ themes: Object.fromEntries(Object.entries(themes).map(([id, t]) => [id, { id, ...t }])), meta: { tools: meta.tools || {}, activities: meta.activities || [], describe: meta.describe || {} } });
   for (const dir of ['sprites', 'models']) files[`files/${dir}.json`] = JSON.stringify(bundle(dir));
   for (const f of ['server.js', 'folk.js', 'home.js']) files[`files/${f}`] = read(`site/${f}`);
-  for (const f of ['world.jpg', 'world-space.jpg', 'world-islands.jpg', 'world-desk.jpg', 'world-manor.jpg']) files[`files/${f}`] = fs.readFileSync(path.join(ROOT, 'site', f));
+  for (const f of fs.readdirSync(path.join(ROOT, 'site')).filter((f) => f.endsWith('.jpg'))) files[`files/${f}`] = fs.readFileSync(path.join(ROOT, 'site', f));
+  const worlds = worldsOf(themes);
   files['files/walk.js'] = read('extension/walk.js'); // the homepage shows the real extension at work
   files['look.js'] = read('extension/look.js');
   files['sprites/sprite.js'] = read('extension/sprite.js');
@@ -51,9 +100,9 @@ function build() {
   const version = `v-${hash.digest('hex').slice(0, 10)}`;
   const placed = (text) => text.replace(/(["'`(])\/(client|sprites|models|icons|files|look\.js)(?=[/"'`)])/g, `$1/${version}/$2`);
   const pages = {
-    'index.html': read('site/index.html').replace('<!-- LOGO -->', () => logo('tinyfolk'))
+    'index.html': withWorlds(read('site/index.html'), worlds).replace('<!-- LOGO -->', () => logo('tinyfolk'))
       .replace('<!-- NOTE -->', RELEASED ? '' : '<p class="note">Not out yet. These will be the three steps.</p>')
-      .replace('<!-- SHARE -->', `<link rel="canonical" href="${SITE}/">\n<meta property="og:url" content="${SITE}/">\n<meta property="og:image" content="${SITE}/${version}/files/world.jpg">`),
+      .replace('<!-- SHARE -->', `<link rel="canonical" href="${SITE}/">\n<meta property="og:url" content="${SITE}/">\n<meta property="og:image" content="${SITE}/${version}/files/world-${worlds[0].id}.jpg">`),
     'demo.html': read('client/index.html').replace('<title>Tinyfolk</title>', '<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Tinyfolk demo: a little world of Claude Code agents</title>\n<meta name="description" content="Watch made-up Claude Code agents work, rest and ask for help in a tiny 2D or 3D world. Nothing to install.">' + `\n<link rel="canonical" href="${SITE}/demo">`)
       .replace('<script src="/sprites/sprite.js">', '<script src="/files/server.js"></script>\n$&'),
   };

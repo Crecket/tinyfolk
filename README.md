@@ -4,7 +4,7 @@ Little live characters for your Claude Code agents. Every session and every help
 
 **[tinyfolk.dev](https://tinyfolk.dev)**, with a [demo](https://tinyfolk.dev/demo) you can try without installing anything.
 
-![The Fantasy world in 3D, with characters at work in its rooms](site/world.jpg)
+![The Fantasy world in 3D, with characters at work in its rooms](site/world-fantasy.jpg)
 
 - **See what is going on.** They read in the library, hammer in the forge and nap when they wait for your next message. Speech bubbles say what they are working on.
 - **Notice when you are needed.** Someone who waits for your answer waves, and waves harder the longer it takes.

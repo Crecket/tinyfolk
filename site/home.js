@@ -1,4 +1,4 @@
-// The homepage's switch between two worlds, and the three people of the browser extension that walk over it.
+// The homepage's switch between the worlds, which the build makes from the themes, and the three people of the browser extension that walk over it.
 (async () => {
   const page = document.documentElement, button = document.getElementById('walkers'), radios = [...document.querySelectorAll('[name=world]')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = innerWidth < 700;
@@ -24,9 +24,9 @@
     curtain.setAttribute('aria-hidden', 'true');
     try {
       while (wanted !== page.dataset.world) {
-        const next = wanted, picture = document.querySelector(`img.in-${next}`);
-        picture.loading = 'eager';
-        const ready = Promise.race([picture.decode().catch(() => {}), wait(3000)]);
+        const next = wanted, picture = document.querySelector(`img.in-${next}`); // none when nobody took one yet
+        if (picture) picture.loading = 'eager';
+        const ready = Promise.race([Promise.resolve(picture?.decode()).catch(() => {}), wait(3000)]);
         if (!curtain.isConnected) await Folk.leave();
         curtain.style.background = `linear-gradient(160deg, ${(themes[next].swap?.gradient || ['#000']).concat('#000').slice(0, 3).join(', ')})`;
         page.append(curtain);
