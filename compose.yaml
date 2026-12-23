@@ -6,10 +6,10 @@ services:
     restart: unless-stopped
     init: true
     environment:
-      MATES_PORT: ${MATES_PORT:-4747}
-      MATES_SHOWN_FOLDER: ${PWD:-the Tinyfolk folder}
+      TINYFOLK_PORT: ${TINYFOLK_PORT:-4747}
+      TINYFOLK_SHOWN_FOLDER: ${PWD:-the Tinyfolk folder}
     ports:
-      - "127.0.0.1:${MATES_PORT:-4747}:${MATES_PORT:-4747}" # only this computer can open it
+      - "127.0.0.1:${TINYFOLK_PORT:-4747}:${TINYFOLK_PORT:-4747}" # only this computer can open it
     volumes:
       - ./data:/app/data # settings and your own themes
       - ~/.claude/projects:/claude/projects:ro # Claude's chats, only to read: for the token counts and how full a chat is

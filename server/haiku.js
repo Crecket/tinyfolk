@@ -38,7 +38,7 @@ function call(cwd, system, prompt) {
     const finish = (r) => { if (!done) { done = true; clearTimeout(timer); resolve({ text: null, usd: 0, input: 0, output: 0, error: null, ...r }); } };
     let child = null;
     const timer = setTimeout(() => { child?.kill('SIGKILL'); finish({ error: 'no answer in time' }); }, TIMEOUT_MS);
-    try { child = spawn(process.env.MATES_CLAUDE || 'claude', callArgs(system), { cwd, env: callEnv(), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true }); }
+    try { child = spawn(process.env.TINYFOLK_CLAUDE || 'claude', callArgs(system), { cwd, env: callEnv(), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true }); }
     catch (err) { finish({ error: err.message }); return; }
     child.on('error', (err) => finish({ error: err.code === 'ENOENT' ? 'the claude command was not found' : err.message }));
     child.stdout.setEncoding('utf8');

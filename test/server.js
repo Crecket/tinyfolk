@@ -22,7 +22,7 @@ export async function until(ask, ms = 5000) {
 export async function startServer() {
   const port = await freePort(), at = `http://127.0.0.1:${port}`, home = fs.mkdtempSync(path.join(os.tmpdir(), 'tinyfolk-test-')), themes = path.join(home, 'themes');
   fs.mkdirSync(themes);
-  const child = spawn(process.execPath, ['server/server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, HOME: home, USERPROFILE: home, MATES_TEST: '1', MATES_PORT: String(port), MATES_DATA: home, MATES_THEMES: themes } });
+  const child = spawn(process.execPath, ['server/server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, HOME: home, USERPROFILE: home, TINYFOLK_TEST: '1', TINYFOLK_PORT: String(port), TINYFOLK_DATA: home, TINYFOLK_THEMES: themes } });
   const ended = new Promise((yes) => child.once('exit', yes));
   const stop = async () => { child.kill(); await ended; fs.rmSync(home, { recursive: true, force: true }); };
   const get = (route) => fetch(at + route).then((r) => r.json());

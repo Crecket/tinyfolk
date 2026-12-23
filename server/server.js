@@ -14,31 +14,31 @@ import { createThemes, OWN_FOLDER } from './themes.js';
 import { ROOT, DATA_FOLDER, bringOldFiles } from './folders.js';
 import { fromHost } from './from-host.js';
 
-const PORT = Number(process.env.MATES_PORT || 4747);
-const HOST = process.env.MATES_HOST || '127.0.0.1'; // another one only inside a container, which opens the port to this computer alone
+const PORT = Number(process.env.TINYFOLK_PORT || 4747);
+const HOST = process.env.TINYFOLK_HOST || '127.0.0.1'; // another one only inside a container, which opens the port to this computer alone
 const HERE = path.join(ROOT, 'server');
-// Saved state (settings, events.log) goes in MATES_DATA when set: the plugin points it at CLAUDE_PLUGIN_DATA,
+// Saved state (settings, events.log) goes in TINYFOLK_DATA when set: the plugin points it at CLAUDE_PLUGIN_DATA,
 // because the plugin folder changes with every update. With npm start it is the data folder of the project.
-const DATA = path.resolve(process.env.MATES_DATA || DATA_FOLDER);
-if (process.env.MATES_DATA || !/^(1|true|yes|on)$/i.test(process.env.MATES_TEST || '')) try { fs.mkdirSync(DATA, { recursive: true }); } catch (err) { console.error(`could not create ${DATA}: ${err.message}`); }
+const DATA = path.resolve(process.env.TINYFOLK_DATA || DATA_FOLDER);
+if (process.env.TINYFOLK_DATA || !/^(1|true|yes|on)$/i.test(process.env.TINYFOLK_TEST || '')) try { fs.mkdirSync(DATA, { recursive: true }); } catch (err) { console.error(`could not create ${DATA}: ${err.message}`); }
 const LOG = path.join(DATA, 'events.log');
 const VERSION = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version || '0.0.0'; } catch { return '0.0.0'; } })();
 // 'plugin' when the plugin's SessionStart hook started this server; only those are replaced after an update.
-const STARTED_BY = process.env.MATES_STARTED_BY === 'plugin' ? 'plugin' : 'manual';
+const STARTED_BY = process.env.TINYFOLK_STARTED_BY === 'plugin' ? 'plugin' : 'manual';
 const stats = { events: 0, lastEventAt: null, startedAt: Date.now() }; // events: hook events this server received
-// Test mode (MATES_TEST=1) is for throwaway servers: no session scan, so only events sent to it show,
-// and settings stay in memory, so changing them never writes mates.settings.json.
-const TEST = /^(1|true|yes|on)$/i.test(process.env.MATES_TEST || '');
-if (!TEST && !process.env.MATES_DATA) bringOldFiles();
-const KEEP_FILES = !TEST || !!process.env.MATES_DATA; // a test server only writes counts and history to a folder it was given
+// Test mode (TINYFOLK_TEST=1) is for throwaway servers: no session scan, so only events sent to it show,
+// and settings stay in memory, so changing them never writes settings.json.
+const TEST = /^(1|true|yes|on)$/i.test(process.env.TINYFOLK_TEST || '');
+if (!TEST && !process.env.TINYFOLK_DATA) bringOldFiles();
+const KEEP_FILES = !TEST || !!process.env.TINYFOLK_DATA; // a test server only writes counts and history to a folder it was given
 
 const NAMES = ['Pip', 'Wren', 'Moss', 'Bean', 'Fig', 'Juno', 'Kiwi', 'Nori', 'Olive', 'Pebble', 'Quill', 'Rue', 'Sprout', 'Tansy', 'Umi', 'Vale', 'Willow', 'Yuzu', 'Zinnia', 'Basil', 'Clover', 'Dot', 'Ember', 'Fern', 'Gus', 'Hazel', 'Iris', 'Jinx', 'Lark', 'Maple', 'Nib', 'Poppy'];
 
-const mates = new Map();   // id -> mate
+const folk = new Map();   // id -> person
 const pending = new Map(); // session_id -> [{ toolUseId, name, type }] Agent tool calls waiting for their subagent
 const gone = new Map();    // agent id -> when it stopped, for agents already removed; late events for them are ignored
 const stopped = new Map(); // agent id -> when it sent SubagentStop; a SubagentStart arriving just after it is ignored
-const hooked = new Set();  // mate ids that got a hook event: hooks win over the session scan for these
+const hooked = new Set();  // person ids that got a hook event: hooks win over the session scan for these
 const ended = new Map();   // session id -> when it sent SessionEnd; the scan ignores it until it sends events again
 let scannedLive = new Set(); // session and subagent ids the last scan saw running; they never time out
 let scannedBusy = new Set(); // those of them that were at work; they do not doze off during a long tool call
@@ -49,12 +49,12 @@ const hash = (s) => crypto.createHash('sha1').update(String(s)).digest().readUIn
 // Both reload live when their files change.
 
 // People's own themes: next to the settings, so an update never touches them. See themes.js.
-const OWN_THEMES = path.resolve(process.env.MATES_THEMES || path.join(DATA, OWN_FOLDER));
+const OWN_THEMES = path.resolve(process.env.TINYFOLK_THEMES || path.join(DATA, OWN_FOLDER));
 if (KEEP_FILES) try { fs.mkdirSync(OWN_THEMES, { recursive: true }); } catch (err) { console.error(`could not create ${OWN_THEMES}: ${err.message}`); }
 const themeFiles = createThemes({ dir: ROOT, own: OWN_THEMES });
 // In WSL people open folders from Windows, which knows them by another path.
 // In a container they know the project folder by its path outside it.
-const SHOWN = process.env.MATES_SHOWN_FOLDER;
+const SHOWN = process.env.TINYFOLK_SHOWN_FOLDER;
 const openable = (p) => (SHOWN && p.startsWith(ROOT) ? SHOWN + p.slice(ROOT.length) : process.env.WSL_DISTRO_NAME && p.startsWith('/') && !p.startsWith('/mnt/') ? `\\\\wsl.localhost\\${process.env.WSL_DISTRO_NAME}${p.replaceAll('/', '\\')}` : p);
 const THEME_GUIDE = path.join(ROOT, '.claude', 'skills', 'new-theme', 'SKILL.md');
 
@@ -84,9 +84,9 @@ function loadConfig() {
   pickTheme();
 }
 
-// The saved theme if it exists, else MATES_THEME, else fantasy, else any theme.
+// The saved theme if it exists, else TINYFOLK_THEME, else fantasy, else any theme.
 function pickTheme() {
-  themeId = [settings.theme, process.env.MATES_THEME, 'fantasy'].find(hasTheme) || Object.keys(THEMES)[0];
+  themeId = [settings.theme, process.env.TINYFOLK_THEME, 'fantasy'].find(hasTheme) || Object.keys(THEMES)[0];
   renameAll();
 }
 
@@ -152,13 +152,13 @@ function watchConfig() {
 
 const theme = () => ({ id: themeId, ...THEMES[themeId] });
 
-// ---------- settings: mates.settings.json, editable by hand and through POST /settings ----------
+// ---------- settings: settings.json, editable by hand and through POST /settings ----------
 // Holds the theme, the layout, whether Haiku writes summaries and its daily limit in dollars, the order of the side by side panels, the panels snapped to a half or quarter
 // of the window, and per-project name, colour, theme and hidden flag.
 // Projects are keyed by folder.
 // A broken file is logged and the last good settings stay. The old .theme file is read once, when there is no settings file yet.
 
-const SETTINGS_FILE = path.resolve(process.env.MATES_SETTINGS || path.join(DATA, 'mates.settings.json'));
+const SETTINGS_FILE = path.resolve(process.env.TINYFOLK_SETTINGS || path.join(DATA, 'settings.json'));
 const OLD_THEME_FILE = path.join(DATA, '.theme');
 const DEFAULT_SETTINGS = { theme: null, layout: 'together', order: [], snaps: {}, projects: {}, haiku: { on: false, dailyLimit: 2 } };
 const SNAP_PLACES = ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
@@ -268,7 +268,7 @@ function changeSettings(change) {
 }
 
 function settingsChanged() {
-  for (const m of mates.values()) if (m.projectId) Object.assign(m, projectInfo(m.projectId));
+  for (const m of folk.values()) if (m.projectId) Object.assign(m, projectInfo(m.projectId));
   pickTheme();
   broadcast(snapshot());
 }
@@ -276,7 +276,7 @@ function settingsChanged() {
 // Colours for projects without one in the settings, picked by folder name so a project keeps its colour.
 const PROJECT_COLORS = ['#d4a64a', '#5b9bd5', '#70ad47', '#c55a8f', '#8e6cc9', '#e07b39', '#3fa7a0', '#b5534e', '#7f8c3a', '#4a6fd4'];
 
-// Project fields for a mate, from the folder its session runs in. The full folder path is the stable id.
+// Project fields for a person, from the folder its session runs in. The full folder path is the stable id.
 function projectInfo(cwd) {
   if (typeof cwd !== 'string' || !cwd) return {};
   const own = settings.projects[cwd] || {};
@@ -305,7 +305,7 @@ function nameFor(m, keep = m.name) {
   if (nick?.theme === tid && nick.name) return nick.name;
   const list = namesOf(tid);
   const uses = new Map();
-  for (const o of mates.values()) if (o !== m && o.name && nameThemeOf(o) === tid) uses.set(o.name, (uses.get(o.name) || 0) + 1);
+  for (const o of folk.values()) if (o !== m && o.name && nameThemeOf(o) === tid) uses.set(o.name, (uses.get(o.name) || 0) + 1);
   if (keep && list.includes(keep) && !uses.has(keep)) return keep;
   const start = hash(m.id) % list.length;
   let best = list[start];
@@ -318,7 +318,7 @@ function nameFor(m, keep = m.name) {
 
 // After a theme or config change: oldest workers pick first, and each keeps its name if the list still has it.
 function renameAll() {
-  const order = [...mates.values()].sort((a, b) => a.born - b.born);
+  const order = [...folk.values()].sort((a, b) => a.born - b.born);
   const old = new Map(order.map((m) => [m, m.name]));
   for (const m of order) m.name = null;
   for (const m of order) m.name = nameFor(m, old.get(m));
@@ -386,7 +386,7 @@ const snapshot = () => ({
   settings,
   ownThemes: { folder: openable(OWN_THEMES), guide: SHOWN ? openable(THEME_GUIDE) : THEME_GUIDE }, // for the dialog that explains how to make one
   meta: { tools: META.tools || {}, activities: META.activities || [], describe: META.describe || {} },
-  mates: [...mates.values()],
+  folk: [...folk.values()],
   stats,
   ...totals(),
 });
@@ -395,11 +395,11 @@ const TAG = /^\s*\[([^\]\n]{1,24})\]/;
 // ---------- state ----------
 
 function ensure(id, init = {}) {
-  let m = mates.get(id);
+  let m = folk.get(id);
   if (!m) {
     m = { id, parent: null, role: init.parent ? 'sub' : 'main', tag: null, name: null, title: null, type: null, background: false, projectId: null, project: null, color: null, cwd: null, host: null, state: 'sleepy', ...IDLE, hue: hash(id) % 360, born: Date.now(), last: Date.now(), ...(init.parent ? {} : textsOf(id)), ...init };
     m.name = nameFor(m);
-    mates.set(id, m);
+    folk.set(id, m);
   }
   return m;
 }
@@ -413,15 +413,15 @@ function set(m, patch) {
   if (patch.state === 'working') m.turn = null;
   if (patch.state && (patch.state === 'alert') !== (m.state === 'alert')) m.asked = patch.state === 'alert' ? Date.now() : null; // since when it waits for you
   Object.assign(m, patch, { last: Date.now() });
-  broadcast({ type: 'mate', mate: m });
+  broadcast({ type: 'person', person: m });
 }
 
-// Remove a finished mate after a short wave, unless it became active again (SubagentStop can fire more than once).
+// Remove a finished person after a short wave, unless it became active again (SubagentStop can fire more than once).
 // final: the agent will never come back, so late events for it are ignored. A helper that only handed back
 // its result can be messaged again, so it is not final and reappears with its next event.
 function remove(id, delay = 4000, final = true) {
   setTimeout(() => {
-    const m = mates.get(id);
+    const m = folk.get(id);
     if (!m || m.state !== 'done' || Date.now() - m.last < delay - 100) return;
     const stoppedAt = stopped.get(id) || m.last;
     forget(id);
@@ -433,7 +433,7 @@ function remove(id, delay = 4000, final = true) {
 const endsWork = (tool) => (META.endTools || []).includes(tool);
 
 function forget(id) {
-  mates.delete(id);
+  folk.delete(id);
   journals.delete(id);
   transcripts.delete(id);
   tokens.forget(id);
@@ -447,7 +447,7 @@ const tagName = (text) => { const t = TAG.exec(text || ''); return t ? t[1].trim
 
 // Name, type and background flag from a subagent's meta file (see readMeta), when they add something.
 function applyMeta(m, meta, fallbackName = null) {
-  if (!meta || !mates.has(m.id)) return;
+  if (!meta || !folk.has(m.id)) return;
   const patch = {};
   const name = tagName(meta.description) || fallbackName;
   if (name && m.name !== name) Object.assign(patch, { tag: name, name });
@@ -479,8 +479,8 @@ const tokens = createTokens({
   price: pricer(readJson(path.join(HERE, 'prices.json'))?.models),
   file: KEEP_FILES ? path.join(DATA, 'tokens.json') : null,
   onChange: (id) => {
-    const m = mates.get(id);
-    if (m) { m.tokens = tokens.of(id); m.model = tokens.modelOf(id); m.context = context.of(id, tokens.contextOf(id), m.model); broadcast({ type: 'mate', mate: m }); }
+    const m = folk.get(id);
+    if (m) { m.tokens = tokens.of(id); m.model = tokens.modelOf(id); m.context = context.of(id, tokens.contextOf(id), m.model); broadcast({ type: 'person', person: m }); }
     sendTotals();
   },
 });
@@ -527,10 +527,10 @@ function textsOf(id) {
 
 const taskText = (description) => (typeof description === 'string' ? description.replace(TAG, '').trim() : '') || null;
 
-// Change what a page shows about a mate without counting it as activity, so timers based on m.last are not disturbed.
+// Change what a page shows about a person without counting it as activity, so timers based on m.last are not disturbed.
 function show(m, patch) {
   Object.assign(m, patch);
-  if (mates.get(m.id) === m) broadcast({ type: 'mate', mate: m });
+  if (folk.get(m.id) === m) broadcast({ type: 'person', person: m });
 }
 
 function stepText(e) {
@@ -571,7 +571,7 @@ async function summarise(main, j) {
 setInterval(() => {
   if (!haiku.ready()) return;
   for (const [id, j] of journals) {
-    const main = mates.get(id);
+    const main = folk.get(id);
     if (!main || main.state === 'done' || !j.dirty || j.busy || Date.now() - j.at < SUMMARY_MS) continue;
     summarise(main, j).catch((err) => console.error(`summary failed: ${err.message}`));
   }
@@ -587,7 +587,7 @@ async function giveTaskName(kid, description) {
   const themeOfName = nameThemeOf(kid);
   const themeName = THEMES[themeOfName]?.name;
   const names = namesOf(themeOfName);
-  const taken = () => [...mates.values()].filter((m) => m !== kid).map((m) => m.name);
+  const taken = () => [...folk.values()].filter((m) => m !== kid).map((m) => m.name);
   const start = hash(kid.id) % Math.max(1, names.length - 8); // other examples per helper, so names don't all sound alike
   const name = await askName(haiku, { task, themeName: themeName || themeOfName, examples: names.slice(start, start + 8), taken: taken() });
   if (!name || kid.tag || taken().some((n) => n.toLowerCase() === name.toLowerCase())) return;
@@ -599,7 +599,7 @@ async function giveTaskName(kid, description) {
 async function finishHelper(kid, report, file) {
   if (Date.now() - (finishedAt.get(kid.id) || 0) < 60e3) return;
   finishedAt.set(kid.id, Date.now());
-  const parent = mates.get(kid.parent);
+  const parent = folk.get(kid.parent);
   const entry = { id: kid.id, name: kid.name, at: Date.now(), tokens: null, text: null };
   const showEntry = () => {
     if (!parent) return;
@@ -615,7 +615,7 @@ async function finishHelper(kid, report, file) {
   showEntry();
   // The last reply can reach the transcript seconds after the hook, so count again before writing it down.
   for (const wait of [1500, 5000]) { await new Promise((r) => setTimeout(r, wait)); await count(); }
-  if (!mates.has(kid.id)) tokens.forget(kid.id); // counting again opened its transcript again
+  if (!folk.has(kid.id)) tokens.forget(kid.id); // counting again opened its transcript again
   haiku.note({ t: entry.at, kind: 'recap', id: kid.id, name: kid.name, session: parent?.title || parent?.name || null, project: kid.project, text: entry.text, tokens: entry.tokens });
 }
 
@@ -639,7 +639,7 @@ const LATE_EVENT_MS = 30e3;
 
 // Count what a helper used without showing it.
 function countUnseen(e) {
-  tokens.refresh(e.agent_id, e.agent_transcript_path || subagentFile(e.transcript_path, e.agent_id), false).then(() => { if (!mates.has(e.agent_id)) tokens.forget(e.agent_id); });
+  tokens.refresh(e.agent_id, e.agent_transcript_path || subagentFile(e.transcript_path, e.agent_id), false).then(() => { if (!folk.has(e.agent_id)) tokens.forget(e.agent_id); });
 }
 
 // Takes the Agent call of this event out of the calls that wait for their helper.
@@ -666,24 +666,24 @@ function handle(e, used = false) {
     return;
   }
   // Claude Code's own helpers have no type and only report that they stopped: count their tokens, show nothing.
-  if (ev === 'SubagentStop' && e.agent_id && !e.agent_type && !mates.has(e.agent_id)) {
+  if (ev === 'SubagentStop' && e.agent_id && !e.agent_type && !folk.has(e.agent_id)) {
     gone.set(e.agent_id, Date.now());
     countUnseen(e);
     return;
   }
   // A new or cleared chat shows from its first prompt on. One that is opened again has a history, and shows at once.
-  if (!used && !e.agent_id && !mates.has(sid) && EMPTY_EVENTS.includes(ev)) {
+  if (!used && !e.agent_id && !folk.has(sid) && EMPTY_EVENTS.includes(ev)) {
     if (ev === 'SessionEnd') { ended.set(sid, Date.now()); return; }
     ended.delete(sid);
-    if (typeof e.transcript_path === 'string') hasHistory(e.transcript_path).then((yes) => { if (yes && !mates.has(sid) && !ended.has(sid)) handle(e, true); }).catch(() => {});
+    if (typeof e.transcript_path === 'string') hasHistory(e.transcript_path).then((yes) => { if (yes && !folk.has(sid) && !ended.has(sid)) handle(e, true); }).catch(() => {});
     return;
   }
   ended.delete(sid);
-  const isNewMain = !mates.has(sid);
+  const isNewMain = !folk.has(sid);
   const main = ensure(sid, projectInfo(e.cwd));
   // Events fired inside a subagent carry agent_id. SubagentStart is missed when the server starts after it,
   // so the first event of a subagent may be a tool call: read its meta file then to get its name.
-  const isNew = e.agent_id && !mates.has(e.agent_id);
+  const isNew = e.agent_id && !folk.has(e.agent_id);
   // A subagent belongs to its session's project, even when it works in another folder.
   const actor = e.agent_id ? ensure(e.agent_id, { parent: sid, type: e.agent_type || null, ...projectInfo(main.projectId || e.cwd) }) : main;
   hooked.add(sid);
@@ -727,7 +727,7 @@ function handle(e, used = false) {
       if (e.tool_name === 'Agent' || e.tool_name === 'Task') {
         // The response names the subagent that ran this call: fix the name if the first guess was wrong.
         const p = takePending(e);
-        const kid = mates.get(e.tool_response?.agentId);
+        const kid = folk.get(e.tool_response?.agentId);
         const name = p?.name || tagName(e.tool_input?.description) || tagName(e.tool_input?.prompt);
         if (kid && name && kid.name !== name) set(kid, { tag: name, name });
         // A background subagent's Agent call returns at once with isAsync (seen in real runs, undocumented).
@@ -766,7 +766,7 @@ function handle(e, used = false) {
       set(actor, { state: 'working', ...IDLE, type: e.agent_type || guess?.type || null });
       // Better: the meta file says exactly which Agent call this is.
       readMeta(e.transcript_path, e.agent_id).then((meta) => {
-        if (!mates.has(actor.id)) return;
+        if (!folk.has(actor.id)) return;
         const exact = meta && list.find((p) => p.toolUseId === meta.toolUseId);
         if (exact && guess && exact !== guess) {
           guess.claimed = false;
@@ -787,7 +787,7 @@ function handle(e, used = false) {
       break;
     case 'Stop': {
       // With helpers still at work it only waits for them.
-      const waits = [...mates.values()].some((m) => m.parent === sid && m.state !== 'done');
+      const waits = [...folk.values()].some((m) => m.parent === sid && m.state !== 'done');
       set(main, { state: 'sleepy', turn: waits ? null : turnOf(main, 'done') });
       break;
     }
@@ -796,7 +796,7 @@ function handle(e, used = false) {
       break;
     case 'Interrupt': // Esc: no Stop follows. Helpers it waited for end too; one that goes on shows again with its next event.
       set(main, { state: 'sleepy', turn: turnOf(main, 'stopped') });
-      for (const m of mates.values()) {
+      for (const m of folk.values()) {
         if (m.parent !== sid || m.background || m.state === 'done') continue;
         set(m, { state: 'done', turn: turnOf(m, 'stopped') });
         remove(m.id, 4000, false);
@@ -805,7 +805,7 @@ function handle(e, used = false) {
       break;
     case 'SessionEnd':
       ended.set(sid, Date.now());
-      for (const m of mates.values()) {
+      for (const m of folk.values()) {
         if (m.id === sid || m.parent === sid) { set(m, { state: 'done' }); remove(m.id); }
       }
       pending.delete(sid);
@@ -813,13 +813,13 @@ function handle(e, used = false) {
   }
 }
 
-// Mates that go quiet doze off, then leave.
+// Folk that go quiet doze off, then leave.
 const DONE_MAX_MS = 30e3;
 setInterval(() => {
   const now = Date.now();
-  for (const m of mates.values()) {
+  for (const m of folk.values()) {
     const quiet = now - m.last;
-    // Finished mates normally leave after their wave (see remove); this catches any that missed it.
+    // Finished folk normally leave after their wave (see remove); this catches any that missed it.
     if (m.state === 'done') { if (quiet > DONE_MAX_MS) forget(m.id); continue; }
     if (quiet > 30 * 60e3 && !scannedLive.has(m.id)) forget(m.id);
     else if (m.state === 'working' && quiet > 10 * 60e3 && !scannedBusy.has(m.id)) set(m, { state: 'sleepy' });
@@ -844,7 +844,7 @@ function retire(m) {
 }
 
 function applySession(s) {
-  if (!s.used && !mates.has(s.sessionId)) return new Set(); // nobody asked it anything yet
+  if (!s.used && !folk.has(s.sessionId)) return new Set(); // nobody asked it anything yet
   const project = projectInfo(s.cwd);
   const main = ensure(s.sessionId, project);
   if (s.title) update(main, { title: s.title });
@@ -856,7 +856,7 @@ function applySession(s) {
     const doing = s.lastTool ? describe({ ...s.lastTool, cwd: s.cwd }) : IDLE;
     update(main, { state: STATUS[s.status] || 'sleepy', ...(s.status === 'busy' ? doing : IDLE) });
   } else if (STATUS[s.status] && s.statusAt > main.last + 2000) {
-    // No hook fires when a permission prompt is denied, so the mate would wait for you forever.
+    // No hook fires when a permission prompt is denied, so the person would wait for you forever.
     // The session file's status is newer than the last hook here: follow it.
     update(main, { state: STATUS[s.status] });
   }
@@ -875,7 +875,7 @@ function applySession(s) {
     update(kid, { state: 'working', ...(a.lastTool ? describe({ ...a.lastTool, cwd: s.cwd }) : IDLE), ...(name ? { tag: name, name } : {}) });
   }
   // A subagent only the scan knew about has finished once the scan stops listing it. Hooks handle the rest.
-  for (const m of mates.values()) {
+  for (const m of folk.values()) {
     if (m.parent === s.sessionId && !running.has(m.id) && !hooked.has(m.id)) retire(m);
   }
   return running;
@@ -896,8 +896,8 @@ async function rescan() {
     }
     scannedLive = seen;
     scannedBusy = busy;
-    // Sessions whose process is gone without a SessionEnd (closed window, crash): their mates leave.
-    for (const m of mates.values()) {
+    // Sessions whose process is gone without a SessionEnd (closed window, crash): their folk leave.
+    for (const m of folk.values()) {
       if (dead.has(m.id) || dead.has(m.parent)) retire(m);
     }
   } catch (err) {
@@ -908,10 +908,10 @@ async function rescan() {
 }
 
 // ---------- raw event log (local only, for checking what Claude sends) ----------
-// Off unless MATES_LOG=1. It shows the shape of each event, not its text: prompts, commands, file contents
+// Off unless TINYFOLK_LOG=1. It shows the shape of each event, not its text: prompts, commands, file contents
 // and any other long string become "[N chars]". The file is cut to its newest half when it passes LOG_MAX.
 
-const LOG_ON = /^(1|true|yes|on)$/i.test(process.env.MATES_LOG || '');
+const LOG_ON = /^(1|true|yes|on)$/i.test(process.env.TINYFOLK_LOG || '');
 const LOG_MAX = 2 * 1024 * 1024;
 let logQueue = Promise.resolve(); // writes and trims run one after another, so a trim never drops a new line
 
@@ -977,9 +977,9 @@ const WEBSITE_FIELDS = ['id', 'parent', 'role', 'name', 'title', 'type', 'backgr
 const forWebsites = (m) => Object.fromEntries(WEBSITE_FIELDS.map((k) => [k, m[k]]));
 function forExtension(msg) {
   if (msg.type === 'totals') return null;
-  if (msg.type === 'mate') return { ...msg, mate: forWebsites(msg.mate) };
+  if (msg.type === 'person') return { ...msg, person: forWebsites(msg.person) };
   if (msg.type !== 'snapshot') return msg;
-  return { type: msg.type, theme: msg.theme, meta: msg.meta, mates: msg.mates.map(forWebsites) };
+  return { type: msg.type, theme: msg.theme, meta: msg.meta, folk: msg.folk.map(forWebsites) };
 }
 
 const MAX_QUEUED = 8e6; // bytes; a client this far behind has stopped reading, and it can connect again
@@ -1139,7 +1139,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (req.method === 'GET' && req.url === '/state') {
-    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([...mates.values()]));
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([...folk.values()]));
     return;
   }
   res.writeHead(404).end();
@@ -1171,8 +1171,8 @@ for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { tokens.fl
 // A text heartbeat every 20 s keeps connections alive; Chrome only keeps an extension's background awake for real messages.
 setInterval(() => broadcast({ type: 'ping' }), 20e3);
 
-// When replacing an outdated server (MATES_RETRY=1), the old one may need a moment to free the port.
-let retryUntil = /^(1|true|yes|on)$/i.test(process.env.MATES_RETRY || '') ? Date.now() + 5000 : 0;
+// When replacing an outdated server (TINYFOLK_RETRY=1), the old one may need a moment to free the port.
+let retryUntil = /^(1|true|yes|on)$/i.test(process.env.TINYFOLK_RETRY || '') ? Date.now() + 5000 : 0;
 
 server.on('error', (err) => {
   if (err.code !== 'EADDRINUSE') throw err;
@@ -1180,10 +1180,10 @@ server.on('error', (err) => {
   // Port taken: either tinyfolk is already running (fine) or something else is.
   http.get({ host: '127.0.0.1', port: PORT, path: '/state', timeout: 1000 }, (res) => {
     if (res.statusCode === 200) console.log(`tinyfolk is already running on http://localhost:${PORT}`);
-    else console.log(`Port ${PORT} is used by another program. Start with MATES_PORT=<port> npm start`);
+    else console.log(`Port ${PORT} is used by another program. Start with TINYFOLK_PORT=<port> npm start`);
     process.exit(res.statusCode === 200 ? 0 : 1);
   }).on('timeout', function noAnswer() { this.destroy(new Error('no answer')); }).on('error', () => {
-    console.log(`Port ${PORT} is used by another program. Start with MATES_PORT=<port> npm start`);
+    console.log(`Port ${PORT} is used by another program. Start with TINYFOLK_PORT=<port> npm start`);
     process.exit(1);
   });
 });

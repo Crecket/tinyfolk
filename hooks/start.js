@@ -9,7 +9,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const PORT = Number(process.env.MATES_PORT || 4747);
+const PORT = Number(process.env.TINYFOLK_PORT || 4747);
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // CLAUDE_PLUGIN_DATA stays across plugin updates; without it (run by hand) the server saves in the project's data folder.
 const DATA = process.env.CLAUDE_PLUGIN_DATA || path.join(ROOT, 'data');
@@ -57,7 +57,7 @@ function request(method, urlPath, body, timeout = 600) {
 async function running() {
   const res = await request('GET', '/version');
   if (!res || res === 'silent') return res;
-  try { const info = JSON.parse(res.text); if (info.name === 'tinyfolk' || info.name === 'claude-mates') return info; /* claude-mates: servers from before the rename */ } catch {}
+  try { const info = JSON.parse(res.text); if (info.name === 'tinyfolk' || info.name === 'claude-folk') return info; /* claude-folk: servers from before the rename */ } catch {}
   // Servers from before /version existed answer /state; treat them as version 0 started by hand.
   const state = await request('GET', '/state');
   return state?.status === 200 ? { name: 'tinyfolk', version: '0.0.0', startedBy: 'manual' } : 'other';
@@ -77,7 +77,7 @@ function startServer(replacing) {
   const logFile = path.join(DATA, 'server.log');
   try { if (fs.statSync(logFile).size > LOG_MAX) fs.truncateSync(logFile, 0); } catch {}
   const out = fs.openSync(logFile, 'a');
-  const env = { ...process.env, MATES_DATA: DATA, MATES_STARTED_BY: 'plugin', MATES_RETRY: replacing ? '1' : '' };
+  const env = { ...process.env, TINYFOLK_DATA: DATA, TINYFOLK_STARTED_BY: 'plugin', TINYFOLK_RETRY: replacing ? '1' : '' };
   const child = spawn(process.execPath, [path.join(ROOT, 'server', 'server.js')], { cwd: DATA, env, detached: true, stdio: ['ignore', out, out], windowsHide: true });
   child.unref();
 }
@@ -132,7 +132,7 @@ async function main() {
     startServer(false);
     say(`Tinyfolk is running: ${PAGE}`);
   } else if (info === 'other') {
-    say(`tinyfolk cannot start: port ${PORT} is used by another program. Set MATES_PORT to a free port.`);
+    say(`tinyfolk cannot start: port ${PORT} is used by another program. Set TINYFOLK_PORT to a free port.`);
     return;
   } else if (info !== 'silent' && newer(mine, info.version)) {
     const elsewhere = otherSystem(info.root);

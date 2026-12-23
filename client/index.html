@@ -65,9 +65,9 @@
 <script src="/client/demo.js"></script>
 <script src="/client/own-themes.js"></script>
 <script>
-const L = globalThis.MatesLook;
-let mates = new Map(); // the workers on screen: the real ones, or the made-up ones while the demo runs (client/demo.js)
-const realMates = mates;
+const L = globalThis.FolkLook;
+let folk = new Map(); // the workers on screen: the real ones, or the made-up ones while the demo runs (client/demo.js)
+const realFolk = folk;
 const seen = new Set();
 const lastStation = new Map(); // where each worker stood, for states that don't move them
 let theme = {};
@@ -78,7 +78,7 @@ let sawEvent = false; // a worker update arrived while this page was open
 const openInfo = new Set(); // stations whose info panel is open
 const openStack = new Set(); // stacked stations the user expanded
 // ?view=list or ?view=scene opens that view, for a bookmark or a screenshot; otherwise the last one picked.
-let view = new URLSearchParams(location.search).get('view') || localStorage.getItem('mates-view') || 'scene';
+let view = new URLSearchParams(location.search).get('view') || localStorage.getItem('tinyfolk-view') || 'scene';
 if (!['scene', 'list'].includes(view)) view = 'scene';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -88,9 +88,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 // t is the theme to show it in: a split panel can have its own. The left edge is the project's colour.
 function card(m, size = 'full', inList = false, t = theme) {
   const fresh = !seen.has(m.id); seen.add(m.id);
-  const parent = m.parent && mates.get(m.parent);
+  const parent = m.parent && folk.get(m.parent);
   const sub = [L.title(t, m), parent && `of ${parent.name}`, m.background && 'background', m.role === 'main' && m.project].filter(Boolean).join(' · ');
-  const cls = `mate ${m.state}${fresh ? ' new' : ''}${size !== 'full' ? ' ' + size : ''}${m.background ? ' bg' : ''}`;
+  const cls = `person ${m.state}${fresh ? ' new' : ''}${size !== 'full' ? ' ' + size : ''}${m.background ? ' bg' : ''}`;
   const color = `border-color:${esc(m.color || `hsl(${m.hue} 60% 55%)`)}`;
   const tip = esc([m.name, m.title && `"${m.title}"`, sub, m.role !== 'main' && m.project, L.doing(t, m)].filter(Boolean).join(' · '));
   const face = faceOf(m, size, t);
@@ -105,14 +105,14 @@ function card(m, size = 'full', inList = false, t = theme) {
 }
 
 // A helper's result or a session's summary, unless the settings hide it.
-const saysOf = (m) => (m.said ? MatesShow.on('results') && m.said : MatesShow.on('summaries') && m.summary?.text) || '';
+const saysOf = (m) => (m.said ? FolkShow.on('results') && m.said : FolkShow.on('summaries') && m.summary?.text) || '';
 
 // The emoji face, or with the sprite renderer an empty slot the sprite layer draws into.
 function faceOf(m, size, t = theme) {
   if (t !== theme || !usingSprites()) return `<span class="face">${esc(L.face(t, m))}</span>`;
-  const px = MatesSprite.SIZE * SPRITE_SCALE[size];
-  const room = MatesSprite.PAD * SPRITE_SCALE[size]; // props and hats stick out past the 16x16 body
-  return `<span class="slot" data-mate="${esc(m.id)}" data-scale="${SPRITE_SCALE[size]}" style="width:${px}px;height:${px}px;margin:${room / 2}px ${room}px 0 0"></span>`;
+  const px = FolkSprite.SIZE * SPRITE_SCALE[size];
+  const room = FolkSprite.PAD * SPRITE_SCALE[size]; // props and hats stick out past the 16x16 body
+  return `<span class="slot" data-person="${esc(m.id)}" data-scale="${SPRITE_SCALE[size]}" style="width:${px}px;height:${px}px;margin:${room / 2}px ${room}px 0 0"></span>`;
 }
 
 function renderScene(all) {
@@ -126,7 +126,7 @@ function renderScene(all) {
     const id = stationFor(m);
     (at[id] ||= []).push(m);
   }
-  const byId = (id) => mates.get(id);
+  const byId = (id) => folk.get(id);
   el.innerHTML = Object.entries(stations).map(([id, station]) => {
     const s = station || {};
     const here = at[id] || [];
@@ -202,12 +202,12 @@ document.getElementById('scene').addEventListener('click', (e) => {
   render();
 });
 
-// ---------- projects: a project is the folder a session runs in. Settings come from the server (mates.settings.json). ----------
+// ---------- projects: a project is the folder a session runs in. Settings come from the server (settings.json). ----------
 
 let pageTheme = {}; // the theme picked in the header; theme is the one the single view shows (a focused project's own)
 let themes = {};
 let settings = { layout: 'together', projects: {} };
-let focusId = localStorage.getItem('mates-focus') || '';
+let focusId = localStorage.getItem('tinyfolk-focus') || '';
 const LAYOUTS = ['together', 'split', 'focus'];
 const layoutNow = () => (LAYOUTS.includes(settings.layout) ? settings.layout : 'together');
 const projectOf = (m) => m.projectId || '';
@@ -253,7 +253,7 @@ function saveProjectTheme(id, theme) {
 }
 
 function saveSettings(change) {
-  if (MatesDemo.keeps(change)) return;
+  if (FolkDemo.keeps(change)) return;
   fetch('/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change) })
     .catch((err) => console.error('could not save settings', err));
 }
@@ -268,7 +268,7 @@ function renderControls(projs, lay) {
   sel.value = focusId;
 }
 document.getElementById('layout').onchange = (e) => { settings = { ...settings, layout: e.target.value }; saveSettings({ layout: e.target.value }); render(); };
-document.getElementById('focus').onchange = (e) => { focusId = e.target.value; localStorage.setItem('mates-focus', focusId); render(); };
+document.getElementById('focus').onchange = (e) => { focusId = e.target.value; localStorage.setItem('tinyfolk-focus', focusId); render(); };
 
 // The settings panel: name, colour, theme and hidden per project. Rebuilt only when something in it changed,
 // and not while the user is typing in it.
@@ -302,7 +302,7 @@ document.getElementById('settings').addEventListener('change', (e) => {
 document.getElementById('s-open').onclick = () => {
   const box = document.getElementById('settings');
   box.hidden = !box.hidden;
-  const all = [...mates.values()];
+  const all = [...folk.values()];
   renderSettings(projectList(all).filter((p) => stillBusy(p.id, all)), true);
 };
 // A click anywhere outside the panel, or Escape, closes it. The Projects button toggles it itself.
@@ -347,11 +347,11 @@ function renderSplit(projs, visible) {
     const sel = pan.el.querySelector('.ptheme');
     const opts = themeOptions(p.theme);
     if (sel.dataset.html !== opts && document.activeElement !== sel) { sel.innerHTML = opts; sel.dataset.html = opts; sel.value = p.theme; }
-    const asWorld = spritesReady && !!globalThis.MatesWorld && L.scene(t).world;
+    const asWorld = spritesReady && !!globalThis.FolkWorld && L.scene(t).world;
     pan.el.querySelector('.pworld').hidden = !asWorld;
     pan.el.querySelector('.pboxes').hidden = asWorld;
     if (asWorld) {
-      pan.world ||= MatesWorld.create(pan.el.querySelector('.pworld'), { zoom: 'fit', byId: (id) => mates.get(id) });
+      pan.world ||= FolkWorld.create(pan.el.querySelector('.pworld'), { zoom: 'fit', byId: (id) => folk.get(id) });
       pan.world.update(here, t, meta, { solid: solid(t) });
     } else {
       pan.el.querySelector('.pboxes').innerHTML = here.map((m) => card(m, 'full', true, t)).join('') || '<p>Nobody here.</p>';
@@ -575,22 +575,22 @@ function dropPanel(d) {
   saveSettings(change);
 }
 
-// Themes with a `world` draw the scene as rooms the mates walk between (client/world.js); the rest as station boxes.
+// Themes with a `world` draw the scene as rooms the folk walk between (client/world.js); the rest as station boxes.
 let world = null;
-const usingWorld = () => view === 'scene' && layoutNow() !== 'split' && usingSprites() && !!globalThis.MatesWorld && L.scene(theme).world;
+const usingWorld = () => view === 'scene' && layoutNow() !== 'split' && usingSprites() && !!globalThis.FolkWorld && L.scene(theme).world;
 const splitWorlds = () => [...panels.values()].map((p) => p.world).filter((w) => w && view === 'scene' && layoutNow() === 'split');
 
 // The button in the top bar goes to the workers that wait for the user, one after another.
 let lastCalled = '';
 document.getElementById('needs-you').onclick = () => {
-  const ids = [...mates.values()].filter((m) => m.state === 'alert').map((m) => m.id);
+  const ids = [...folk.values()].filter((m) => m.state === 'alert').map((m) => m.id);
   lastCalled = ids[(ids.indexOf(lastCalled) + 1) % ids.length] || '';
   if (view === 'list') { scrollTo({ top: 0, behavior: 'smooth' }); return; }
   for (const w of usingWorld() ? [world] : splitWorlds()) w.follow(lastCalled);
 };
 
 function render() {
-  const all = [...mates.values()].sort((a, b) => a.born - b.born);
+  const all = [...folk.values()].sort((a, b) => a.born - b.born);
   // The tab shows how many workers need you, so it can be spotted among other tabs.
   const waiting = connected ? all.filter((m) => m.state === 'alert').length : 0;
   document.title = waiting ? `(${waiting}) Tinyfolk` : 'Tinyfolk';
@@ -614,7 +614,7 @@ function render() {
   }
   showTheme(lay === 'focus' ? themeFor(focusId) : pageTheme);
   renderControls(active, lay);
-  document.getElementById('demo-open').checked = !!globalThis.MatesDemo?.running();
+  document.getElementById('demo-open').checked = !!globalThis.FolkDemo?.running();
   renderSettings(active);
   const split = view === 'scene' && lay === 'split';
   const inWorld = usingWorld();
@@ -629,7 +629,7 @@ function render() {
   else if (view === 'scene') renderScene(visible); else renderList(visible);
   applyZoom();
   renderEmpty(all, visible, shown.length > 0);
-  MatesLoading.watch(loadingStage);
+  FolkLoading.watch(loadingStage);
 }
 
 // When no worker shows, a short note says why and what to do, for people who never touched a terminal.
@@ -673,7 +673,7 @@ function renderEmpty(all, visible, anyShown) {
 }
 
 // A theme can support a 2D world, a 3D one or both; with both, the switch in the top bar picks. The 3D code loads when first needed.
-let mode = new URLSearchParams(location.search).get('mode') || localStorage.getItem('mates-mode') || '';
+let mode = new URLSearchParams(location.search).get('mode') || localStorage.getItem('tinyfolk-mode') || '';
 const modeFor = (t) => (L.modes(t).includes(mode) ? mode : L.modes(t)[0]);
 let world3d = null; // null: not asked for yet, then "loading", "ready" or "failed"
 function solid(t) {
@@ -709,18 +709,18 @@ function renderViews(shownThemes) {
     button.classList.toggle('on', on);
     button.setAttribute('aria-pressed', on);
   }
-  MatesShow.setMode(now);
+  FolkShow.setMode(now);
 }
 function showView(v) {
   if (v !== view) {
-    view = v; localStorage.setItem('mates-view', v);
-    for (const id of mates.keys()) known.add(id); // switching views places sprites again, without walks or puffs
+    view = v; localStorage.setItem('tinyfolk-view', v);
+    for (const id of folk.keys()) known.add(id); // switching views places sprites again, without walks or puffs
     walkers.clear();
   }
   render();
 }
 for (const m of ['2d', '3d']) document.getElementById(`m-${m}`).onclick = () => {
-  const change = () => { mode = m; localStorage.setItem('mates-mode', m); showView('scene'); };
+  const change = () => { mode = m; localStorage.setItem('tinyfolk-mode', m); showView('scene'); };
   if (view === 'scene' && modeFor(theme) === m) return;
   if (view !== 'scene' || !swapWorlds({ theme, change })) change();
 };
@@ -728,11 +728,11 @@ for (const v of ['scene', 'list']) document.getElementById(`v-${v}`).onclick = (
 
 function renderWorld(all, marks) {
   if (!world) {
-    world = MatesWorld.create(document.getElementById('world'), {
+    world = FolkWorld.create(document.getElementById('world'), {
       zoom: 'fit', // every load fills the window; a zoom from another screen size would leave the world tiny in a corner
-      onZoom: (z) => { localStorage.setItem('mates-world-zoom', z); showZoom(); },
+      onZoom: (z) => { localStorage.setItem('tinyfolk-world-zoom', z); showZoom(); },
       onAllLeft: () => render(),
-      byId: (id) => mates.get(id),
+      byId: (id) => folk.get(id),
     });
   }
   world.update(all, theme, meta, { marks, solid: solid(theme) });
@@ -740,11 +740,11 @@ function renderWorld(all, marks) {
 
 // The boxes of a theme without a world shrink until they fit the window, down to MIN_ZOOM.
 const MIN_ZOOM = 0.4;
-localStorage.setItem('mates-world-zoom', 'fit');
+localStorage.setItem('tinyfolk-world-zoom', 'fit');
 
 function showZoom() {
   if (!world || !usingWorld()) return;
-  document.getElementById('z-fit').hidden = localStorage.getItem('mates-world-zoom') === 'fit';
+  document.getElementById('z-fit').hidden = localStorage.getItem('tinyfolk-world-zoom') === 'fit';
 }
 
 function applyZoom() {
@@ -775,7 +775,7 @@ function showTheme(t) {
   if (t === theme) return;
   L.paint(document.documentElement, t || {}, theme);
   theme = t || {};
-  MatesShow.setTheme(theme);
+  FolkShow.setTheme(theme);
   looks.clear();
 }
 
@@ -788,10 +788,10 @@ function showThemes() {
   sel.onchange = () => fetch('/theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: sel.value }) });
 }
 
-MatesNotes.setup();
-MatesOwnThemes.setup();
-if (globalThis.MatesDemo) { document.getElementById('demo-row').hidden = false; document.getElementById('demo-open').onchange = (e) => (e.target.checked ? MatesDemo.start() : MatesDemo.stop()); }
-MatesShow.setup(() => { MatesNotes.counter(); render(); });
+FolkNotes.setup();
+FolkOwnThemes.setup();
+if (globalThis.FolkDemo) { document.getElementById('demo-row').hidden = false; document.getElementById('demo-open').onchange = (e) => (e.target.checked ? FolkDemo.start() : FolkDemo.stop()); }
+FolkShow.setup(() => { FolkNotes.counter(); render(); });
 
 // What the page remembers about a worker that is gone.
 function forget(id) { for (const kept of [lastStation, movedAt, known, looks]) kept.delete(id); }
@@ -805,27 +805,27 @@ function connect() {
   ws.onopen = () => { sayLooking(); connected = true; offline = false; status.classList.remove('off'); };
   ws.onclose = () => { document.removeEventListener('visibilitychange', sayLooking); connected = false; offline = true; status.classList.add('off'); document.getElementById('status-text').textContent = 'Server not running, retrying'; render(); setTimeout(connect, 2000); };
   ws.onmessage = (e) => {
-    MatesDebug.received(e.data.length);
+    FolkDebug.received(e.data.length);
     receive(JSON.parse(e.data));
   };
   function receive(msg) {
     if (msg.type === 'reload') { location.reload(); return; }
-    if (msg.type === 'snapshot' || msg.type === 'totals') MatesNotes.header(msg);
+    if (msg.type === 'snapshot' || msg.type === 'totals') FolkNotes.header(msg);
     if (msg.type === 'totals' || msg.type === 'ping') return;
-    if (msg.type === 'snapshot' && !msg.swapped && (msg.theme?.id !== pageTheme.id || MatesLoading.busy()) && swapWorlds({ theme: msg.theme, leave: true, change: () => receive({ ...msg, swapped: true }) })) return;
+    if (msg.type === 'snapshot' && !msg.swapped && (msg.theme?.id !== pageTheme.id || FolkLoading.busy()) && swapWorlds({ theme: msg.theme, leave: true, change: () => receive({ ...msg, swapped: true }) })) return;
     if (msg.type === 'snapshot') {
-      realMates.clear(); msg.mates.forEach((m) => { realMates.set(m.id, m); known.add(m.id); });
+      realFolk.clear(); msg.folk.forEach((m) => { realFolk.set(m.id, m); known.add(m.id); });
       meta = msg.meta || {};
       pageTheme = msg.theme || {};
       themes = msg.themes || {};
-      MatesOwnThemes.set(msg.ownThemes);
+      FolkOwnThemes.set(msg.ownThemes);
       settings = { layout: 'together', projects: {}, ...msg.settings };
       stats = msg.stats || null;
       sawEvent = false; // stats now say whether it heard anything
       showThemes();
     }
-    if (msg.type === 'mate') { realMates.set(msg.mate.id, msg.mate); sawEvent = true; }
-    if (msg.type === 'remove') { realMates.delete(msg.id); forget(msg.id); }
+    if (msg.type === 'person') { realFolk.set(msg.person.id, msg.person); sawEvent = true; }
+    if (msg.type === 'remove') { realFolk.delete(msg.id); forget(msg.id); }
     render();
   }
 }
@@ -833,22 +833,22 @@ function connect() {
 // Goes to another theme, or from 2D to 3D, behind the curtain. False: there is no world on the screen to do that with.
 function swapWorlds({ theme: next, leave, change }) {
   const shown = usingWorld() ? [world] : splitWorlds();
-  if (!pageTheme.id || document.hidden || !MatesShow.on('swap') || !shown.some(Boolean) || !next?.world) return false;
+  if (!pageTheme.id || document.hidden || !FolkShow.on('swap') || !shown.some(Boolean) || !next?.world) return false;
   document.documentElement.classList.add('glides');
-  MatesLoading.swap({
+  FolkLoading.swap({
     theme: next, change, stage: loadingStage,
     leave: () => (leave ? Math.max(0, ...shown.map((w) => w.depart())) : 0),
-    ahead: MatesWorld.preload(next),
+    ahead: FolkWorld.preload(next),
     settled: () => (usingWorld() ? [world] : splitWorlds()).every((w) => !w || w.settled()),
   });
   return true;
 }
 
-// ---------- sprites: one canvas over the page draws every mate at its slot, and walks it there when it moves ----------
+// ---------- sprites: one canvas over the page draws every person at its slot, and walks it there when it moves ----------
 
 const SPRITE_SCALE = { full: 3, compact: 2, mini: 2, dot: 2 };
 const SPAWN_MS = 600; // the spawn puff: 4 frames
-const WALK_SPEED = 200; // view pixels a second, varied per mate
+const WALK_SPEED = 200; // view pixels a second, varied per person
 const MAX_WALK_MS = 1800; // long walks speed up so nobody is on the road for ages
 let spritesReady = false;
 const looks = new Map(); // worker id -> composed sprite, cleared when the theme changes
@@ -861,23 +861,23 @@ function lookOf(m) {
   const spec = L.sprite(theme, m);
   const key = JSON.stringify([spec.parts, spec.colors, spec.hair, spec.body, spec.height, spec.build]);
   let l = looks.get(m.id);
-  if (!l || l.key !== key) { l = { key, look: MatesSprite.compose(m.id, spec) }; looks.set(m.id, l); }
+  if (!l || l.key !== key) { l = { key, look: FolkSprite.compose(m.id, spec) }; looks.set(m.id, l); }
   return l.look;
 }
 
-// Where each visible mate should be, in unzoomed view pixels: its slot, or for a mate behind a +N chip, the chip.
+// Where each visible person should be, in unzoomed view pixels: its slot, or for a person behind a +N chip, the chip.
 function targets(viewRect, z) {
   const out = new Map();
   const place = (id, el, scale, hidden) => {
     const r = el.getBoundingClientRect();
     if (!r.width) return;
-    const size = MatesSprite.SIZE * scale;
+    const size = FolkSprite.SIZE * scale;
     out.set(id, { x: (r.left - viewRect.left) / z + (r.width / z - size) / 2, y: (r.top - viewRect.top) / z + (r.height / z - size) / 2, scale, hidden });
   };
-  for (const el of document.querySelectorAll('.slot[data-mate]')) place(el.dataset.mate, el, Number(el.dataset.scale) || 2, false);
+  for (const el of document.querySelectorAll('.slot[data-person]')) place(el.dataset.person, el, Number(el.dataset.scale) || 2, false);
   if (view === 'scene') {
     for (const el of document.querySelectorAll('#scene .more[data-stack]:not(.less)')) {
-      for (const [id, st] of lastStation) if (st === el.dataset.stack && !out.has(id) && mates.has(id)) place(id, el, 2, true);
+      for (const [id, st] of lastStation) if (st === el.dataset.stack && !out.has(id) && folk.has(id)) place(id, el, 2, true);
     }
   }
   return out;
@@ -891,7 +891,7 @@ function step(w, m, t, dt, motion) {
   const dx = t.x - w.x, dy = t.y - w.y, dist = Math.hypot(dx, dy);
   if (!motion || view !== 'scene' || dist < 1) { w.x = t.x; w.y = t.y; w.walking = false; return false; }
   if (!w.walking) {
-    const pace = 0.85 + (MatesSprite.hash(m.id) % 30) / 100; // each mate walks at its own speed
+    const pace = 0.85 + (FolkSprite.hash(m.id) % 30) / 100; // each person walks at its own speed
     w.speed = Math.max(WALK_SPEED * pace * (m.state === 'sleepy' ? 0.6 : 1), dist / (MAX_WALK_MS / 1000));
     w.walking = true;
   }
@@ -902,12 +902,12 @@ function step(w, m, t, dt, motion) {
   return w.walking;
 }
 
-// A working mate in a moving theme now and then strolls a few pixels and back, so a busy station looks alive.
+// A working person in a moving theme now and then strolls a few pixels and back, so a busy station looks alive.
 function stroll(m, now) {
-  const period = 7000 + (MatesSprite.hash(m.id + 'stroll') % 6000);
-  const phase = (now + MatesSprite.hash(m.id)) % period;
+  const period = 7000 + (FolkSprite.hash(m.id + 'stroll') % 6000);
+  const phase = (now + FolkSprite.hash(m.id)) % period;
   if (phase > 1600) return null;
-  const dir = MatesSprite.hash(m.id + 'dir') % 2 ? 1 : -1;
+  const dir = FolkSprite.hash(m.id + 'dir') % 2 ? 1 : -1;
   return { dx: Math.sin((Math.PI * phase) / 1600) * 4 * dir, facing: phase < 800 === (dir > 0) ? 'right' : 'left' };
 }
 
@@ -943,11 +943,11 @@ function tick(nowPerf) {
   const { motion } = L.scene(theme);
   const now = Date.now();
   const spots = targets(vr, z);
-  for (const id of walkers.keys()) if (!mates.has(id)) walkers.delete(id);
+  for (const id of walkers.keys()) if (!folk.has(id)) walkers.delete(id);
   ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * vr.left, dpr * vr.top);
 
   for (const [id, t] of spots) {
-    const m = mates.get(id);
+    const m = folk.get(id);
     if (!m) continue;
     let w = walkers.get(id);
     if (!w) {
@@ -957,7 +957,7 @@ function tick(nowPerf) {
     const walking = step(w, m, t, dt, motion);
     if (t.hidden && !walking) continue; // arrived at the +N chip: it stays in the stack
     const scale = t.scale;
-    const ms = now + (MatesSprite.hash(id) % 1000);
+    const ms = now + (FolkSprite.hash(id) % 1000);
     let state = L.spriteState(m, walking);
     let facing = w.facing, x = w.x;
     const s = !walking && motion && m.state === 'working' && view === 'scene' ? stroll(m, now) : null;
@@ -966,24 +966,24 @@ function tick(nowPerf) {
     const spawnFrame = Math.floor(sinceSpawn / (SPAWN_MS / 4));
     ctx.globalAlpha = m.state === 'done' ? 0.45 : 1;
     if (spawnFrame >= 2 || sinceSpawn >= SPAWN_MS) {
-      MatesSprite.draw(ctx, lookOf(m), { state, frame: MatesSprite.frameAt(state, ms), facing, scale, x, y: w.y, prop: state === 'work' ? L.sprite(theme, m).prop : null });
-      if (state === 'alert') MatesSprite.overlay(ctx, 'alert', { frame: MatesSprite.frameAt('alert', ms), scale, x, y: w.y });
-      if (state === 'sleep') MatesSprite.overlay(ctx, 'sleep', { frame: MatesSprite.frameAt('walk', ms) >> 2, scale, x, y: w.y });
+      FolkSprite.draw(ctx, lookOf(m), { state, frame: FolkSprite.frameAt(state, ms), facing, scale, x, y: w.y, prop: state === 'work' ? L.sprite(theme, m).prop : null });
+      if (state === 'alert') FolkSprite.overlay(ctx, 'alert', { frame: FolkSprite.frameAt('alert', ms), scale, x, y: w.y });
+      if (state === 'sleep') FolkSprite.overlay(ctx, 'sleep', { frame: FolkSprite.frameAt('walk', ms) >> 2, scale, x, y: w.y });
     }
-    if (sinceSpawn < SPAWN_MS) MatesSprite.overlay(ctx, 'spawn', { frame: spawnFrame, scale, x, y: w.y });
+    if (sinceSpawn < SPAWN_MS) FolkSprite.overlay(ctx, 'spawn', { frame: spawnFrame, scale, x, y: w.y });
     ctx.globalAlpha = 1;
-    if (walking) drawLabel(ctx, m.name, x + (MatesSprite.SIZE * scale) / 2, w.y + MatesSprite.SIZE * scale + 2);
+    if (walking) drawLabel(ctx, m.name, x + (FolkSprite.SIZE * scale) / 2, w.y + FolkSprite.SIZE * scale + 2);
   }
 }
 
-if (globalThis.MatesSprite) {
-  MatesSprite.load('/sprites/').then(() => { spritesReady = MatesSprite.partsIn('body').length > 0; spritesSettled = true; render(); });
+if (globalThis.FolkSprite) {
+  FolkSprite.load('/sprites/').then(() => { spritesReady = FolkSprite.partsIn('body').length > 0; spritesSettled = true; render(); });
   requestAnimationFrame(tick);
 }
 
 render();
 connect();
-if (new URLSearchParams(location.search).has('demo')) MatesDemo.start();
+if (new URLSearchParams(location.search).has('demo')) FolkDemo.start();
 </script>
 </body>
 </html>

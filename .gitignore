@@ -10,7 +10,7 @@ node_modules/
 # The same from before there was a data folder
 /events.log
 /.theme
-/mates.settings.json*
+/settings.json*
 /.haiku/
 /haiku-*.json*
 /tokens.json*

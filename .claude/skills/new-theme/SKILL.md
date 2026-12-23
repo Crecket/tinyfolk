@@ -126,7 +126,7 @@ Everything is optional; every lookup falls back to a default.
 | `format`, `extends` | For someone's own theme, see above. |
 | `name`, `about` | Shown in the theme picker and info. |
 | `names` | Pool of worker names, picked by a hash of the worker id, so a worker keeps its name. Agents can override it with a `[Name]` tag. |
-| `renderer` | `"sprites"` draws pixel mates; `"boxes"` (the default) shows the class icon emoji. The page falls back to boxes if the sprite files do not load. |
+| `renderer` | `"sprites"` draws pixel characters; `"boxes"` (the default) shows the class icon emoji. The page falls back to boxes if the sprite files do not load. |
 | `motion` | `true` makes sprites walk to their new station, stroll a little while working and shuffle slowly to `rest` when sleepy. `false` (the default) makes them jump at once. Needs `"renderer": "sprites"`. |
 | `dwell` | Least time in ms a worker stays at a station before it moves on (default 500), so a fast run of tool calls does not make it flicker. With motion it counts from when the walk ends. |
 | `classes` | Keyed by `main`, a subagent type, or `default`. Each has `title` (may use `{type}`), `icon`, and optionally `sprite`: `{ "parts": ["head/helmet", "back/cape"], "colors": { "C": "#6f7f99" }, "prop": "sword" }` (parts and colours: see the `pixel-art` skill; `prop` is held while working). A key may hold a list of classes instead of one; the worker id picks one, so a worker keeps its look (Fantasy does this for `general-purpose` and `default`). |
@@ -144,7 +144,7 @@ Everything is optional; every lookup falls back to a default.
 | `ui` | How the page around the world feels: `{ "font": "sans", "headings": "serif", "corners": 7 }`. The fonts are `sans`, `rounded`, `serif`, `narrow` and `mono`; `headings` is for titles and names, and follows `font` when left out. `corners` is 0 (square) to 16 (round) pixels, normally 8. `closeUp` (`"#2b3a4a"`) is the colour behind the close-up of a character someone follows, in 2D and 3D; pick one the characters stand out against. Fantasy has serif titles, Space narrow letters and nearly square corners. |
 | `showTool` | `true` adds the raw tool name to the activity line. |
 | `crowd` | How stations cope with many workers; see below. A station can have its own `crowd`, which overrides the theme-wide one key by key. |
-| `world` | Draws the scene as a world of rooms the mates walk between, in place of station boxes. Needs `"renderer": "sprites"`. See "The world" below. |
+| `world` | Draws the scene as a world of rooms the characters walk between, in place of station boxes. Needs `"renderer": "sprites"`. See "The world" below. |
 | `modes` | How the world can be drawn, the default first: `["2d"]` (when left out), `["3d"]` or `["2d", "3d"]`. With both, the page shows a 2D/3D switch. See [3d.md](3d.md). |
 | `world3d` | Light, ground and tile settings for 3D, see [3d.md](3d.md). |
 | `roles` | How sessions and helpers differ: `session` and `helper`, each with `size` (1.5 draws sessions half again as big, kept crisp), `parts` (extra parts on top of the class, such as `head/plume`, `back/cape-long`), `glow` (a soft glow in the project colour) and `banner` (name always shown). Leave it out and everyone looks as their class says, at one size. |
@@ -450,7 +450,7 @@ Add `"modes": ["2d", "3d"]` and a `world3d` block. Rooms, places and spots are t
 
 ## Sprites and motion
 
-With `"renderer": "sprites"` each card shows the worker's pixel mate in place of the emoji, with the name next to it; the activity line stays on full cards and in the tooltip of smaller ones. A walking mate carries its name under it. States map to animations: working plays `work` with the prop, sleepy `sleep` with floating z, alert `alert` with the `!` bubble, done `done` (faded), and a new worker appears with a puff. Without motion the current state is always visible at once.
+With `"renderer": "sprites"` each card shows the worker's pixel character in place of the emoji, with the name next to it; the activity line stays on full cards and in the tooltip of smaller ones. A walking character carries its name under it. States map to animations: working plays `work` with the prop, sleepy `sleep` with floating z, alert `alert` with the `!` bubble, done `done` (faded), and a new worker appears with a puff. Without motion the current state is always visible at once.
 
 ## The cast belongs to the theme
 
@@ -549,7 +549,7 @@ These come with Tinyfolk. Use them, and do not write your own server, browser or
 
 Make it shorter with `--only world,actions,turns,events,weather` and `--actions reading,web`; `--out <folder>` puts the pictures somewhere else. All of it takes about half a minute in 2D. **3D is slow**, because it is drawn without the graphics card: add `--mode 3d`, and do one part at a time with at most four actions, about a minute each.
 
-- It needs Chrome, Edge or Chromium, or one from Playwright. `MATES_BROWSER` names another. Without any, ask the user to look at the page instead: pick the theme and turn on the demo in the settings.
+- It needs Chrome, Edge or Chromium, or one from Playwright. `TINYFOLK_BROWSER` names another. Without any, ask the user to look at the page instead: pick the theme and turn on the demo in the settings.
 - In the page's address, for a look of your own: `demo`, `mode=2d` or `3d`, `daylight=day` or `night`, `weather=<kind>`, `settings`.
 - Emoji may show as boxes in this browser. That is not a mistake in the theme.
 - Not in the pictures, so check it in the page: the list view, people resting, and someone on the way between two rooms.

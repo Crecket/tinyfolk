@@ -44,15 +44,15 @@
   .site .toggle:checked { background: color-mix(in srgb, var(--accent) 34%, var(--bg)); }
 
   ul { list-style: none; margin: 0; padding: 0; }
-  #mates li { display: flex; align-items: center; gap: 7px; height: 25px; white-space: nowrap; }
-  #mates li.helper { padding-left: 18px; }
-  #mates .stripe { flex: none; width: 3px; height: 14px; border-radius: 2px; }
-  #mates .face { flex: none; width: 17px; text-align: center; }
-  #mates .who { flex: none; max-width: 42%; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-  #mates .what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12px; text-align: right; }
-  #mates li.alert .what { color: var(--accent); font-weight: 600; }
-  #mates li.done, #mates li.sleepy { opacity: .65; }
-  #mates li.more { color: var(--muted); font-size: 12px; padding-left: 10px; height: 20px; }
+  #folk li { display: flex; align-items: center; gap: 7px; height: 25px; white-space: nowrap; }
+  #folk li.helper { padding-left: 18px; }
+  #folk .stripe { flex: none; width: 3px; height: 14px; border-radius: 2px; }
+  #folk .face { flex: none; width: 17px; text-align: center; }
+  #folk .who { flex: none; max-width: 42%; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  #folk .what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12px; text-align: right; }
+  #folk li.alert .what { color: var(--accent); font-weight: 600; }
+  #folk li.done, #folk li.sleepy { opacity: .65; }
+  #folk li.more { color: var(--muted); font-size: 12px; padding-left: 10px; height: 20px; }
   .empty { margin: 0; padding: 4px 0; color: var(--muted); font-size: 12px; }
   .empty code { color: var(--text); }
   .settings { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
@@ -112,8 +112,8 @@
   </section>
 
   <section class="block" aria-label="Who is working">
-    <ul id="mates"></ul>
-    <p class="empty" id="noMates" hidden>Nobody is working right now. Start Claude Code and they show up here.</p>
+    <ul id="folk"></ul>
+    <p class="empty" id="noFolk" hidden>Nobody is working right now. Start Claude Code and they show up here.</p>
     <p class="empty" id="noServer" hidden>Tinyfolk is not running. Start it with <code>npm start</code> in its folder.</p>
   </section>
 

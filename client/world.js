@@ -1,5 +1,5 @@
-// The world view: rooms on a grid that pixel mates walk between, with speech bubbles and a hover card.
-// Plain script that sets globalThis.MatesWorld. Needs MatesSprite (extension/sprite.js, served at /sprites/sprite.js) and MatesLook (look.js).
+// The world view: rooms on a grid that pixel folk walk between, with speech bubbles and a hover card.
+// Plain script that sets globalThis.FolkWorld. Needs FolkSprite (extension/sprite.js, served at /sprites/sprite.js) and FolkLook (look.js).
 // One world draws into one container for any list of workers, so a page can show several (one per project).
 // Signs, name tags, bubbles and arrows are in client/labels.js.
 // It draws flat by itself; a theme's 3D mode puts the painter of client/world3d.js under the same labels, bubbles and cards.
@@ -17,7 +17,7 @@
   const WORLD = { cell: [10, 8], outside: 'grass', corridor: 'path', wall: 'wall-stone', door: 'door', floor: 'floor-wood' };
   const BUBBLE = { ms: 6000, fade: 900, bg: '#fff7e6', text: '#1d1724', border: '#1d1724', max: 34 };
   const HOVER = { linger: 300 };
-  const WALK_SPEED = 3; // tiles a second, varied per mate
+  const WALK_SPEED = 3; // tiles a second, varied per person
   const MAX_WALK_MS = 7000; // long walks speed up
   const ENTRANCE = { seconds: 1.4, move: 'grow', helpers: 'gate', effect: { seconds: 1.4, ring: { color: '#ffe9b0', size: 2.2, grow: true, up: 0.05 }, light: { color: '#ffe9b0', reach: 2.5 }, particles: { colors: ['#ffffff', '#ffe9b0'], count: 14, speed: [0.6, 1.6], spread: 80, life: [0.5, 1], gravity: 1, size: 0.07, glow: true } } }; // for a theme without its own
   const EXIT = { seconds: 0.9, move: 'shrink', effect: { seconds: 1, particles: { colors: ['#ffffff', '#ffe9b0', '#d8d0f0'], count: 20, speed: [0.7, 1.5], spread: 95, life: [0.4, 0.9], gravity: -0.2, size: 0.12, opacity: 0.9 } } }; // how everyone leaves for another theme, unless the theme says so
@@ -31,8 +31,8 @@
   const CROWD = { stand: 6, grow: 2 }; // world keys of a theme's `crowd`
   const SHRINK_MS = 20000; // a crowded room keeps its extra furniture and size this long after the crowd thins
 
-  const S = () => globalThis.MatesSprite;
-  const L = () => globalThis.MatesLook;
+  const S = () => globalThis.FolkSprite;
+  const L = () => globalThis.FolkLook;
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const int = (v, d, min, max) => (Number.isFinite(+v) ? Math.min(max, Math.max(min, Math.round(+v))) : d);
   const str = (v, d) => (typeof v === 'string' && v ? v : d);
@@ -63,7 +63,7 @@
   function askArt(theme, cfg, ask) {
     for (const id of [...cfg.outsides, cfg.beyond]) if (id) ask('tiles', id);
     for (const f of cfg.scenery) if (typeof f?.id === 'string') ask('furniture', f.id);
-    for (const id of [...globalThis.MatesEffects.pieces(theme), ...globalThis.MatesPets.pieces(theme), ...edgePieces(theme)]) ask('furniture', id);
+    for (const id of [...globalThis.FolkEffects.pieces(theme), ...globalThis.FolkPets.pieces(theme), ...edgePieces(theme)]) ask('furniture', id);
     for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop', 'gate']) if (cfg[kind]) ask('tiles', cfg[kind]);
     for (const [, s] of roomDefs(theme)) {
       const r = (s && s.room) || {}, edge = edgeOf(theme, r);
@@ -478,9 +478,9 @@
     let first = true;
     const walkers = new Map();
     const groundAt = (x, y) => (painter ? painter.heightAt(x, y) : 0); // only 3D has raised places
-    const effects = globalThis.MatesEffects.create(groundAt);
-    const life = globalThis.MatesLife.create({ effects });
-    const pets = globalThis.MatesPets.create({ findPath, life });
+    const effects = globalThis.FolkEffects.create(groundAt);
+    const life = globalThis.FolkLife.create({ effects });
+    const pets = globalThis.FolkPets.create({ findPath, life });
     // Everything loose in the world: what the work sets off, and the pets.
     function shapesNow(now) { const fx = effects.shapes(now); fx.pieces.push(...pets.shapes(now).map((p) => ({ ...p, up: p.up + groundAt(p.x, p.y) }))); return fx; }
     const levels = {}; // room id -> { level, lowSince }: how far past its spots a crowded room has gone
@@ -488,17 +488,17 @@
     let scale = 1, panX = 0, panY = 0;
     let hovered = null, lingering = null, openRoom = null;
     let mouse = null; // where the mouse is on the world, or null
-    let clicked = null; // a mate that was clicked shows no card until the mouse has left it
+    let clicked = null; // a person that was clicked shows no card until the mouse has left it
     let infoLeftAt = 0; // when the mouse left the open room sign and its box
     let drag = null, alive = true;
-    let painter = null, painterFailed = false; // draws the rooms and mates in 3D; null draws them flat
-    let following = null, followZoom = null; // the mate the view stays with
+    let painter = null, painterFailed = false; // draws the rooms and folk in 3D; null draws them flat
+    let following = null, followZoom = null; // the person the view stays with
     let nextEntrance = 0; // when there is room for the next one to come in
-    let marks = false; // project flags on mates, for a world that holds more than one project
+    let marks = false; // project flags on folk, for a world that holds more than one project
 
     const byId = (id) => workers.find((m) => m.id === id) || (opts.byId && opts.byId(id)) || walkers.get(id)?.m || null;
 
-    // extra: { marks } shows each mate's project colour as a small flag and on its name tag. { solid } draws in 3D.
+    // extra: { marks } shows each person's project colour as a small flag and on its name tag. { solid } draws in 3D.
     function update(list, t, m, extra = {}) {
       workers = list || [];
       marks = !!extra.marks;
@@ -544,7 +544,7 @@
 
     // Before another theme takes over everyone disappears, each in the way the theme's `depart` says. Returns how long that takes, in ms.
     function depart() {
-      if (!walkers.size || globalThis.MatesEffects.calm()) return 0;
+      if (!walkers.size || globalThis.FolkEffects.calm()) return 0;
       const now = Date.now(), all = [...walkers.values()].filter((w) => w.x !== undefined && w.m);
       let longest = 0;
       hovered = lingering = null; follow(null);
@@ -581,7 +581,7 @@
       if (on === !!painter || (on && painterFailed)) return;
       if (painter) { painter.destroy(); painter = null; }
       if (on) {
-        try { painter = globalThis.MatesWorld3D.create(container, canvas, { tileArt, tileColors, palette: () => cfg?.palette || {}, picture: pieceStill, settled: () => !art.pending }); }
+        try { painter = globalThis.FolkWorld3D.create(container, canvas, { tileArt, tileColors, palette: () => cfg?.palette || {}, picture: pieceStill, settled: () => !art.pending }); }
         catch (err) { painterFailed = true; console.warn('[world] 3D is not available, drawing flat:', err.message); return; }
       }
       mapKey = '';
@@ -683,7 +683,7 @@
         const [x, y, w, h] = !e.half ? [0, 0, T, T] : e.down ? [0, e.half > 0 ? T / 2 : 0, T, T / 2] : [e.half > 0 ? T / 2 : 0, 0, T / 2, T];
         ctx.drawImage(picture(a, 0, cfg.palette, 'f/' + e.id), x, y, w, h, e.x * T + x, e.y * T + y, w, h);
       }
-      // Rugs and wall pieces that do not move are part of the background; standing pieces are drawn with the mates.
+      // Rugs and wall pieces that do not move are part of the background; standing pieces are drawn with the folk.
       for (const layer of ['floor', 'wall']) for (const f of mp.furniture) {
         const a = art.furniture[f.id];
         if (a && f.layer === layer && !f.animated) ctx.drawImage(picture(a, 0, cfg.palette, 'f/' + f.id), f.x * T, f.y * T);
@@ -721,8 +721,8 @@
     // A free spot for the worker's activity, then any free spot. Past the spots, workers stand around on free floor,
     // every other tile first so they do not touch, and away from the doors. Past that they share the least used tiles.
     // A subagent picks what is nearest its parent when the parent is in the same room.
-    // A mate drawn bigger than a tile (a session) also takes the tiles left and right of its own, so nobody stands
-    // inside it, and it keeps clear of mates on those tiles itself.
+    // A person drawn bigger than a tile (a session) also takes the tiles left and right of its own, so nobody stands
+    // inside it, and it keeps clear of folk on those tiles itself.
     function pickSpot(room, m, id) {
       const taken = new Map(), wideAt = new Set();
       for (const [other, w] of walkers) {
@@ -784,7 +784,7 @@
 
     // How someone new comes in: the theme's `arrive`, with its own values for sessions and helpers. null: only a short fade.
     function entranceOf(m) {
-      if (!MatesShow.on('entrance') || globalThis.MatesEffects.calm()) return null;
+      if (!FolkShow.on('entrance') || globalThis.FolkEffects.calm()) return null;
       return howFor('arrive', ENTRANCE, m);
     }
     // `arrive` or `depart` of the theme for this worker, over the defaults.
@@ -816,7 +816,7 @@
     // ---------- handing over ----------
 
     // A finished helper brings something to its session's character before it goes. The theme's `handover` says what.
-    const canHand = (w, m) => !!(cfg.handover && !w.gave && m.parent && MatesShow.on('handover') && !arriving(w, Date.now()) && placeBeside(walkers.get(m.parent), m.id));
+    const canHand = (w, m) => !!(cfg.handover && !w.gave && m.parent && FolkShow.on('handover') && !arriving(w, Date.now()) && placeBeside(walkers.get(m.parent), m.id));
     function handOver(w, m, id, now, dt) {
       const p = m.parent && walkers.get(m.parent), over = () => { w.gave = true; w.give = null; w.arrivedAt = now; return false; };
       if (w.gave || (!w.give && !canHand(w, m))) return false;
@@ -873,7 +873,7 @@
     const isOut = (w) => { const t = map.at(Math.floor(w.x / T), Math.floor(w.y / T)); return !t || t.type === 'outside' || t.type === 'corridor' || (t.type === 'door' && !!cfg.travel?.free); };
 
     // Tired people walk slower.
-    const tiredness = (m) => (MatesShow.on('tired') ? L().tiredness(theme, m) : null);
+    const tiredness = (m) => (FolkShow.on('tired') ? L().tiredness(theme, m) : null);
     const tempo = (w) => Math.min(2, Math.max(0.3, +tiredness(w.m)?.pace || 1));
 
     // Moves a worker along its path at its speed.
@@ -957,7 +957,7 @@
       if (opts.onZoom) opts.onZoom(zoom);
     }
 
-    // Keeps the view on one mate until something else moves the view. null lets go.
+    // Keeps the view on one person until something else moves the view. null lets go.
     const INFO_MS = 500; // a room's box stays this long after the mouse leaves it
     const FOLLOW_SCALE = 2.6; // comes at least this close
     function follow(id) {
@@ -985,17 +985,17 @@
     const toScreen = (x, y, up = 0) => (painter ? painter.project(x, y, up) : [panX + x * scale, panY + (y - up) * scale]);
     const scaleNow = () => (painter ? painter.scale() : scale);
     const headUp = (w) => T * (w.size || 1) * (painter ? painter.tall * (w.height || 1) : 1);
-    const labels = globalThis.MatesLabels.create({ toScreen, headUp });
+    const labels = globalThis.FolkLabels.create({ toScreen, headUp });
 
     let movedAt = -1e9; // when someone last dragged or zoomed
     function frame(nowPerf) {
       if (!alive) return;
       requestAnimationFrame(frame);
-      const least = MatesShow.frameMs(held.size > 0 || nowPerf - movedAt < 300);
+      const least = FolkShow.frameMs(held.size > 0 || nowPerf - movedAt < 300);
       if (least && nowPerf - (frame.last || 0) < least - 4) return;
       const dt = Math.min(0.25, (nowPerf - (frame.last || nowPerf)) / 1000);
       frame.last = nowPerf;
-      if (painter) MatesShow.drew(nowPerf, !painter.upToDate());
+      if (painter) FolkShow.drew(nowPerf, !painter.upToDate());
       const cw = container.clientWidth, chh = container.clientHeight;
       if (!cw || !chh || !S() || !L()) return;
       const now = Date.now();
@@ -1005,7 +1005,7 @@
         canvas.width = Math.round(cw * dpr); canvas.height = Math.round(chh * dpr);
         if (zoom === 'fit') fit();
       }
-      const started = MatesDebug.begin(painter?.gl);
+      const started = FolkDebug.begin(painter?.gl);
       moveByKeys(dt);
       const ctx = canvas.getContext('2d');
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1046,7 +1046,7 @@
       showCard(drawn, now);
       showFollowed(drawn, now);
       placeInfo();
-      MatesDebug.end(started, container, painter?.gl, () => ({ name: `${theme.name || theme.id} in ${painter ? '3D' : '2D'}`, size: painter ? [painter.gl.drawingBufferWidth, painter.gl.drawingBufferHeight] : [canvas.width, canvas.height],
+      FolkDebug.end(started, container, painter?.gl, () => ({ name: `${theme.name || theme.id} in ${painter ? '3D' : '2D'}`, size: painter ? [painter.gl.drawingBufferWidth, painter.gl.drawingBufferHeight] : [canvas.width, canvas.height],
         cost: painter?.cost(), kept: painter?.memory(), people: drawn.length, walking: drawn.filter(({ w }) => w.path?.length).length, effects: Object.values(effects.shapes(now)).reduce((n, list) => n + (list?.length || 0), 0), zoom: scaleNow() }));
       if (allLeft && opts.onAllLeft) opts.onAllLeft();
     }
@@ -1106,15 +1106,15 @@
       ctx.drawImage(bg, 0, 0);
       for (const f of map.furniture) if (f.layer !== 'stand' && f.animated) drawPiece(ctx, f, now);
       for (const r of fx.rings) if (!r.upright) drawRing(ctx, r);
-      // Back to front by where things touch the floor, so a table hides the legs of a mate behind it. A piece sorts
-      // a few pixels above its bottom edge, so a mate on a stool (feet 3 px above the tile's bottom) sits on top.
-      const depth = drawn.map((d) => ({ y: d.w.y + (d.w.pose === 'lie' && !d.w.path?.length ? T * 2 : 0), mate: d })); // whoever lies in bed is on top of it
+      // Back to front by where things touch the floor, so a table hides the legs of a person behind it. A piece sorts
+      // a few pixels above its bottom edge, so a person on a stool (feet 3 px above the tile's bottom) sits on top.
+      const depth = drawn.map((d) => ({ y: d.w.y + (d.w.pose === 'lie' && !d.w.path?.length ? T * 2 : 0), person: d })); // whoever lies in bed is on top of it
       for (const f of map.furniture) if (f.layer === 'stand') depth.push({ y: f.y * T + f.h - 4, piece: f });
       for (const p of fx.pieces) depth.push({ y: p.still ? p.y * T + 6 : 1e6, show: p }); // what flies is in front of all
       for (const r of fx.rings) if (r.upright) depth.push({ y: r.y * T, ring: r }); // behind the one that steps out of it
       depth.sort((a, b) => a.y - b.y);
       for (const d of depth) {
-        if (d.mate) drawMate(ctx, d.mate.m, d.mate.w, now);
+        if (d.person) drawPerson(ctx, d.person.m, d.person.w, now);
         else if (d.show) drawShown(ctx, d.show);
         else if (d.ring) drawRing(ctx, d.ring);
         else drawPiece(ctx, d.piece, now, fx.shakes.get(d.piece));
@@ -1123,7 +1123,7 @@
       return fx;
     }
 
-    // ---------- effects in 2D: MatesEffects says where everything is, this draws it ----------
+    // ---------- effects in 2D: FolkEffects says where everything is, this draws it ----------
 
     const flatY = (o) => (o.y + 5 / T - o.up) * T;
     function drawDots(ctx, dots) {
@@ -1172,7 +1172,7 @@
       drawDots(ctx, fx.dots.filter((d) => d.glow));
     }
 
-    // ---------- light and weather in 2D; the 3D painter does its own from the same MatesSky ----------
+    // ---------- light and weather in 2D; the 3D painter does its own from the same FolkSky ----------
 
     const sky = { day: null, low: 0, layer: null, mask: null, maskKey: '' };
     const rgbOf = (hex) => { const n = parseInt(/^#[0-9a-f]{6}$/i.test(hex) ? hex.slice(1) : 'ffffff', 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
@@ -1180,7 +1180,7 @@
     const css = (c, alpha = 1) => `rgba(${c.map(Math.round)},${alpha})`;
 
     function drawSky(ctx, now, dt) {
-      const goal = MatesSky.light(theme, now), list = MatesSky.weather(theme, now), air = MatesSky.air(list, now), tints = MatesSky.tints(theme);
+      const goal = FolkSky.light(theme, now), list = FolkSky.weather(theme, now), air = FolkSky.air(list, now), tints = FolkSky.tints(theme);
       const ease = sky.day === null ? 1 : 1 - Math.exp(-dt * 2.5);
       sky.day = (sky.day || 0) + (goal.day - (sky.day || 0)) * ease; sky.low += (goal.low - sky.low) * ease;
       let tint = between(rgbOf(tints.night), [255, 255, 255], sky.day);
@@ -1204,8 +1204,8 @@
       g.globalCompositeOperation = 'lighter';
       for (const f of map.furniture) {
         const lamp = art.furniture[f.id]?.light;
-        if (!lamp || !MatesShow.on('lamps')) continue;
-        const flicker = MatesSky.flicker(now, f.x * 7 + f.y * 5, 0.08);
+        if (!lamp || !FolkShow.on('lamps')) continue;
+        const flicker = FolkSky.flicker(now, f.x * 7 + f.y * 5, 0.08);
         const x = (f.x + f.w / T / 2) * 4, y = (f.y + f.h / T / 2) * 4, r = Math.min(20, Math.max(1, +lamp.reach || 4)) * 4 * flicker;
         const glow = g.createRadialGradient(x, y, 0, x, y, r), color = rgbOf(lamp.color || '#ffc070');
         glow.addColorStop(0, css(color, Math.min(1, dark * 1.3))); glow.addColorStop(0.5, css(color, dark * 0.45)); glow.addColorStop(1, css(color, 0));
@@ -1222,7 +1222,7 @@
     function openMask(color) {
       const key = mapKey + color;
       if (sky.maskKey === key) return sky.mask;
-      const c = document.createElement('canvas'), open = MatesSky.openTo(map); c.width = map.W; c.height = map.H;
+      const c = document.createElement('canvas'), open = FolkSky.openTo(map); c.width = map.W; c.height = map.H;
       const g = c.getContext('2d'); g.fillStyle = color;
       for (let y = 0; y < map.H; y++) for (let x = 0; x < map.W; x++) if (open(x, y)) g.fillRect(x, y, 1, 1);
       sky.maskKey = key; sky.mask = c;
@@ -1233,8 +1233,8 @@
     function drawFalling(ctx, list, now) {
       const v = inView(), area = { x: v.x / T, y: v.y / T, w: v.w / T, h: v.h / T + FALL_TOP };
       if (area.w <= 0 || area.h <= 0) return;
-      const open = MatesSky.openTo(map);
-      MatesSky.particles(list, area, open, now, (x, y, up, alpha, p, fall) => {
+      const open = FolkSky.openTo(map);
+      FolkSky.particles(list, area, open, now, (x, y, up, alpha, p, fall) => {
         if (!open(Math.floor(x), Math.floor(y - up))) return;
         const px = x * T, py = (y - up) * T, size = Math.max(0.6, p.size * T);
         ctx.globalAlpha = alpha;
@@ -1245,16 +1245,16 @@
       }, FALL_TOP);
     }
 
-    // 3D: the painter draws rooms and mates; the floating z goes over the heads in the flat layer on top. Needs-you has its bubble.
+    // 3D: the painter draws rooms and folk; the floating z goes over the heads in the flat layer on top. Needs-you has its bubble.
     function drawSolid(ctx, drawn, now, dt) {
       const figures = drawn.map(({ m, w }) => {
         const p = poseOf(m, w, now);
         const look = lookOf(m, p.wear);
         w.size = p.role.size; w.height = look.height;
         w.box = { walking: p.walking };
-        return { id: m.id, w, look, state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, ride: p.ride, hop: p.hop, toward: p.state === 'give' ? w.toward : p.hop?.dir || p.glance, grown: p.grown, lift: p.lift, haste: p.haste, droop: p.droop, face: S().face(theme, globalThis.MatesLife.face(theme, m, w, now)), trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
+        return { id: m.id, w, look, state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, ride: p.ride, hop: p.hop, toward: p.state === 'give' ? w.toward : p.hop?.dir || p.glance, grown: p.grown, lift: p.lift, haste: p.haste, droop: p.droop, face: S().face(theme, globalThis.FolkLife.face(theme, m, w, now)), trail: p.float && p.walking && FolkShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
           prop: p.prop,
-          glow: MatesShow.on('glow') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
+          glow: FolkShow.on('glow') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
       painter.draw(figures, now, dt, shapesNow(now));
       for (const f of figures) {
@@ -1265,7 +1265,7 @@
       }
     }
 
-    // What a mate does right now, for both ways of drawing: its animation, role and how visible it is.
+    // What a person does right now, for both ways of drawing: its animation, role and how visible it is.
     function poseOf(m, w, now) {
       const still = frozen(m.id, w, now);
       const coming = arriving(w, now), walking = !!(w.path && w.path.length > 0 && !still && !coming && now >= (w.pausedUntil || 0));
@@ -1282,7 +1282,7 @@
         prop = !w.give.at || now < w.give.at + w.give.ms / 2 ? w.give.prop : null; carry = walking;
         if (!walking && !w.give.at) { state = 'give'; w.toward = null; }
       } else if (w.take && !walking && !posed && m.state !== 'alert') { state = 'give'; prop = now >= w.take.half ? w.take.prop : null; }
-      const step = state === 'alert' && MatesShow.on('urgent') ? L().urgency(theme, m, now) : null, tired = tiredness(m); // waits for you, longer and longer
+      const step = state === 'alert' && FolkShow.on('urgent') ? L().urgency(theme, m, now) : null, tired = tiredness(m); // waits for you, longer and longer
       const k = coming ? (now - w.arrive.at) / w.arrive.ms : 1, here = coming ? Math.min(1, Math.max(0, (k - 0.3) / 0.45)) : 1, soft = 1 - (1 - here) ** 3;
       // Done workers fade, unless the world has a gate: there walking out shows they are done.
       let alpha = m.state === 'done' && !map.gate ? 0.45 : 1;
@@ -1293,11 +1293,11 @@
       if (by === 'spin') w.face = Math.floor(going * going * 14) % 2 ? (w.exit.face === 'left' ? 'right' : 'left') : w.exit.face;
       const dip = by === 'jump' ? (going < 0.25 ? -0.12 * Math.sin(going * 4 * Math.PI) : ((going - 0.25) / 0.75) ** 2 * 5) : by === 'rise' ? going ** 2 * 3 : by && by !== 'fade' ? Math.sin(Math.min(1, going * 2.5) * Math.PI) * 0.3 : 0;
       if (w.goneAt) alpha *= Math.max(0, 1 - (now - w.goneAt) / GATE_FADE_MS);
-      const tool = state === 'work' ? globalThis.MatesEffects.tool(theme, prop, m.activity) : null, hop = w.hop = tool?.move === 'jump' && !still ? globalThis.MatesEffects.jump(m.id, tool, now) : null;
-      return { walking, state, prop, carry, tool, hop, ride, grown: by === 'shrink' || by === 'spin' ? Math.max(0.05, 1 - Math.max(0, going - 0.25) ** 2 * 1.8) : coming && w.arrive.move === 'grow' ? 0.25 + 0.75 * soft : 1, lift: going ? dip : coming && w.arrive.move === 'drop' ? (1 - soft) * 3 : L().hop(step, m.id, now) + globalThis.MatesLife.joy(w, now), haste: state === 'work' ? 1 : L().haste(step || { haste: tired?.pace }), droop: tired ? Math.min(1, Math.max(0, +tired.droop || 0)) : 0, glance: now < (w.glance?.until || 0) ? w.glance.to : null, wear: out ? own || cfg.travel.wear : posed ? w.wear : null, float, alpha, role: L().role(theme, m) };
+      const tool = state === 'work' ? globalThis.FolkEffects.tool(theme, prop, m.activity) : null, hop = w.hop = tool?.move === 'jump' && !still ? globalThis.FolkEffects.jump(m.id, tool, now) : null;
+      return { walking, state, prop, carry, tool, hop, ride, grown: by === 'shrink' || by === 'spin' ? Math.max(0.05, 1 - Math.max(0, going - 0.25) ** 2 * 1.8) : coming && w.arrive.move === 'grow' ? 0.25 + 0.75 * soft : 1, lift: going ? dip : coming && w.arrive.move === 'drop' ? (1 - soft) * 3 : L().hop(step, m.id, now) + globalThis.FolkLife.joy(w, now), haste: state === 'work' ? 1 : L().haste(step || { haste: tired?.pace }), droop: tired ? Math.min(1, Math.max(0, +tired.droop || 0)) : 0, glance: now < (w.glance?.until || 0) ? w.glance.to : null, wear: out ? own || cfg.travel.wear : posed ? w.wear : null, float, alpha, role: L().role(theme, m) };
     }
 
-    function drawMate(ctx, m, w, now) {
+    function drawPerson(ctx, m, w, now) {
       const { walking, state, prop, wear, float, ride, hop, alpha, role, tool, grown, lift, haste, glance } = poseOf(m, w, now);
       const look = lookOf(m, wear);
       const facing = hop?.dir && Math.abs(hop.dir[0]) > 0.2 ? (hop.dir[0] < 0 ? 'left' : 'right') : glance && Math.abs(glance[0]) > 2 ? (glance[0] < 0 ? 'left' : 'right') : walking ? w.facing : w.face || 'right';
@@ -1307,32 +1307,32 @@
       const high = ride?.lift || 0;
       const x = Math.round(w.x + (hop?.x || 0) * T - (T * f) / 2 + (walking ? 0 : w.jitter[0])), bob = (float ? Math.sin(now / 420 + hash(m.id)) * 1.5 - 2 : high ? Math.sin(now / 520 + hash(m.id)) * 1.5 - high * T : 0) - (lift + (hop?.up || 0)) * T, y = Math.round(w.y + (hop?.y || 0) * T - (T - 1) * f + (walking ? 0 : w.jitter[1]) + bob);
       const ms = now * haste + (hash(m.id) % 1000);
-      if (float && walking && cfg.travel.trail && MatesShow.on('trails')) drawTrail(ctx, w, y + (T * f) / 2, f, now, alpha);
+      if (float && walking && cfg.travel.trail && FolkShow.on('trails')) drawTrail(ctx, w, y + (T * f) / 2, f, now, alpha);
       if (high || hop?.up) { ctx.globalAlpha = alpha * 0.25; ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.ellipse(w.x + (hop?.x || 0) * T, w.y + (hop?.y || 0) * T, 6 * f, 2 * f, 0, 0, Math.PI * 2); ctx.fill(); }
       ctx.globalAlpha = alpha;
-      if (role.glow && MatesShow.on('glow')) drawGlow(ctx, role.glow, w.x, y + (T * f) / 2, f);
+      if (role.glow && FolkShow.on('glow')) drawGlow(ctx, role.glow, w.x, y + (T * f) / 2, f);
       if (hovered === m.id || lingering === m.id) {
         ctx.fillStyle = 'rgba(255,255,255,.25)';
         ctx.beginPath(); ctx.ellipse(w.x, w.y + 1, 8 * f, 3 * f, 0, 0, Math.PI * 2); ctx.fill();
       }
       if (alpha > 0.02) {
-        // The pixel mates have no frames of their own for these: eating is slow work, and lying is sleep.
+        // The pixel folk have no frames of their own for these: eating is slow work, and lying is sleep.
         const drawn = { eat: 'work', lie: 'sleep', give: 'idle' }[state] || state;
         S().draw(ctx, look, { state: drawn, frame: state === 'eat' ? Math.floor(ms / 900) : S().frameAt(drawn, ms), facing, scale: f, x, y, prop, face: mienOf(m, w, now, drawn), ...(tool?.move && handling(tool, m.id, now)) });
         if (state === 'alert') S().overlay(ctx, 'alert', { frame: S().frameAt('alert', ms), scale: f, x, y });
         if (state === 'sleep' || state === 'lie') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: f, x, y });
       }
-      if (marks && m.color && MatesShow.on('colors') && alpha > 0.5) drawFlag(ctx, m.color, x + T * f - 3, y - 2);
+      if (marks && m.color && FolkShow.on('colors') && alpha > 0.5) drawFlag(ctx, m.color, x + T * f - 3, y - 2);
       ctx.globalAlpha = 1;
       w.box = { x, y: y - 2 * f, w: T * f, h: (T + 2) * f + 1, walking };
     }
 
     // The pixels of its face right now; asleep it keeps its eyes closed.
-    const mienOf = (m, w, now, state) => (state === 'sleep' ? null : S().facePixels(S().face(theme, globalThis.MatesLife.face(theme, m, w, now)), now));
+    const mienOf = (m, w, now, state) => (state === 'sleep' ? null : S().facePixels(S().face(theme, globalThis.FolkLife.face(theme, m, w, now)), now));
 
-    // How a pixel mate uses its tool: which of its two working frames, and how far the tool is from the hand, in pixels.
+    // How a pixel person uses its tool: which of its two working frames, and how far the tool is from the hand, in pixels.
     function handling({ move, rate }, id, now) {
-      const E = globalThis.MatesEffects, n = E.turns(id, rate, now), k = n % 1;
+      const E = globalThis.FolkEffects, n = E.turns(id, rate, now), k = n % 1;
       if (move === 'swing') return k > 0.15 && k < E.STRIKE ? { frame: 0, shift: [0, k < 0.35 ? -1 : -3] } : { frame: 1, shift: [k < 0.15 ? 0 : 1, 0] };
       if (move === 'drill') return { frame: 1, shift: [k < 0.75 ? Math.floor(now / 70) % 2 : -1, 0] };
       if (move === 'jump') return k > 0.24 && k < E.STRIKE ? { frame: 0, shift: [0, -3] } : { frame: 1, shift: [0, 0] };
@@ -1352,7 +1352,7 @@
       ctx.globalAlpha = 1;
     }
 
-    // A faint round glow behind a mate, in its project's colour.
+    // A faint round glow behind a person, in its project's colour.
     function drawGlow(ctx, color, cx, cy, f) {
       const r = T * f;
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
@@ -1363,7 +1363,7 @@
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
     }
 
-    // A small pennant on a pole over the mate's shoulder, in its project's colour.
+    // A small pennant on a pole over the person's shoulder, in its project's colour.
     function drawFlag(ctx, color, x, y) {
       ctx.fillStyle = '#1d1724';
       ctx.fillRect(x, y, 1, 8);
@@ -1404,9 +1404,9 @@
         m.title ? `<dt>Session</dt><dd>${esc(m.title)}</dd>` : '',
         m.project ? `<dt>Project</dt><dd><i class="swatch" style="background:${esc(m.color || '#888')}"></i>${esc(m.project)}</dd>` : '',
         `<dt>Role</dt><dd>${who}${m.background ? ', runs in the background' : ''}</dd>`,
-        m.model ? `<dt>Model</dt><dd>${esc(MatesNotes.modelName(m.model))}</dd>` : '',
-        m.tokens ? `<dt>Used</dt><dd>${esc(MatesNotes.both(m.tokens))}</dd>` : '',
-        m.context ? `<dt>Context</dt><dd>${esc(MatesNotes.contextText(m))}<i class="meter"><i style="width:${Math.round(m.context.share * 100)}%"></i></i></dd>` : '',
+        m.model ? `<dt>Model</dt><dd>${esc(FolkNotes.modelName(m.model))}</dd>` : '',
+        m.tokens ? `<dt>Used</dt><dd>${esc(FolkNotes.both(m.tokens))}</dd>` : '',
+        m.context ? `<dt>Context</dt><dd>${esc(FolkNotes.contextText(m))}<i class="meter"><i style="width:${Math.round(m.context.share * 100)}%"></i></i></dd>` : '',
         m.finished?.[0]?.text ? `<dt>Last helper</dt><dd>${esc(m.finished[0].name)}: ${esc(m.finished[0].text)}</dd>` : '',
         `<dt>In the world</dt><dd>${esc(L().doing(theme, m))}</dd>`,
         `</dl>`,
@@ -1424,7 +1424,7 @@
       const { m, w } = it, html = aboutHtml(m, w, now);
       if (html !== boxHtml) about.innerHTML = boxHtml = html;
       box.classList.toggle('small', container.clientWidth < 960 && container.clientHeight < 560); // the followed one is in the middle: do not cover it
-      closeUp.hidden = !MatesShow.on('closeup');
+      closeUp.hidden = !FolkShow.on('closeup');
       if (closeUp.hidden) return;
       const size = Math.round(CLOSE_UP * (devicePixelRatio || 1)), back = theme.ui?.closeUp;
       closeUp.style.background = /^#[0-9a-f]{6}$/i.test(back || '') ? back : '';
@@ -1484,7 +1484,7 @@
       return [e.clientX - r.left, e.clientY - r.top];
     }
 
-    // In 3D: the nearest mate whose outline on the screen, from feet to head, is under the pointer.
+    // In 3D: the nearest person whose outline on the screen, from feet to head, is under the pointer.
     function hitSolid(sx, sy) {
       let best = null, front = -Infinity;
       for (const [id, w] of walkers) {
@@ -1517,7 +1517,7 @@
       canvas.style.cursor = drag ? 'grabbing' : id ? 'pointer' : 'grab';
     }
 
-    // Looks again at what is under the mouse, every frame: mates walk and the view moves, also while the mouse does not.
+    // Looks again at what is under the mouse, every frame: folk walk and the view moves, also while the mouse does not.
     function pointAt(now) {
       if (drag) return;
       const id = mouse && hit(...mouse);
@@ -1598,7 +1598,7 @@
       anyLeaving,
       destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); removeEventListener('keydown', onEscape); box.remove(); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.
-      debug: () => ({ hovered, following, arrows: labels.arrows(), labels: labels.debug(), weather: MatesSky.weather(theme, Date.now()).map((w) => [w.id, w.amount]), cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length), tile: [w.x / T, w.y / T] } : null; }).filter(Boolean),
+      debug: () => ({ hovered, following, arrows: labels.arrows(), labels: labels.debug(), weather: FolkSky.weather(theme, Date.now()).map((w) => [w.id, w.amount]), cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length), tile: [w.x / T, w.y / T] } : null; }).filter(Boolean),
         effects: effects.shapes(Date.now()), signs: [...walkers.values()].filter((w) => w.sign && Date.now() >= w.sign.at && Date.now() < w.sign.until).map((w) => w.sign.text),
         pets: pets.all().map((q) => ({ id: q.id, at: q.x === undefined ? null : toScreen(q.x * T, q.y * T, 4), tile: [q.x, q.y], asleep: q.asleep, walking: !!q.path?.length, visits: q.visit })),
         giving: [...walkers].filter(([, w]) => w.give?.at).map(([id]) => id),
@@ -1607,5 +1607,5 @@
     };
   }
 
-  globalThis.MatesWorld = { preload, create, settings, T };
+  globalThis.FolkWorld = { preload, create, settings, T };
 })();

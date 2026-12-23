@@ -1,5 +1,5 @@
 ---
-name: mates-naming
+name: folk-naming
 description: Give subagents short names that tinyfolk shows. Use whenever you start a subagent with the Agent tool.
 ---
 

@@ -23,7 +23,7 @@ const known = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/meta.json'), 'u
 const [id] = args;
 if (!id || args.length > 1 || !['2d', '3d'].includes(mode) || only.some((p) => !PARTS.includes(p)) || actions.some((a) => !known.includes(a))) stop(`Usage: node scripts/try-theme.js <theme id> [--mode 2d|3d] [--only ${PARTS.join()}] [--actions reading,web] [--out folder]\nActions: ${known.join(', ')}`);
 const file = findBrowser();
-if (!file) stop('No browser found. Install Chrome, Edge or Chromium, or set MATES_BROWSER to the path of one. In WSL it has to be a Linux one: npx playwright install chromium-headless-shell');
+if (!file) stop('No browser found. Install Chrome, Edge or Chromium, or set TINYFOLK_BROWSER to the path of one. In WSL it has to be a Linux one: npx playwright install chromium-headless-shell');
 
 const solid = mode === '3d', VIEW = solid ? { width: 480, height: 360 } : { width: 520, height: 400 }, CELL = { width: 280, height: 200 };
 const freePort = () => new Promise((yes) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => yes(port)); }); });
@@ -32,8 +32,8 @@ const freePort = () => new Promise((yes) => { const s = net.createServer().liste
 
 // Puts these workers in the world. fresh: they come in now; otherwise they stand at their place at once.
 const put = (list, fresh) => {
-  if (!fresh) { mates.clear(); world.clear(); }
-  for (const w of list) mates.set(w.id, { parent: null, role: w.parent ? 'sub' : 'main', type: null, projectId: '/try', project: 'try', color: '#d4a64a', name: w.id, state: 'working', activity: 'thinking', tool: null, target: null, detail: null, born: Date.now(), ...mates.get(w.id), ...w, last: Date.now() });
+  if (!fresh) { folk.clear(); world.clear(); }
+  for (const w of list) folk.set(w.id, { parent: null, role: w.parent ? 'sub' : 'main', type: null, projectId: '/try', project: 'try', color: '#d4a64a', name: w.id, state: 'working', activity: 'thinking', tool: null, target: null, detail: null, born: Date.now(), ...folk.get(w.id), ...w, last: Date.now() });
   render();
 };
 const lookAt = (id) => { world.follow(id); const v = world.painter()?.inside.view; if (v) { v.dist = 9; v.tilt = 1.05; } else world.setZoom(4); };
@@ -65,7 +65,7 @@ const cells = { world: [], actions: [], turns: [], events: [], weather: [] }, re
 let port, browser, server;
 
 async function openPage(query = '', size = VIEW) {
-  const page = await browser.page({ ...size, before: `localStorage.setItem('mates-shadows', 'off')` });
+  const page = await browser.page({ ...size, before: `localStorage.setItem('tinyfolk-shadows', 'off')` });
   await page.go(`http://127.0.0.1:${port}/?mode=${mode}&loading=off${query}${query.includes('weather=') ? '' : '&weather=clear'}${query.includes('daylight=') ? '' : '&daylight=day'}`);
   await page.until(() => !!pageTheme.id && !!world && world.ready(), solid ? 50 : 20, 'the world to be ready');
   pages.push(page);
@@ -124,7 +124,7 @@ async function takeTurns(theme) {
   const page = await openPage();
   for (const result of ['done', 'failed', 'stopped']) {
     await page.run(put, [{ id: 'one', activity: 'planning' }]); await sleep(solid ? 2500 : 900); await page.run(lookAt, 'one'); await sleep(solid ? 1500 : 300);
-    await page.run((how) => { Object.assign(mates.get('one'), { state: 'sleepy', turn: { result: how, at: Date.now() } }); render(); }, result);
+    await page.run((how) => { Object.assign(folk.get('one'), { state: 'sleepy', turn: { result: how, at: Date.now() } }); render(); }, result);
     tell(`turn ${result}`, await snap(page, `a turn that is ${result}`, 'one', 1200, 150, 'turns'));
   }
   // The last step of how someone gets more urgent.
@@ -138,7 +138,7 @@ async function takeEvents(theme) {
   const page = await openPage(), testing = { id: 'one', activity: 'testing' };
   for (const ok of [true, false]) {
     await page.run(put, [testing]); await sleep(solid ? 2500 : 900); await page.run(lookAt, 'one'); await sleep(solid ? 1500 : 300);
-    await page.run((good) => { mates.get('one').outcome = { activity: 'testing', ok: good, at: Date.now() }; render(); }, ok);
+    await page.run((good) => { folk.get('one').outcome = { activity: 'testing', ok: good, at: Date.now() }; render(); }, ok);
     tell(ok ? 'goes well' : 'fails', await snap(page, ok ? 'work that goes well' : 'work that fails', 'one', 2000, 150, 'events'));
   }
   await page.run(put, [{ id: 'one', activity: 'planning' }]); await sleep(solid ? 2500 : 900);
@@ -196,7 +196,7 @@ async function main() {
   fs.mkdirSync(out, { recursive: true });
   port = await freePort();
   const own = await ownFolder();
-  server = spawn(process.execPath, ['server/server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, MATES_TEST: '1', MATES_PORT: String(port), ...(own && { MATES_THEMES: own }) } });
+  server = spawn(process.execPath, ['server/server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, TINYFOLK_TEST: '1', TINYFOLK_PORT: String(port), ...(own && { TINYFOLK_THEMES: own }) } });
   let up = false;
   for (let i = 0; i < 50 && !up; i++) { await sleep(100); up = await fetch(`http://127.0.0.1:${port}/state`).then((r) => r.ok, () => false); }
   if (!up) throw new Error('The test server did not start.');

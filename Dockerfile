@@ -10,8 +10,8 @@ COPY sprites ./sprites
 COPY models ./models
 RUN mkdir data && chown node data
 # Inside a container it has to listen to more than itself. compose.yaml only opens the port to this computer.
-ENV MATES_HOST=0.0.0.0 MATES_TRANSCRIPTS=/claude/projects
+ENV TINYFOLK_HOST=0.0.0.0 TINYFOLK_TRANSCRIPTS=/claude/projects
 USER node
 EXPOSE 4747
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s CMD wget -qO /dev/null "http://127.0.0.1:${MATES_PORT:-4747}/version" || exit 1
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s CMD wget -qO /dev/null "http://127.0.0.1:${TINYFOLK_PORT:-4747}/version" || exit 1
 CMD ["node", "server/server.js"]

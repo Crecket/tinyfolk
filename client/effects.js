@@ -18,7 +18,7 @@
   const within = ([a, b], k) => a + (b - a) * k;
   const color = (v, or = '#ffffff') => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : or);
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hash = (text) => globalThis.MatesSprite.hash(text);
+  const hash = (text) => globalThis.FolkSprite.hash(text);
 
   const defOf = (theme, id) => (isObject(id) ? id : isObject(theme.effects?.[id]) ? theme.effects[id] : null);
 
@@ -49,7 +49,7 @@
     const next = new Map(); // worker and reaction -> when it plays again, or the last strike it played on
     const piles = new Map(); // where -> { def, at, count, grewAt, seenAt }
 
-    const allowed = (theme, id) => !calm() && MatesShow.on('effects') && (typeof id !== 'string' || MatesShow.effectOn(theme, id));
+    const allowed = (theme, id) => !calm() && FolkShow.on('effects') && (typeof id !== 'string' || FolkShow.effectOn(theme, id));
 
     // from, to: { x, y, up }. piece: the furniture it happens to. what: an id in the theme's `effects`, or an effect itself.
     function start(theme, what, { from, to = null, piece = null, now = Date.now() }) {
@@ -115,7 +115,7 @@
     function work(theme, map, m, w, prop, solid, now) {
       const held = tool(theme, prop, m.activity), waits = m.state === 'alert', doing = waits ? 'asking' : m.activity;
       if (held?.effect && !waits) repeat(theme, map, w, m, { effect: held.effect, every: held.every ?? defOf(theme, held.effect)?.every ?? 'strike' }, `${m.id}|tool`, held, solid, now);
-      const step = waits && MatesShow.on('urgent') && globalThis.MatesLook.urgency(theme, m, now);
+      const step = waits && FolkShow.on('urgent') && globalThis.FolkLook.urgency(theme, m, now);
       if (step && step.effect !== undefined) repeat(theme, map, w, m, { effect: step.effect, every: step.every }, `${m.id}|urgent`, null, solid, now);
       reactionsAt(theme, w.room).forEach((r, i) => {
         if (fits(r, doing) && r.result === undefined && (!waits || r.when !== undefined)) repeat(theme, map, w, m, r, `${m.id}|${w.room}|${i}`, held, solid, now);
@@ -139,7 +139,7 @@
       const missed = now - t.at > 1500;
       w.turnAt = t.at;
       const effect = theme.moods?.[t.result]?.effect;
-      if (!missed && effect !== undefined && MatesShow.on('moods')) play(theme, map, w, { effect }, solid, now);
+      if (!missed && effect !== undefined && FolkShow.on('moods')) play(theme, map, w, { effect }, solid, now);
     }
 
     function forget(id) { for (const key of next.keys()) if (key.startsWith(`${id}|`)) next.delete(key); }
@@ -177,7 +177,7 @@
         if (isObject(def.show)) showOf(p, k, age, out.pieces);
         if (isObject(def.ring)) { const r = def.ring, wide = num(r.size, 1, 0.05, 20); out.rings.push({ x: from.x, y: from.y, up: r.upright ? wide / 2 + 0.05 : num(r.up, from.up, 0, 20), size: r.grow ? wide * k : wide * Math.min(1, k * 6), width: num(r.width, 0.06, 0.01, 1), color: color(r.color), alpha: r.grow ? 1 - k : swell, upright: r.upright === true, fill: r.fill ? color(r.fill) : null }); }
         if (isObject(def.beam)) out.beams.push({ x: from.x, y: from.y, base: p.base, width: num(def.beam.width, 0.8, 0.05, 10) * (0.5 + 0.5 * swell), height: num(def.beam.height, 3, 0.2, 30), color: color(def.beam.color), alpha: swell * num(def.beam.opacity, 0.5, 0, 1) });
-        if (isObject(def.light) && MatesShow.on('lamps')) out.lights.push({ ...from, color: color(def.light.color, '#ffc070'), reach: num(def.light.reach, 2.5, 0.2, 20), strength: num(def.light.strength, 1, 0, 5) * swell });
+        if (isObject(def.light) && FolkShow.on('lamps')) out.lights.push({ ...from, color: color(def.light.color, '#ffc070'), reach: num(def.light.reach, 2.5, 0.2, 20), strength: num(def.light.strength, 1, 0, 5) * swell });
         if (def.shake && p.piece) { const s = isObject(def.shake) ? def.shake : {}; out.shakes.set(p.piece, Math.sin(age * num(s.speed, 40, 1, 200)) * num(s.amount, 0.06, 0, 1) * (1 - k) ** 2); }
         for (const [kind, n] of Object.entries(first)) lift(out[kind], n, p.base);
       }
@@ -215,5 +215,5 @@
     return { start, allowed, work, outcome, turn, forget, shapes, clear() { plays = []; next.clear(); piles.clear(); } };
   }
 
-  globalThis.MatesEffects = { create, tool, turns, jump, pieces, calm, STRIKE, MOVES, MAX_DOTS };
+  globalThis.FolkEffects = { create, tool, turns, jump, pieces, calm, STRIKE, MOVES, MAX_DOTS };
 })();

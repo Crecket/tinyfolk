@@ -2,7 +2,7 @@
 // Sends fake hook events for a crowd of workers, to test how a scene copes with many agents and subagents.
 // Usage: node scripts/demo.js [workers] [--port 4802] [--mains N] [--seed N] [--project NAME] [--live SECONDS] [--only TOOL] [--end]
 //   workers  how many workers in all, main agents included (default 20)
-//   --port   server port (default MATES_PORT, then 4747, the same as the hooks)
+//   --port   server port (default TINYFOLK_PORT, then 4747, the same as the hooks)
 //   --mains  how many main agents; the rest are their subagents (default about one per 8 workers)
 //   --seed   same seed, same crowd (default 1)
 //   --project  folder name of the fake project (default project); runs with different names make different projects
@@ -17,7 +17,7 @@ const flag = (name, fallback) => {
   return i >= 0 && args[i + 1] !== undefined ? args[i + 1] : fallback;
 };
 const total = Math.max(1, Number(args.find((a, i) => /^\d+$/.test(a) && !args[i - 1]?.startsWith('--'))) || 20);
-const port = Number(flag('port', process.env.MATES_PORT || 4747));
+const port = Number(flag('port', process.env.TINYFOLK_PORT || 4747));
 const mainCount = Math.min(total, Math.max(1, Number(flag('mains', 0)) || Math.round(total / 8)));
 const live = Number(flag('live', 0));
 const url = `http://127.0.0.1:${port}/event`;

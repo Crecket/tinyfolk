@@ -1,5 +1,5 @@
 // Picks the quality of the 3D world by how fast it is really drawn: it goes a step down when frames take too long, and tries a
-// step up again after a long smooth time. Plain script that sets globalThis.MatesAutoQuality.
+// step up again after a long smooth time. Plain script that sets globalThis.FolkAutoQuality.
 (() => {
   const WINDOW_MS = 4000; // looks at this much time at once
   const SLOW_WINDOWS = 2; // a step down only when this many in a row were slow
@@ -7,7 +7,7 @@
   const PAUSE_MS = 300; // a longer gap is a hidden page or a world being built, not a slow frame
   const TRY_AGAIN_MS = 5 * 60000; // smooth for this long before a step up; twice as long after every step up that failed
   const GAIN = 0.92; // a step down has to make frames at least this much shorter, or it was not the drawing that was slow
-  const STORE = 'mates-quality-auto', NAMES = { high: 'High', medium: 'Medium', low: 'Low' };
+  const STORE = 'tinyfolk-quality-auto', NAMES = { high: 'High', medium: 'Medium', low: 'Low' };
 
   // levels: from best to lowest. frameMs(): the shortest time between frames that the settings allow, or 0.
   function create({ levels, frameMs, onChange }) {
@@ -51,5 +51,5 @@
     return { level: () => levels[level], drew, begin, says };
   }
 
-  globalThis.MatesAutoQuality = { create };
+  globalThis.FolkAutoQuality = { create };
 })();

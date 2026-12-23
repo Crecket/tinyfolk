@@ -5,7 +5,7 @@ description: Create or change tinyfolk pixel characters, parts and tool props. U
 
 # Pixel art for tinyfolk
 
-Mates are tiny chibi characters drawn from text grids. A character is not one picture: the renderer stacks parts (body, hair, headgear, extras, a held prop) and fills colour slots per worker, so every mate looks a little different while staying recognisable as its class. You draw parts; the code composes them.
+Characters are tiny chibi characters drawn from text grids. A character is not one picture: the renderer stacks parts (body, hair, headgear, extras, a held prop) and fills colour slots per worker, so every character looks a little different while staying recognisable as its class. You draw parts; the code composes them.
 
 Draw everything yourself. Use reference pictures only for proportions and mood, never trace or copy someone else's sprites.
 
@@ -77,7 +77,7 @@ The renderer draws props only when the page asks for one, normally in `work`.
 
 The renderer draws the overlays itself: the `!` bubble, floating `z`, the spawn puff and the name label. Do not draw them into parts.
 
-## What makes a good mate
+## What makes a good character
 
 - **Readable at 1x.** Look at it at its real 16x16 size, not only zoomed in. If you cannot tell the class at 1x, the silhouette needs work.
 - **Chibi proportions.** The head is about half the height (rows 1 to 8), body and legs the rest. Eyes are 1 or 2 pixels.
@@ -96,10 +96,10 @@ The world view (`client/world.js`) draws rooms from tiles and furniture in the s
 - `sprites/tiles/wall-<name>-top.json`: the back wall along a room's top (`wallTop` in the theme). The `-top` tiles in Fantasy are the side wall with a skirting line at the bottom, where the wall meets the floor.
 - `sprites/furniture/<id>.json`: a piece of furniture, any size in whole tiles (16x16, 32x16). It is drawn with its top left on the tile the theme names, and blocks the tiles it covers.
 - Format: `{ "size": [16, 16], "frames": { "default": [[rows], [rows]] } }`. More than one frame in `default` animates it (a fire, candles), at 400 ms a frame. Optional `"colors": { "x": "#hex" }` gives a colour for a character the theme's palette leaves out.
-- Optional furniture fields, each also settable per piece in the theme: `"ms": 250` changes the animation speed; `"layer": "floor"` makes a rug (drawn under everything, blocks nothing), `"layer": "wall"` a piece hung on a wall (drawn on the background, blocks nothing, may sit at -1 on the wall); `"base": 1` lets only the bottom row block walking, so a mate can walk behind the top of a tall piece. A theme's `phase` shifts one copy's animation, so two copies no longer move in step.
+- Optional furniture fields, each also settable per piece in the theme: `"ms": 250` changes the animation speed; `"layer": "floor"` makes a rug (drawn under everything, blocks nothing), `"layer": "wall"` a piece hung on a wall (drawn on the background, blocks nothing, may sit at -1 on the wall); `"base": 1` lets only the bottom row block walking, so a character can walk behind the top of a tall piece. A theme's `phase` shifts one copy's animation, so two copies no longer move in step.
 - Characters in the default palette in `client/world.js`: `O` outline, `u` `w` `v` wood light to dark, `q` `s` `t` stone light to dark, `g` `h` grass and shade, `l` leaf, `d` `e` earth and shade, `r` red, `f` orange, `y` yellow, `p` paper, `k` dark iron, `m` metal, `b` blue, `n` purple, `c` straw. `.` is transparent. Fantasy adds more in its `world.palette`: `U` pale wood, `x` darkest wood, `D` `E` slate and shade, `B` `N` brick and shade, `T` `Y` terracotta and shade, `Q` plaster shade, `S` sand, `i` straw shade, `G` `F` green cloth and shade, `a` dark red, `z` dark blue, `j` water, `A` brass shade, `W` flame white. A file that uses a character outside the default palette also lists it under `colors`, so it still draws in a theme that leaves it out. Reuse these so one palette change recolours the whole world.
-- Furniture reads in a top-down view with a little front face; mates are 16x16 too, so keep furniture about a mate's height.
-- Standing furniture is drawn in depth order with the mates, by the row where it touches the floor: a mate behind a piece is hidden by it, a mate in front covers it. A mate may stand on a blocked tile when it is a spot (a stool), and is drawn on top of it.
+- Furniture reads in a top-down view with a little front face; characters are 16x16 too, so keep furniture about a character's height.
+- Standing furniture is drawn in depth order with the characters, by the row where it touches the floor: a character behind a piece is hidden by it, a character in front covers it. A character may stand on a blocked tile when it is a spot (a stool), and is drawn on top of it.
 
 ## Tips from earlier themes
 

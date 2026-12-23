@@ -22,7 +22,7 @@ async function opens(id, mode) {
   const server = await startServer();
   servers.push(server);
   await server.post('/theme', { id });
-  const page = await open(server, `demo&mode=${mode}`, () => mates.size > 3 && !!document.querySelector('.world-canvas') && !document.getElementById('loading'), 'the world');
+  const page = await open(server, `demo&mode=${mode}`, () => folk.size > 3 && !!document.querySelector('.world-canvas') && !document.getElementById('loading'), 'the world');
   await sleep(3000);
   assert.deepEqual(page.errors, []);
   assert.equal(await page.run(() => pageTheme.id), id);
@@ -40,7 +40,7 @@ async function runsNoCode() {
   await server.event('s', 'UserPromptSubmit', { prompt: attack });
   await server.event('s', 'PreToolUse', { tool_name: 'Edit', tool_input: { file_path: `/work/shop/${attack}.js` } });
   for (const view of ['scene', 'list']) {
-    const page = await open(server, `mode=2d&view=${view}`, () => mates.size > 0, 'the page');
+    const page = await open(server, `mode=2d&view=${view}`, () => folk.size > 0, 'the page');
     await sleep(1500);
     assert.equal(await page.run(() => typeof window.hacked), 'undefined', `code ran in the ${view} view`);
     assert.deepEqual(page.errors, []);
@@ -50,7 +50,7 @@ async function runsNoCode() {
 
 async function main() {
   const file = findBrowser();
-  assert(file, 'No browser found. Install Chrome, Edge or Chromium, or set MATES_BROWSER to the path of one.');
+  assert(file, 'No browser found. Install Chrome, Edge or Chromium, or set TINYFOLK_BROWSER to the path of one.');
   browser = await openBrowser(file);
   const themes = fs.readdirSync(path.join(ROOT, 'themes')).map((f) => path.basename(f, '.json'));
   const tests = [['a hostile theme or file name runs no code', runsNoCode], ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, () => opens(id, mode)]))];

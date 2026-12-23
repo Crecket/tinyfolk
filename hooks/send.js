@@ -3,7 +3,7 @@
 // stdout of some hooks) and always exits 0 within about a second, so Claude never waits on it.
 import http from 'node:http';
 
-const PORT = Number(process.env.MATES_PORT || 4747);
+const PORT = Number(process.env.TINYFOLK_PORT || 4747);
 const LIMIT = 1000;
 
 // Hard stop: whatever hangs (stdin that never closes, a server that does not answer), exit 0 in time.

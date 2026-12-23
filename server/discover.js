@@ -1,4 +1,4 @@
-// Finds running Claude Code sessions and subagents from the files Claude Code writes, so mates show up
+// Finds running Claude Code sessions and subagents from the files Claude Code writes, so folk show up
 // right after the server starts instead of waiting for the next hook event.
 // All of these files are undocumented. Every read has a fallback: a file that is missing or looks different
 // is skipped, and hooks stay the source of truth.

@@ -43,7 +43,7 @@ let workers = [];
 const LABEL_W = 84, HEAD_H = 18;
 
 function setup(canvas, scale) {
-  const cell = (MatesSprite.SIZE + MatesSprite.PAD * 2) * scale;
+  const cell = (FolkSprite.SIZE + FolkSprite.PAD * 2) * scale;
   canvas.width = LABEL_W + STATES.length * cell;
   canvas.height = HEAD_H + workers.length * cell;
   return { canvas, ctx: canvas.getContext('2d'), scale, cell };
@@ -59,29 +59,29 @@ function drawSheet({ canvas, ctx, scale, cell }, ms, light) {
     const top = HEAD_H + row * cell;
     if (row % PER_CLASS === 0) ctx.fillText(w.cls, 4, top + cell / 2);
     STATES.forEach((state, col) => {
-      const x = LABEL_W + col * cell + MatesSprite.PAD * scale;
-      const y = top + MatesSprite.PAD * scale;
+      const x = LABEL_W + col * cell + FolkSprite.PAD * scale;
+      const y = top + FolkSprite.PAD * scale;
       const facing = row % 2 ? 'left' : 'right';
       if (state === 'spawn') {
-        const f = MatesSprite.frameAt('walk', ms) % 10;
-        if (f >= 3) MatesSprite.draw(ctx, w.look, { state: 'idle', frame: 0, facing, scale, x, y });
-        if (f < 5) MatesSprite.overlay(ctx, 'spawn', { frame: f < 3 ? f : f - 1, scale, x, y });
+        const f = FolkSprite.frameAt('walk', ms) % 10;
+        if (f >= 3) FolkSprite.draw(ctx, w.look, { state: 'idle', frame: 0, facing, scale, x, y });
+        if (f < 5) FolkSprite.overlay(ctx, 'spawn', { frame: f < 3 ? f : f - 1, scale, x, y });
         return;
       }
-      const frame = MatesSprite.frameAt(state, ms);
-      MatesSprite.draw(ctx, w.look, { state, frame, facing, scale, x, y, prop: state === 'work' ? w.prop : null });
-      if (state === 'alert') MatesSprite.overlay(ctx, 'alert', { frame, scale, x, y });
-      if (state === 'sleep') MatesSprite.overlay(ctx, 'sleep', { frame: MatesSprite.frameAt('walk', ms) >> 2, scale, x, y });
+      const frame = FolkSprite.frameAt(state, ms);
+      FolkSprite.draw(ctx, w.look, { state, frame, facing, scale, x, y, prop: state === 'work' ? w.prop : null });
+      if (state === 'alert') FolkSprite.overlay(ctx, 'alert', { frame, scale, x, y });
+      if (state === 'sleep') FolkSprite.overlay(ctx, 'sleep', { frame: FolkSprite.frameAt('walk', ms) >> 2, scale, x, y });
     });
   });
 }
 
-Promise.all([MatesSprite.load('./'), themeClasses()]).then(([, classes]) => {
+Promise.all([FolkSprite.load('./'), themeClasses()]).then(([, classes]) => {
   for (const [cls, spec] of Object.entries(classes)) {
     if (ONLY && !ONLY.includes(cls)) continue;
     for (let i = 0; i < PER_CLASS; i++) {
       const id = `${seed}-${cls}-${i}`;
-      workers.push({ cls, prop: spec.prop, look: MatesSprite.compose(id, spec) });
+      workers.push({ cls, prop: spec.prop, look: FolkSprite.compose(id, spec) });
     }
   }
   const sheets = [

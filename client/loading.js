@@ -1,6 +1,6 @@
 // The loading screen: covers the page under the header until the view behind it is complete, then fades away.
 // swap() uses the same screen as a curtain between two themes, or between 2D and 3D: a gradient that opens when the next world is there.
-// Plain script that sets globalThis.MatesLoading. watch(stage) asks stage() every frame for { part: 0 to 1, text }, or null when all is ready.
+// Plain script that sets globalThis.FolkLoading. watch(stage) asks stage() every frame for { part: 0 to 1, text }, or null when all is ready.
 (() => {
   const FADE_MS = 450;
   const GIVE_UP_MS = 30000; // never hide a page that did load behind a stuck screen
@@ -61,7 +61,7 @@
   // fetched meanwhile. change(): puts the next world there. stage: as for watch. settled(): the next world is complete.
   // A second swap while one runs only replaces what comes out of it.
   async function swap(next) {
-    if (swapping) { swapping = next; if (box) MatesLook.paint(box, next.theme); return; }
+    if (swapping) { swapping = next; if (box) FolkLook.paint(box, next.theme); return; }
     swapping = next;
     try {
       const quick = matchMedia('(prefers-reduced-motion: reduce)').matches, cover = quick ? 150 : COVER_MS;
@@ -69,7 +69,7 @@
       await Promise.all([wait(Math.max(0, leaving - cover * 0.6)), Promise.race([next.ahead, wait(4000)])]);
       if (box) { box.remove(); box = null; }
       open('curtain');
-      MatesLook.paint(box, swapping.theme);
+      FolkLook.paint(box, swapping.theme);
       place();
       box.style.transitionDuration = `${cover}ms`;
       box.getBoundingClientRect(); // so it starts from nothing
@@ -98,5 +98,5 @@
     }
   }
 
-  globalThis.MatesLoading = { watch, swap, busy: () => !!swapping };
+  globalThis.FolkLoading = { watch, swap, busy: () => !!swapping };
 })();

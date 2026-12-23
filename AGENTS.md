@@ -32,9 +32,9 @@ The rules and the themes are plain data, and changes to them apply live. In `met
 - A theme's characters show only in that theme, unless another theme links them on purpose.
 - The accent colour as a filled shape is only for what asks for a click.
 - The demo on the website is the real page with a stand-in for the server, so a new request from the page to the server needs an answer in `site/server.js` too.
-- `MATES_PORT` sets another port than 4747. `MATES_DATA`, `MATES_SETTINGS` and `MATES_THEMES` set other places to save. `MATES_TEST=1` leaves real sessions and settings alone, and `MATES_LOG=1` keeps the raw events.
+- `TINYFOLK_PORT` sets another port than 4747. `TINYFOLK_DATA`, `TINYFOLK_SETTINGS` and `TINYFOLK_THEMES` set other places to save. `TINYFOLK_TEST=1` leaves real sessions and settings alone, and `TINYFOLK_LOG=1` keeps the raw events.
 - `Dockerfile` and `compose.yaml` run only the server, next to a Claude Code outside the container. `server/from-host.js` turns the paths in its events into ones that work inside. A new folder the server needs has to be copied in the `Dockerfile`.
-- `scripts/setup.js` only adds its hooks to `~/.claude/settings.json`, and keeps the original once as `settings.json.mates-backup`.
+- `scripts/setup.js` only adds its hooks to `~/.claude/settings.json`, and keeps the original once as `settings.json.tinyfolk-backup`.
 
 ## Helping someone install it
 
