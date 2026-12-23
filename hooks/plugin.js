@@ -6,6 +6,8 @@ const OLDEST_NODE = 20;
 // After 'node' itself: where its installer and Homebrew put it. Apps on a Mac do not always see what a terminal sees.
 const NODE_PLACES = ['node', '/usr/local/bin/node', '/opt/homebrew/bin/node', 'C:\\Program Files\\nodejs\\node.exe'];
 const GET_NODE = 'Install it from https://nodejs.org, then restart Claude.';
+const RESTART_MS = 60000; // a server that stopped halfway a session is started again, at most this often
+let lastStart = 0;
 let last = Promise.resolve(); // the event sent last: the next one waits for it, so they arrive in order
 
 export function register(on) {
@@ -51,6 +53,13 @@ function inOrder(work) {
 const port = async ($) => (await $.env.get('MATES_PORT')) || 4747;
 
 async function send($, event) {
+  try { await post($, event); } catch {
+    if (event.hook_event_name === 'SessionEnd' || Date.now() - lastStart < RESTART_MS) return;
+    await start($, event, () => {}); // looks first: a server that is only slow is left alone
+  }
+}
+
+async function post($, event) {
   await $.http.fetch(`http://127.0.0.1:${await port($)}/event`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(event), timeoutMs: 1000 });
 }
 
@@ -60,12 +69,13 @@ async function session($) {
 }
 
 // start.js makes sure the server runs and passes this event on to it. It prints what there is to tell, if anything.
-async function start($, event) {
+async function start($, event, say = (text, options) => $.ui.toast(text, options)) {
+  lastStart = Date.now();
   const { node, problem } = await findNode($);
-  if (problem) { $.ui.toast(`${problem} ${GET_NODE}`, { timeoutMs: 30000 }); return; }
+  if (problem) { say(`${problem} ${GET_NODE}`, { timeoutMs: 30000 }); return; }
   const { stdout } = await $.process.run([node, `${$.plugin.root}/hooks/start.js`], { env: await $.process.hookEnv(), stdin: JSON.stringify(event), timeoutMs: 8000 });
   const text = stdout.trim() && JSON.parse(stdout).systemMessage;
-  if (text) $.ui.toast(text, { timeoutMs: 10000 });
+  if (text) say(text, { timeoutMs: 10000 });
 }
 
 async function findNode($) {

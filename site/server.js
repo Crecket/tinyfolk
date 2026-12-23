@@ -1,0 +1,49 @@
+// Stands in for server.js on the website, where the demo has no server behind it. Runs before the page's own code and answers the few
+// things it asks for: the first message with the themes, the choices it saves, and the art, which comes as one file instead of hundreds.
+(() => {
+  const FILES = '/files', STORE = 'tinyfolk-site'; // the build puts the version in front of /files
+  const real = window.fetch.bind(window), bundles = {};
+  const bundle = (name) => (bundles[name] ||= real(`${FILES}/${name}.json`).then((r) => r.json()));
+
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch {}
+  const save = (change) => { Object.assign(saved, change); try { localStorage.setItem(STORE, JSON.stringify(saved)); } catch {} };
+  const asked = new URLSearchParams(location.search).get('theme');
+
+  // A phone starts flat, which is kinder to its battery. The switch in the top bar still offers 3D.
+  if (!localStorage.getItem('mates-mode') && matchMedia('(pointer: coarse) and (max-width: 900px)').matches) localStorage.setItem('mates-mode', '2d');
+
+  const answer = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+  window.fetch = async (url, init) => {
+    const { pathname } = new URL(url, location.href);
+    const art = /\/(sprites|models)\/(.+)\.json$/.exec(pathname);
+    if (art) { const file = (await bundle(art[1]))[art[2]]; return file ? answer(file) : answer({}, 404); }
+    if (init?.method === 'POST') {
+      const change = JSON.parse(init.body);
+      if (pathname === '/theme') save({ theme: change.id });
+      if (pathname === '/settings' && change.layout) save({ layout: change.layout });
+      if (pathname === '/theme' || pathname === '/settings') { tell(); return answer({ ok: true }); }
+    }
+    return real(url, init);
+  };
+
+  let page = null; // the page's side of the connection
+  async function tell() {
+    const { themes, meta } = await bundle('themes');
+    const id = [saved.theme, 'fantasy'].find((t) => Object.hasOwn(themes, t)) || Object.keys(themes)[0];
+    page.onmessage({ data: JSON.stringify({ type: 'snapshot', theme: themes[id], themes, meta, mates: [], settings: { layout: saved.layout || 'together', projects: {} } }) });
+    if (MatesDemo.running()) return;
+    MatesDemo.start();
+    document.getElementById('demo-label').innerHTML = '<i>Demo, not real agents. </i><a class="link" href="/#start">Get Tinyfolk</a>';
+  }
+  if (asked) save({ theme: asked });
+  window.WebSocket = class {
+    constructor() { page = this; setTimeout(() => { this.onopen(); tell(); }); }
+  };
+
+  // What only makes sense with a server on your own computer.
+  for (const id of ['demo-row', 'own-open', 's-open']) document.getElementById(id).style.display = 'none';
+  const brand = document.querySelector('.brand'), home = document.createElement('a');
+  home.href = '/'; home.className = 'brand'; home.textContent = brand.textContent; home.style.cssText = 'color: inherit; text-decoration: none';
+  brand.replaceWith(home);
+})();

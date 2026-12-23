@@ -2,52 +2,39 @@
 
 Little live mates for your Claude Code agents and subagents, in a web page and, through a browser extension, on the websites you pick. This is an early version, with two themes: Fantasy, a small pixel world where workers walk between rooms and show what they do in speech bubbles (hover to pause one and read its card), and Space, a fleet of small ships whose crew flies from one to the next. Both also come in 3D. Projects get their own colour, and the page can show them together, side by side (each in its own theme) or one at a time.
 
-## Install
+## Getting started
 
-Needs Node.js 20 or newer. No `npm install`.
+1. **Install [Node.js](https://nodejs.org)**, version 20 or newer. Skip this if you have it.
+2. **Add Tinyfolk to Claude.** In the Code tab of the Claude app: **+** next to the message box > **Plugins** > **Add marketplace**, type `Crecket/tinyfolk`, and add the plugin.
+3. **Start a new session.** Tinyfolk opens in your browser and your first character walks in.
 
-### As a Claude Code plugin (easiest)
+That is all, on Windows, Mac and Linux. The page is at http://localhost:4747; it opens by itself only the first time. If Node.js is missing or too old, Claude tells you.
 
-Works the same in the Claude Code desktop app and the CLI, on Windows, macOS and Linux.
+In a terminal, step 2 is `/plugin marketplace add Crecket/tinyfolk` and then `/plugin install tinyfolk@tinyfolk`, inside Claude Code.
 
-1. Add the marketplace once. In the CLI, inside Claude Code: `/plugin marketplace add Crecket/tinyfolk`. The desktop app has no button for this, so run it once in any terminal: `claude plugin marketplace add Crecket/tinyfolk`.
-2. Install the plugin. In the desktop app: the **+** next to the message box > Add plugins > Tinyfolk. In the CLI: `/plugin install tinyfolk@tinyfolk`.
+### Good to know
 
-That is all. The next session starts the server in the background and shows the page link, http://localhost:4747. When a session starts and the server is not running, the plugin starts it again; after a plugin update it replaces the old server with the new one. A server that is already running is reused, so sessions on Windows and in WSL can share one page. Your theme and project settings are kept in Claude Code's plugin data folder, so updates keep them. The plugin also adds the naming skill, `tinyfolk:mates-naming`, and the two skills for making your own theme.
-
-Plugins from this marketplace do not update by themselves: turn on auto-update for it under `/plugin` > Marketplaces, or run `claude plugin update tinyfolk@tinyfolk`.
-
-Every hook runs `node` directly, with no shell, so Node.js 20 or newer must be on your PATH. Without it, Claude Code shows a hook error and nothing else breaks.
-
-### In WSL
-
-Claude Code does not load plugins in WSL sessions, also not when the desktop app opens a WSL folder. Use the setup below there: it adds the same hooks to your WSL Claude settings.
+- **Starting and stopping:** the first Claude Code session starts Tinyfolk in the background. If it stopped, the next session or the next thing Claude does starts it again. It never slows Claude down.
+- **Updates:** turn on auto-update for this marketplace under `/plugin` > Marketplaces, or run `claude plugin update tinyfolk@tinyfolk`. Your settings and themes stay.
+- **WSL:** Claude Code does not load plugins there. Use a copy of the repo, below.
 
 ### From a copy of the repo
+
+For WSL, or to work on Tinyfolk itself:
 
 ```bash
 node setup.js
 ```
 
-It asks up to three things, and Enter accepts each default:
+It adds the hooks to `~/.claude/settings.json` (your other settings stay, and the original is backed up once as `settings.json.mates-backup`), lets you pick a theme and links the naming skill. `--yes` accepts every default, and `--uninstall` removes the hooks. Use the plugin or these hooks, not both, or every event arrives twice.
 
-1. Add the hooks to `~/.claude/settings.json`, so every Claude Code session shows up. Your other settings and hooks are kept, and the original file is backed up once as `settings.json.mates-backup`.
-2. Pick a theme, when there is more than one.
-3. Link the naming skill into your Claude skills.
-
-`node setup.js --yes` accepts every default. `node setup.js --uninstall` removes the hooks. Use the plugin or these hooks, not both: with both, every event arrives twice. Setup skips the hooks when it finds the plugin installed.
-
-Then start the server yourself:
+Then start the server yourself, and open http://localhost:4747:
 
 ```bash
 npm start
 ```
 
-Open http://localhost:4747. Set `MATES_PORT` to use another port (the plugin hooks read it too). If the server is already running, `npm start` says so and exits.
-
-When you work on Tinyfolk itself, use `npm run dev` instead: the server restarts by itself when its code changes. Themes, `meta.json`, the page and the art never need a restart.
-
-Either way, each event is posted to the server with a 1 second timeout and the hook always exits cleanly, so Claude is never slowed or blocked when the server is off.
+`npm run dev` also restarts it when its code changes. Set `MATES_PORT` for another port; the hooks and the plugin read it too.
 
 ## Browser extension
 
@@ -182,3 +169,7 @@ A subagent is named from a `[Name]` tag at the start of its Agent call's descrip
 - `haiku.js`, `notes.js` and `tokens.js`: the Haiku calls and their cost, the prompts, and the token counts.
 - `haiku-spend.json`, `haiku-history.jsonl`, `haiku-cache.json` and `tokens.json`: what Notes cost and wrote, the texts to show again after a restart, and tokens per day. They stay local and are ignored by git.
 - `events.log`: every raw event received, for checking what Claude sends, with prompts, commands and file contents replaced by their length. It stays local and is ignored by git. Delete it whenever you like.
+
+## The website
+
+`node scripts/build-site.js` builds a landing page and a live demo into `dist/`, as plain files without a server; add `--serve` to look at it on this computer. The demo is the real page with `site/server.js` standing in for the server. `wrangler.jsonc` is for Cloudflare, which builds and publishes it on every push.

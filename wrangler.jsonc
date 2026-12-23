@@ -1,0 +1,6 @@
+// The website on Cloudflare: only files, no code that runs there. A push builds and deploys it (build command: node scripts/build-site.js).
+{
+  "name": "tinyfolk",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

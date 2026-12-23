@@ -48,6 +48,10 @@ async function check(name, work) {
 async function main() {
   console.log(`${process.platform} ${process.arch}, Node.js ${process.version}`);
   assert(!(await get('/version').then(() => true, () => false)), `Something already runs on port ${PORT}. Pick another one with --port.`);
+  await check('the plugin and the server have the same version, or an update would keep the old server', () => {
+    const [a, b] = ['package.json', '.claude-plugin/plugin.json'].map((f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')).version);
+    assert.equal(a, b);
+  });
   await check('without Node.js there is one clear message', async () => {
     const c = claude({ node: null });
     await c.event('SessionStart', { source: 'startup' });
@@ -75,6 +79,13 @@ async function main() {
     await c.event('UserPromptSubmit', { prompt: 'hello' });
     await c.tool({ tool: 'Edit', tool_use_id: 't1', file_path: path.join(ROOT, 'server.js') });
     await until('the character', async () => (await (await get('/state')).json()).some((m) => m.id === 'install-test' && m.activity === 'editing' && m.target?.file === 'server.js'));
+  });
+  await check('a server that stopped halfway comes back with the next event', async () => {
+    const later = Date.now;
+    await stop();
+    await until('it to stop', async () => !(await get('/version').then(() => true, () => false)));
+    try { Date.now = () => later() + 61000; await c.event('UserPromptSubmit', { prompt: 'still there?' }); await until('the server', async () => (await get('/state').then((r) => r.json())).some((m) => m.id === 'install-test')); } finally { Date.now = later; }
+    assert.equal(c.toasts.length, 1);
   });
   await check('a second session uses the server that runs', async () => {
     const second = claude();
