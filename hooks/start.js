@@ -74,8 +74,8 @@ function otherSystem(root) {
 }
 
 function startServer(replacing) {
-  fs.mkdirSync(DATA, { recursive: true });
-  const logFile = path.join(DATA, 'server.log');
+  const logFile = path.join(DATA, 'tmp', 'logs', 'server.log'); // the same place as in server/log.js
+  fs.mkdirSync(path.dirname(logFile), { recursive: true });
   try { if (fs.statSync(logFile).size > LOG_MAX) fs.truncateSync(logFile, 0); } catch {}
   const out = fs.openSync(logFile, 'a'), logged = fs.fstatSync(out).size;
   const env = { ...process.env, TINYFOLK_DATA: DATA, TINYFOLK_STARTED_BY: 'plugin', TINYFOLK_RETRY: replacing ? '1' : '' };
@@ -89,7 +89,7 @@ function startServer(replacing) {
 // Why the server stopped, from what it wrote since it started: the line that names the error, or else its last line.
 function reason(logFile, from) {
   let lines = [];
-  try { lines = fs.readFileSync(logFile).subarray(from).toString().split('\n').map((l) => l.trim()).filter(Boolean); } catch {}
+  try { lines = fs.readFileSync(logFile).subarray(from).toString().split('\n').map((l) => l.replace(/^[\d-]+ [\d:]+ (ERROR )?/, '').trim()).filter(Boolean); } catch {}
   const line = lines.find((l) => /^\w*Error\b|used by another program/.test(l)) || lines.at(-1);
   return `${line ? line.slice(0, 160).replace(/\.$/, '') : 'it stopped right away'}. More is in ${logFile}`;
 }
@@ -177,4 +177,4 @@ async function main() {
   await openOnce();
 }
 
-main().catch(() => {}).finally(() => process.exit(0));
+main().catch((err) => say(`Tinyfolk could not start: ${err.message}`, true)).finally(() => process.exit(0));

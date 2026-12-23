@@ -13,6 +13,7 @@ import { askSummary, askRecap, askName } from './notes.js';
 import { createThemes, OWN_FOLDER } from './themes.js';
 import { ROOT, DATA_FOLDER, bringOldFiles, renameOldSettings } from './folders.js';
 import { fromHost } from './from-host.js';
+import { startLog, logFileIn, full } from './log.js';
 
 const PORT = Number(process.env.TINYFOLK_PORT || 4747);
 const HOST = process.env.TINYFOLK_HOST || '127.0.0.1'; // another one only inside a container, which opens the port to this computer alone
@@ -20,18 +21,23 @@ const HERE = path.join(ROOT, 'server');
 // Saved state (settings, events.log) goes in TINYFOLK_DATA when set: the plugin points it at CLAUDE_PLUGIN_DATA,
 // because the plugin folder changes with every update. With npm start it is the data folder of the project.
 const DATA = path.resolve(process.env.TINYFOLK_DATA || DATA_FOLDER);
-if (process.env.TINYFOLK_DATA || !/^(1|true|yes|on)$/i.test(process.env.TINYFOLK_TEST || '')) try { fs.mkdirSync(DATA, { recursive: true }); } catch (err) { console.error(`could not create ${DATA}: ${err.message}`); }
-const LOG = path.join(DATA, 'events.log');
-const VERSION = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version || '0.0.0'; } catch { return '0.0.0'; } })();
-// 'plugin' when the plugin's SessionStart hook started this server; only those are replaced after an update.
-const STARTED_BY = process.env.TINYFOLK_STARTED_BY === 'plugin' ? 'plugin' : 'manual';
-const stats = { events: 0, lastEventAt: null, startedAt: Date.now() }; // events: hook events this server received
 // Test mode (TINYFOLK_TEST=1) is for throwaway servers: no session scan, so only events sent to it show,
 // and settings stay in memory, so changing them never writes settings.json.
 const TEST = /^(1|true|yes|on)$/i.test(process.env.TINYFOLK_TEST || '');
+const KEEP_FILES = !TEST || !!process.env.TINYFOLK_DATA; // a test server only writes counts and history to a folder it was given
+// 'plugin' when the plugin's SessionStart hook started this server; only those are replaced after an update.
+const STARTED_BY = process.env.TINYFOLK_STARTED_BY === 'plugin' ? 'plugin' : 'manual';
+const LOG_FILE = KEEP_FILES ? logFileIn(DATA) : null;
+startLog(STARTED_BY === 'plugin' ? null : LOG_FILE); // hooks/start.js already sends what the plugin's server says to that file
+// After an error nobody caught, the state can be wrong: say what happened and stop. The plugin starts a new one with the next event.
+process.on('uncaughtException', (err) => { console.error(`tinyfolk stopped by an error\n${full(err)}`); process.exit(1); });
+process.on('unhandledRejection', (err) => console.error(`something in the background failed\n${full(err)}`));
+if (KEEP_FILES) try { fs.mkdirSync(DATA, { recursive: true }); } catch (err) { console.error(`could not create ${DATA}: ${err.message}`); }
+const LOG = path.join(DATA, 'events.log');
+const VERSION = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version || '0.0.0'; } catch { return '0.0.0'; } })();
+const stats = { events: 0, lastEventAt: null, startedAt: Date.now() }; // events: hook events this server received
 if (!TEST && !process.env.TINYFOLK_DATA) bringOldFiles();
 if (!TEST) renameOldSettings(DATA);
-const KEEP_FILES = !TEST || !!process.env.TINYFOLK_DATA; // a test server only writes counts and history to a folder it was given
 
 const NAMES = ['Pip', 'Wren', 'Moss', 'Bean', 'Fig', 'Juno', 'Kiwi', 'Nori', 'Olive', 'Pebble', 'Quill', 'Rue', 'Sprout', 'Tansy', 'Umi', 'Vale', 'Willow', 'Yuzu', 'Zinnia', 'Basil', 'Clover', 'Dot', 'Ember', 'Fern', 'Gus', 'Hazel', 'Iris', 'Jinx', 'Lark', 'Maple', 'Nib', 'Poppy'];
 
@@ -99,6 +105,7 @@ const PAGE_FILES = [
   { dir: path.join(ROOT, 'models') },
   { dir: path.join(ROOT, 'extension'), only: (f) => f === 'look.js' || f === 'sprite.js' },
 ];
+const stoppedWatching = (what) => (err) => console.error(`changes in ${what} no longer show by themselves: ${err.message}`);
 let pageTimer = null;
 function pageReload(ms) {
   clearTimeout(pageTimer);
@@ -110,7 +117,7 @@ function watchPage() {
       fs.watch(dir, { recursive: !!recursive }, (_, file) => {
         if (!file || (only && !only(String(file)))) return;
         pageReload(300);
-      }).on('error', () => {});
+      }).on('error', stoppedWatching(dir));
     } catch (err) { console.error(`not watching ${path.relative(ROOT, dir) || '.'} for page changes: ${err.message}`); }
   }
 }
@@ -126,7 +133,7 @@ function watchConfig() {
   // Watch the folder, not single files: editors often replace files, which ends a watch on the file itself.
   for (const target of [HERE, path.join(ROOT, 'themes')]) {
     try {
-      fs.watch(target, (_, file) => { if (target !== HERE || file === 'meta.json') reload(); }).on('error', () => {});
+      fs.watch(target, (_, file) => { if (target !== HERE || file === 'meta.json') reload(); }).on('error', stoppedWatching(target));
     } catch (err) { console.error(`not watching ${path.relative(ROOT, target) || '.'}: ${err.message}`); }
   }
   try {
@@ -134,7 +141,7 @@ function watchConfig() {
       if (String(file || '').split(/[\\/]/).some((part) => part.startsWith('.'))) return; // a backup with git changes files in .git all the time
       reload();
       if (path.basename(String(file || '')) !== 'theme.json') pageReload(500); // pages keep art, so new art needs a fresh page
-    }).on('error', () => {});
+    }).on('error', stoppedWatching(OWN_THEMES));
   } catch (err) { if (err.code !== 'ENOENT') console.error(`not watching ${OWN_THEMES}: ${err.message}`); }
   if (TEST) return;
   let settingsTimer = null;
@@ -147,7 +154,7 @@ function watchConfig() {
         try { loadSettings(); } catch (err) { console.error(`settings reload failed: ${err.message}`); return; }
         if (settings !== before) { settingsChanged(); console.log('settings reloaded'); }
       }, 200);
-    }).on('error', () => {});
+    }).on('error', stoppedWatching(SETTINGS_FILE));
   } catch (err) { console.error(`not watching ${SETTINGS_FILE}: ${err.message}`); }
 }
 
@@ -1018,7 +1025,7 @@ function readBody(req, max, done) {
 function sendFile(res, file, headers) {
   const stream = fs.createReadStream(file);
   stream.on('open', () => { res.writeHead(200, headers); stream.pipe(res); });
-  stream.on('error', () => { if (res.headersSent) res.destroy(); else res.writeHead(404).end(); });
+  stream.on('error', (err) => { if (err.code !== 'ENOENT') console.error(`could not send ${file}: ${err.message}`); if (res.headersSent) res.destroy(); else res.writeHead(404).end(); });
 }
 
 // Read-only files under sprites/, models/ and client/ for the page. Anything that is not a plain path inside the folder is a 404.
@@ -1044,6 +1051,13 @@ function serveStatic(prefix, root, url, res) {
 }
 
 const server = http.createServer((req, res) => {
+  try { answer(req, res); } catch (err) {
+    console.error(`could not answer ${req.method} ${req.url.slice(0, 200)}\n${full(err)}`);
+    if (res.headersSent) res.destroy(); else res.writeHead(500).end();
+  }
+});
+
+function answer(req, res) {
   if (!allowedHost(req.headers.host)) { res.writeHead(403).end(); return; }
   // Other websites may not put the page in a frame and trick the user into clicking it.
   res.setHeader('X-Frame-Options', 'DENY');
@@ -1057,7 +1071,7 @@ const server = http.createServer((req, res) => {
       stats.events++;
       stats.lastEventAt = Date.now();
       logEvent(e);
-      try { handle(fromHost(e)); } catch (err) { console.error('event error:', err.message); }
+      try { handle(fromHost(e)); } catch (err) { console.error(`could not use a ${String(e?.hook_event_name).slice(0, 40)} event\n${full(err)}`); }
     });
     return;
   }
@@ -1144,7 +1158,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   res.writeHead(404).end();
-});
+}
 
 server.on('upgrade', (req, socket) => {
   const key = req.headers['sec-websocket-key'];
@@ -1181,20 +1195,20 @@ server.on('error', (err) => {
   // Port taken: either tinyfolk is already running (fine) or something else is.
   http.get({ host: '127.0.0.1', port: PORT, path: '/state', timeout: 1000 }, (res) => {
     if (res.statusCode === 200) console.log(`tinyfolk is already running on http://localhost:${PORT}`);
-    else console.log(`Port ${PORT} is used by another program. Start with TINYFOLK_PORT=<port> npm start`);
+    else console.error(`Port ${PORT} is used by another program. Start with TINYFOLK_PORT=<port> npm start`);
     process.exit(res.statusCode === 200 ? 0 : 1);
   }).on('timeout', function noAnswer() { this.destroy(new Error('no answer')); }).on('error', () => {
-    console.log(`Port ${PORT} is used by another program. Start with TINYFOLK_PORT=<port> npm start`);
+    console.error(`Port ${PORT} is used by another program. Start with TINYFOLK_PORT=<port> npm start`);
     process.exit(1);
   });
 });
 
 loadSettings();
-try { loadConfig(); } catch (err) { console.error(`could not load the themes and meta.json: ${err.message}`); }
+try { loadConfig(); } catch (err) { console.error(`could not load the themes and meta.json\n${full(err)}`); }
 server.listen(PORT, HOST, () => {
   watchConfig();
   watchPage();
   if (!TEST) { rescan(); setInterval(rescan, SCAN_MS); }
-  const notes = [TEST && 'test mode: no session scan, settings not saved', LOG_ON && 'logging events to events.log', DATA !== DATA_FOLDER && `saving to ${DATA}`].filter(Boolean);
+  const notes = [TEST && 'test mode: no session scan, settings not saved', LOG_ON && 'logging events to events.log', DATA !== DATA_FOLDER && `saving to ${DATA}`, `Node.js ${process.version} on ${process.platform}`, LOG_FILE && `log in ${LOG_FILE}`].filter(Boolean);
   console.log(`tinyfolk ${VERSION} on http://localhost:${PORT}${notes.length ? ` (${notes.join('; ')})` : ''}`);
 });
