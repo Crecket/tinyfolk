@@ -105,11 +105,20 @@ Then open its popup on a website and turn it on there. With **Only when needed**
 
 Your browser warns that it can read and change all websites. It needs that to draw on the ones you turn on; it never reads what is on the page.
 
+## What it costs
+
+Tinyfolk is free, and showing your agents uses no tokens at all. Two extras do use Claude, and only when you choose them:
+
+- **Notes**, off until you turn it on, has Claude Haiku write what everyone is working on. On our busiest day so far, with 32 sessions and about 300 helpers, it wrote around 1,600 short texts for **$0.25** in total. That is far less than 1% of what those agents used themselves. With a few sessions a day, expect a few cents at most. It only runs while the page is open, and stops at a daily limit you set ($2 unless you change it).
+- **Making your own theme** is one bigger job for Claude. It tells you what to expect before it starts, and the estimates are in the [theme guide](.claude/skills/new-theme/SKILL.md#what-it-costs).
+
+These are API prices. On a Claude subscription you pay nothing extra, but it counts toward your usage limits.
+
 ## Your privacy
 
 Tinyfolk only answers to your own computer. It shows names, such as a file, a project or the first words of a command, and keeps them to itself.
 
-**Notes** is the one exception, and it is off until you turn it on. It lets Claude Haiku write what everyone is working on, so your messages and Claude's replies go to Claude through your own login. That counts toward your plan and stops at a daily limit you set.
+**Notes** is the one exception, and it is off until you turn it on. It lets Claude Haiku write what everyone is working on, so your messages and Claude's replies go to Claude through your own login.
 
 ## Questions
 
