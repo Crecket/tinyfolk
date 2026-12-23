@@ -7,12 +7,20 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png">
 <link rel="apple-touch-icon" href="/icons/icon-128.png">
 <link rel="stylesheet" href="/client/page.css">
+<script src="/look.js"></script>
+<script>
+// The theme this page showed last time, so it starts in the right colours before the server has said anything.
+let lastTheme = null;
+try { lastTheme = JSON.parse(localStorage.getItem('mates-last-theme')); } catch {}
+if (!lastTheme?.id || ![null, lastTheme.id].includes(new URLSearchParams(location.search).get('theme'))) lastTheme = null; // ?theme= asks for another one, on the website
+if (lastTheme) MatesLook.paint(document.documentElement, lastTheme);
+</script>
 </head>
 <body>
 <header>
   <button id="side-open" class="icon" title="Settings (,)" aria-label="Settings" aria-controls="side"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5h5M11.5 4.5H14M2 11.5h2.5M9 11.5h5"/><circle cx="9.3" cy="4.5" r="2"/><circle cx="6.7" cy="11.5" r="2"/></svg></button>
   <span class="brand">Tinyfolk</span>
-  <div id="status"><span id="status-text">Connecting</span><button id="needs-you" hidden></button><span id="tokens" hidden></span></div>
+  <div id="status"><span id="status-text"></span><button id="needs-you" hidden></button><span id="tokens" hidden></span></div>
   <div class="spacer"></div>
   <nav id="views" aria-label="View"><button id="v-scene" title="The world with walking workers">World</button><button id="m-2d" title="The flat pixel world" hidden>2D</button><button id="m-3d" title="Drag to turn, W A S D or right-drag to move, scroll to zoom" hidden>3D</button><button id="v-list" title="Every worker in a list">List</button></nav>
 </header>
@@ -48,7 +56,6 @@
 </aside>
 <div id="empty" class="sheet" hidden></div>
 <canvas id="sprites"></canvas>
-<script src="/look.js"></script>
 <script src="/sprites/sprite.js"></script>
 <script src="/client/auto-quality.js"></script>
 <script src="/client/show.js"></script>
@@ -622,7 +629,7 @@ function render() {
   document.getElementById('world').hidden = !inWorld;
   document.getElementById('split').hidden = !split;
   document.getElementById('list').hidden = view !== 'list';
-  renderViews(lay === 'split' ? shown.map((p) => themeFor(p.id)) : [theme]);
+  renderViews(lay === 'split' ? shown.map((p) => themeFor(p.id)) : [theme.id ? theme : lastTheme || theme]);
   document.getElementById('zoom').hidden = view === 'list' || (!inWorld && !splitWorlds().length);
   if (split) renderSplit(shown, visible);
   else if (inWorld) renderWorld(visible, lay === 'together' && new Set(visible.map(projectOf)).size > 1);
@@ -689,7 +696,7 @@ function solid(t) {
 let offline = false, spritesSettled = false;
 function loadingStage() {
   if (offline) return null;
-  if (!pageTheme.name) return { part: 0.03, text: 'Connecting' };
+  if (!pageTheme.name) return { part: 0.03, text: lastTheme ? 'Waking the characters' : 'Connecting' };
   if (!spritesSettled) return { part: 0.08, text: 'Waking the characters' };
   if (view !== 'scene') return null;
   if (world3d === 'loading') return { part: 0.15, text: 'Loading the 3D world' };
@@ -772,9 +779,10 @@ addEventListener('resize', applyZoom);
 
 // The theme the single view shows: the page theme, or in focus layout the focused project's own.
 function showTheme(t) {
-  if (t === theme) return;
-  L.paint(document.documentElement, t || {}, theme);
+  if (t === theme || (!t?.id && lastTheme)) return; // until the server has answered, last time's colours stay
+  L.paint(document.documentElement, t || {}, theme.id ? theme : lastTheme || {});
   theme = t || {};
+  if (theme.id) try { localStorage.setItem('mates-last-theme', JSON.stringify(theme)); } catch {} // full or blocked storage: the next start is only less smooth
   MatesShow.setTheme(theme);
   looks.clear();
 }
@@ -982,6 +990,8 @@ if (globalThis.MatesSprite) {
 }
 
 render();
+if (lastTheme && view === 'scene') { MatesWorld.preload(lastTheme); solid(lastTheme); } // its art and the 3D code are on their way before the server answers
+setTimeout(() => { if (!connected && !offline) document.getElementById('status-text').textContent = 'Connecting'; }, 400);
 connect();
 if (new URLSearchParams(location.search).has('demo')) MatesDemo.start();
 </script>

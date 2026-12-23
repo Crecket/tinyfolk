@@ -55,7 +55,7 @@ function build() {
       .replace('<!-- NOTE -->', RELEASED ? '' : '<p class="note">Not out yet. These will be the three steps.</p>')
       .replace('<!-- SHARE -->', `<link rel="canonical" href="${SITE}/">\n<meta property="og:url" content="${SITE}/">\n<meta property="og:image" content="${SITE}/${version}/files/world.jpg">`),
     'demo.html': read('client/index.html').replace('<title>Tinyfolk</title>', '<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Tinyfolk demo: a little world of Claude Code agents</title>\n<meta name="description" content="Watch made-up Claude Code agents work, rest and ask for help in a tiny 2D or 3D world. Nothing to install.">' + `\n<link rel="canonical" href="${SITE}/demo">`)
-      .replace('<script src="/look.js">', '<script src="/files/server.js"></script>\n$&'),
+      .replace('<script src="/sprites/sprite.js">', '<script src="/files/server.js"></script>\n$&'),
   };
 
   fs.rmSync(OUT, { recursive: true, force: true });
