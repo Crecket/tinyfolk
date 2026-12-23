@@ -4,7 +4,7 @@
 // Usage: node scripts/measure-3d.js <theme id> [--size 3840x2160] [--people 20] [--views far,middle,near] [--quality all|high,medium,low,...]
 //        [--time] [--card] [--pictures folder] [--parts 8] [--port 5940]
 // Counting draws nothing, so it is quick at any size. --time and --pictures do draw, without the graphics card: such times are only
-// good to compare with each other. --card uses the real graphics card, with the browser that MATES_BROWSER names.
+// good to compare with each other. --card uses the real graphics card, with the browser that TINYFOLK_BROWSER names.
 // It starts a server and a browser of its own and stops both.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -17,17 +17,17 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VIEWS = ['far', 'middle', 'near'];
 // What the settings can be set to, one at a time: a name, and what the page finds in its storage.
 const SETTINGS = {
-  high: { 'mates-quality': 'high' },
-  medium: { 'mates-quality': 'medium' },
-  low: { 'mates-quality': 'low' },
-  'sharpness medium': { 'mates-sharpness': 'half' },
-  'sharpness low': { 'mates-sharpness': 'low' },
-  'shadows off': { 'mates-shadows': 'off' },
-  'detail medium': { 'mates-detail': 'medium' },
-  'detail low': { 'mates-detail': 'low' },
-  'all frames': { 'mates-frames': 'full' },
-  '60 frames': { 'mates-frames': '60' },
-  '30 frames': { 'mates-frames': '30' },
+  high: { 'tinyfolk-quality': 'high' },
+  medium: { 'tinyfolk-quality': 'medium' },
+  low: { 'tinyfolk-quality': 'low' },
+  'sharpness medium': { 'tinyfolk-sharpness': 'half' },
+  'sharpness low': { 'tinyfolk-sharpness': 'low' },
+  'shadows off': { 'tinyfolk-shadows': 'off' },
+  'detail medium': { 'tinyfolk-detail': 'medium' },
+  'detail low': { 'tinyfolk-detail': 'low' },
+  'all frames': { 'tinyfolk-frames': 'full' },
+  '60 frames': { 'tinyfolk-frames': '60' },
+  '30 frames': { 'tinyfolk-frames': '30' },
 };
 const stop = (text) => { console.error(text); process.exit(1); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -45,7 +45,7 @@ if (!id || args.length > 1 || !width || !height || views.some((v) => !VIEWS.incl
 // Before the page's own code: storage, a clock that can stand still, and a way to time every frame or to skip the drawing.
 const prepare = (stored, draws) => {
   localStorage.clear();
-  for (const [k, v] of Object.entries({ 'mates-quality': 'high', ...stored })) localStorage.setItem(k, v);
+  for (const [k, v] of Object.entries({ 'tinyfolk-quality': 'high', ...stored })) localStorage.setItem(k, v);
   window.measure = { draws, frames: null, held: null };
   if (!draws) document.addEventListener('DOMContentLoaded', () => { const style = document.createElement('style'); style.id = 'counting'; style.textContent = 'canvas { visibility: hidden }'; document.head.append(style); });
   for (const name of ['clear', 'drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
@@ -75,10 +75,10 @@ const freeze = () => new Promise((done) => {
 const goOn = () => { const m = window.measure, then = m.held; m.held = null; m.draws = m.kept; for (const f of then) requestAnimationFrame(f); };
 
 const fill = (count, activities) => {
-  mates.clear(); world.clear();
+  folk.clear(); world.clear();
   for (let i = 0; i < count; i++) {
     const parent = i % 3 ? `m${i - (i % 3)}` : null;
-    mates.set(`m${i}`, { id: `m${i}`, parent, role: parent ? 'sub' : 'main', type: null, projectId: '/try', project: 'try', color: '#d4a64a', name: `m${i}`, state: 'working', activity: activities[i % activities.length], tool: null, target: null, detail: null, born: Date.now(), last: Date.now() });
+    folk.set(`m${i}`, { id: `m${i}`, parent, role: parent ? 'sub' : 'main', type: null, projectId: '/try', project: 'try', color: '#d4a64a', name: `m${i}`, state: 'working', activity: activities[i % activities.length], tool: null, target: null, detail: null, born: Date.now(), last: Date.now() });
   }
   render();
 };
@@ -155,10 +155,10 @@ function printTotals() {
 
 async function main() {
   const file = findBrowser();
-  if (!file) throw new Error('No browser found. Install Chrome, Edge or Chromium, or set MATES_BROWSER to the path of one.');
+  if (!file) throw new Error('No browser found. Install Chrome, Edge or Chromium, or set TINYFOLK_BROWSER to the path of one.');
   const own = await ownFolder();
   if (await fetch(`http://127.0.0.1:${port}/state`).then(() => true, () => false)) throw new Error(`Something already runs on port ${port}. Pick another one with --port.`);
-  server = spawn(process.execPath, ['server/server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, MATES_TEST: '1', MATES_PORT: String(port), ...(own && { MATES_THEMES: own }) } });
+  server = spawn(process.execPath, ['server/server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, TINYFOLK_TEST: '1', TINYFOLK_PORT: String(port), ...(own && { TINYFOLK_THEMES: own }) } });
   let up = false;
   for (let i = 0; i < 50 && !up; i++) { await sleep(100); up = await fetch(`http://127.0.0.1:${port}/state`).then((r) => r.ok, () => false); }
   if (!up) throw new Error('The test server did not start.');

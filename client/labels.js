@@ -1,11 +1,11 @@
 // The labels over a world: room signs, name tags, bubbles and the arrows to workers that need you.
-// Plain script that sets globalThis.MatesLabels. Every label goes through one placing step, in order of importance, so none covers another.
+// Plain script that sets globalThis.FolkLabels. Every label goes through one placing step, in order of importance, so none covers another.
 // A label that does not fit moves a little, then takes a smaller form (a name becomes a dot, a sign its emoji), then waits until there is room.
 // Theme fields: `labels` in .claude/skills/new-theme/SKILL.md.
 (function () {
   'use strict';
 
-  const L = () => globalThis.MatesLook;
+  const L = () => globalThis.FolkLook;
   const T = 16; // tile size in pixels, as in world.js
 
   // ---------- placing ----------
@@ -204,7 +204,7 @@
 
   // The mood of a bubble, with the bubble's own colours for what neither the theme nor the default sets.
   function moodOf(theme, m, b, alert) {
-    if (!MatesShow.on('moods')) return m.state === 'alert' ? { color: alert, border: alert, bg: b.bg, text: b.text } : { bg: b.bg, text: b.text, border: b.border };
+    if (!FolkShow.on('moods')) return m.state === 'alert' ? { color: alert, border: alert, bg: b.bg, text: b.text } : { bg: b.bg, text: b.text, border: b.border };
     return L().mood(theme, m, { ...b, alert });
   }
 
@@ -215,9 +215,9 @@
   // What a worker keeps saying, as lines, or null: a session its summary, a finished helper its result and what it used.
   function sayLines(m, mood, now) {
     if (m.state === 'alert') return null;
-    const used = MatesNotes.onScreen(m.tokens);
-    if (m.state === 'done') return m.said && MatesShow.on('results') ? [...wrap(m.said), used].filter(Boolean) : used || mood.say ? [[mood.say || 'Done', used].filter(Boolean).join(', ')] : null;
-    if (!m.summary || !MatesShow.on('summaries') || (m.state === 'sleepy' && now - m.summary.at > RESTING_SAYS_MS)) return m.state === 'sleepy' && mood.say && m.turn && now - m.turn.at < mood.ms ? wrap(mood.say) : null;
+    const used = FolkNotes.onScreen(m.tokens);
+    if (m.state === 'done') return m.said && FolkShow.on('results') ? [...wrap(m.said), used].filter(Boolean) : used || mood.say ? [[mood.say || 'Done', used].filter(Boolean).join(', ')] : null;
+    if (!m.summary || !FolkShow.on('summaries') || (m.state === 'sleepy' && now - m.summary.at > RESTING_SAYS_MS)) return m.state === 'sleepy' && mood.say && m.turn && now - m.turn.at < mood.ms ? wrap(mood.say) : null;
     return wrap(m.summary.text);
   }
 
@@ -232,7 +232,7 @@
   }
 
   // The tag under a worker: its name and the number picked in the filter menu, each only when shown.
-  const tagText = (m) => [MatesShow.on('names') && m.name, MatesNotes.onScreen(m.tokens, m).replace(' tokens', '')].filter(Boolean).join('  ');
+  const tagText = (m) => [FolkShow.on('names') && m.name, FolkNotes.onScreen(m.tokens, m).replace(' tokens', '')].filter(Boolean).join('  ');
 
   // ---------- one world's labels ----------
 
@@ -247,7 +247,7 @@
       const labels = [...signLabels(ctx, scene)];
       for (const it of scene.drawn) {
         const arrow = arrowLabel(ctx, scene, it);
-        if (arrow) { if (MatesShow.on('arrows')) labels.push(arrow); continue; }
+        if (arrow) { if (FolkShow.on('arrows')) labels.push(arrow); continue; }
         // The hover card shows all of this. The labels keep their places, so the ones around them stay put.
         const hidden = scene.hasCard(it.m.id, it.w);
         for (const label of [bubbleLabel(ctx, scene, it), nameLabel(ctx, scene, it), feelingLabel(ctx, scene, it)]) if (label) labels.push(Object.assign(label, { hidden }));
@@ -267,7 +267,7 @@
 
     // A room's sign on its top wall: emoji and name. A click on it opens what happens there. Small it is only the emoji.
     function signLabels(ctx, { rooms, wallUp, openRoom }) {
-      if (!MatesShow.on('rooms')) return [];
+      if (!FolkShow.on('rooms')) return [];
       return rooms.map((r) => {
         const [cx, cy] = toScreen(((r.x0 + r.x1 + 1) / 2) * T, r.y0 * T + T / 2, wallUp);
         const text = `${r.emoji ? r.emoji + ' ' : ''}${r.label}`, short = r.emoji || [...String(r.label)][0] || 'i';
@@ -284,12 +284,12 @@
     function nameLabel(ctx, scene, it) {
       const { m, w } = it, { banner } = L().role(scene.theme, m), text = tagText(m);
       if (!text || !w.box || (w.goneAt && !banner)) return null;
-      const [sx, sy] = toScreen(w.x, w.y), color = m.color && MatesShow.on('colors') ? m.color : null;
+      const [sx, sy] = toScreen(w.x, w.y), color = m.color && FolkShow.on('colors') ? m.color : null;
       const stripe = color && (banner || scene.marks) ? 4 : 0;
       const tag = (say) => { const tw = widthOf(ctx, 'name', say) + 10 + stripe; return { say, x: sx - tw / 2, y: sy + 3, w: tw, h: 15, spots: SPOTS.name }; };
       const forms = [tag(text)], must = m.state === 'alert';
       if (!must) {
-        if (MatesShow.on('names') && text !== m.name) forms.push(tag(m.name));
+        if (FolkShow.on('names') && text !== m.name) forms.push(tag(m.name));
         forms.push({ x: sx - looks.dot / 2, y: sy + 3, w: looks.dot, h: looks.dot, spots: SPOTS.dot });
       }
       return { key: `name/${m.id}`, rank: rankOf(it, scene, banner ? RANK.session : RANK.helper), must, keepIn: must, walking: w.box.walking, forms, draw(ctx, b, f) {
@@ -312,7 +312,7 @@
     function bubbleLabel(ctx, scene, it) {
       const { m, w } = it, { theme, bubble: b, now } = scene, alert = m.state === 'alert', mood = moodOf(theme, m, b, looks.alert), say = sayLines(m, mood, now), age = now - (w.bubbleAt || -1e12);
       if (say && w.goneAt) return null;
-      if (!alert && !say && (!MatesShow.on('activity') || m.state === 'sleepy' || age > b.ms + b.fade)) return null; // sleepy shows the floating z instead
+      if (!alert && !say && (!FolkShow.on('activity') || m.state === 'sleepy' || age > b.ms + b.fade)) return null; // sleepy shows the floating z instead
       const [hx, hy] = toScreen(w.x, w.y, headUp(w) + 3), sy = toScreen(w.x, w.y)[1];
       const marked = mood.icon ? L().MARK + 5 : 0;
       const form = (lines, more, spots) => {
@@ -327,7 +327,7 @@
       return { key: `${alert ? 'alert' : say ? 'say' : 'activity'}/${m.id}`, rank: rankOf(it, scene, say ? RANK.say : RANK.activity), must: alert, brief: !say, keepIn: true, walking: w.box?.walking, forms, draw(ctx, r, f) {
         const top = r.below ? r.y + POINTER : r.y, h = r.h - POINTER;
         ctx.globalAlpha = alpha;
-        if (alert && MatesShow.on('urgent') && L().urgency(theme, m, now)?.pulse) glow(ctx, mood.border, r.x, top, r.w, h, now);
+        if (alert && FolkShow.on('urgent') && L().urgency(theme, m, now)?.pulse) glow(ctx, mood.border, r.x, top, r.w, h, now);
         ctx.fillStyle = mood.bg; ctx.strokeStyle = mood.border; ctx.lineWidth = mood.color ? 2 : 1;
         roundRect(ctx, r.x, top, r.w, h, 6); ctx.fill(); ctx.stroke();
         const tx = Math.min(r.x + r.w - 6, Math.max(r.x + 6, hx)), base = r.below ? top : top + h, tip = r.below ? r.y : r.y + r.h;
@@ -393,5 +393,5 @@
     };
   }
 
-  globalThis.MatesLabels = { create, placer };
+  globalThis.FolkLabels = { create, placer };
 })();

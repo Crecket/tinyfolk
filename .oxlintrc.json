@@ -13,15 +13,15 @@
     {
       "files": ["client/**", "extension/**", "site/**"],
       "globals": {
-        "Folk": "readonly", "MatesDebug": "readonly", "MatesDemo": "readonly", "MatesEffects": "readonly", "MatesLook": "readonly", "MatesNotes": "readonly",
-        "MatesPets": "readonly", "MatesShow": "readonly", "MatesSky": "readonly", "MatesSprite": "readonly", "MatesWalk": "readonly"
+        "Folk": "readonly", "FolkDebug": "readonly", "FolkDemo": "readonly", "FolkEffects": "readonly", "FolkLook": "readonly", "FolkNotes": "readonly",
+        "FolkPets": "readonly", "FolkShow": "readonly", "FolkSky": "readonly", "FolkSprite": "readonly", "FolkWalk": "readonly"
       }
     },
     {
       "files": ["client/list.js", "client/demo.js", "scripts/try-theme.js", "scripts/measure-3d.js", "scripts/test-app.js"],
       "globals": {
         "L": "readonly", "SPRITE_SCALE": "readonly", "esc": "readonly", "faceOf": "readonly", "focusId": "writable", "folderName": "readonly", "forget": "readonly", "known": "readonly",
-        "lastBusy": "readonly", "mates": "writable", "meta": "readonly", "pageTheme": "readonly", "panels": "readonly", "realMates": "readonly", "render": "readonly", "saysOf": "readonly",
+        "lastBusy": "readonly", "folk": "writable", "meta": "readonly", "pageTheme": "readonly", "panels": "readonly", "realFolk": "readonly", "render": "readonly", "saysOf": "readonly",
         "settings": "writable", "theme": "readonly", "themeFor": "readonly", "world": "readonly"
       }
     },

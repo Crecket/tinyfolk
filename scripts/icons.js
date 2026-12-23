@@ -1,4 +1,4 @@
-// Writes the extension icons (extension/icons/icon-<size>.png) and the plugin's picture in Claude's directory (.claude-plugin/icon.png) from the pixel grid below.
+// Writes the extension icons (extension/icons/icon-<size>.png) and the plugin's picture in Claude's directory (client/icon.png) from the pixel grid below.
 // Run: node scripts/icons.js
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
@@ -82,5 +82,5 @@ function png(size, cells = GRID.length, at = (x, y) => PALETTE[GRID[y][x]]) {
 const dir = new URL('../extension/icons/', import.meta.url);
 mkdirSync(dir, { recursive: true });
 for (const size of [16, 32, 48, 128]) writeFileSync(new URL(`icon-${size}.png`, dir), png(size));
-writeFileSync(new URL('../.claude-plugin/icon.png', import.meta.url), png(SCENE * 48, SCENE, scene));
-console.log('Wrote extension/icons/icon-{16,32,48,128}.png and .claude-plugin/icon.png');
+writeFileSync(new URL('../client/icon.png', import.meta.url), png(SCENE * 48, SCENE, scene));
+console.log('Wrote extension/icons/icon-{16,32,48,128}.png and client/icon.png');

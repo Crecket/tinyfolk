@@ -16,12 +16,12 @@ import { ROOT, DATA_FOLDER, bringOldFiles } from '../server/folders.js';
 
 // The same events as the plugin sends (hooks/plugin.js), each through send.js with an absolute path: exec form runs node with no shell.
 const SEND = path.join(ROOT, 'hooks', 'send.js');
-const MATES_SETTINGS = path.resolve(process.env.MATES_SETTINGS || path.join(DATA_FOLDER, 'mates.settings.json'));
+const TINYFOLK_SETTINGS = path.resolve(process.env.TINYFOLK_SETTINGS || path.join(DATA_FOLDER, 'settings.json'));
 const CONFIG = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 const SETTINGS = path.join(CONFIG, 'settings.json');
 // The naming skill is linked (not copied) into the user's skills, so every project can use it.
-const SKILL = path.join(ROOT, '.claude', 'skills', 'mates-naming');
-const SKILL_LINK = path.join(CONFIG, 'skills', 'mates-naming');
+const SKILL = path.join(ROOT, '.claude', 'skills', 'folk-naming');
+const SKILL_LINK = path.join(CONFIG, 'skills', 'folk-naming');
 const EVENTS = ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest', 'PermissionDenied', 'Notification', 'Stop', 'StopFailure', 'Interrupt', 'SubagentStart', 'SubagentStop', 'PreCompact'];
 const TOOL_EVENTS = ['PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest', 'PermissionDenied'];
 const args = process.argv.slice(2);
@@ -59,7 +59,7 @@ function loadSettings() {
 
 function saveSettings(settings) {
   fs.mkdirSync(path.dirname(SETTINGS), { recursive: true });
-  const backup = `${SETTINGS}.mates-backup`;
+  const backup = `${SETTINGS}.tinyfolk-backup`;
   const exists = fs.existsSync(SETTINGS);
   if (exists && !fs.existsSync(backup)) fs.copyFileSync(SETTINGS, backup);
   // Write to the real file when settings.json is a link, and keep its permissions: it can hold keys.
@@ -81,8 +81,8 @@ const hookEntry = (event) => {
   return TOOL_EVENTS.includes(event) ? { matcher: '*', hooks: [hook] } : { hooks: [hook] };
 };
 
-// Our hooks, also older ones: hook.sh from any copy named tinyfolk or claude-mates, and send.js from any such copy.
-const mine = (text) => typeof text === 'string' && (text.includes('tinyfolk') || text.includes('claude-mates'));
+// Our hooks, also older ones: hook.sh from any copy named tinyfolk, and send.js from any such copy.
+const mine = (text) => typeof text === 'string' && text.includes('tinyfolk');
 const oursHook = (h) => {
   const command = h?.command, script = h?.args?.[0];
   if (script === SEND) return true;
@@ -140,11 +140,11 @@ function linkSkill() {
     fs.mkdirSync(path.dirname(SKILL_LINK), { recursive: true });
     fs.symlinkSync(SKILL, SKILL_LINK, process.platform === 'win32' ? 'junction' : 'dir'); // a junction needs no admin rights
   } catch (err) { console.log(`  Could not link the naming skill: ${err.message}`); return; }
-  console.log(`  Linked the mates-naming skill into ${path.dirname(SKILL_LINK)}`);
+  console.log(`  Linked the folk-naming skill into ${path.dirname(SKILL_LINK)}`);
 }
 
 function unlinkSkill() {
-  try { if (samePath(fs.readlinkSync(SKILL_LINK), SKILL)) { fs.unlinkSync(SKILL_LINK); console.log('Removed the mates-naming skill link.'); } } catch {}
+  try { if (samePath(fs.readlinkSync(SKILL_LINK), SKILL)) { fs.unlinkSync(SKILL_LINK); console.log('Removed the folk-naming skill link.'); } } catch {}
 }
 
 // ---------- the plugin ----------
@@ -156,7 +156,7 @@ function installedPlugin() {
   let installed = {};
   try { installed = JSON.parse(fs.readFileSync(path.join(CONFIG, 'plugins', 'installed_plugins.json'), 'utf8')).plugins || {}; } catch { return []; }
   const enabled = loadSettings().enabledPlugins || {};
-  return Object.keys(installed).filter((id) => (id.startsWith('tinyfolk@') || id.startsWith('claude-mates@')) && enabled[id] !== false);
+  return Object.keys(installed).filter((id) => id.startsWith('tinyfolk@') && enabled[id] !== false);
 }
 
 // ---------- helpers ----------
@@ -168,12 +168,12 @@ const shown = (p) => (distro ? `\\\\wsl.localhost\\${distro}${p.replaceAll('/', 
 // The server's settings file (see server/server.js). null when there is none yet, undefined when it is broken.
 function readSettings() {
   let text;
-  try { text = fs.readFileSync(MATES_SETTINGS, 'utf8'); } catch { return null; }
+  try { text = fs.readFileSync(TINYFOLK_SETTINGS, 'utf8'); } catch { return null; }
   try { const s = JSON.parse(text); return s && typeof s === 'object' && !Array.isArray(s) ? s : undefined; } catch { return undefined; }
 }
 
 function themes() {
-  const own = process.env.MATES_THEMES || path.join(path.dirname(MATES_SETTINGS), OWN_FOLDER);
+  const own = process.env.TINYFOLK_THEMES || path.join(path.dirname(TINYFOLK_SETTINGS), OWN_FOLDER);
   return Object.entries(createThemes({ dir: ROOT, own }).load()).map(([id, t]) => ({ id, name: t.name || id }));
 }
 
@@ -213,7 +213,7 @@ if (plugin.length) {
 
 // 1. Hooks
 if (plugin.length && !args.includes('--force-hooks')) console.log('1. Hooks: skipped, the plugin sends the events. Run with --force-hooks to add them anyway.');
-else if (await yesNo(`1. Show mates for all your Claude Code sessions? (adds hooks to ${SETTINGS})`)) installHooks();
+else if (await yesNo(`1. Show folk for all your Claude Code sessions? (adds hooks to ${SETTINGS})`)) installHooks();
 else console.log('  Skipped. Run setup again any time.');
 
 // 2. Theme
@@ -232,12 +232,12 @@ if (list.length > 1) {
   console.log(`\n2. Theme: ${chosen.name}`);
 }
 // A broken settings file is left alone: the server keeps its last good settings and the theme can be switched on the page.
-if (saved === undefined) console.log(`  ${MATES_SETTINGS} is not valid JSON, theme not saved.`);
-else writeWhole(MATES_SETTINGS, { layout: 'together', projects: {}, ...saved, theme: chosen.id });
+if (saved === undefined) console.log(`  ${TINYFOLK_SETTINGS} is not valid JSON, theme not saved.`);
+else writeWhole(TINYFOLK_SETTINGS, { layout: 'together', projects: {}, ...saved, theme: chosen.id });
 
 // 3. Naming skill
 if (plugin.length) console.log('\n3. Naming skill: skipped, the plugin brings it.');
-else if (await yesNo('\n3. Let your agents name their subagents? (links the mates-naming skill into your Claude skills)')) linkSkill();
+else if (await yesNo('\n3. Let your agents name their subagents? (links the folk-naming skill into your Claude skills)')) linkSkill();
 else console.log('  Skipped.');
 
 rl.close();
@@ -246,7 +246,7 @@ const ext = path.join(ROOT, 'extension');
 console.log(`
 Done. Next:
   Start the server:   npm start
-  Open:               http://localhost:${process.env.MATES_PORT || 4747}
+  Open:               http://localhost:${process.env.TINYFOLK_PORT || 4747}
   Chrome extension:   chrome://extensions > Developer mode > Load unpacked > ${shown(ext)}
   Firefox extension:  about:debugging#/runtime/this-firefox > Load Temporary Add-on > ${shown(path.join(ext, 'manifest.json'))}
-New Claude Code sessions will show up as mates.`);
+New Claude Code sessions will show up as folk.`);

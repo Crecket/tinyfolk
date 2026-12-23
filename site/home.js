@@ -59,7 +59,7 @@
     update() { this.walk?.update(themes[page.dataset.world], meta, agents, { size: small ? 's' : 'm', area: 'full', jumping: !small, when: 'always' }); },
     refresh() {
       const here = this.on && this.away;
-      if (here && !this.walk) { this.walk = MatesWalk.create(); this.walk.host.setAttribute('aria-hidden', 'true'); this.update(); }
+      if (here && !this.walk) { this.walk = FolkWalk.create(); this.walk.host.setAttribute('aria-hidden', 'true'); this.update(); }
       if (!here && this.walk) { this.walk.destroy(); this.walk = null; }
       button.textContent = this.on ? 'Send them away' : 'Let them walk here';
       button.setAttribute('aria-pressed', String(this.on));

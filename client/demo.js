@@ -1,5 +1,5 @@
 // The demo: made-up sessions and helpers that live only in this page, to show tinyfolk without real work going on.
-// It runs in the page's global scope. While it runs, `mates` is the demo's own map; the real workers stay up to date in realMates.
+// It runs in the page's global scope. While it runs, `folk` is the demo's own map; the real workers stay up to date in realFolk.
 // Nothing here is sent anywhere. ?demo starts it with the page, and ?demo=5 runs its story five times as fast, for tests.
 (() => {
   const TARGET = 20; // workers on screen, helpers included
@@ -82,7 +82,7 @@
   const running = () => !!show;
   const ownOf = (id) => settings.projects?.[id] || {};
   const isDemoProject = (id) => PROJECTS.some((p) => p.folder === id);
-  const cast = () => [...mates.values()];
+  const cast = () => [...folk.values()];
   const helpersOf = (id) => cast().filter((m) => m.parent === id && m.state !== 'done');
 
   // A free name from the theme the worker shows in, as the server gives real workers.
@@ -105,7 +105,7 @@
       state: 'sleepy', activity: 'thinking', tool: null, target: null, detail: null, hue: whole(0, 359), born: Date.now(), last: Date.now(), ...fields,
     };
     m.name = nameFor(m);
-    mates.set(id, m);
+    folk.set(id, m);
     show.stories.set(id, { project, wait: 0, ...story });
     return m;
   }
@@ -143,7 +143,7 @@
   }
 
   function forgetWorker(id) {
-    mates.delete(id);
+    folk.delete(id);
     show.stories.delete(id);
     forget(id);
     show.changed = true;
@@ -211,7 +211,7 @@
   function helperStep(m, story) {
     if (m.state === 'done') { forgetWorker(m.id); return; }
     if (m.activity === 'reporting') {
-      const parent = mates.get(m.parent);
+      const parent = folk.get(m.parent);
       const entry = { id: m.id, name: m.name, at: Date.now(), tokens: null, text: story.report };
       if (parent) parent.finished = [entry, ...(parent.finished || [])].slice(0, FINISHED_SHOWN);
       change(m, { state: 'done', said: story.report }, 9);
@@ -232,7 +232,7 @@
       for (let n = i % 2 ? 2 : 3; n > 0; n--) { const h = addHelper(m); show.stories.get(h.id).steps = whole(3, 14); nextWork(h); }
     }
     for (const story of show.stories.values()) story.wait = between(1, 12); // not in step
-    for (const id of mates.keys()) known.add(id);
+    for (const id of folk.keys()) known.add(id);
     clearWorlds();
   }
 
@@ -241,7 +241,7 @@
     const seconds = Math.min(1, (now - show.at) / 1000) * show.speed; // a page in the background does not catch up all at once
     show.at = now;
     if (!pageTheme.id) return; // the first message from the server brings the themes
-    if (!mates.size) openingScene();
+    if (!folk.size) openingScene();
     followSettings();
     show.live = cast().filter((m) => m.state !== 'done').length;
     for (const m of cast()) {
@@ -319,7 +319,7 @@
       own: { projects: {} }, real: {}, settings: null, // changes to demo projects, the page's own order and snaps, and the settings object they were last put into
       focus: focusId, label: label(),
     };
-    mates = new Map();
+    folk = new Map();
     clearWorlds();
     show.timer = setInterval(tick, TICK_MS);
     tick();
@@ -330,18 +330,18 @@
     if (!show) return;
     clearInterval(show.timer);
     show.label.remove();
-    for (const id of mates.keys()) forget(id);
+    for (const id of folk.keys()) forget(id);
     settings = realSettings();
     focusId = show.focus;
-    localStorage.setItem('mates-focus', focusId);
+    localStorage.setItem('tinyfolk-focus', focusId);
     show = null;
-    mates = realMates;
-    for (const id of mates.keys()) known.add(id);
+    folk = realFolk;
+    for (const id of folk.keys()) known.add(id);
     clearWorlds();
     const url = new URL(location.href); // a reload must not start it again
     if (url.searchParams.has('demo')) { url.searchParams.delete('demo'); history.replaceState(history.state, '', url); }
     render();
   }
 
-  globalThis.MatesDemo = { start, stop, running, keeps };
+  globalThis.FolkDemo = { start, stop, running, keeps };
 })();

@@ -11,7 +11,7 @@
   const asked = new URLSearchParams(location.search).get('theme');
 
   // A phone starts flat, which is kinder to its battery. The switch in the top bar still offers 3D.
-  if (!localStorage.getItem('mates-mode') && matchMedia('(pointer: coarse) and (max-width: 900px)').matches) localStorage.setItem('mates-mode', '2d');
+  if (!localStorage.getItem('tinyfolk-mode') && matchMedia('(pointer: coarse) and (max-width: 900px)').matches) localStorage.setItem('tinyfolk-mode', '2d');
 
   const answer = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
   window.fetch = async (url, init) => {
@@ -31,9 +31,9 @@
   async function tell() {
     const { themes, meta } = await bundle('themes');
     const id = [saved.theme, 'fantasy'].find((t) => Object.hasOwn(themes, t)) || Object.keys(themes)[0];
-    page.onmessage({ data: JSON.stringify({ type: 'snapshot', theme: themes[id], themes, meta, mates: [], settings: { layout: saved.layout || 'together', projects: {} } }) });
-    if (MatesDemo.running()) return;
-    MatesDemo.start();
+    page.onmessage({ data: JSON.stringify({ type: 'snapshot', theme: themes[id], themes, meta, folk: [], settings: { layout: saved.layout || 'together', projects: {} } }) });
+    if (FolkDemo.running()) return;
+    FolkDemo.start();
     document.getElementById('demo-label').innerHTML = '<i>Demo, not real agents. </i><a class="link" href="/#start">Get Tinyfolk</a>';
   }
   if (asked) { // out of the address after that, so a theme chosen in the demo survives a reload

@@ -190,7 +190,7 @@
     return list.length ? list : ['2d'];
   }
 
-  // How the scene draws workers. renderer: "sprites" (pixel mates) or "boxes" (emoji faces, the default).
+  // How the scene draws workers. renderer: "sprites" (pixel folk) or "boxes" (emoji faces, the default).
   // motion: true makes sprites walk between stations; false (the default) makes them jump.
   // dwell: the least time in ms a worker stays at a station, so a fast run of tool calls doesn't make it flicker.
   // world: true when the theme has a `world` block, so the page draws rooms (client/world.js) instead of station boxes.
@@ -352,7 +352,7 @@
   function hop(step, id, now) {
     const high = between(step?.hop, 0, 0, 3);
     if (!high || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 0;
-    const t = ((now / 1000) * haste(step) + (globalThis.MatesSprite?.hash(id) || 0) % 7) % 2.2;
+    const t = ((now / 1000) * haste(step) + (globalThis.FolkSprite?.hash(id) || 0) % 7) % 2.2;
     return t < 0.9 ? high * Math.abs(Math.sin((t / 0.9) * 2 * Math.PI)) : 0;
   }
 
@@ -404,5 +404,5 @@
     ctx.restore();
   }
 
-  globalThis.MatesLook = { mood, ending, tiredness, urgency, haste, hop, paint, drawMark, MARK, describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, handed, dressed, spriteState, role };
+  globalThis.FolkLook = { mood, ending, tiredness, urgency, haste, hop, paint, drawMark, MARK, describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, handed, dressed, spriteState, role };
 })();

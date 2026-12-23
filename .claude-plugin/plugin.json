@@ -1,12 +1,13 @@
 {
   "name": "tinyfolk",
   "displayName": "Tinyfolk",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "description": "Little live characters for your Claude Code agents and subagents, on a local web page and in your browser.",
   "author": { "name": "Crecket", "url": "https://github.com/Crecket" },
   "repository": "https://github.com/Crecket/tinyfolk",
   "homepage": "https://tinyfolk.dev",
   "license": "MIT",
+  "icon": "./client/icon.png",
   "keywords": ["agents", "subagents", "visualization", "status"],
-  "skills": ["./.claude/skills/mates-naming", "./.claude/skills/new-theme", "./.claude/skills/pixel-art"]
+  "skills": ["./.claude/skills/folk-naming", "./.claude/skills/new-theme", "./.claude/skills/pixel-art"]
 }

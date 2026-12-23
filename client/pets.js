@@ -68,7 +68,7 @@
     function update(theme, newMap, drawn, now, dt) {
       const wanted = JSON.stringify(theme.pets ?? null);
       if (wanted !== key) { key = wanted; pets = choose(theme); map = null; }
-      if (!pets.length || !MatesShow.on('pets')) return;
+      if (!pets.length || !FolkShow.on('pets')) return;
       if (map !== newMap) { look(newMap); for (const p of pets) if (p.x === undefined || !homes(p).includes(roomAt(p)) || !map.walkable(Math.floor(p.x), Math.floor(p.y))) { place(p); p.since = now; } else p.path = null; }
       const people = drawn.filter(({ w, m }) => w.x !== undefined && !w.leaving && m).map(({ m, w }) => ({ id: m.id, w, tile: [Math.floor(w.x / 16), Math.floor(w.y / 16)], still: !w.path?.length, rests: m.state === 'sleepy' }));
       for (const pet of pets) {
@@ -86,7 +86,7 @@
 
     // Where they are now, as pieces for the painters.
     function shapes(now) {
-      if (!MatesShow.on('pets')) return [];
+      if (!FolkShow.on('pets')) return [];
       return pets.filter((p) => p.x !== undefined).map((p) => {
         const { k } = p, walks = !!p.path?.length, t = now / 1000 + p.seed, floats = num(k.floats, 0, 0, 5), art = list(k.piece);
         if (Math.abs(p.dir[0]) > 0.05) p.flip = p.dir[0] < 0;
@@ -101,5 +101,5 @@
     return { update, shapes, clear() { key = ''; pets = []; map = null; }, all: () => pets };
   }
 
-  globalThis.MatesPets = { create, pieces };
+  globalThis.FolkPets = { create, pieces };
 })();

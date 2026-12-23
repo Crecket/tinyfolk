@@ -23,7 +23,7 @@ function claude({ node = process.execPath, version = null, extra = {} } = {}) {
   const run = (argv, { env = {}, stdin = '' } = {}) => new Promise((yes, no) => {
     if (argv[0] !== 'node' || !node) { no(new Error('not found')); return; }
     if (argv[1] === '--version' && version) { yes({ exitCode: 0, stdout: `${version}\n` }); return; }
-    const child = execFile(node, argv.slice(1), { env: { ...process.env, MATES_TEST: '1', MATES_PORT: PORT, ...env } }, (err, stdout, stderr) => yes({ exitCode: err ? 1 : 0, stdout, stderr }));
+    const child = execFile(node, argv.slice(1), { env: { ...process.env, TINYFOLK_TEST: '1', TINYFOLK_PORT: PORT, ...env } }, (err, stdout, stderr) => yes({ exitCode: err ? 1 : 0, stdout, stderr }));
     child.stdin.on('error', () => {}); // a hook that is done before it has read its input closes the pipe: that is fine
     child.stdin.end(stdin);
   });
@@ -69,7 +69,7 @@ async function main() {
     assert.match(c.toasts[0], /20 or newer.*v18\.1\.0/);
   });
   await check('a server that breaks off says why', async () => {
-    const c = claude({ extra: { MATES_HOST: '203.0.113.1' } }); // an address this computer does not have
+    const c = claude({ extra: { TINYFOLK_HOST: '203.0.113.1' } }); // an address this computer does not have
     await c.event('SessionStart', { source: 'startup' });
     await until('the message', async () => c.toasts.length);
     assert.match(c.toasts[0], /could not start: .*EADDRNOTAVAIL.*server\.log/);
@@ -78,7 +78,7 @@ async function main() {
   await check('a port that another program uses is named', async () => {
     const other = http.createServer((_, res) => res.writeHead(404).end());
     const port = await new Promise((yes) => { other.listen(0, '127.0.0.1', () => yes(other.address().port)); });
-    const c = claude({ extra: { MATES_PORT: String(port) } });
+    const c = claude({ extra: { TINYFOLK_PORT: String(port) } });
     await c.event('SessionStart', { source: 'startup' });
     await until('the message', async () => c.toasts.length);
     assert.match(c.toasts[0], new RegExp(`another program uses port ${port}`));

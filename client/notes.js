@@ -20,7 +20,7 @@
   }
   // The number drawn on the page itself follows the settings; the hover card always shows both.
   const percent = (m) => (m?.context ? `${Math.round(m.context.share * 100)}%` : '');
-  const onScreen = (t, m) => ({ tokens, dollars, context: () => percent(m) }[MatesShow.number()]?.(t) || '');
+  const onScreen = (t, m) => ({ tokens, dollars, context: () => percent(m) }[FolkShow.number()]?.(t) || '');
   // How full its context is, in words: a full one is compacted by Claude Code.
   const contextText = (m) => `${percent(m)} full, ${short(m.context.used)} of ${short(m.context.limit)}`;
   // "claude-opus-5-6" reads as "Opus 5.6"; a name in another form is shown as it is.
@@ -44,7 +44,7 @@
 
   let today = null;
   function counter() {
-    const text = MatesShow.number() === 'context' ? tokens(today) : onScreen(today);
+    const text = FolkShow.number() === 'context' ? tokens(today) : onScreen(today);
     $('tokens').hidden = !text;
     $('tokens').textContent = `${text} today`;
     $('tokens').title = `All sessions and helpers together: ${both(today)} at API prices. ${detail(today)}`;
@@ -140,5 +140,5 @@
     if (new URLSearchParams(location.search).has('notes')) $('n-open').click(); // ?notes opens the panel, for a bookmark or a screenshot
   }
 
-  globalThis.MatesNotes = { percent, contextText, header, counter, setup, both, modelName, onScreen, detail, finished };
+  globalThis.FolkNotes = { percent, contextText, header, counter, setup, both, modelName, onScreen, detail, finished };
 })();

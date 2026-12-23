@@ -1,11 +1,11 @@
-// Shows the mates on the sites you picked: walking on the page (walk.js) or as a list in a corner, both inside a
+// Shows the folk on the sites you picked: walking on the page (walk.js) or as a list in a corner, both inside a
 // shadow root so site CSS can't touch them.
 (() => {
   if (window.top !== window) return;
 
-  const L = globalThis.MatesLook;
+  const L = globalThis.FolkLook;
   let theme = {}, meta = {};
-  const mates = new Map();
+  const folk = new Map();
   const seen = new Set();
   const site = location.hostname;
   // Sites are opt in: nothing shows unless this host is in `sites`.
@@ -26,7 +26,7 @@
       chrome.runtime.sendMessage({ type: 'art' }, (files) => {
         if (chrome.runtime.lastError || !files) { done(false); return; }
         const get = (p) => (files[p] ? Promise.resolve(files[p]) : Promise.reject(new Error('missing ' + p)));
-        globalThis.MatesSprite.load('', get).then(() => done(globalThis.MatesSprite.partsIn('body').length > 0), () => done(false));
+        globalThis.FolkSprite.load('', get).then(() => done(globalThis.FolkSprite.partsIn('body').length > 0), () => done(false));
       });
     } catch { done(false); }
   }
@@ -42,16 +42,16 @@
   const root = host.attachShadow({ mode: 'closed' });
   root.innerHTML = `<style>
     .wrap { font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-    .mate { background: var(--card, #1b1b1f); color: var(--text, #eee); opacity: .93; border-radius: 12px; padding: 3px 9px 3px 6px; border-left: 4px solid; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+    .person { background: var(--card, #1b1b1f); color: var(--text, #eee); opacity: .93; border-radius: 12px; padding: 3px 9px 3px 6px; border-left: 4px solid; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
     .kid { margin: 0 14px; font-size: .9em; }
     .alert { outline: 2px solid #f5a623; }
-    .mate.done { opacity: .45; }
+    .person.done { opacity: .45; }
     .tool { color: var(--muted, #999); }
     .new { animation: pop .35s; }
     @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
     .hurry { animation: hurry 2s infinite; }
     @keyframes hurry { 0%, 24%, 100% { transform: none; } 6%, 18% { transform: translateY(-5px); } 12% { transform: none; } }
-    @media (prefers-reduced-motion: reduce) { .mate { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .person { animation: none; } }
     @media print { :host { display: none !important; } }
   </style><div class="wrap"></div>`;
   const wrap = root.querySelector('.wrap');
@@ -63,35 +63,35 @@
     const hurry = Number.isFinite(L.urgency(theme, m)?.hop) ? ' hurry' : '';
     const ending = L.ending(theme, m), color = ending && L.mood(theme, m).color;
     const doing = ` <span class="tool"${/^#[0-9a-f]{3,8}$/i.test(color || '') ? ` style="border-bottom:2px solid ${color}"` : ''}>${esc(ending || L.doing(theme, m))}</span>`;
-    return `<div class="mate ${m.state}${kid ? ' kid' : ''}${fresh ? ' new' : hurry}" style="border-color:hsl(${m.hue} 60% 55%)" title="${esc(L.title(theme, m))}">${esc(L.face(theme, m))} ${esc(m.name)}${doing}</div>`;
+    return `<div class="person ${m.state}${kid ? ' kid' : ''}${fresh ? ' new' : hurry}" style="border-color:hsl(${m.hue} 60% 55%)" title="${esc(L.title(theme, m))}">${esc(L.face(theme, m))} ${esc(m.name)}${doing}</div>`;
   }
 
   function render() {
-    const visible = wanted() && connected && mates.size > 0;
+    const visible = wanted() && connected && folk.size > 0;
     const walking = visible && settings.mode !== 'corner';
     if (walking) loadArt();
     // Walking needs the art; until it is there, or if the server has none, the strip shows instead.
     if (walking && art === 'ready') {
       host.remove();
-      walk ||= globalThis.MatesWalk.create();
-      walk.update(theme, meta, mates, settings);
+      walk ||= globalThis.FolkWalk.create();
+      walk.update(theme, meta, folk, settings);
       return;
     }
     if (walk) { walk.destroy(); walk = null; }
     if (!visible || (walking && art === 'loading')) { host.remove(); return; }
     place();
     if (!host.isConnected) document.documentElement.appendChild(host);
-    const all = [...mates.values()].filter((m) => settings.when !== 'needed' || m.state === 'alert').sort((a, b) => a.born - b.born);
+    const all = [...folk.values()].filter((m) => settings.when !== 'needed' || m.state === 'alert').sort((a, b) => a.born - b.born);
     const roots = all.filter((m) => !all.some((p) => p.id === m.parent));
     wrap.innerHTML = roots.map((r) => chip(r, false) + all.filter((k) => k.parent === r.id).map((k) => chip(k, true)).join('')).join('');
     clearTimeout(later);
     if (all.some((m) => m.state === 'alert' || L.ending(theme, m))) later = setTimeout(render, 5000); // those words change after a while
   }
 
-  // Only a page that shows mates gets them.
+  // Only a page that shows folk gets them.
   let port = null;
   const wanted = () => settings.enabled && settings.sites.includes(site);
-  function clear() { connected = false; mates.clear(); render(); }
+  function clear() { connected = false; folk.clear(); render(); }
 
   function hangUp() {
     const old = port;
@@ -102,7 +102,7 @@
   function listen() {
     if (port || !wanted()) return;
     let p;
-    try { p = chrome.runtime.connect({ name: 'mates' }); } catch { clear(); return; } // extension reloaded: this old script is orphaned
+    try { p = chrome.runtime.connect({ name: 'folk' }); } catch { clear(); return; } // extension reloaded: this old script is orphaned
     port = p;
     p.onMessage.addListener((msg) => {
       if (p !== port) return;
@@ -110,9 +110,9 @@
         theme = msg.theme || {};
         meta = msg.meta || {};
         if (art === 'failed' && msg.connected) art = 'none'; // the server is back: try the art again
-        connected = msg.connected; mates.clear(); msg.mates.forEach((m) => mates.set(m.id, m)); }
-      if (msg.type === 'mate') { connected = true; mates.set(msg.mate.id, msg.mate); }
-      if (msg.type === 'remove') mates.delete(msg.id);
+        connected = msg.connected; folk.clear(); msg.folk.forEach((m) => folk.set(m.id, m)); }
+      if (msg.type === 'person') { connected = true; folk.set(msg.person.id, msg.person); }
+      if (msg.type === 'remove') folk.delete(msg.id);
       render();
     });
     // The background may be put to sleep; reconnecting wakes it up again.
