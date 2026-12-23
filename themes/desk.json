@@ -3981,7 +3981,7 @@
   },
   "day": {
     "minutes": 10,
-    "night": "#22366e",
+    "night": "#5b6fae",
     "dusk": "#ff9a5c"
   },
   "weather": {
@@ -4005,7 +4005,7 @@
           "shape": "dot",
           "color": "#fff3c0",
           "opacity": 0.75,
-          "amount": 0.35,
+          "amount": 0.7,
           "fall": 0.12,
           "drift": [
             0.25,
@@ -4013,7 +4013,7 @@
           ],
           "sway": 0.35,
           "height": 6,
-          "size": 0.045
+          "size": 0.07
         }
       },
       "crumbs": {
@@ -4030,13 +4030,13 @@
           "shape": "dot",
           "color": "#b27d3d",
           "opacity": 0.95,
-          "amount": 0.22,
+          "amount": 0.4,
           "fall": 5.5,
           "drift": [
             0.3,
             0
           ],
-          "size": 0.11
+          "size": 0.17
         }
       },
       "drips": {
@@ -4052,15 +4052,15 @@
         "particles": {
           "shape": "streak",
           "color": "#7a4a2c",
-          "opacity": 0.8,
-          "amount": 0.3,
+          "opacity": 0.9,
+          "amount": 0.5,
           "fall": 10,
           "drift": [
             0,
             0
           ],
-          "length": 0.4,
-          "size": 0.05
+          "length": 0.55,
+          "size": 0.08
         }
       },
       "confetti": {
@@ -4087,7 +4087,7 @@
           ],
           "sway": 0.3,
           "height": 7,
-          "size": 0.09
+          "size": 0.13
         }
       }
     }

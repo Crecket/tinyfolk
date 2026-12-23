@@ -59,6 +59,7 @@ Ask only the rows of their level and the levels before it: four or five question
 | Base | Who lives there? | The kinds of people, their clothes, headgear and tools, and how the main agents differ from their helpers: bigger, a cape, a glow. |
 | Rich | How much do people of one kind differ? | Everyone can get small differences that stay with them: glasses, a beard, freckles, earrings, other clothes and colours, a little taller or broader. Or everybody of one kind looks the same, such as robots or soldiers. |
 | Base | Which rooms, and is there one they really want? | Suggest a list from their idea that covers every activity, and let them change it. |
+| Rich | Are the places rooms, or big things people walk on? | Rooms with walls, or objects such as an open book, a keyboard or a raft, seen by people who are very small. |
 | Lively | Light: day and night? | A day and night with colours of their own, or always the same light. Lamps, fires and screens that glow at night. |
 | Lively | Weather? | Any kind that falls or drifts (rain, snow, ash, leaves, bubbles), fog, darker skies and lightning. For each: how often, how long and in which months. Or none. |
 | Base | How do they rest? | At a table with food or a drink, in beds, on the floor, or a mix. |

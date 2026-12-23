@@ -1,6 +1,7 @@
 {
   "size": [352,160],
   "layer": "floor",
+  "light": {"color":"#a8ecff","reach":11},
   "colors": {"7":"#7d8594","K":"#555b6b","W":"#ffffff","Y":"#e0ac28","J":"#2a8682","j":"#3db5ae","C":"#87583a","F":"#c2641c","R":"#a63229","B":"#2b528f"},
   "frames": {
     "default": [
