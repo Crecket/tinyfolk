@@ -75,6 +75,12 @@ async function main() {
     assert.match(await (await get('/')).text(), /<title>/);
     for (const file of ['/client/world.js', '/sprites/parts/index.json', '/models/furniture.json']) assert((await get(file)).ok, file);
   });
+  await check('without Node.js a server that already runs, such as in Docker, is enough', async () => {
+    const c = claude({ node: null });
+    await c.event('SessionStart', { source: 'startup' });
+    await new Promise((r) => setTimeout(r, 500));
+    assert.deepEqual(c.toasts, []);
+  });
   await check('a prompt and a tool make a character that works', async () => {
     await c.event('UserPromptSubmit', { prompt: 'hello' });
     await c.tool({ tool: 'Edit', tool_use_id: 't1', file_path: path.join(ROOT, 'server.js') });

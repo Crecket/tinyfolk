@@ -9,7 +9,7 @@ export async function ownFolder() {
   try {
     const answer = await fetch(`http://127.0.0.1:${process.env.MATES_PORT || 4747}/themes`, { signal: AbortSignal.timeout(1500) });
     const { folder } = await answer.json();
-    if (typeof folder === 'string') return folder;
+    if (typeof folder === 'string' && fs.existsSync(folder)) return folder; // a server in a container has another path for it
   } catch {}
   if (/[\\/]plugins[\\/]/.test(ROOT)) return ''; // the plugin's own folder is replaced by updates
   const old = path.join(ROOT, OWN_FOLDER), now = path.join(DATA_FOLDER, OWN_FOLDER);

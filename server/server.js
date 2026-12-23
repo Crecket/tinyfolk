@@ -12,9 +12,10 @@ import { createCache } from './haiku-cache.js';
 import { askSummary, askRecap, askName } from './notes.js';
 import { createThemes, OWN_FOLDER } from './themes.js';
 import { ROOT, DATA_FOLDER, bringOldFiles } from './folders.js';
+import { fromHost } from './from-host.js';
 
 const PORT = Number(process.env.MATES_PORT || 4747);
-const HOST = '127.0.0.1';
+const HOST = process.env.MATES_HOST || '127.0.0.1'; // another one only inside a container, which opens the port to this computer alone
 const HERE = path.join(ROOT, 'server');
 // Saved state (settings, events.log) goes in MATES_DATA when set: the plugin points it at CLAUDE_PLUGIN_DATA,
 // because the plugin folder changes with every update. With npm start it is the data folder of the project.
@@ -52,7 +53,9 @@ const OWN_THEMES = path.resolve(process.env.MATES_THEMES || path.join(DATA, OWN_
 if (KEEP_FILES) try { fs.mkdirSync(OWN_THEMES, { recursive: true }); } catch (err) { console.error(`could not create ${OWN_THEMES}: ${err.message}`); }
 const themeFiles = createThemes({ dir: ROOT, own: OWN_THEMES });
 // In WSL people open folders from Windows, which knows them by another path.
-const openable = (p) => (process.env.WSL_DISTRO_NAME && p.startsWith('/') && !p.startsWith('/mnt/') ? `\\\\wsl.localhost\\${process.env.WSL_DISTRO_NAME}${p.replaceAll('/', '\\')}` : p);
+// In a container they know the project folder by its path outside it.
+const SHOWN = process.env.MATES_SHOWN_FOLDER;
+const openable = (p) => (SHOWN && p.startsWith(ROOT) ? SHOWN + p.slice(ROOT.length) : process.env.WSL_DISTRO_NAME && p.startsWith('/') && !p.startsWith('/mnt/') ? `\\\\wsl.localhost\\${process.env.WSL_DISTRO_NAME}${p.replaceAll('/', '\\')}` : p);
 const THEME_GUIDE = path.join(ROOT, '.claude', 'skills', 'new-theme', 'SKILL.md');
 
 let META = {};
@@ -381,7 +384,7 @@ const snapshot = () => ({
   theme: theme(),
   themes: Object.fromEntries(Object.entries(THEMES).map(([id, t]) => [id, { id, ...t }])),
   settings,
-  ownThemes: { folder: openable(OWN_THEMES), guide: THEME_GUIDE }, // for the dialog that explains how to make one
+  ownThemes: { folder: openable(OWN_THEMES), guide: SHOWN ? openable(THEME_GUIDE) : THEME_GUIDE }, // for the dialog that explains how to make one
   meta: { tools: META.tools || {}, activities: META.activities || [], describe: META.describe || {} },
   mates: [...mates.values()],
   stats,
@@ -1042,7 +1045,7 @@ const server = http.createServer((req, res) => {
       stats.events++;
       stats.lastEventAt = Date.now();
       logEvent(e);
-      try { handle(e); } catch (err) { console.error('event error:', err.message); }
+      try { handle(fromHost(e)); } catch (err) { console.error('event error:', err.message); }
     });
     return;
   }
@@ -1160,7 +1163,7 @@ server.on('error', (err) => {
   if (err.code !== 'EADDRINUSE') throw err;
   if (Date.now() < retryUntil) { setTimeout(() => server.listen(PORT, HOST), 200); return; }
   // Port taken: either tinyfolk is already running (fine) or something else is.
-  http.get({ host: HOST, port: PORT, path: '/state', timeout: 1000 }, (res) => {
+  http.get({ host: '127.0.0.1', port: PORT, path: '/state', timeout: 1000 }, (res) => {
     if (res.statusCode === 200) console.log(`tinyfolk is already running on http://localhost:${PORT}`);
     else console.log(`Port ${PORT} is used by another program. Start with MATES_PORT=<port> npm start`);
     process.exit(res.statusCode === 200 ? 0 : 1);

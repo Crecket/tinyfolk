@@ -5,7 +5,8 @@ node_modules/
 .claude/worktrees/
 /dist/
 # Everything Tinyfolk saves: settings, counts, texts and people's own themes
-/data/
+/data/*
+!/data/README.txt
 # The same from before there was a data folder
 /events.log
 /.theme

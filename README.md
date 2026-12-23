@@ -32,9 +32,9 @@ Inside Claude Code, step 2 is:
 </details>
 
 <details>
-<summary>On WSL, or without the plugin</summary>
+<summary>Without the plugin</summary>
 
-Claude Code does not load plugins on WSL. Download this project and run this in its folder:
+Download this project and run this in its folder:
 
 ```bash
 node scripts/setup.js
@@ -42,6 +42,21 @@ npm start
 ```
 
 The first command connects Tinyfolk to Claude Code and lets you pick a theme. The second starts it, and has to keep running. Use this or the plugin, not both, or everything happens twice. `node scripts/setup.js --uninstall` takes it out again.
+
+</details>
+
+<details>
+<summary>With Docker, instead of Node.js</summary>
+
+If you have Docker Desktop, you can skip Node.js. Add the plugin as in step 2, download this project, and run this in its folder:
+
+```bash
+docker compose up -d
+```
+
+Then open http://localhost:4747. It starts again together with Docker. To update, download the new version and run `docker compose up -d --build`.
+
+This is for the computer you use Claude Code on, not for a server: it shows what Claude does there, and only that computer can open the page. It can read your Claude chats, but not change them, to count tokens. **Notes** do not work this way, because Claude itself is not in the container.
 
 </details>
 

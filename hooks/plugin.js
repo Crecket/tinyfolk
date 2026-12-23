@@ -72,6 +72,7 @@ async function session($) {
 async function start($, event, say = (text, options) => $.ui.toast(text, options)) {
   lastStart = Date.now();
   const { node, problem } = await findNode($);
+  if (problem && await post($, event).then(() => true, () => false)) return; // someone else started the server, such as Docker
   if (problem) { say(`${problem} ${GET_NODE}`, { timeoutMs: 30000 }); return; }
   const { stdout } = await $.process.run([node, `${$.plugin.root}/hooks/start.js`], { env: await $.process.hookEnv(), stdin: JSON.stringify(event), timeoutMs: 8000 });
   const text = stdout.trim() && JSON.parse(stdout).systemMessage;
