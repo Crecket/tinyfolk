@@ -859,7 +859,7 @@ function create(container, before, art) {
   function aim() {
     const flat = Math.sin(view.tilt) * view.dist;
     camera.position.set(view.target.x + Math.sin(view.angle) * flat, Math.cos(view.tilt) * view.dist, view.target.z + Math.cos(view.angle) * flat);
-    const lift = clamp((scale() - 4) / 10, 0, 1) * 0.5; // from close by, look at mates instead of at their feet
+    const lift = clamp((scale() - 4) / 10, 0, 1) * 0.5 + clamp(scale() - 1, 0, 1) * (view.up || 0); // from close by, look at mates instead of at their feet
     camera.position.y += lift;
     camera.lookAt(view.target.x, lift, view.target.z);
     camera.updateMatrixWorld();
@@ -930,6 +930,7 @@ function create(container, before, art) {
   // Moves what the camera looks at a part of the way to a place, in art pixels: for following a mate.
   function lookTo(x, y, part) {
     view.target.x += (x / T - view.target.x) * part; view.target.z += (y / T - FEET - view.target.z) * part;
+    view.up = (view.up || 0) + (heightAt(x / T, y / T - FEET) - (view.up || 0)) * part; // someone on a high floor stays in the picture
     aim();
   }
   function turn(dx, dy) {
