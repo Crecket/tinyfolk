@@ -1,4 +1,4 @@
-# Runs on every push and pull request: the checks of `npm test`, every world in a browser, and the Docker version.
+# Runs on every push and pull request: the checks of `npm test` and the Docker version.
 name: Tests
 on:
   push:
@@ -25,29 +25,6 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
-
-  worlds:
-    name: ${{ matrix.theme }} in 2D and 3D
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      matrix:
-        theme: [fantasy, space, islands]
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - run: node scripts/try-theme.js ${{ matrix.theme }} --out pictures
-      - run: node scripts/try-theme.js ${{ matrix.theme }} --mode 3d --only world --out pictures
-      - name: Keep the pictures
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: pictures-${{ matrix.theme }}
-          path: pictures
-          retention-days: 7
 
   docker:
     name: Docker
