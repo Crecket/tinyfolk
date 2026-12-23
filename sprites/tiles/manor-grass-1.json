@@ -1,0 +1,24 @@
+{
+  "size": [16, 16],
+  "colors": {"g": "#33524c", "h": "#294440", "l": "#4e7560"},
+  "frames": {
+    "default": [[
+      "gggggggggggggggh",
+      "gggggggggggggggg",
+      "gggghggggggggggg",
+      "gggggghghggggggg",
+      "ggghlggggggggggg",
+      "ggghgggggggggggg",
+      "gggggggggggggggg",
+      "gggggggghggggggg",
+      "gggggggggggggggg",
+      "gggggggggggggggg",
+      "ggggggggggghlggg",
+      "ggggggggggghhggg",
+      "gggggggggggggggh",
+      "gggggggggggghggg",
+      "hggggggggggggggh",
+      "gggggggggggggggg"
+    ]]
+  }
+}

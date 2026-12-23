@@ -1,0 +1,41 @@
+{
+  "size": [48, 32],
+  "base": 1,
+  "colors": {"F": "#2f6b46", "O": "#15101f", "T": "#d8652c", "Y": "#8f3b20", "f": "#ff8c2e", "h": "#294440", "l": "#4e7560", "u": "#96604c", "v": "#4f2f2e", "w": "#6f4438", "x": "#351f24", "y": "#f5bd42"},
+  "frames": {
+    "default": [[
+      "....................OOO.........................",
+      "...................OFFl.........................",
+      "..........OOO......OFFOF.....OOO................",
+      ".........OFFl....OOTFFTOO...OFFl................",
+      ".........OFFOF.OfffTffTYTTO.OFFOF...............",
+      ".......OOTFFTOOfffyTfffYTTOOTFFTOO..............",
+      ".....OfffTffTYOfffxTfffxOfffTffTYTTO............",
+      ".....fffyTfffYOffxxxffxxfffyTfffYTTT............",
+      "....OfffxTfffxOffffTxxfOfffxTfffxTTTO...........",
+      "....OffxxxffxxOffffTfffOffxxxffxxxTTO...........",
+      "....OffffTxxfYTffxxTxxTOffffTxxfYTTTO...........",
+      "....OffffTfffYTOffxxfxTOffffTfffYTTTO...........",
+      ".....ffxxTxxTxhhhOOTffTYffxxTxxTxxTT............",
+      ".....OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO............",
+      "....hhuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuh...........",
+      "....hhwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwh...........",
+      "......wwwwwwwwwwwwwwwwwwwwwwwwwwwwww............",
+      "......OOOwwwwwwOOvvvvvvvOOwwwwwwOOvO............",
+      "......Owww.v..wwwOwwwwwOwww.v..wwwOO............",
+      ".....OOw...v....wOOwwwOOw...v....wOO............",
+      ".....Oww...v....wwOvvvOww...v....wwOw...........",
+      ".....Ow....uu....wOOOOOw....uu....wOOww.........",
+      ".....OwvvvuuuuvvvwO...OwvvvuuuuvvvwO.OOw........",
+      ".....Ow...uuuu...wO...Ow...uuuu...wO...Ow.......",
+      ".....Ow....uu....wO...Ow....uu....wO....OOw.....",
+      ".....Oww...v....wwO...Oww...v....wwO......Ow....",
+      ".....OOw...v....wOO...OOw...v....wOO.......Oww..",
+      "......Owww.v..wwwO.....Owww.v..wwwO.........OOw.",
+      ".......OOwwwwwwOO.......OOwwwwwwOO............O.",
+      "........OOOOOOOO.........OOOOOOOO...............",
+      "................................................",
+      "................................................"
+    ]]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "size": [48, 32],
+  "layer": "floor",
+  "colors": {"V": "#cdbdf2", "b": "#5468b4", "k": "#2b2738", "z": "#303a70"},
+  "frames": {
+    "default": [[
+      ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.",
+      "VkzzzzVzzzzzVzzzzzVzzzzzVzzzzzVzzzzzVzzzzzzzzzkV",
+      ".kzbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbzk.",
+      "VkzbzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzbzkV",
+      ".kzbzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzbzk.",
+      "VkzbzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzbzkV",
+      ".kzbzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzbzk.",
+      "VkzbzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzbzkV",
+      ".kzbzzzzzzzzzzzzzzzzzzzzVzzzzzzzzzzzzzzzzzzzbzk.",
+      "VkzbzzzzzzzzzzzzzzzzzVzzzzVzzzzzzzzzzzzzzzzzbzkV",
+      ".kzbzzzzzzzzzzzzzzzVkkkkkkkkVzzzzzzzzzzzzzzzbzk.",
+      "VkzbzzzzzzzzzzzzzVkkkkkkkkkkkkVzzzzzzzzzzzzzbzkV",
+      ".kzbzzzzzzzzzzzVzkkkkVVVVVVkkkkzVzzzzzzzzzzzbzk.",
+      "VkzbzzzzzzzzzVzzzkkkVVVVVVVVkkkzzzVzzzzzzzzzbzkV",
+      ".kzbzzzzzzzVzzzzkkkVVVVVVVVVVkkkzzzzVzzzzzzzbzk.",
+      "VkzbzzzzzVzzzzzzkkkVVVVVVVVVVkkkzzzzzzVzzzzzbzkV",
+      ".kzbzzzVzzzzzzzzkkkVVVVVVVVVVkkkzzzzzzzzzVzzbzk.",
+      "VkzbzzzzzVzzzzzzkkkVVVVVVVVVVkkkzzzzzzVzzzzzbzkV",
+      ".kzbzzzzzzzVzzzzzkkkVVVVVVVVkkkzzzzzVzzzzzzzbzk.",
+      "VkzbzzzzzzzzzVzzzkkkkVVVVVVkkkkzzzVzzzzzzzzzbzkV",
+      ".kzbzzzzzzzzzzzVzzkkkkkkkkkkkkzzVzzzzzzzzzzzbzk.",
+      "VkzbzzzzzzzzzzzzzVzzkkkkkkkkzzVzzzzzzzzzzzzzbzkV",
+      ".kzbzzzzzzzzzzzzzzzVzzzzzzzzVzzzzzzzzzzzzzzzbzk.",
+      "VkzbzzzzzzzzzzzzzzzzzVzzzzVzzzzzzzzzzzzzzzzzbzkV",
+      ".kzbzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzbzk.",
+      "VkzbzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzbzkV",
+      ".kzbzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzbzk.",
+      "VkzbzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzbzkV",
+      ".kzbzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzbzk.",
+      "VkzbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbzkV",
+      ".kzzzzVzzzzzVzzzzzVzzzzzVzzzzzVzzzzzVzzzzzzzzzk.",
+      ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk."
+    ]]
+  }
+}
