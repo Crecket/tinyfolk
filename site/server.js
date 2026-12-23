@@ -36,7 +36,12 @@
     MatesDemo.start();
     document.getElementById('demo-label').innerHTML = '<i>Demo, not real agents. </i><a class="link" href="/#start">Get Tinyfolk</a>';
   }
-  if (asked) save({ theme: asked });
+  if (asked) { // out of the address after that, so a theme chosen in the demo survives a reload
+    save({ theme: asked });
+    const url = new URL(location.href);
+    url.searchParams.delete('theme');
+    history.replaceState(null, '', url);
+  }
   window.WebSocket = class {
     constructor() { page = this; setTimeout(() => { this.onopen(); tell(); }); }
   };
