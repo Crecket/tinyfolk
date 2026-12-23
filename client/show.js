@@ -46,13 +46,13 @@
     quality: { store: 'mates-quality', label: 'Quality', list: [['auto', 'Automatic'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] },
     // With the first one, the quality above decides.
     sharpness: { store: 'mates-sharpness', label: 'Sharpness', about: 'How many pixels are drawn', list: [['', 'By quality'], ['full', 'Full'], ['half', 'Medium'], ['low', 'Low']] },
-    shadows: { store: 'mates-shadows', label: 'Shadows', about: 'About half of all the shapes that are drawn are for the shadows', list: [['', 'By quality'], ['sharp', 'Sharp'], ['soft', 'Coarse'], ['off', 'Off']] },
+    shadows: { store: 'mates-shadows', label: 'Shadows', about: 'About half of all the shapes that are drawn are for the shadows', list: [['', 'By quality'], ['sharp', 'On'], ['off', 'Off']] },
     detail: { store: 'mates-detail', label: 'Detail', about: 'From how far away shapes get finer', list: [['', 'By quality'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] },
-    frames: { store: 'mates-frames', label: 'Frames a second', about: 'Fewer is less work, and moves less smoothly', list: [['', 'By quality'], ['full', 'All'], ['60', '60'], ['30', '30'], ['15', '15']] },
+    frames: { store: 'mates-frames', label: 'Frames a second', about: 'Saves the most power. On a fast screen, All can keep the graphics card busy the whole time', list: [['', 'By quality'], ['view', '60, more while moving'], ['full', 'All'], ['60', '60'], ['30', '30'], ['15', '15']] },
   };
   // What each quality stands for.
   const QUALITIES = {
-    high: { sharpness: 'full', shadows: 'sharp', detail: 'high', frames: 'full' },
+    high: { sharpness: 'full', shadows: 'sharp', detail: 'high', frames: 'view' },
     medium: { sharpness: 'half', shadows: 'soft', detail: 'medium', frames: '60' },
     low: { sharpness: 'low', shadows: 'off', detail: 'low', frames: '30' },
   };
@@ -105,7 +105,7 @@
 
   // The flat world has only its frames to save on.
   function qualityRows() {
-    if (mode !== '3d') return choice('frames', [['', 'All'], ...CHOICES.frames.list.filter(([v]) => Number(v))]);
+    if (mode !== '3d') return choice('frames', [['', '60, more while moving'], ...CHOICES.frames.list.filter(([v]) => v && v !== 'view')]);
     const open = unfolded.has('g-quality');
     return `${choice('quality')}<div class="hint" id="quality-now" role="status"></div>
       <div class="row fold"><button type="button" data-fold="quality" aria-expanded="${open}" aria-controls="g-quality">More control<small></small></button></div>
@@ -242,7 +242,8 @@
 
   const SHARPNESS = { full: 1, half: 0.7, low: 0.45 }, SHADOWS = { sharp: 4096, soft: 2048, off: 0 }, DETAIL = { high: 1, medium: 0.6, low: 0 };
   const set = (name) => chosen[name] || QUALITIES[mode !== '3d' ? 'high' : chosen.quality === 'auto' ? auto.level() : chosen.quality][name];
-  const frameMs = () => (set('frames') === 'full' ? 0 : 1000 / Number(set('frames')));
+  // The shortest time between two frames, 0 for as fast as the screen. moving: someone moves the view, where every frame shows.
+  const frameMs = (moving = false) => (set('frames') === 'full' || (moving && set('frames') === 'view') ? 0 : 1000 / (Number(set('frames')) || 60));
   const auto = globalThis.MatesAutoQuality.create({ levels: Object.keys(QUALITIES), frameMs, onChange: () => tellQuality() });
 
   globalThis.MatesShow = {

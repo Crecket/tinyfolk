@@ -938,10 +938,12 @@
     const headUp = (w) => T * (w.size || 1) * (painter ? painter.tall * (w.height || 1) : 1);
     const labels = globalThis.MatesLabels.create({ toScreen, headUp });
 
+    let movedAt = -1e9; // when someone last dragged or zoomed
     function frame(nowPerf) {
       if (!alive) return;
       requestAnimationFrame(frame);
-      if (MatesShow.frameMs() && nowPerf - (frame.last || 0) < MatesShow.frameMs() - 4) return; // the user asked for fewer frames
+      const least = MatesShow.frameMs(held.size > 0 || nowPerf - movedAt < 300);
+      if (least && nowPerf - (frame.last || 0) < least - 4) return;
       const dt = Math.min(0.25, (nowPerf - (frame.last || nowPerf)) / 1000);
       frame.last = nowPerf;
       if (painter) MatesShow.drew(nowPerf, !painter.upToDate());
@@ -1481,6 +1483,7 @@
       const [x, y] = mouse = local(e);
       if (drag) {
         if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) > 4) { drag.moved = true; if (!painter || drag.slide) follow(null); if (zoom === 'fit' && (!painter || drag.slide)) { zoom = scaleNow(); if (opts.onZoom) opts.onZoom(zoom); } }
+        if (drag.moved) movedAt = performance.now();
         if (drag.moved && painter) { // dragging turns the camera; with the right button or Shift it moves the view
           if (drag.slide) painter.slide(drag.x, drag.y, x, y); else painter.turn(x - drag.x, y - drag.y);
           if (zoom === 'fit') painter.fit(map); // stays whole while it turns
@@ -1494,7 +1497,7 @@
     // Scrolling zooms around the mouse pointer; a trackpad's small steps give a smooth zoom.
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      followZoom = null;
+      followZoom = null; movedAt = performance.now();
       const step = Math.max(-100, Math.min(100, e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY));
       setZoom(scaleNow() * Math.exp(-step * 0.0015), local(e));
     }, { passive: false });

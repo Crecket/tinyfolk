@@ -22,10 +22,11 @@ const SETTINGS = {
   low: { 'mates-quality': 'low' },
   'sharpness medium': { 'mates-sharpness': 'half' },
   'sharpness low': { 'mates-sharpness': 'low' },
-  'shadows coarse': { 'mates-shadows': 'soft' },
   'shadows off': { 'mates-shadows': 'off' },
   'detail medium': { 'mates-detail': 'medium' },
   'detail low': { 'mates-detail': 'low' },
+  'all frames': { 'mates-frames': 'full' },
+  '60 frames': { 'mates-frames': '60' },
   '30 frames': { 'mates-frames': '30' },
 };
 const stop = (text) => { console.error(text); process.exit(1); };
@@ -49,18 +50,18 @@ const prepare = (stored, draws) => {
   if (!draws) document.addEventListener('DOMContentLoaded', () => { const style = document.createElement('style'); style.id = 'counting'; style.textContent = 'canvas { visibility: hidden }'; document.head.append(style); });
   for (const name of ['clear', 'drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
     const real = WebGL2RenderingContext.prototype[name];
-    WebGL2RenderingContext.prototype[name] = function (...given) { if (window.measure.draws) real.apply(this, given); };
+    WebGL2RenderingContext.prototype[name] = function (...given) { window.measure.drew = true; if (window.measure.draws) real.apply(this, given); };
   }
   const ask = window.requestAnimationFrame.bind(window), pixel = new Uint8Array(4);
   window.requestAnimationFrame = (then) => ask((t) => {
     if (window.measure.held) { window.measure.held.push(then); return; }
     const start = performance.now();
+    window.measure.drew = false;
     then(t);
     const { frames, gl } = window.measure;
-    if (!frames) return;
+    if (!frames || !window.measure.drew) return; // the page has other callbacks, and skips frames when a setting asks for fewer
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); // waits until the card is done
-    const ms = performance.now() - start;
-    if (ms > 0.5) frames.push(ms); // the page has other, empty ones
+    frames.push(performance.now() - start);
   });
 };
 
