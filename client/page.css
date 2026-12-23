@@ -2,6 +2,15 @@
    One rule keeps it calm: the accent colour as a filled shape means "act here" and shows at most once or twice on a screen.
    What is chosen gets brighter text and a soft tint instead. */
 
+/* Known as colours, so the whole page can glide from one theme to the next. */
+@property --bg { syntax: '<color>'; inherits: true; initial-value: #1b1b1f; }
+@property --card { syntax: '<color>'; inherits: true; initial-value: #2a2a30; }
+@property --station { syntax: '<color>'; inherits: true; initial-value: #232328; }
+@property --text { syntax: '<color>'; inherits: true; initial-value: #dddddd; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #999999; }
+@property --accent { syntax: '<color>'; inherits: true; initial-value: #f5a623; }
+:root.glides { transition: --bg .9s, --card .9s, --station .9s, --text .9s, --muted .9s, --accent .9s; }
+
 :root {
   --bg: #1b1b1f; --card: #2a2a30; --station: #232328; --text: #ddd; --muted: #999; --accent: #f5a623;
   --font: system-ui, sans-serif; --headings: var(--font); --round: 8px;
@@ -178,7 +187,11 @@ header .spacer { flex: 1; }
 #empty p:last-child { margin-bottom: 0; }
 #empty code { display: block; margin-top: 6px; padding: 8px 10px; background: var(--bg); border-radius: var(--round); color: var(--text); font-size: 12.5px; user-select: all; overflow-wrap: anywhere; }
 
-#loading { position: fixed; inset: var(--bar) 0 0 var(--side); z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--bg); color: var(--muted); transition: opacity .45s; }
+#loading { position: fixed; inset: var(--bar) 0 0 var(--side); z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: linear-gradient(155deg, var(--swap-1, var(--bg)), var(--swap-2, color-mix(in oklab, var(--accent) 34%, var(--bg))) 55%, var(--swap-3, var(--card))); color: var(--text); transition: opacity .45s ease-in-out; }
+#loading.curtain { opacity: 0; pointer-events: none; }
+#loading.curtain.closed { opacity: 1; }
+#loading.curtain > * { opacity: 0; transition: opacity .4s; }
+#loading.curtain.slow > * { opacity: 1; }
 #loading.out { opacity: 0; pointer-events: none; }
 #loading .bar { width: 180px; height: 3px; border-radius: 2px; background: var(--card); overflow: hidden; }
 #loading .bar i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .25s ease-out; }

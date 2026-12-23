@@ -379,6 +379,8 @@
     const ui = theme.ui || {}, set = (name, v) => (v ? el.style.setProperty(name, v) : el.style.removeProperty(name));
     set('--font', Object.hasOwn(FONTS, ui.font) && FONTS[ui.font]);
     set('--headings', Object.hasOwn(FONTS, ui.headings) && FONTS[ui.headings]);
+    const gradient = Array.isArray(theme.swap?.gradient) ? theme.swap.gradient : []; // of the curtain when this theme comes in
+    for (const i of [0, 1, 2]) set(`--swap-${i + 1}`, /^#[0-9a-f]{3,8}$/i.test(gradient[i] || '') && gradient[i]);
     set('--round', Number.isFinite(ui.corners) && `${Math.min(16, Math.max(0, ui.corners))}px`);
   }
 

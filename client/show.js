@@ -31,6 +31,7 @@
   ];
   const EFFECTS = [
     { key: 'entrance', label: 'Entrances', about: 'How someone new comes in' },
+    { key: 'swap', label: 'Theme changes', about: 'Everyone leaves and a gradient opens on the next world' },
     { key: 'handover', label: 'Hand-overs', about: 'A finished helper brings its result to its session' },
     { key: 'effects', label: 'Room effects', about: 'What happens in a room because of the work done there' },
   ];

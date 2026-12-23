@@ -3123,6 +3123,8 @@
       "chance": 0.5
     }
   ],
+  "depart": { "seconds": 1, "move": "jump", "effect": "ripple" },
+  "swap": { "gradient": ["#f4e8cd", "#8fd9d6", "#36a6b8"] },
   "arrive": {
     "seconds": 1.8,
     "move": "grow",

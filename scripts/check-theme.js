@@ -83,7 +83,7 @@ function checkRoom(id, room, say, isRest) {
 }
 
 const many = (v) => (Array.isArray(v) ? v : [v]).filter((x) => typeof x === 'string');
-const MOVES = ['swing', 'hold', 'look', 'write', 'talk', 'drill', 'cast'], ENTRANCES = ['grow', 'drop', 'fade'], FEELS = ['works', 'fails', 'done', 'failed', 'stopped', 'refreshed', 'working', 'resting', 'waiting'], MOODS = ['busy', 'done', 'failed', 'stopped', 'waiting'];
+const MOVES = ['swing', 'hold', 'look', 'write', 'talk', 'drill', 'cast'], ENTRANCES = ['grow', 'drop', 'fade'], EXITS = ['shrink', 'spin', 'jump', 'rise', 'fade'], FEELS = ['works', 'fails', 'done', 'failed', 'stopped', 'refreshed', 'working', 'resting', 'waiting'], MOODS = ['busy', 'done', 'failed', 'stopped', 'waiting'];
 
 // What the work sets off: every name must exist, and an effect should be used.
 function checkEffects(theme, stations, say) {
@@ -102,6 +102,8 @@ function checkEffects(theme, stations, say) {
   for (const [s, v] of Object.entries(stations)) for (const r of list(v?.reacts)) reacts(r, s, v.room);
   for (const r of list(theme.reacts)) reacts(r, 'reacts', null);
   for (const [t, v] of Object.entries(isObject(theme.tools) ? theme.tools : {})) { use(v?.effect, `tool ${t}`); if (v?.move && !MOVES.includes(v.move)) say.problem(`tool ${t}: "move" is one of ${MOVES.join(', ')}`); }
+  for (const a of [theme.depart, theme.depart?.session, theme.depart?.helper]) { use(a?.effect, 'depart'); if (a?.move && !EXITS.includes(a.move)) say.problem(`depart: "move" is one of ${EXITS.join(', ')}`); }
+  if (theme.swap?.gradient && !(Array.isArray(theme.swap.gradient) && theme.swap.gradient.length === 3 && theme.swap.gradient.every((c) => /^#[0-9a-f]{3,8}$/i.test(c)))) say.problem('swap: "gradient" is three colours such as "#16241c"');
   for (const a of [theme.arrive, theme.arrive?.session, theme.arrive?.helper]) { use(a?.effect, 'arrive'); if (a?.move && !ENTRANCES.includes(a.move)) say.problem(`arrive: "move" is one of ${ENTRANCES.join(', ')}`); }
   use(theme.handover?.effect, 'handover');
   for (const [k, v] of Object.entries(isObject(theme.moods) ? theme.moods : {})) { if (!MOODS.includes(k)) say.problem(`moods: "${k}" is no mood; use ${MOODS.join(', ')}`); use(v?.effect, `moods.${k}`); if (v?.effect !== undefined && ['busy', 'waiting'].includes(k)) say.hint(`moods.${k}: "effect" only plays for done, failed and stopped; use "reacts" for this one`); }

@@ -20,6 +20,8 @@
   const WALK_SPEED = 3; // tiles a second, varied per mate
   const MAX_WALK_MS = 7000; // long walks speed up
   const ENTRANCE = { seconds: 1.4, move: 'grow', helpers: 'gate', effect: { seconds: 1.4, ring: { color: '#ffe9b0', size: 2.2, grow: true, up: 0.05 }, light: { color: '#ffe9b0', reach: 2.5 }, particles: { colors: ['#ffffff', '#ffe9b0'], count: 14, speed: [0.6, 1.6], spread: 80, life: [0.5, 1], gravity: 1, size: 0.07, glow: true } } }; // for a theme without its own
+  const EXIT = { seconds: 0.9, move: 'shrink', effect: { seconds: 1, particles: { colors: ['#ffffff', '#ffe9b0', '#d8d0f0'], count: 20, speed: [0.7, 1.5], spread: 95, life: [0.4, 0.9], gravity: -0.2, size: 0.12, opacity: 0.9 } } }; // how everyone leaves for another theme, unless the theme says so
+  const EXIT_SPREAD_MS = 500; // not all in the same moment
   const NEXT_ENTRANCE_MS = 450; // several at once come in one after another
   const HANDOVER = { seconds: 1.6, keep: 2, maxMs: 25000 };
   const GATE_FADE_MS = 400; // workers fade in and out at the gate's end of the path
@@ -40,19 +42,47 @@
 
   const art = { tiles: {}, furniture: {}, asked: new Set(), pending: 0, version: 0 };
 
+  const early = new Map(); // "tiles/floor" -> the promise of a file fetched ahead
+  const get = (base, key) => fetch(`${base}${key}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
+
   function want(kind, id, base) {
     const key = kind + '/' + id;
     if (!/^[\w-]+$/.test(id) || art.asked.has(key)) return;
     art.asked.add(key);
     art.pending++;
-    fetch(`${base}${kind}/${id}.json`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    (early.get(key) || get(base, key))
       .then((a) => {
         if (!a || !a.frames || !Array.isArray(a.frames.default) || !a.frames.default.length) throw new Error('no default frame');
         art[kind][id] = a; art.version++;
       })
       .catch((err) => console.warn('[world]', key + ':', err.message))
-      .finally(() => { art.pending--; });
+      .finally(() => { art.pending--; early.delete(key); });
+  }
+
+  // Calls ask(kind, id) for every tile and piece of furniture a theme's world is drawn with.
+  function askArt(theme, cfg, ask) {
+    for (const id of cfg.outsides) ask('tiles', id);
+    for (const f of cfg.scenery) if (typeof f?.id === 'string') ask('furniture', f.id);
+    for (const id of [...globalThis.MatesEffects.pieces(theme), ...globalThis.MatesPets.pieces(theme), ...edgePieces(theme)]) ask('furniture', id);
+    for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop', 'gate']) if (cfg[kind]) ask('tiles', cfg[kind]);
+    for (const [, s] of roomDefs(theme)) {
+      const r = (s && s.room) || {}, edge = edgeOf(theme, r);
+      for (const id of [edge?.ground, edge?.door]) if (id) ask('tiles', id);
+      for (const k of ['floor', 'wall', 'wallTop']) if (typeof r[k] === 'string') ask('tiles', r[k]);
+      for (const a of [r.areas, r.walls].flatMap((l) => (Array.isArray(l) ? l : []))) for (const k of ['floor', 'wall']) if (typeof a?.[k] === 'string') ask('tiles', a[k]);
+      const pieces = [r.furniture, ...extrasOf(r).map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : []));
+      for (const f of pieces) if (f && typeof f.id === 'string') ask('furniture', f.id);
+    }
+  }
+
+  // Fetches another theme's art ahead, while this one still shows. It only waits in `early`, so nothing on the screen is built again.
+  function preload(theme, base = '/sprites/') {
+    if (!theme?.world) return Promise.resolve();
+    askArt(theme, settings(theme), (kind, id) => {
+      const key = kind + '/' + id;
+      if (/^[\w-]+$/.test(id) && !art.asked.has(key) && !early.has(key)) early.set(key, get(base, key));
+    });
+    return Promise.allSettled(early.values());
   }
 
   function sizeOf(a) {
@@ -471,7 +501,7 @@
       setSolid(!!extra.solid);
       meta = m || {};
       if (t !== theme) {
-        const other = !!theme.id && t?.id !== theme.id; // not when a file of the same theme was edited
+        const other = (!!theme.id && t?.id !== theme.id) || [...walkers.values()].some((w) => w.exit); // not when a file of the same theme was edited
         theme = t || {};
         cfg = settings(theme);
         pics.clear();
@@ -506,6 +536,27 @@
       walkers.clear(); effects.clear();
       workers = [];
       first = true;
+    }
+
+    // Before another theme takes over everyone disappears, each in the way the theme's `depart` says. Returns how long that takes, in ms.
+    function depart() {
+      if (!walkers.size || globalThis.MatesEffects.calm()) return 0;
+      const now = Date.now(), all = [...walkers.values()].filter((w) => w.x !== undefined && w.m);
+      let longest = 0;
+      hovered = lingering = null; follow(null);
+      for (const w of all) {
+        const how = howFor('depart', EXIT, w.m), at = now + Math.random() * EXIT_SPREAD_MS;
+        w.path = []; w.give = w.take = null;
+        w.exit = { at, ms: how.ms, move: how.move, effect: how.effect, face: w.face || 'right' };
+        longest = Math.max(longest, at + how.ms - now);
+      }
+      return longest;
+    }
+    // Its effect starts at the moment it goes, which is not the same for everyone.
+    function exitStep(w, now) {
+      if (now < w.exit.at || w.exit.begun) return;
+      w.exit.begun = true;
+      if (effects.allowed(theme, w.exit.effect)) effects.start(theme, w.exit.effect, { from: { ...placeOf(w), up: 0 }, now });
     }
 
     // In another theme the old places mean nothing: everyone comes in through its gate, one after another. Without a gate
@@ -559,18 +610,7 @@
       const key = art.version + '|' + JSON.stringify([theme.world, theme.stations, lv]);
       if (key === mapKey && map) return;
       mapKey = key;
-      for (const id of cfg.outsides) want('tiles', id, base);
-      for (const f of cfg.scenery) if (typeof f?.id === 'string') want('furniture', f.id, base);
-      for (const id of [...globalThis.MatesEffects.pieces(theme), ...globalThis.MatesPets.pieces(theme), ...edgePieces(theme)]) want('furniture', id, base);
-      for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop', 'gate']) if (cfg[kind]) want('tiles', cfg[kind], base);
-      for (const [, s] of roomDefs(theme)) {
-        const r = (s && s.room) || {}, edge = edgeOf(theme, r);
-        for (const id of [edge?.ground, edge?.door]) if (id) want('tiles', id, base);
-        for (const k of ['floor', 'wall', 'wallTop']) if (typeof r[k] === 'string') want('tiles', r[k], base);
-        for (const a of [r.areas, r.walls].flatMap((l) => (Array.isArray(l) ? l : []))) for (const k of ['floor', 'wall']) if (typeof a?.[k] === 'string') want('tiles', a[k], base);
-        const pieces = [r.furniture, ...extrasOf(r).map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : []));
-        for (const f of pieces) if (f && typeof f.id === 'string') want('furniture', f.id, base);
-      }
+      askArt(theme, cfg, (kind, id) => want(kind, id, base));
       const old = map;
       map = layout(theme, cfg, lv);
       if (painter) painter.build(map, theme); else bg = drawBackground(map);
@@ -741,9 +781,13 @@
     // How someone new comes in: the theme's `arrive`, with its own values for sessions and helpers. null: only a short fade.
     function entranceOf(m) {
       if (!MatesShow.on('entrance') || globalThis.MatesEffects.calm()) return null;
-      const own = theme.arrive && typeof theme.arrive === 'object' ? theme.arrive : {}, role = own[m.parent ? 'helper' : 'session'];
-      const a = { ...ENTRANCE, ...own, ...(role && typeof role === 'object' ? role : {}) };
-      return { ...a, ms: Math.min(8, Math.max(0.2, +a.seconds || ENTRANCE.seconds)) * 1000 };
+      return howFor('arrive', ENTRANCE, m);
+    }
+    // `arrive` or `depart` of the theme for this worker, over the defaults.
+    function howFor(field, normal, m) {
+      const own = theme[field] && typeof theme[field] === 'object' ? theme[field] : {}, role = own[m.parent ? 'helper' : 'session'];
+      const a = { ...normal, ...own, ...(role && typeof role === 'object' ? role : {}) };
+      return { ...a, ms: Math.min(field === 'depart' ? 3 : 8, Math.max(0.2, +a.seconds || normal.seconds)) * 1000 };
     }
     function comeIn(w, m, how, now) {
       w.arrive = { at: now, ms: how.ms, move: how.move };
@@ -846,6 +890,7 @@
     function advance(w, m, id, now, dt) {
       const dwell = L().scene(theme).dwell;
       const walking = w.path && w.path.length > 0;
+      if (w.exit) { exitStep(w, now); return; }
       if (frozen(id, w, now)) return;
       if (w.wait !== undefined) { // its new world comes first, then its turn
         if (!worldReady() || (w.wait -= dt * 1000) > 0) return;
@@ -968,7 +1013,7 @@
         const w = walkers.get(m.id);
         if (!w) continue;
         w.m = m;
-        const standing = w.x !== undefined && !w.path?.length && !arriving(w, now) && !w.give;
+        const standing = w.x !== undefined && !w.exit && !w.path?.length && !arriving(w, now) && !w.give;
         if (w.x !== undefined) w.at = [w.x / T, w.y / T - 5 / T];
         if (w.at) effects.turn(theme, map, m, w, !!painter, now);
         if (w.at) effects.outcome(theme, map, m, w, standing, !!painter, now); // before the next work sends it elsewhere
@@ -981,7 +1026,7 @@
       const wereLeaving = anyLeaving();
       for (const [id, w] of walkers) {
         if (!w.leaving) continue;
-        leave(w, id, now, dt);
+        if (w.exit) exitStep(w, now); else leave(w, id, now, dt);
         if (walkers.has(id)) drawn.push({ m: w.m, w });
       }
       const allLeft = wereLeaving && !anyLeaving();
@@ -993,7 +1038,7 @@
       else { ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * panX, dpr * panY); const fx = drawFlat(ctx, drawn, now); drawSky(ctx, now, dt); drawShine(ctx, fx); }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      labels.draw(ctx, { theme, bubble: cfg.bubble, drawn, rooms: Object.values(map.rooms), wallUp: painter ? painter.wall * T : 0, openRoom, following, marks, hasCard: (id, w) => hovered === id || (lingering === id && now < w.lingerUntil), view: { w: cw, h: chh, scale: scaleNow() }, now });
+      labels.draw(ctx, { theme, bubble: cfg.bubble, drawn: drawn.filter((d) => !d.w.exit?.begun), rooms: Object.values(map.rooms), wallUp: painter ? painter.wall * T : 0, openRoom, following, marks, hasCard: (id, w) => hovered === id || (lingering === id && now < w.lingerUntil), view: { w: cw, h: chh, scale: scaleNow() }, now });
       showCard(drawn, now);
       showFollowed(drawn, now);
       placeInfo();
@@ -1238,8 +1283,12 @@
       let alpha = m.state === 'done' && !map.gate ? 0.45 : 1;
       if (coming) alpha *= Math.min(1, here * 2);
       if (w.enteredAt) alpha *= Math.min(1, (now - w.enteredAt) / GATE_FADE_MS);
+      const going = w.exit ? Math.min(1, Math.max(0, (now - w.exit.at) / w.exit.ms)) : 0, by = going && w.exit.move;
+      if (going) alpha *= by === 'fade' ? 1 - going : Math.min(1, (1 - going) * 4);
+      if (by === 'spin') w.face = Math.floor(going * going * 14) % 2 ? (w.exit.face === 'left' ? 'right' : 'left') : w.exit.face;
+      const dip = by === 'jump' ? (going < 0.25 ? -0.12 * Math.sin(going * 4 * Math.PI) : ((going - 0.25) / 0.75) ** 2 * 5) : by === 'rise' ? going ** 2 * 3 : by && by !== 'fade' ? Math.sin(Math.min(1, going * 2.5) * Math.PI) * 0.3 : 0;
       if (w.goneAt) alpha *= Math.max(0, 1 - (now - w.goneAt) / GATE_FADE_MS);
-      return { walking, state, prop, carry, tool: state === 'work' ? globalThis.MatesEffects.tool(theme, prop) : null, grown: coming && w.arrive.move === 'grow' ? 0.25 + 0.75 * soft : 1, lift: coming && w.arrive.move === 'drop' ? (1 - soft) * 3 : L().hop(step, m.id, now) + globalThis.MatesLife.joy(w, now), haste: state === 'work' ? 1 : L().haste(step || { haste: tired?.pace }), droop: tired ? Math.min(1, Math.max(0, +tired.droop || 0)) : 0, glance: now < (w.glance?.until || 0) ? w.glance.to : null, wear: out ? L().sprite(theme, m).travel || cfg.travel.wear : posed ? w.wear : null, float, alpha, role: L().role(theme, m) };
+      return { walking, state, prop, carry, tool: state === 'work' ? globalThis.MatesEffects.tool(theme, prop) : null, grown: by === 'shrink' || by === 'spin' ? Math.max(0.05, 1 - Math.max(0, going - 0.25) ** 2 * 1.8) : coming && w.arrive.move === 'grow' ? 0.25 + 0.75 * soft : 1, lift: going ? dip : coming && w.arrive.move === 'drop' ? (1 - soft) * 3 : L().hop(step, m.id, now) + globalThis.MatesLife.joy(w, now), haste: state === 'work' ? 1 : L().haste(step || { haste: tired?.pace }), droop: tired ? Math.min(1, Math.max(0, +tired.droop || 0)) : 0, glance: now < (w.glance?.until || 0) ? w.glance.to : null, wear: out ? L().sprite(theme, m).travel || cfg.travel.wear : posed ? w.wear : null, float, alpha, role: L().role(theme, m) };
     }
 
     function drawMate(ctx, m, w, now) {
@@ -1531,7 +1580,9 @@
       setZoom,
       zoomBy: (f) => setZoom(scaleNow() * f),
       zoom: scaleNow,
+      depart,
       ready: () => !painter || painter.ready(),
+      settled: () => !!mapKey && worldReady(), // everything of the theme it was last given is on the screen
       progress: () => (painter ? painter.progress() : 1),
       painter: () => painter,
       pets: () => pets.all(), // for tests: may be changed
@@ -1547,5 +1598,5 @@
     };
   }
 
-  globalThis.MatesWorld = { create, settings, T };
+  globalThis.MatesWorld = { preload, create, settings, T };
 })();

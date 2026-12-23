@@ -719,7 +719,11 @@ function showView(v) {
   }
   render();
 }
-for (const m of ['2d', '3d']) document.getElementById(`m-${m}`).onclick = () => { mode = m; localStorage.setItem('mates-mode', m); showView('scene'); };
+for (const m of ['2d', '3d']) document.getElementById(`m-${m}`).onclick = () => {
+  const change = () => { mode = m; localStorage.setItem('mates-mode', m); showView('scene'); };
+  if (view === 'scene' && modeFor(theme) === m) return;
+  if (view !== 'scene' || !swapWorlds({ theme, change })) change();
+};
 for (const v of ['scene', 'list']) document.getElementById(`v-${v}`).onclick = () => showView(v);
 
 function renderWorld(all, marks) {
@@ -799,10 +803,13 @@ function connect() {
   ws.onclose = () => { connected = false; offline = true; status.classList.add('off'); document.getElementById('status-text').textContent = 'Server not running, retrying'; render(); setTimeout(connect, 2000); };
   ws.onmessage = (e) => {
     MatesDebug.received(e.data.length);
-    const msg = JSON.parse(e.data);
+    receive(JSON.parse(e.data));
+  };
+  function receive(msg) {
     if (msg.type === 'reload') { location.reload(); return; }
     if (msg.type === 'snapshot' || msg.type === 'totals') MatesNotes.header(msg);
     if (msg.type === 'totals' || msg.type === 'ping') return;
+    if (msg.type === 'snapshot' && !msg.swapped && (msg.theme?.id !== pageTheme.id || MatesLoading.busy()) && swapWorlds({ theme: msg.theme, leave: true, change: () => receive({ ...msg, swapped: true }) })) return;
     if (msg.type === 'snapshot') {
       realMates.clear(); msg.mates.forEach((m) => { realMates.set(m.id, m); known.add(m.id); });
       meta = msg.meta || {};
@@ -817,7 +824,21 @@ function connect() {
     if (msg.type === 'mate') { realMates.set(msg.mate.id, msg.mate); sawEvent = true; }
     if (msg.type === 'remove') { realMates.delete(msg.id); forget(msg.id); }
     render();
-  };
+  }
+}
+
+// Goes to another theme, or from 2D to 3D, behind the curtain. False: there is no world on the screen to do that with.
+function swapWorlds({ theme: next, leave, change }) {
+  const shown = usingWorld() ? [world] : splitWorlds();
+  if (!pageTheme.id || document.hidden || !MatesShow.on('swap') || !shown.some(Boolean) || !next?.world) return false;
+  document.documentElement.classList.add('glides');
+  MatesLoading.swap({
+    theme: next, change, stage: loadingStage,
+    leave: () => (leave ? Math.max(0, ...shown.map((w) => w.depart())) : 0),
+    ahead: MatesWorld.preload(next),
+    settled: () => (usingWorld() ? [world] : splitWorlds()).every((w) => !w || w.settled()),
+  });
+  return true;
 }
 
 // ---------- sprites: one canvas over the page draws every mate at its slot, and walks it there when it moves ----------

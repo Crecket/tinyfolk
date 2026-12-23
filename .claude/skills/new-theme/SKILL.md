@@ -63,6 +63,7 @@ Ask only the rows of their level and the levels before it: four or five question
 | Lively | Weather? | Any kind that falls or drifts (rain, snow, ash, leaves, bubbles), fog, darker skies and lightning. For each: how often, how long and in which months. Or none. |
 | Base | How do they rest? | At a table with food or a drink, in beds, on the floor, or a mix. |
 | Lively | How do they arrive? | Through a gate at the edge, in the middle of a place such as a jump gate, or in their room. Someone new comes in with an effect of its own, such as a portal, a beam or a puff of smoke, and a helper can appear next to the one that called it. |
+| Lively | How do they leave when you pick another theme? | They spin away in smoke, are beamed up, jump into the water, or just fade, with a gradient in the theme's colours in between. |
 | Lively | What are their tools, and how do they use them? | Any tool per kind of work and per kind of person, swung, drilled, lifted like a staff, written with or held. |
 | Lively | What happens in the rooms while they work? | Sparks, dust, rings and light, furniture that shakes, something that flies off or past, things that pile up, and something for work that goes well or fails. Suggest one for each room that fits. |
 | Lively | How do you see that someone is done? | The bubble changes colour and gets a mark, with words of the theme ("Quest complete") and an effect such as confetti. Also for work that went wrong or was stopped. |
@@ -136,7 +137,7 @@ Everything is optional; every lookup falls back to a default.
 | `stations` | Keyed by id. Each has `label`, `emoji`, `x`, `y` (grid cell, from 1) and `about` (shown under the info button). |
 | `rest` | Station where sleepy workers go. |
 | `activities` | Keyed by activity, plus `default`. Each has `verb`, `emoji`, `station`, and optionally `prop`, a held tool that replaces the class prop for that activity (a quill when writing). |
-| `tools`, `effects`, `reacts`, `handover`, `arrive` | How tools are used, what the work sets off in a room, what helpers hand over and how someone new comes in. See "Tools, effects and entrances" below. |
+| `tools`, `effects`, `reacts`, `handover`, `arrive`, `depart`, `swap` | How tools are used, what the work sets off in a room, what helpers hand over, how someone new comes in, and how the crew and the page change to another theme. See "Tools, effects and entrances" below. |
 | `kinds` | Emoji per file kind, plus `default`. |
 | `colors` | `bg`, `card`, `station`, `text`, `muted`, `accent`. The whole page is made from these six, in 2D, 3D and the list. `accent` fills the few things that ask for a click, with `bg` as the text on it, so those two must differ clearly. A light theme works too. |
 | `ui` | How the page around the world feels: `{ "font": "sans", "headings": "serif", "corners": 7 }`. The fonts are `sans`, `rounded`, `serif`, `narrow` and `mono`; `headings` is for titles and names, and follows `font` when left out. `corners` is 0 (square) to 16 (round) pixels, normally 8. `closeUp` (`"#2b3a4a"`) is the colour behind the close-up of a character someone follows, in 2D and 3D; pick one the characters stand out against. Fantasy has serif titles, Space narrow letters and nearly square corners. |
@@ -376,6 +377,10 @@ A `piece` needs a file in `sprites/furniture/` and, for 3D, a model that looks t
 ### Coming in
 
 `"arrive": { "seconds": 1.8, "move": "grow", "helpers": "parent", "session": { "effect": "portal" }, "helper": { "effect": "poof" } }`: how someone new appears. `move` is `grow`, `drop` (from above) or `fade`. `helpers` is `"parent"` (next to the one that called it) or `"gate"`. Everything can be set for all, or only under `session` or `helper`. Several at once come in one after another, and who is there when the page opens just stands there.
+
+`"depart": { "seconds": 1, "move": "spin", "effect": "poof" }`: how everyone disappears when the page goes to another theme, a chance for something funny. `move` is `shrink`, `spin` (round and round, smaller and smaller), `jump` (a crouch, then up and away), `rise` (lifted slowly, for a beam) or `fade`. At most 3 seconds, and `session` and `helper` can differ, as in `arrive`. Left out, they shrink in a puff.
+
+`"swap": { "gradient": ["#16241c", "#8a6a2c", "#2c3a24"] }`: the three colours of the curtain that opens on this theme, also behind the loading screen, in 2D and 3D. The text on it has the theme's `text` colour. Left out, it is made from `bg`, `accent` and `card`.
 
 ## Pets
 
