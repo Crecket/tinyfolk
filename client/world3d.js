@@ -346,6 +346,13 @@ class Cutout {
   dispose() { this.texture.dispose(); this.sprite.material.dispose(); this.disc.geometry.dispose(); this.disc.material.dispose(); }
 }
 
+function softSpot() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), fade = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  c.width = c.height = 64;
+  for (const [at, how] of [[0, 1], [0.25, 0.72], [0.5, 0.34], [0.75, 0.09], [1, 0]]) fade.addColorStop(at, `rgba(255,255,255,${how})`);
+  g.fillStyle = fade; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
 function pixelTexture(canvas) {
   const t = new THREE.CanvasTexture(canvas);
   t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
@@ -438,7 +445,7 @@ function create(container, before, art) {
     clearShown(); shaken.clear();
     built = new THREE.Group();
     pieces = createPieces(built, shapes, looks.pieces);
-    built.sides = []; built.swaps = []; built.chunks = []; built.lamps = []; built.seats = new Map(); built.beds = new Map();
+    built.sides = []; built.swaps = []; built.chunks = []; built.lamps = []; built.pools = null; built.seats = new Map(); built.beds = new Map();
     scene.add(built);
     setLight();
     setStars();
@@ -486,6 +493,7 @@ function create(container, before, art) {
     if (look.stars.always) stars.material.opacity = 1; // open space has them by day too
     stars.visible = stars.material.opacity > 0 && MatesShow.on('stars');
     stars.position.copy(view.target);
+    if (built.pools) { built.pools.visible = MatesShow.on('lamps'); built.pools.material.opacity = at(1, 0.45); }
     for (const { lamp, strength, phase } of built.lamps) lamp.intensity = MatesShow.on('lamps') ? strength * at(night.lamps, 1) * MatesSky.flicker(now, phase) : 0;
   }
 
@@ -604,6 +612,7 @@ function create(container, before, art) {
       if (on === s.on) continue;
       s.on = on;
       s.kinds.forEach((kind, k) => pieces.move(kind, s.i, on === (k === 1) ? s.at : NOWHERE));
+      s.pools.forEach((pool, k) => pool?.show?.(on === (k === 1)));
       const other = shaken.get(s.f); if (other) other.kind = s.kinds[on ? 1 : 0]; // an effect shakes the one that shows
     }
   }
@@ -810,18 +819,24 @@ function create(container, before, art) {
       if (!groups.has(key)) groups.set(key, { id: f.id, wall, at: [] });
       groups.get(key).at.push(f);
     }
-    const lamps = [];
+    const lamps = [], pools = [];
     for (const { id, wall, at } of groups.values()) {
       const model = models.furniture[id];
       const middle = (f) => new THREE.Vector3(f.x + Math.ceil(f.w / T) / 2, 0, f.y + Math.ceil(f.h / T) / 2);
       const place = (f) => new THREE.Matrix4().setPosition(middle(f));
+      const own = new Map(model?.pool ? at.map((f) => [f, { pool: model.pool, at: middle(f) }]) : []);
+      pools.push(...own.values());
       const meshes = model ? [addModel(id, at.map(place))] : at.map((f) => addPicture(f, middle(f))).filter(Boolean);
       if (model) at.forEach((f, i) => shaken.set(f, { kind: meshes[0], i, at: middle(f), on: false }));
       if (wall) for (const mesh of meshes) built.sides.push({ x: 0, z: -1, mesh });
       if (model) for (const to of new Set(MatesTally.rulesOf(theme).map((r) => r.turns[id]).filter((to) => models.furniture[to]))) {
         const other = addModel(to, at.map(() => NOWHERE.clone()));
         if (wall) built.sides.push({ x: 0, z: -1, mesh: other });
-        at.forEach((f, i) => built.swaps.push({ f, i, to, at: place(f), kinds: [meshes[0], other], on: false }));
+        at.forEach((f, i) => {
+          const pool = models.furniture[to].pool && { pool: models.furniture[to].pool, at: middle(f), off: true };
+          if (pool) pools.push(pool);
+          built.swaps.push({ f, i, to, at: place(f), kinds: [meshes[0], other], pools: [own.get(f), pool], on: false });
+        });
       }
       for (const f of model ? at : []) {
         if (model.light) lamps.push({ f, light: model.light, at: middle(f) });
@@ -831,6 +846,24 @@ function create(container, before, art) {
     }
     const every = Math.max(1, lamps.length / MAX_LIGHTS);
     for (let i = 0; i < lamps.length; i += every) addLamp(lamps[Math.floor(i)], palette);
+    if (pools.length) addPools(pools, palette);
+  }
+
+  // Soft patches of light on the floor, for the many small lamps that are not worth a real one. All of them are drawn in one go.
+  function addPools(pools, palette) {
+    const flat = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), one = new THREE.Matrix4();
+    const mesh = new THREE.InstancedMesh(flat, new THREE.MeshBasicMaterial({ map: softSpot(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), pools.length);
+    pools.forEach((p, i) => {
+      const { pool, at, off } = p;
+      const r = clamp(+pool.reach || 1.2, 0.1, 6), [x, y, z] = Array.isArray(pool.at) ? pool.at : [0, 0.04, 0];
+      one.makeScale(r, 1, r).setPosition(at.x + x, at.y + y, at.z + z);
+      p.show = (on) => { mesh.setMatrixAt(i, on ? place : NOWHERE); mesh.instanceMatrix.needsUpdate = true; };
+      const place = one.clone();
+      p.show(!off);
+      mesh.setColorAt(i, new THREE.Color(hexOf(pool.color, palette)).multiplyScalar(clamp(pool.strength ?? 0.5, 0, 1)));
+    });
+    mesh.name = 'pools'; mesh.renderOrder = 1; mesh.frustumCulled = false; // some of them come and go
+    built.add(mesh); built.pools = mesh;
   }
 
   // Fences, hedges and the like around outdoor places. They are low, so they stay when walls come down.

@@ -1138,7 +1138,7 @@
     "night": {"sky": "#25234a", "sun": {"color": "#c3c8ff", "strength": 2.0}, "ambient": {"sky": "#8f8cc8", "ground": "#4a5560", "strength": 1.55}, "lamps": 2.4},
     "dusk": {"sky": "#c2607a", "sun": "#ff9a6a"}
   },
-  "day": {"minutes": 12, "first": "night", "dark": 0.75, "night": "#8a86d2", "dusk": "#e8a0a0"},
+  "day": {"minutes": 12, "first": "night", "dark": 0.68, "night": "#a39ee0", "dusk": "#e8a0a0"},
   "weather": {
     "kinds": {
       "clear": {"chance": 5, "minutes": [8, 25]},

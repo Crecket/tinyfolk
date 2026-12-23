@@ -238,6 +238,10 @@ function checkTheme(id) {
 
   if (solid) {
     const flat = [...pieces].filter((f) => !models.furniture[f]), bare = [...worn].filter((p) => !models.characters[p]), empty = [...props].filter((p) => !models.characters[p] && !models.characters[`prop/${p}`]);
+    for (const id of pieces) {
+      const pool = models.furniture[id]?.pool;
+      if (pool !== undefined && !(isObject(pool) && typeof pool.color === 'string')) say.problem(`3D model "${id}": pool is { color, reach, strength, at }`);
+    }
     if (flat.length) say.hint(`3D: no model, so these show as a flat picture: ${flat.join(', ')}`);
     if (bare.length) say.hint(`3D: no model, so these are left out: ${bare.join(', ')}`);
     if (empty.length) say.hint(`3D: no model for these tools: ${empty.join(', ')}`);
