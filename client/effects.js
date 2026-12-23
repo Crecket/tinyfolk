@@ -8,7 +8,7 @@
   const STRIKE = 0.74; // where in one swing the tool lands, 0 to 1
   const MAX_PLAYS = 60, MAX_DOTS = 700, MAX_COUNT = 80, OUTCOME_MS = 8000;
   // How a tool is used. rate: times a second.
-  const MOVES = { swing: 1.25, hold: 1, look: 1, write: 1, talk: 1, drill: 0.5, cast: 0.5 };
+  const MOVES = { swing: 1.25, hold: 1, look: 1, write: 1, talk: 1, drill: 0.5, cast: 0.5, jump: 0.8 };
 
   const num = (v, or, lo = -Infinity, hi = Infinity) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or);
   const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -26,16 +26,25 @@
   const pieces = (theme) => [...new Set(Object.values(isObject(theme.effects) ? theme.effects : {}).flatMap((e) => [...list(e?.show?.piece), ...list(e?.pile?.piece)]).filter((p) => typeof p === 'string'))];
 
   // How a worker uses the tool it holds: { move, rate, effect, every } from the theme's `tools`, or null for what the tool's own art says.
-  function tool(theme, prop) {
-    const t = prop && isObject(theme.tools?.[prop]) ? theme.tools[prop] : null;
-    if (!t) return null;
-    const move = Object.hasOwn(MOVES, t.move || '') ? t.move : null;
-    return { move, rate: num(t.rate, MOVES[move] || 1, 0.1, 6), effect: t.effect, every: t.every };
+  // An activity can have a `move` of its own, for work that is done the same way with any tool or with none.
+  function tool(theme, prop, activity) {
+    const held = prop && isObject(theme.tools?.[prop]) ? theme.tools[prop] : null, act = isObject(theme.activities?.[activity]) ? theme.activities[activity] : {}, own = Object.hasOwn(MOVES, act.move || '');
+    if (!held && !own) return null;
+    const t = own ? { ...held, move: act.move, rate: act.rate, reach: act.reach } : held, move = Object.hasOwn(MOVES, t.move || '') ? t.move : null;
+    return { move, rate: num(t.rate, MOVES[move] || 1, 0.1, 6), reach: num(t.reach, 0, 0, 3), effect: t.effect, every: t.every };
   }
   // How many turns of the tool this worker has made, as a number with a fraction. Every worker has its own beat.
   const turns = (id, rate, now) => ((now / 1000 + (hash(id) % 100)) % 1e5) * rate;
 
-  function create() {
+  // Where someone who jumps is, in tiles from its place: { x, y, up }. It lands at STRIKE, each time within `reach` of its place.
+  function jump(id, { rate, reach }, now) {
+    const n = turns(id, rate, now), k = n % 1, from = Math.floor(n + 1 - STRIKE) - (k < STRIKE ? 0 : 1), air = Math.min(1, Math.max(0, (k - 0.24) / (STRIKE - 0.24)));
+    const place = (i) => [chance(hash(id) % 997 + i, 1), chance(hash(id) % 997 + i, 2)].map((v) => (v - 0.5) * 2 * reach), a = place(from), b = place(from + 1);
+    return { x: a[0] + (b[0] - a[0]) * air, y: a[1] + (b[1] - a[1]) * air, up: Math.sin(air * Math.PI) * 0.55, dir: air > 0 && air < 1 && reach ? [b[0] - a[0], b[1] - a[1]] : null };
+  }
+
+  // groundAt(x, y): how high the floor is there, for a world in 3D with raised places.
+  function create(groundAt = () => 0) {
     let plays = [], count = 0;
     const next = new Map(); // worker and reaction -> when it plays again, or the last strike it played on
     const piles = new Map(); // where -> { def, at, count, grewAt, seenAt }
@@ -47,7 +56,7 @@
       const def = defOf(theme, what);
       if (!def || plays.length >= MAX_PLAYS) return;
       const life = isObject(def.particles) ? range(def.particles.life, PARTICLES.life, 0.05, 20)[1] + num(def.particles.over, 0, 0, 20) : 0;
-      plays.push({ def, from, to, piece, at: now, ms: num(def.seconds, Math.max(life, 0.6), 0.05, 30) * 1000, seed: ++count % 9973 });
+      plays.push({ def, from, to, piece, base: groundAt(from.x, from.y), at: now, ms: num(def.seconds, Math.max(life, 0.6), 0.05, 30) * 1000, seed: ++count % 9973 });
     }
 
     // ---------- what the work sets off ----------
@@ -104,7 +113,7 @@
 
     // One worker that stands at its place. prop: the tool in its hands. One that waits for the user is asking, whatever it was doing.
     function work(theme, map, m, w, prop, solid, now) {
-      const held = tool(theme, prop), waits = m.state === 'alert', doing = waits ? 'asking' : m.activity;
+      const held = tool(theme, prop, m.activity), waits = m.state === 'alert', doing = waits ? 'asking' : m.activity;
       if (held?.effect && !waits) repeat(theme, map, w, m, { effect: held.effect, every: held.every ?? defOf(theme, held.effect)?.every ?? 'strike' }, `${m.id}|tool`, held, solid, now);
       const step = waits && MatesShow.on('urgent') && globalThis.MatesLook.urgency(theme, m, now);
       if (step && step.effect !== undefined) repeat(theme, map, w, m, { effect: step.effect, every: step.every }, `${m.id}|urgent`, null, solid, now);
@@ -160,16 +169,21 @@
     function shapes(now) {
       const out = { dots: [], pieces: [], rings: [], beams: [], lights: [], shakes: new Map() };
       plays = plays.filter((p) => now - p.at < p.ms);
+      const lift = (all, from, base) => { if (base) for (let i = from; i < all.length; i++) all[i].up += base; };
       for (const p of plays) {
+        const first = { dots: out.dots.length, pieces: out.pieces.length, rings: out.rings.length, lights: out.lights.length };
         const { def, from } = p, age = Math.max(0, (now - p.at) / 1000), k = Math.min(1, (now - p.at) / p.ms), swell = Math.max(0, Math.min(1, k * 6, (1 - k) * 3));
         if (isObject(def.particles)) dotsOf(p, age, out.dots);
         if (isObject(def.show)) showOf(p, k, age, out.pieces);
         if (isObject(def.ring)) { const r = def.ring, wide = num(r.size, 1, 0.05, 20); out.rings.push({ x: from.x, y: from.y, up: r.upright ? wide / 2 + 0.05 : num(r.up, from.up, 0, 20), size: r.grow ? wide * k : wide * Math.min(1, k * 6), width: num(r.width, 0.06, 0.01, 1), color: color(r.color), alpha: r.grow ? 1 - k : swell, upright: r.upright === true, fill: r.fill ? color(r.fill) : null }); }
-        if (isObject(def.beam)) out.beams.push({ x: from.x, y: from.y, width: num(def.beam.width, 0.8, 0.05, 10) * (0.5 + 0.5 * swell), height: num(def.beam.height, 3, 0.2, 30), color: color(def.beam.color), alpha: swell * num(def.beam.opacity, 0.5, 0, 1) });
+        if (isObject(def.beam)) out.beams.push({ x: from.x, y: from.y, base: p.base, width: num(def.beam.width, 0.8, 0.05, 10) * (0.5 + 0.5 * swell), height: num(def.beam.height, 3, 0.2, 30), color: color(def.beam.color), alpha: swell * num(def.beam.opacity, 0.5, 0, 1) });
         if (isObject(def.light) && MatesShow.on('lamps')) out.lights.push({ ...from, color: color(def.light.color, '#ffc070'), reach: num(def.light.reach, 2.5, 0.2, 20), strength: num(def.light.strength, 1, 0, 5) * swell });
         if (def.shake && p.piece) { const s = isObject(def.shake) ? def.shake : {}; out.shakes.set(p.piece, Math.sin(age * num(s.speed, 40, 1, 200)) * num(s.amount, 0.06, 0, 1) * (1 - k) ** 2); }
+        for (const [kind, n] of Object.entries(first)) lift(out[kind], n, p.base);
       }
+      const n = out.pieces.length;
       pilesAt(now, out);
+      for (let i = n; i < out.pieces.length; i++) out.pieces[i].up += groundAt(out.pieces[i].x, out.pieces[i].y);
       return out;
     }
 
@@ -192,7 +206,7 @@
       const s = p.def.show, frames = list(s.piece), ends = { worker: p.to || p.from, target: p.from };
       const from = ends[s.from] || p.from, side = chance(p.seed, 9) < 0.5 && s.mirror ? -1 : 1;
       const to = ends[s.to] || (Array.isArray(s.to) ? { x: from.x + num(s.to[0], 0, -60, 60) * side, y: from.y + num(s.to[1], 0, -60, 60), up: from.up + num(s.to[2], 0, -60, 60) } : from);
-      const id = frames[Math.floor((age * 1000) / num(s.ms, 150, 30, 60000)) % (frames.length || 1)];
+      const id = frames[(s.one ? Math.floor(chance(p.seed, 11) * frames.length) : Math.floor((age * 1000) / num(s.ms, 150, 30, 60000))) % (frames.length || 1)]; // `one`: each time another of them
       if (typeof id !== 'string') return;
       const at = (a, b) => a + (b - a) * k, dx = to.x - from.x, dy = to.y - from.y;
       out.push({ key: `play${p.seed}`, id, x: at(from.x, to.x), y: at(from.y, to.y), up: at(from.up, to.up) + Math.sin(k * Math.PI) * num(s.arc, 0, -20, 20), turn: dx || dy ? Math.atan2(dx, dy) : 0, flip: dx < 0, spin: num(s.spin, 0, -3600, 3600) * age, size: num(s.size, 1, 0.1, 5), alpha: Math.min(1, k * 12, (1 - k) * (s.fade === false ? 1e3 : 4)), still: false });
@@ -201,5 +215,5 @@
     return { start, allowed, work, outcome, turn, forget, shapes, clear() { plays = []; next.clear(); piles.clear(); } };
   }
 
-  globalThis.MatesEffects = { create, tool, turns, pieces, calm, STRIKE, MOVES, MAX_DOTS };
+  globalThis.MatesEffects = { create, tool, turns, jump, pieces, calm, STRIKE, MOVES, MAX_DOTS };
 })();

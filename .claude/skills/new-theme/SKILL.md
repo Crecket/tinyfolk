@@ -301,7 +301,22 @@ Rooms do not have to be rectangles in a grid. Space uses this for its ships.
 - `palette` gives this room's tiles their own colours, so one hull tile serves every ship. In 3D the hull takes its colours from it too. Furniture always uses the theme's palette.
 - `furniture` and `spots` still count from one tile in from the top left of the plan. Pieces with `"layer": "wall"` may reach up to 9 tiles outside it: engines, solar panels.
 
-`world` keys that go with it: `size` (`[width, height]` in tiles; as large as needed when left out), `outside` as a list of tiles to mix (name one twice to see it more often), `endless` (the outside goes on past the edge; it only matters in 2D, because in 3D the ground or the stars always go on), and `furniture`, things that are outside, counted from the top left of the world. A gate with `"arrive": "middle"` lets workers appear in its middle.
+`world` keys that go with it: `size` (`[width, height]` in tiles; as large as needed when left out), `outside` as a list of tiles to mix (name one twice to see it more often), `endless` (the outside goes on past the edge; it only matters in 2D, because in 3D the ground or the stars always go on), `beyond` (with `endless`: another tile past the edge, for land that stops there, such as the floor far below a table top; in 3D see `ground` in [3d.md](3d.md)), and `furniture`, things that are outside, counted from the top left of the world. A gate with `"arrive": "middle"` lets workers appear in its middle.
+
+### A whole object as a place
+
+A place can also be one big thing that people walk on: an open book, a keyboard, a raft. The Desk is made of these.
+
+```json
+"world": { "edges": { "bare": { "along": "nothing", "ground": "desk-wood", "door": "desk-wood" } } }
+"room": { "at": [0, 10], "open": true, "edge": "bare", "rise": 0.5, "floor": "desk-wood", "door": "desk-wood",
+  "plan": ["#####", "#...D", "#...#", "#####"], "furniture": [{ "id": "big-book", "x": -1, "y": -1 }] }
+```
+
+- The object is one piece of furniture with `"layer": "floor"`, as large as the whole plan and first in the list, so everything else is drawn on top. Pieces on the floor may start up to 9 tiles outside the room.
+- The edge uses a piece that is fully see-through (`nothing` here, a drawing without pixels and a model without shapes), and the floor is the tile of the outside. So nobody walks through the border, and only the object shows.
+- `rise` is how high people stand there in 3D, 0 to 3 tiles. A door is a step of half that height. 2D has no height, so the drawing has to show it.
+- `world.furniture` with `"layer": "stand"` stands between the places: people walk behind it and around its `base`.
 
 ### Between the rooms: travel outfits
 
@@ -314,7 +329,8 @@ Rooms do not have to be rectangles in a grid. Space uses this for its ships.
 
 - `wear` is the outfit they change into when they leave a room, and out of when they are in the next: spacesuits, rain cloaks, snow boots. It has the same `off`, `on` and `colors` as for resting places. A class can have its own in `sprite.travel`, in place of the shared one.
 - `free` leaves out the paths: workers cross the outside in a straight line from door to door.
-- `move` is `walk` or `float`. `speed` is compared with walking indoors. `trail` leaves puffs behind one that floats in 2D. In 3D it is a flame in that `color` from the nozzles of its jetpack, and `length` is not used.
+- `move` is `walk`, `float` or `ride`: sitting in or on what they wear, such as a car or a paper plane. `ride` has `seat` (how high they sit, in tiles, 0.2) and `lift` (how high it flies, 0). A class can have its own `move`, `speed`, `seat` and `lift` in `sprite.travel`, so one drives and another flies: `"travel": { "move": "ride", "lift": 0.7, "on": ["body/paper-plane"] }`.
+- `speed` is compared with walking indoors. `trail` leaves puffs behind one that floats in 2D. In 3D it is a flame in that `color` from the nozzles of its jetpack, and `length` is not used.
 
 ### Resting places
 
@@ -342,6 +358,8 @@ What someone holds comes from the class for this activity (`sprite.tools`), else
 - `move`: `swing`, `drill`, `cast` (lifts it high), `write`, `hold`, `look` or `talk`. Left out, the tool's own model decides in 3D.
 - `rate` is how many times a second it swings, drills or lifts. `effect` plays at the hands of whoever uses the tool, wherever that is: on every strike, or as often as `every` says.
 
+An activity can have a way of working itself, with any tool or with none: `"writing": { "verb": "typing", "station": "keyboard", "move": "jump", "rate": 0.85, "reach": 0.45 }`. It takes the same `move` and `rate`. `jump` is made for this: up in the air and down again, each time on another spot within `reach` tiles (0, at most 3). It lands on the strike, so an effect with `"every": "strike"` plays there.
+
 ### Effects
 
 `effects` holds them by name, and a room's `reacts` says when they play. `reacts` sits in the station, next to `room`; at the top of the theme it counts in every room.
@@ -365,7 +383,7 @@ An effect: `label` (its name in the settings; `"switch": false` leaves it out th
 | `beam` | A column of light: `color`, `width`, `height`, `opacity`. |
 | `light` | `color`, `reach`, `strength`. In 3D at most three burn at once. |
 | `shake` | The furniture in `on` rocks: `amount`, `speed`. |
-| `show` | A piece of furniture that moves, such as a bird or an arrow: `piece` (a list takes turns every `ms`, for wings), `to` (`[right, down, up]`), `arc`, `spin`, `size`, `mirror` (also the other way), `fade`. With `"from": "worker", "to": "target"` it goes from the hands to the furniture. |
+| `show` | A piece of furniture that moves, such as a bird or an arrow: `piece` (a list takes turns every `ms`, for wings, or with `"one": true` gives another of them each time, for letters), `to` (`[right, down, up]`), `arc`, `spin`, `size`, `mirror` (also the other way), `fade`. With `"from": "worker", "to": "target"` it goes from the hands to the furniture. |
 | `pile` | Things that pile up while the work goes on: `piece`, `max` (up to 12), `grow` (seconds for each), `keep` (seconds before it shrinks), `high` (tiles for each). |
 
 A `piece` needs a file in `sprites/furniture/` and, for 3D, a model that looks to +z. In 2D it is drawn looking right. Effects stay off for people who asked their system for less motion.

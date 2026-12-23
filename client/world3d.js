@@ -76,6 +76,8 @@ const MOVES = {
     return { ...REST, torso: 0.07, armL: s * 0.6, armR: -s * 0.6, foreL: -0.55 + s * 0.2, foreR: -0.55 - s * 0.2, legL: -s * 0.62, legR: s * 0.62,
       shinL: 0.12 + Math.max(0, c) * 0.95, shinR: 0.12 + Math.max(0, -c) * 0.95, back: 0.3 + Math.abs(s) * 0.1, up: Math.abs(c) * 0.03, sway: s * 0.035 };
   },
+  // Sitting in or on what takes it along, with both hands in front.
+  ride: (t) => ({ ...REST, torso: 0.02 + wave(t, 17, 0.006), head: -0.04 + wave(t, 1.7, 0.03), armL: -0.85 + wave(t, 2.1, 0.06), armR: -0.85 - wave(t, 2.1, 0.06), foreL: -0.55, foreR: -0.55, legL: -1.45, legR: -1.45, shinL: 0.5, shinR: 0.5, turn: wave(t, 0.6, 0.18) }),
   alert: (t) => ({ ...REST, armR: -2.75, foreR: -0.3 + wave(t, 11, 0.45), armL: 0.15, head: -0.12, legL: 0, up: Math.max(0, wave(t, 6, 0.09)) }),
   done: (t) => ({ ...REST, armL: -2.6, armR: -2.6, foreL: -0.35 + wave(t, 7, 0.2), foreR: -0.35 + wave(t, 7, 0.2, 1), head: -0.15, up: Math.max(0, wave(t, 7, 0.11)) }),
   // Sitting at a table: a long drink, then a few bites.
@@ -91,7 +93,7 @@ const MOVES = {
 };
 // While working, the move comes from the theme's `tools`, or else from the held tool's `pose`; without a tool the mate talks with its
 // hands. A move with a beat gets t in its own turns (see MatesEffects.turns), so effects can fall on the strike.
-const BEATS = new Set(['swing', 'drill', 'cast']);
+const BEATS = new Set(['swing', 'drill', 'cast', 'jump']);
 const POSES = {
   swing: (t) => {
     const k = t % 1, up = k < 0.62 ? Math.sin((k / 0.62) * Math.PI * 0.5) : Math.max(0, 1 - ((k - 0.62) / 0.16) ** 2);
@@ -106,6 +108,11 @@ const POSES = {
   cast: (t) => {
     const k = t % 1, up = Math.sin(Math.min(1, k / 0.7) * Math.PI * 0.5) * (k > 0.9 ? (1 - k) * 10 : 1);
     return { ...REST, torso: -0.05 * up, armR: -0.9 - up * 1.15, foreR: -0.5, armL: -0.3 - up * 0.6, foreL: -0.6, head: -0.15 * up, sway: Math.sin(t * 6) * 0.02 };
+  },
+  // Bends the knees, is in the air with arms and knees up, and bends them again where it lands. MatesEffects.jump moves it.
+  jump: (t) => {
+    const k = t % 1, L = MatesEffects.STRIKE, air = k > 0.24 && k < L ? Math.sin(((k - 0.24) / (L - 0.24)) * Math.PI) : 0, crouch = air ? 0 : k <= 0.24 ? Math.sin((k / 0.24) * Math.PI) : Math.max(0, 1 - (k - L) / 0.16);
+    return { ...REST, torso: 0.05 + crouch * 0.25, armL: -0.3 - air * 2.1, armR: -0.3 - air * 2.1, foreL: -0.5, foreR: -0.5, legL: -crouch * 0.7 - air * 0.75, legR: -crouch * 0.7 - air * 0.45, shinL: crouch * 1.3 + air * 1.2, shinR: crouch * 1.3 + air * 0.9, head: crouch * 0.12 - air * 0.12, up: -crouch * 0.07 };
   },
   hold: (t) => ({ ...REST, armL: -0.45, armR: -0.45, foreL: -1.15, foreR: -1.15, head: 0.3 + wave(t, 0.9, 0.05), turn: wave(t, 1.4, 0.09), sway: wave(t, 0.6, 0.02) }),
   look: (t) => ({ ...REST, armR: -1.5, foreR: -0.9, armL: -0.25, foreL: -0.9, head: -0.03, twist: wave(t, 0.7, 0.4) }),
@@ -228,7 +235,7 @@ class Figure {
 
   move(f, t, dt, seat) {
     const pose = POSES[f.tool?.move] ? f.tool.move : this.pose;
-    const goal = f.state === 'work' ? POSES[pose](BEATS.has(pose) ? t * (f.tool?.rate || MatesEffects.MOVES[pose]) : t) : (MOVES[f.state] || MOVES.idle)(t);
+    const goal = f.ride && f.state === 'idle' ? MOVES.ride(t) : f.state === 'work' ? POSES[pose](BEATS.has(pose) ? t * (f.tool?.rate || MatesEffects.MOVES[pose]) : t) : (MOVES[f.state] || MOVES.idle)(t);
     if (f.carry) Object.assign(goal, { armL: -0.6, armR: -0.6, foreL: -1, foreR: -1 }); // walks with it in both hands
     if (f.state === 'sleep' && seat === undefined) goal.shinL = goal.shinR = 0.08; // legs out on the ground
     const ease = 1 - Math.exp(-dt * 16), j = this.joints;
@@ -243,7 +250,7 @@ class Figure {
     if (this.face) this.face.move(f.face, t, ease, asleep);
     else if (j.eyes) j.eyes.scale.y = asleep || t % 3.7 < 0.13 ? 0.08 : 1;
     this.body.rotation.x += ((lying ? -Math.PI / 2 : f.float && f.walking ? 0.6 : 0) - this.body.rotation.x) * ease; // one that flies leans into it
-    const sit = f.state === 'sleep' || f.state === 'eat' ? (seat ?? FLOOR_SEAT) / f.size + SEAT - this.hip * tall : 0;
+    const sit = f.state === 'sleep' || f.state === 'eat' ? (seat ?? FLOOR_SEAT) / f.size + SEAT - this.hip * tall : f.ride ? f.ride.seat + SEAT - this.hip * tall + f.ride.lift + (f.ride.lift ? wave(t, 1.9, 0.05) : 0) : 0;
     // In bed the head goes on the pillow, however long the mate is.
     this.body.position.y += ((lying ? 0.1 : 0) + (f.float ? 0.45 + wave(t, 2.4, 0.06) : 0) + (goal.up || 0) + sit - this.body.position.y) * ease;
     this.body.position.z += ((lying ? 1.08 * tall - 0.36 / f.size : 0) - this.body.position.z) * ease;
@@ -355,7 +362,7 @@ function create(container, before, art) {
     }
     if (!queue) {
       const scattered = Array.isArray(theme.world3d?.scatter) ? theme.world3d.scatter.map((s) => s.model) : [], level = levelFor(pixels() / view.dist, -1, MatesShow.detail());
-      const wanted = new Map([...map.furniture.map((f) => f.id), ...map.edges.map(edgeModel), ...scattered, theme.world3d?.door].map((id) => [id, level]));
+      const wanted = new Map([...map.furniture.map((f) => f.id), ...map.edges.map(edgeModel), ...scattered, theme.world3d?.door, theme.world3d?.ground].map((id) => [id, level]));
       queue = [...wanted, ...[...MatesEffects.pieces(theme), ...MatesPets.pieces(theme)].map((id) => [id, MIDDLE])].filter(([id, l]) => models.furniture[id] && !shapes.has(id, l));
       queued = queue.length;
     }
@@ -376,7 +383,7 @@ function create(container, before, art) {
     clearShown(); shaken.clear();
     built = new THREE.Group();
     pieces = createPieces(built, shapes, looks.pieces);
-    built.sides = []; built.chunks = []; built.lamps = []; built.seats = new Map(); built.beds = new Map();
+    built.sides = []; built.chunks = []; built.lamps = []; built.seats = new Map(); built.beds = new Map(); built.tops = topsOf();
     scene.add(built);
     setLight();
     setStars();
@@ -458,7 +465,7 @@ function create(container, before, art) {
       fill.visible = !!r.fill; if (r.fill) { fill.material.color.set(r.fill); fill.material.opacity = r.alpha * 0.55; }
     });
     pool(beams, fx.beams, () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 24, 1, true), glowing()); m.material.blending = THREE.AdditiveBlending; return m; }, (m, b) => {
-      m.position.set(b.x, b.height / 2, b.y); m.scale.set(b.width, b.height, b.width); m.material.color.set(b.color); m.material.opacity = b.alpha;
+      m.position.set(b.x, (b.base || 0) + b.height / 2, b.y); m.scale.set(b.width, b.height, b.width); m.material.color.set(b.color); m.material.opacity = b.alpha;
     });
     lamps.forEach((l, i) => { const o = fx.lights[i]; l.intensity = o ? o.strength * 5 : 0; if (o) { l.color.set(o.color); l.distance = o.reach * 1.6; l.position.set(o.x, o.up + 0.3, o.y); } });
     drawShown(fx.pieces);
@@ -622,6 +629,22 @@ function create(container, before, art) {
     return c.multiplyScalar(1 + (chance(key + 'v') - 0.5) * 0.16 * Math.min(1, variety / 0.45));
   }
 
+  // ---- raised places ----
+
+  // How high the floor is: a room's `rise`, plus the `top` of a flat piece people walk over, such as a rug, a key or a book.
+  function topsOf() {
+    const tops = new Map();
+    for (const f of map.furniture) {
+      const top = f.layer === 'floor' && +models.furniture[f.id]?.top;
+      if (top) for (let j = 0; j < Math.ceil(f.h / T); j++) for (let i = 0; i < Math.ceil(f.w / T); i++) { const key = `${f.x + i},${f.y + j}`; tops.set(key, Math.max(top, tops.get(key) || 0)); }
+    }
+    return tops;
+  }
+  const riseAt = (x, y) => { const t = map.at(x, y), rise = (t?.room && map.rooms[t.room]?.rise) || 0; return t?.type === 'door' || t?.type === 'gate' ? rise / 2 : t?.type === 'wall' && t.edge ? 0 : rise; }; // a doorway is a step up
+  const tileHeight = (x, y) => riseAt(x, y) + (built?.tops.get(`${x},${y}`) || 0);
+  // The same in between: from one height to the next goes over part of a tile, so people climb and do not jump.
+  const heightAt = (x, y) => { const o = 0.3; return !map ? 0 : (tileHeight(Math.floor(x - o), Math.floor(y - o)) + tileHeight(Math.floor(x + o), Math.floor(y - o)) + tileHeight(Math.floor(x - o), Math.floor(y + o)) + tileHeight(Math.floor(x + o), Math.floor(y + o))) / 4; };
+
   // Floors and paths split into planks or slabs, walls into courses of blocks, as `world3d.tiles` says per tile.
   function addTiles() {
     const floor = [], base = [], feet = [], open = [], upper = new Map();
@@ -629,32 +652,33 @@ function create(container, before, art) {
       const t = map.tiles[y][x];
       if (t.type === 'outside') continue;
       if (isHull(t)) continue;
-      if (t.edge && look.ground !== false && t.art === art.tileArt({ type: 'outside' })) continue; // the land goes on under it
+      if ((t.edge || typeof look.ground === 'string') && look.ground !== false && t.art === art.tileArt({ type: 'outside' })) continue; // the land goes on under it
+      const up = riseAt(x, y);
       const id = art.tileArt(t), colors = art.tileColors(id, t.type, map.rooms[t.room]?.palette), split = look.tiles[id], grain = split?.[2] || 'stone';
       if (split && !(split[0] > 0 && split[1] > 0)) { // [0, 0, ...] is ground without joints
         const color = pieceColor(colors, `${x},${y}`, split[3] ?? 0);
-        base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, h: 0.19, w: 1, d: 1, grain, color });
-        open.push({ x, y, grain, color });
+        base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, h: 0.19 + up, w: 1, d: 1, grain, color });
+        open.push({ x, y, up, grain, color });
         continue;
       }
       if (t.type !== 'wall' || t.edge) {
-        base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, w: 1.06, d: 1.06, h: 0.16, color: new THREE.Color(colors[0]).multiplyScalar(0.3), grain }); // dark joints
+        base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, w: 1.06, d: 1.06, h: 0.16 + up, color: new THREE.Color(colors[0]).multiplyScalar(0.3), grain }); // dark joints
         const [nx, nz] = split || [1, 1], gap = nx * nz > 1 ? 0.025 : 0.012;
         for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
           const key = `${x},${y},${i},${j}`;
-          floor.push({ x: x + (i + 0.5) / nx, z: y + (j + 0.5) / nz, y: -0.2, h: 0.2 - chance(key + 'h') * 0.012, w: 1 / nx - gap, d: 1 / nz - gap, grain, color: pieceColor(colors, key, split?.[3]) });
+          floor.push({ x: x + (i + 0.5) / nx, z: y + (j + 0.5) / nz, y: up - 0.2, h: 0.2 - chance(key + 'h') * 0.012, w: 1 / nx - gap, d: 1 / nz - gap, grain, color: pieceColor(colors, key, split?.[3]) });
         }
         continue;
       }
       const side = sideOf(map.rooms[t.room], x, y), [n, whole] = split || [2, 4], high = look.wall / whole;
       const courses = t.inner ? Math.max(1, Math.round(whole * 0.55)) : whole; // walls inside a room stay low, to look over
-      feet.push({ x: x + 0.5, z: y + 0.5, y: -0.2, w: 0.99, d: 0.99, h: 0.5, grain, color: pieceColor(colors, `${x},${y}`) });
+      feet.push({ x: x + 0.5, z: y + 0.5, y: -0.2, w: 0.99, d: 0.99, h: 0.5 + up, grain, color: pieceColor(colors, `${x},${y}`) });
       if (!upper.has(side.key)) upper.set(side.key, { ...side, blocks: [] });
       const along = t.inner ? map.at(x - 1, y)?.type === 'wall' || map.at(x + 1, y)?.type === 'wall' : side.x === 0; // the wall runs from left to right
       for (let c = 0; c < courses; c++) for (let i = 0; i < n; i++) {
         const shift = n > 1 && c % 2 ? 0.5 / n : 0, key = `${x},${y},${c},${i}`;
         const u = Math.min(1 - 0.5 / n, (i + 0.5) / n + shift * 0.5), deep = 0.94 + chance(key + 'd') * 0.08;
-        upper.get(side.key).blocks.push({ x: x + (along ? u : 0.5), z: y + (along ? 0.5 : u), y: c * high, h: high - 0.02,
+        upper.get(side.key).blocks.push({ x: x + (along ? u : 0.5), z: y + (along ? 0.5 : u), y: up + c * high, h: high - 0.02,
           w: along ? 1 / n - 0.015 : deep, d: along ? deep : 1 / n - 0.015, grain, color: pieceColor(colors, key) });
       }
     }
@@ -667,7 +691,7 @@ function create(container, before, art) {
     if (!tiles.length) return;
     const places = [], normals = [], colors = [], grains = [], grainAt = [];
     for (const t of tiles) for (const [i, j] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
-      places.push(t.x + i, 0, t.y + j); normals.push(0, 1, 0); colors.push(t.color.r, t.color.g, t.color.b);
+      places.push(t.x + i, t.up || 0, t.y + j); normals.push(0, 1, 0); colors.push(t.color.r, t.color.g, t.color.b);
       grains.push(GRAINS[t.grain] ?? 0); grainAt.push((t.x + i) * 0.45, 0, (t.y + j) * 0.45);
     }
     const sheet = new THREE.BufferGeometry();
@@ -693,7 +717,7 @@ function create(container, before, art) {
       for (const { x, z, ...made } of parts) for (const [group, g] of Object.entries(made)) {
         const key = `${x},${z},${group}`;
         if (!facing.has(key)) facing.set(key, { x, z, group, list: [] });
-        if (g) facing.get(key).list.push(g);
+        if (g) facing.get(key).list.push(room.rise ? g.translate(0, room.rise, 0) : g);
       }
     }
     for (const { x, z, group, list } of facing.values()) if (list.length) for (const mesh of meshesOf({ [group]: joinLoose(list) }, materials)) {
@@ -740,7 +764,7 @@ function create(container, before, art) {
     const lamps = [];
     for (const { id, wall, at } of groups.values()) {
       const model = models.furniture[id];
-      const middle = (f) => new THREE.Vector3(f.x + Math.ceil(f.w / T) / 2, 0, f.y + Math.ceil(f.h / T) / 2);
+      const middle = (f) => { const x = f.x + Math.ceil(f.w / T) / 2, z = f.y + Math.ceil(f.h / T) / 2; return new THREE.Vector3(x, f.layer === 'floor' ? riseAt(Math.floor(x), Math.floor(z)) : tileHeight(Math.floor(x), Math.floor(z)), z); };
       const place = (f) => new THREE.Matrix4().setPosition(middle(f));
       const meshes = model ? [addModel(id, at.map(place))] : at.map((f) => addPicture(f, middle(f))).filter(Boolean);
       if (model) at.forEach((f, i) => shaken.set(f, { kind: meshes[0], i, at: middle(f), on: false }));
@@ -748,7 +772,7 @@ function create(container, before, art) {
       for (const f of model ? at : []) {
         if (model.light) lamps.push({ f, light: model.light, at: middle(f) });
         if (Number.isFinite(model.bed)) built.beds.set(`${f.x},${f.y}`, model.bed);
-        if (Number.isFinite(model.seat)) built.seats.set(`${f.x},${f.y}`, model.seat);
+        if (Number.isFinite(model.seat)) for (let j = 0; j < Math.ceil(f.h / T); j++) for (let i = 0; i < Math.ceil(f.w / T); i++) built.seats.set(`${f.x + i},${f.y + j}`, model.seat); // people may sit anywhere in a big one
       }
     }
     const every = Math.max(1, lamps.length / MAX_LIGHTS);
@@ -799,17 +823,18 @@ function create(container, before, art) {
 
   // The land around the rooms, with what the theme scatters over it. With `ground: false` there is only the sky.
   function addLand() {
-    if (look.ground !== false) addGround();
+    const land = typeof look.ground === 'string' && models.furniture[look.ground]; // a model in the middle of the map: a table top, a raft
+    if (land) addModel(look.ground, [new THREE.Matrix4().setPosition(map.W / 2, 0, map.H / 2)], 'land'); else if (look.ground !== false) addGround();
     const spots = new Map();
     for (let y = -BEYOND; y < map.H + BEYOND; y++) for (let x = -BEYOND; x < map.W + BEYOND; x++) {
       if ((map.at(x, y)?.type || 'outside') !== 'outside') continue;
       const out = Math.max(-x, x - map.W + 1, -y, y - map.H + 1, 0); // tiles past the edge of the map
       for (const s of Array.isArray(look.scatter) ? look.scatter : []) {
         const key = `${s.model}${x},${y}`;
-        if (out < (s.beyond || 0) || chance(key) >= s.chance) continue;
+        if (out < (s.beyond || 0) || (land && (out || map.at(x, y).blocked)) || chance(key) >= s.chance) continue;
         const size = 0.75 + chance(key + 's') * 0.5;
         const m = new THREE.Matrix4().makeRotationY(chance(key + 'r') * Math.PI * 2).scale(new THREE.Vector3(size, size, size));
-        m.setPosition(x + 0.2 + chance(key + 'x') * 0.6, -0.06, y + 0.2 + chance(key + 'y') * 0.6);
+        m.setPosition(x + 0.2 + chance(key + 'x') * 0.6, land ? 0 : -0.06, y + 0.2 + chance(key + 'y') * 0.6);
         if (!spots.has(s.model)) spots.set(s.model, []);
         spots.get(s.model).push(m);
         break;
@@ -912,7 +937,7 @@ function create(container, before, art) {
     view.tilt = clamp(view.tilt - dy * 0.005, TILT.min, TILT.max);
     aim();
   }
-  const toWorld = (x, y, up) => new THREE.Vector3(x / T, up / T, y / T - FEET);
+  const toWorld = (x, y, up) => new THREE.Vector3(x / T, up / T + heightAt(x / T, y / T - FEET), y / T - FEET);
   function project(x, y, up) {
     const p = toWorld(x, y, up).project(camera);
     const behind = p.z > 1, side = behind ? -1 : 1; // behind the camera everything is mirrored
@@ -935,15 +960,15 @@ function create(container, before, art) {
     let g = figures.get(f.id);
     if (!g) { g = look.figures === 'sprites' ? new Cutout() : new Figure(looks.people); figures.set(f.id, g); scene.add(g.root); g.heading = restHeading(f.w); }
     const w = f.w, [jx, jy] = f.walking || !w.jitter ? [0, 0] : w.jitter;
-    const at = toWorld(w.x + jx, w.y + jy, 0);
+    const at = toWorld(w.x + jx + (f.hop?.x || 0) * T, w.y + jy + (f.hop?.y || 0) * T, 0);
     const next = f.walking && w.path[0];
     const goal = next ? Math.atan2(next[0] + 0.5 - at.x, next[1] + 0.5 - at.z) : f.walking ? g.heading : f.state === 'alert' ? view.angle : f.toward ? Math.atan2(f.toward[0], f.toward[1]) : f.state === 'lie' ? 0 : restHeading(w);
     const off = Math.atan2(Math.sin(goal - g.heading), Math.cos(goal - g.heading));
     g.heading += off * (1 - Math.exp(-dt * 10));
     w.turn = g.heading;
     g.root.position.copy(at);
-    if (!f.walking) g.root.position.y = built.beds.get((w.spot || []).join(',')) || 0; // on top of its bed
-    g.root.position.y += f.lift || 0;
+    if (!f.walking) g.root.position.y += built.beds.get((w.spot || []).join(',')) || 0; // on top of its bed
+    g.root.position.y += (f.lift || 0) + (f.hop?.up || 0);
     if (g instanceof Figure) {
       g.body.rotation.y = g.heading;
       g.jet.visible = !!f.trail; g.jet.rotation.y = g.heading;
@@ -1058,7 +1083,7 @@ function create(container, before, art) {
   }
 
   // tall: how high a mate's head is compared with its flat picture. wall: wall height in tiles, for the room signs.
-  return { build, draw, closeUp, fit, zoomTo, slide, walk, turn, look: lookTo, progress, gl: renderer.getContext(), memory: () => ({ ...renderer.info.memory, programs: renderer.info.programs?.length || 0 }), ready: () => state === 'ready', upToDate: () => state === 'ready' && !wanted, camera, inside: { scene, sun, renderer, view, studio }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
+  return { build, draw, closeUp, fit, zoomTo, slide, walk, turn, look: lookTo, progress, gl: renderer.getContext(), memory: () => ({ ...renderer.info.memory, programs: renderer.info.programs?.length || 0 }), ready: () => state === 'ready', upToDate: () => state === 'ready' && !wanted, camera, heightAt, inside: { scene, sun, renderer, view, studio }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
 }
 
 globalThis.MatesWorld3D = { create };
