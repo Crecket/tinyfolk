@@ -4194,12 +4194,16 @@
       {
         "id": "desk-scissors",
         "x": 43,
-        "y": 23
+        "y": 23,
+        "layer": "stand",
+        "base": 3
       },
       {
         "id": "desk-pencil-flat",
         "x": 24,
-        "y": 37
+        "y": 37,
+        "layer": "stand",
+        "base": 2
       },
       {
         "id": "desk-rubber",
@@ -4807,8 +4811,8 @@
       },
       "ambient": {
         "sky": "#4a5a92",
-        "ground": "#3a2c30",
-        "strength": 0.62
+        "ground": "#4a383c",
+        "strength": 0.85
       },
       "lamps": 2.8
     },
