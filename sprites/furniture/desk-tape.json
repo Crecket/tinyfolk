@@ -1,0 +1,43 @@
+{
+  "size": [32,32],
+  "base": 1,
+  "colors": {"Y":"#e0ac28","S":"#fff0a6","d":"#ecd3a8","Q":"#efe7d2"},
+  "frames": {
+    "default": [
+      [
+        "................................",
+        "................................",
+        "..........OOOOOOOOOOOO..........",
+        "........OOyyyyyyyyYYYYOO........",
+        "......OOyyyyyyyyyyyyYYYYOO......",
+        ".....OyyyyyyyyyyyyyyyyYYYYO.....",
+        "....OyyyyyyyyyyyyyyyyyyYYYYO....",
+        "...OyyyyyyyyyyyyyyyyyyyyYYYYO...",
+        "..OyyyyyySSddddddyyyyyyyyYYYYO..",
+        "..OyyyyySSSSdddddddyyyyyyYYYYO..",
+        ".OyyyyyySSSSQQQQQdddyyyyyyYYYYO.",
+        ".OyyyyyddSSQQQQQQQQddyyyyyYYYYO.",
+        "OyyyyyyddQQQQQQQQQQddyyyyyyYYYYO",
+        "OyyyyyddQQQQQQQQQQQQddyyyyyYYYYO",
+        "OyyyyyddQQQQQQQQQQQQddyyyyyYYYYO",
+        "OyyyyyddQQQQQQQQQQQQddyyyyyYYYYO",
+        "OyyyyyddQQQQQQQQQQQQddyyyyyYYYYO",
+        "OyyyyyddQQQQQQQQQQQQddyyyyyYYYYO",
+        "OyyyyyddQQQQQQQQQQQQddyyyyyYYYYO",
+        "OyyyyyyddQQQQQQQQQQddyyyyyyYYYYO",
+        ".OyyyyyddQQQQQQQQQQddyyyyyYYYYO.",
+        ".OyyyyyydddQQQQQQdddyyyyyyYYYYO.",
+        "..OyyyyyyddddddddddyyyyyyYYYYO..",
+        "..OyyyyyyyyddddddyyyyyyyyYYYYO..",
+        "..OyyyyyyyyyyyyyyyyyyyyyYYYYO...",
+        ".OyyyyyyyyyyyyyyyyyyyyyYYYYO....",
+        "OyyyyyyyyyyyyyyyyyyyyyYYYYO.....",
+        "yyyyyOOOyyyyyyyyyyyyYYYYOO......",
+        "yyyyyO..OOyyyyyyyyYYYYOO........",
+        "yyyyO.....OOOOOOOOOOOO..........",
+        "yyyO............................",
+        "yyO............................."
+      ]
+    ]
+  }
+}

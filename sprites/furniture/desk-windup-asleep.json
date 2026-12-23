@@ -1,0 +1,26 @@
+{
+  "size": [16,16],
+  "colors": {"N":"#d67d93"},
+  "frames": {
+    "default": [
+      [
+        "................",
+        "................",
+        "................",
+        "................",
+        "..........OO....",
+        ".........ONNO...",
+        "........ONNNNO..",
+        ".....OOOONnnNO..",
+        "...OOssssNnnNO..",
+        "..OsssssssNNsO..",
+        ".OssssssssssOOO.",
+        ".OtsssssssssstnO",
+        "..OttssssssttOO.",
+        "...OOttttttOO...",
+        ".....OOOOOO.....",
+        "................"
+      ]
+    ]
+  }
+}

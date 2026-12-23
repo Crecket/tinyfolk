@@ -1,0 +1,42 @@
+{
+  "size": [64,32],
+  "colors": {"d":"#ecd3a8","M":"#8b94a6","S":"#fff0a6","G":"#24704f","R":"#a63229","Y":"#e0ac28"},
+  "frames": {
+    "default": [
+      [
+        "................................................................",
+        "................................................................",
+        "................................................................",
+        "....OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO.",
+        "...OddgggggggggggggggggggggggggggggggggggggggggggggggmmMmmnnnnnO",
+        "..OddddSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSmmMmmnnnnnO",
+        ".OddddddgggggggggggggggggggggggggggggggggggggggggggggmmMmmnnnnnO",
+        ".OddkkddgggggggggggggggggggggggggggggggggggggggggggggmmMmmnnnnnO",
+        ".OddkkddgggggggggggggggggggggggggggggggggggggggggggggmmMmmnnnnnO",
+        ".OddkkddgggggggggggggggggggggggggggggggggggggggggggggmmMmmnnnnnO",
+        ".OddddddGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGmmMmmnnnnnO",
+        "..OddddGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGmmMmmnnnnnO",
+        "..OdddGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGmmMmmnnnnnO",
+        ".OddddSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSmmMmmnnnnnO.",
+        "OddddddrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrmmMmmnnnnnO.",
+        "OddkkddrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrmmMmmnnnnnO.",
+        "OddkkddrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrmmMmmnnnnnO.",
+        "OddkkddrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrmmMmmnnnnnO.",
+        "OddddddRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRmmMmmnnnnnO.",
+        ".OddddRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRmmMmmnnnnnO.",
+        "..OddRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRmmMmmnnnnnnO",
+        "..OddddSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSmmMmmnnnnnO",
+        ".OddddddyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyymmMmmnnnnnO",
+        ".OddkkddyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyymmMmmnnnnnO",
+        ".OddkkddyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyymmMmmnnnnnO",
+        ".OddkkddyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyymmMmmnnnnnO",
+        ".OddddddYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYmmMmmnnnnnO",
+        "..OddddYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYmmMmmnnnnnO",
+        "...OddYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYmmMmmnnnnnO",
+        "....OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO.",
+        "................................................................",
+        "................................................................"
+      ]
+    ]
+  }
+}

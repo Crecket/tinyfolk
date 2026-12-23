@@ -1,0 +1,27 @@
+{
+  "size": [32,16],
+  "layer": "floor",
+  "colors": {"M":"#8b94a6"},
+  "frames": {
+    "default": [
+      [
+        "................................",
+        "................................",
+        "................................",
+        ".....MMMMMMMMMMMMMMMMMMMM.......",
+        "....qqqqqqqqqqqqqqqqqqqqqq......",
+        "..MqqvvvvvvvvvvvvvvvvvvvvqqM....",
+        "..Mqv....................vMq....",
+        "..Mq......................Mq....",
+        "..Mq......................Mq....",
+        "..Mq.....................qqq....",
+        "..Mq...MMMMMMMMMMMMMMMMMqqvv....",
+        "..Mqq..Mqqqqqqqqqqqqqqqqqv......",
+        "..vvqqMMMMMMMMMMMMMMMMvvv.......",
+        "....vMqqqqqqqqqqqqqqqq..........",
+        ".....vvvvvvvvvvvvvvvvv..........",
+        "................................"
+      ]
+    ]
+  }
+}

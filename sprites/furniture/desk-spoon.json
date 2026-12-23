@@ -1,0 +1,43 @@
+{
+  "size": [96,32],
+  "layer": "floor",
+  "colors": {"M":"#8b94a6"},
+  "frames": {
+    "default": [
+      [
+        "................................................................................................",
+        "................................................................................................",
+        "................................................................................................",
+        "................................................................................................",
+        "................................................................................................",
+        "................................................................................................",
+        "..........OOOOOOOOOOOO..................................................................OOOO....",
+        ".......OOOmmmmmmmmmmmmOOO..............................................................OmmmmO...",
+        "......OmmmmmmmmmmmmmmmmmmO...................................................OOOOOOOOOOmmmmmmO..",
+        "....OOmmmmmmmmmmmmmmmmmmmmOO....................................OOOOOOOOOOOOOmmmmmmmmmmmmmmmmmO.",
+        "...OmmmmmmmmmttttttttmmmmmmmO.......................OOOOOOOOOOOOmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmOv",
+        "...OmmmmmqqqqqqqqqqtttttmmmmOv.........OOOOOOOOOOOOOmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmOv",
+        "..OmmmmmqqqqqqqqqqqqtttttmmmmOOOOOOOOOOmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmMMMMMMMMMMmmmmmmOvv",
+        ".OmmmmmqqqqqqqqqqqqqqtttttmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmMMMMMMMMMMMMMMMMMMMMMMMMmmmmOvvv",
+        ".OmmmmmqqqqqqqqqqqqqqttttttmmmmmmmmmmmmmmmmmmmmmmmmmMMMMMMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOOOvvvv",
+        ".OmmmmmtqqqqqqqqqqqqtttttttmmmmmmmmmmmmMMMMMMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOOvvvvvvvvvvvvvvvvvv.",
+        ".OmmmmmttqqqqqqqqqqttttttttmmmMMMMMMMMMMMMMMMMMMMMMMOOOOOOOOOOOOvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv..",
+        ".OmmmmmttttttttttttttttttttmmmMMMMMMMMMOOOOOOOOOOOOOvvvvvvvvvvvvvvvvvvvvvvvvvvv.................",
+        ".OMmmmmmttttttttttttttttttmmmMOOOOOOOOOvvvvvvvvvvvvvvvvvvvvvvvvvvv..............................",
+        "..OmmmmmmttttttttttttttttmmmmOvvvvvvvvvvvvvvvvvvvvvvvv..........................................",
+        "..OMmmmmmmttttttttttttttmmmmMOvvvvvvvvvvv.......................................................",
+        "...OMmmmmmmmmttttttttmmmmmmMOvvv................................................................",
+        "....OMMmmmmmmmmmmmmmmmmmmMMOvvvv................................................................",
+        ".....OMMMmmmmmmmmmmmmmmMMMOvvvv.................................................................",
+        "......OOMMMMMMmmmmMMMMMMOOvvvv..................................................................",
+        ".......vOOOMMMMMMMMMMOOOvvvvv...................................................................",
+        "........vvvOOOOOOOOOOvvvvvvv....................................................................",
+        "..........vvvvvvvvvvvvvvvv......................................................................",
+        ".............vvvvvvvvvv.........................................................................",
+        "................................................................................................",
+        "................................................................................................",
+        "................................................................................................"
+      ]
+    ]
+  }
+}

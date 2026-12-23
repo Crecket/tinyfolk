@@ -1,0 +1,26 @@
+{
+  "size": [16,16],
+  "colors": {"D":"#d9b98f","P":"#ded5bd"},
+  "frames": {
+    "default": [
+      [
+        "................",
+        "................",
+        ".OOOOOOOOOOOOOO.",
+        "ODpppppppppppDDO",
+        "OpDpppppppppDppO",
+        "OppDDpppppDDpppO",
+        "OpppDDprrDDppppO",
+        "OppppprrrrpppppO",
+        "OppppprrrrpppppO",
+        "OpppppprrppppppO",
+        "OppppppppppppppO",
+        "OppppppppppppppO",
+        "OPPPPPPPPPPPPPPO",
+        "OPPPPPPPPPPPPPPO",
+        ".OOOOOOOOOOOOOO.",
+        "................"
+      ]
+    ]
+  }
+}

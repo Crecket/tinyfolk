@@ -1,0 +1,26 @@
+{
+  "size": [32,16],
+  "colors": {"M":"#8b94a6","B":"#2b528f"},
+  "frames": {
+    "default": [
+      [
+        "................................",
+        "..OOOOOOOOOOOOOOOOOOOOOOOOOOOO..",
+        ".OMMMMMMMMMMMMMMMMMMMMMMMMMMMMO.",
+        "OMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMO",
+        "OMMMBBBBBBBBBBBBBBBBBBBBBBBBMMMO",
+        "OMMMBbbbbbbbbbbbbbbbbbbbbbbBMMMO",
+        "OMMMBBBBBBBBBBBBBBBBBBBBBBBBMMMO",
+        "OMMMBBBBBBBBBBBBBBBBBBBBBBBBMMMO",
+        "OMMMBBBBBBBBBBBBBBBBBBBBBBBBMMMO",
+        "OMMMBBBBBBBBBBBBBBBBBBBBBBBBMMMO",
+        "OMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMO",
+        "OkMMMMMMMMMMMMMMMMMMMMMMMMMMMMkO",
+        "OkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO",
+        "OkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkO",
+        ".OkkkkkkkkkkkkkkkkkkkkkkkkkkkkO.",
+        "..OOOOOOOOOOOOOOOOOOOOOOOOOOOO.."
+      ]
+    ]
+  }
+}

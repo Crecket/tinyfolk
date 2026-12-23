@@ -1,0 +1,43 @@
+{
+  "size": [48,32],
+  "base": 1,
+  "colors": {"a":"#cfa06e","Q":"#efe7d2","P":"#ded5bd","K":"#555b6b","A":"#a97b4d"},
+  "frames": {
+    "default": [
+      [
+        "..OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO..",
+        ".OaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaO.",
+        ".OaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaO.",
+        ".OaaQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQaaO.",
+        ".OaaQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQaaO.",
+        ".OaaQQbbbbbbbbbbQQQffffffffffQQQggggggggggQQaaO.",
+        ".OaaQQbbbbbbbbbbQQQffffffffffQQQggggggggggQQaaO.",
+        ".OaaQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQaaO.",
+        ".OaaQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQaaO.",
+        ".OaaQQPPPPPQQQQQQQQPPPPPQQQQQQQQPPPPPPPPPPQQaaO.",
+        ".OaaQQyyyyyQQQQQQQQlllllQQQQQQQQhhhhhhhhhhQQaaO.",
+        ".OaaQQyKKKyQQQQQQQQlKKKlQQQQQQQQhKKKhhKKKhQQaaO.",
+        ".OaaQQyyyyyQPPPPPQQlllllQQQQQQQQhhhhhhhhhhQQaaO.",
+        ".OaaQQyyyyyQyyyyyQQlllllQQQQQQQQhhhhhhhhhhQQaaO.",
+        ".OaaQQQQQQQQyKKKyQQQQQQQQQQQQQQQQQQQQQQQQQQQaaO.",
+        ".OaaQQQQQQQQyyyyyQQQQQQQPPPPPQQQQQQQQQQQQQQQaaO.",
+        ".OaaQQPPPPPQyyyyyQQQQQQQyyyyyQQQPPPPPQQQQQQQaaO.",
+        ".OaaQQnnnnnQQQQQQQQQQQQQyKKKyQQQhhhhhQQQQQQQaaO.",
+        ".OaaQQnKKKnQQQQQQQQQQQQQyyyyyQQQhKKKhQQQQQQQaaO.",
+        ".OaaQQnnnnnQQQQQQQQQQQQQyyyyyQQQhhhhhQQQQQQQaaO.",
+        ".OaaQQnnnnnQQQQQQQQQQQQQQQQQQQQQhhhhhQQQQQQQaaO.",
+        ".OaaQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQaaO.",
+        ".OaaQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQaaO.",
+        ".OaaQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQaaO.",
+        ".OaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaO.",
+        ".OaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaO.",
+        ".OEEEEEAAEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEAAEEEEEO.",
+        ".OEEEEEAAEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEAAEEEEEO.",
+        ".OEEEEAAAAEEEEEEEEEEEEEEEEEEEEEEEEEEEEAAAAEEEEO.",
+        "..OOOAAAAAAAOOOOOOOOOOOOOOOOOOOOOOOOAAAAAAAOOO..",
+        "....OAAAAAAAO......................OAAAAAAAO....",
+        ".....OOOOOOO........................OOOOOOO....."
+      ]
+    ]
+  }
+}

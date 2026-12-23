@@ -1,0 +1,27 @@
+{
+  "size": [16,16],
+  "layer": "floor",
+  "colors": {"Y":"#e0ac28","F":"#c2641c"},
+  "frames": {
+    "default": [
+      [
+        "................",
+        ".....OOOOOO.....",
+        "....OyyyyyyO....",
+        "...OyyyyyyyyO...",
+        "..OyyyYYYYyyyO..",
+        ".OyyyYyyFyYyyyO.",
+        ".OyyYyyyFyyYyyO.",
+        ".OyyYyyyFyyYyyO.",
+        ".OyyYyyyFyyYyyO.",
+        ".OyyyYyyFyYyyyO.",
+        ".OYyyyYYYYyyyYO.",
+        "..OYyyyyyyyyYO..",
+        "..OYYyyyyyyYYO..",
+        "...OYYYYYYYYO...",
+        "....OOOYYOOO....",
+        ".......OO......."
+      ]
+    ]
+  }
+}
