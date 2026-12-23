@@ -169,3 +169,7 @@ A subagent is named from a `[Name]` tag at the start of its Agent call's descrip
 ## The website
 
 `node scripts/build-site.js` builds a landing page and a live demo into `dist/`, as plain files without a server; add `--serve` to look at it on this computer. The demo is the real page with `site/server.js` standing in for the server. `wrangler.jsonc` is for Cloudflare, which builds and publishes it on every push.
+
+## License
+
+[MIT](LICENSE). The copy of Three.js in `client/vendor/three/` is MIT too, by its own authors.

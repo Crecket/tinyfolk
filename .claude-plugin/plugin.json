@@ -6,6 +6,7 @@
   "author": { "name": "Crecket" },
   "homepage": "https://github.com/Crecket/tinyfolk",
   "repository": "https://github.com/Crecket/tinyfolk",
+  "license": "MIT",
   "keywords": ["agents", "subagents", "visualization", "status"],
   "skills": ["./.claude/skills/mates-naming", "./.claude/skills/new-theme", "./.claude/skills/pixel-art"]
 }
