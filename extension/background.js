@@ -1,12 +1,12 @@
-// Holds the one WebSocket to the local tinyfolk server and relays mate state to every tab.
+// Holds the one WebSocket to the local tinyfolk server and relays person state to every tab.
 const WS_URL = 'ws://127.0.0.1:4747/ws';
 const ART = 'http://127.0.0.1:4747/sprites/';
-const mates = new Map();
+const folk = new Map();
 let theme = {};
 let meta = {}; // meta.json phrases, for the plain sentence in the hover card
 const ports = new Set();
 let ws = null;
-let connected = false; // the server answered and its mates are here
+let connected = false; // the server answered and its folk are here
 let offline = false;   // the last try to reach the server failed, and the tabs know
 let retryMs = 3000, retryTimer = null;
 const RETRY_MAX = 30000;
@@ -15,7 +15,7 @@ const waiting = new Set(); // popups waiting for the first word from the server
 function settled() { for (const done of waiting) done(); waiting.clear(); }
 
 function send(port, msg) { try { port.postMessage(msg); } catch {} }
-function snapshot() { return { type: 'snapshot', connected, theme, meta, mates: [...mates.values()] }; }
+function snapshot() { return { type: 'snapshot', connected, theme, meta, folk: [...folk.values()] }; }
 function relay(msg) { for (const p of ports) send(p, msg); }
 
 function connect() {
@@ -25,7 +25,7 @@ function connect() {
   ws.onclose = () => {
     const news = connected || !offline;
     connected = false; offline = true;
-    mates.clear();
+    folk.clear();
     if (news) relay(snapshot());
     settled();
     clearTimeout(retryTimer);
@@ -35,14 +35,14 @@ function connect() {
   ws.onerror = () => {};
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
-    if (msg.type === 'snapshot') { theme = msg.theme || {}; meta = msg.meta || {}; mates.clear(); msg.mates.forEach((m) => mates.set(m.id, m)); connected = true; offline = false; retryMs = 3000; relay(snapshot()); settled(); }
-    else if (msg.type === 'mate') { mates.set(msg.mate.id, msg.mate); relay(msg); }
-    else if (msg.type === 'remove') { mates.delete(msg.id); relay(msg); }
+    if (msg.type === 'snapshot') { theme = msg.theme || {}; meta = msg.meta || {}; folk.clear(); msg.folk.forEach((m) => folk.set(m.id, m)); connected = true; offline = false; retryMs = 3000; relay(snapshot()); settled(); }
+    else if (msg.type === 'person') { folk.set(msg.person.id, msg.person); relay(msg); }
+    else if (msg.type === 'remove') { folk.delete(msg.id); relay(msg); }
   };
 }
 
 chrome.runtime.onConnect.addListener((port) => {
-  if (port.name !== 'mates') return;
+  if (port.name !== 'folk') return;
   ports.add(port);
   connect();
   if (connected || offline) send(port, snapshot()); // otherwise it follows as soon as the server answers
@@ -64,7 +64,7 @@ async function loadArt() {
 
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg?.type === 'status') {
-    const answer = () => reply({ connected, theme, mates: [...mates.values()] });
+    const answer = () => reply({ connected, theme, folk: [...folk.values()] });
     connect();
     if (connected) { answer(); return; }
     let timer = null;

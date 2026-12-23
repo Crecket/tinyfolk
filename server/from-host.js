@@ -2,7 +2,7 @@
 import path from 'node:path';
 
 const PATH_FIELDS = ['cwd', 'transcript_path', 'agent_transcript_path'], INPUT_FIELDS = ['file_path', 'notebook_path', 'path'];
-const TRANSCRIPTS = process.env.MATES_TRANSCRIPTS; // where Claude Code's ~/.claude/projects is from here
+const TRANSCRIPTS = process.env.TINYFOLK_TRANSCRIPTS; // where Claude Code's ~/.claude/projects is from here
 
 const slashes = (p) => (path.sep === '/' && typeof p === 'string' && /^([A-Za-z]:|\\)\\/.test(p) ? p.replaceAll('\\', '/') : p);
 

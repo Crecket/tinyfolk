@@ -1,5 +1,5 @@
 // The settings sidebar: which visuals are drawn, the light, the weather and the quality. The hover card always shows everything.
-// Choices stay in this browser. Drawing code asks MatesShow.on('<key>'); page styles use the class hide-<key> on the body.
+// Choices stay in this browser. Drawing code asks FolkShow.on('<key>'); page styles use the class hide-<key> on the body.
 // Theme, layout, projects and notes sit in the same sidebar, but belong to index.html and notes.js.
 (() => {
   // only: '3d' for what the flat world does not have. world: only where characters walk around.
@@ -43,15 +43,15 @@
   ];
   // One of several. The first is the default.
   const CHOICES = {
-    number: { store: 'mates-number', label: 'Number under characters', list: [['tokens', 'Tokens'], ['dollars', 'Dollars'], ['context', 'Context used'], ['off', 'Off']] },
+    number: { store: 'tinyfolk-number', label: 'Number under characters', list: [['tokens', 'Tokens'], ['dollars', 'Dollars'], ['context', 'Context used'], ['off', 'Off']] },
     // A theme decides how long the cycle takes, or that it has no nights.
-    daylight: { store: 'mates-daylight', label: 'Time of day', list: [['day', 'Day'], ['night', 'Night'], ['cycle', 'Day and night in turn, as fast as the theme says'], ['clock', 'The same time as where you are']] },
-    quality: { store: 'mates-quality', label: 'Quality', list: [['auto', 'Automatic'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] },
+    daylight: { store: 'tinyfolk-daylight', label: 'Time of day', list: [['day', 'Day'], ['night', 'Night'], ['cycle', 'Day and night in turn, as fast as the theme says'], ['clock', 'The same time as where you are']] },
+    quality: { store: 'tinyfolk-quality', label: 'Quality', list: [['auto', 'Automatic'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] },
     // With the first one, the quality above decides.
-    sharpness: { store: 'mates-sharpness', label: 'Sharpness', about: 'How many pixels are drawn', list: [['', 'By quality'], ['full', 'Full'], ['half', 'Medium'], ['low', 'Low']] },
-    shadows: { store: 'mates-shadows', label: 'Shadows', about: 'About half of all the shapes that are drawn are for the shadows', list: [['', 'By quality'], ['sharp', 'On'], ['off', 'Off']] },
-    detail: { store: 'mates-detail', label: 'Detail', about: 'From how far away shapes get finer', list: [['', 'By quality'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] },
-    frames: { store: 'mates-frames', label: 'Frames a second', about: 'Saves the most power. On a fast screen, All can keep the graphics card busy the whole time', list: [['', 'By quality'], ['view', '60, more while moving'], ['full', 'All'], ['60', '60'], ['30', '30'], ['15', '15']] },
+    sharpness: { store: 'tinyfolk-sharpness', label: 'Sharpness', about: 'How many pixels are drawn', list: [['', 'By quality'], ['full', 'Full'], ['half', 'Medium'], ['low', 'Low']] },
+    shadows: { store: 'tinyfolk-shadows', label: 'Shadows', about: 'About half of all the shapes that are drawn are for the shadows', list: [['', 'By quality'], ['sharp', 'On'], ['off', 'Off']] },
+    detail: { store: 'tinyfolk-detail', label: 'Detail', about: 'From how far away shapes get finer', list: [['', 'By quality'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] },
+    frames: { store: 'tinyfolk-frames', label: 'Frames a second', about: 'Saves the most power. On a fast screen, All can keep the graphics card busy the whole time', list: [['', 'By quality'], ['view', '60, more while moving'], ['full', 'All'], ['60', '60'], ['30', '30'], ['15', '15']] },
   };
   // What each quality stands for.
   const QUALITIES = {
@@ -68,7 +68,7 @@
     clock: icon('<circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.4"/>'),
   };
   const ITEMS = [...SHOWN, PETS, ...LIFE, ACTS, TALLY, ...EFFECTS, ...LIGHT, ...WEATHER];
-  const HIDDEN = 'mates-hidden', UNFOLDED = 'mates-unfolded', OPEN = 'mates-sidebar';
+  const HIDDEN = 'tinyfolk-hidden', UNFOLDED = 'tinyfolk-unfolded', OPEN = 'tinyfolk-sidebar';
   const query = new URLSearchParams(location.search);
   const escape = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const $ = (id) => document.getElementById(id);
@@ -104,7 +104,7 @@
   const effectKey = (t, id) => `effect/${t.id || ''}/${id}`;
   function effectItems() {
     const own = Object.entries(theme.effects && typeof theme.effects === 'object' ? theme.effects : {}).filter(([, e]) => e && typeof e === 'object' && e.switch !== false);
-    return [EFFECTS[0], ...(theme.pets ? [PETS] : []), ...(theme.life ? LIFE : []), ...(MatesActs.has(theme) ? [ACTS] : []), ...(MatesTally.rulesOf(theme).length ? [{ ...TALLY, label: MatesTally.label(theme) || TALLY.label }] : []), ...(theme.handover ? [EFFECTS[1]] : []), ...(own.length ? [EFFECTS[2], ...own.map(([id, e]) => ({ key: effectKey(theme, id), label: nameOf(id, e), part: 'effects' }))] : [])];
+    return [EFFECTS[0], ...(theme.pets ? [PETS] : []), ...(theme.life ? LIFE : []), ...(FolkActs.has(theme) ? [ACTS] : []), ...(FolkTally.rulesOf(theme).length ? [{ ...TALLY, label: FolkTally.label(theme) || TALLY.label }] : []), ...(theme.handover ? [EFFECTS[1]] : []), ...(own.length ? [EFFECTS[2], ...own.map(([id, e]) => ({ key: effectKey(theme, id), label: nameOf(id, e), part: 'effects' }))] : [])];
   }
 
   // ---------- drawing the sidebar ----------
@@ -250,9 +250,9 @@
   const set = (name) => chosen[name] || QUALITIES[mode !== '3d' ? 'high' : chosen.quality === 'auto' ? auto.level() : chosen.quality][name];
   // The shortest time between two frames, 0 for as fast as the screen. moving: someone moves the view, where every frame shows.
   const frameMs = (moving = false) => (set('frames') === 'full' || (moving && set('frames') === 'view') ? 0 : 1000 / (Number(set('frames')) || 60));
-  const auto = globalThis.MatesAutoQuality.create({ levels: Object.keys(QUALITIES), frameMs, onChange: () => tellQuality() });
+  const auto = globalThis.FolkAutoQuality.create({ levels: Object.keys(QUALITIES), frameMs, onChange: () => tellQuality() });
 
-  globalThis.MatesShow = {
+  globalThis.FolkShow = {
     on, setup, setTheme, setMode, weatherOn: (t, kind) => on(weatherKey(t, kind)), effectOn: (t, id) => on(effectKey(t, id)),
     number: () => chosen.number, daylight,
     // Sharpness is a part of all pixels, shadows how many pixels their picture is wide, detail as levelFor in pieces3d.js takes it.

@@ -1,5 +1,5 @@
-// Pixel mates: composes a worker from text-grid parts and draws it on a canvas.
-// Plain script with no dependencies, shared by the page and the extension: it sets globalThis.MatesSprite.
+// Pixel folk: composes a worker from text-grid parts and draws it on a canvas.
+// Plain script with no dependencies, shared by the page and the extension: it sets globalThis.FolkSprite.
 // Part format and art rules: .claude/skills/pixel-art/SKILL.md.
 (function () {
   'use strict';
@@ -89,7 +89,7 @@
     return { id, layers, colors, height, build, longer: pixelsTaller(height, layers), key: [id, layers.join(','), JSON.stringify(colors), height, build].join('|') };
   }
 
-  // Pixel mates are whole pixels, so a height is one more, one less or none. Someone with a very high hat has no room to grow.
+  // Pixel folk are whole pixels, so a height is one more, one less or none. Someone with a very high hat has no room to grow.
   function pixelsTaller(height, layers) {
     if (height <= 0.98) return -1;
     const top = Math.min(...layers.map(id => (store.parts[id].origin || [0, 0])[1] + framesOf(store.parts[id], 'idle')[0].findIndex(row => /[^.]/.test(row))));
@@ -319,5 +319,5 @@
   }
 
   const api = { face, facePixels, SIZE, PAD, TIMING, load, add, setPalettes, partsIn, compose, frameCount, frameAt, draw, still, overlay, hash };
-  globalThis.MatesSprite = api;
+  globalThis.FolkSprite = api;
 })();

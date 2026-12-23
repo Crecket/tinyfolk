@@ -9,10 +9,10 @@ import { createMaterials, createReflections } from './materials3d.js';
 import { Face } from './face3d.js';
 
 const T = 16; // art pixels in a tile; one tile is one unit here
-const FEET = 5 / T; // feet() in world.js puts a mate this far below the middle of its tile
+const FEET = 5 / T; // feet() in world.js puts a person this far below the middle of its tile
 const FOV = 30;
 const TILT = { start: 0.86, min: 0.12, max: 1.35 }; // camera angle from straight down, in radians
-const NEAREST = 4.5; // tiles between the camera and what it looks at when zoomed in all the way: one mate fills the view
+const NEAREST = 4.5; // tiles between the camera and what it looks at when zoomed in all the way: one person fills the view
 const ZOOM_OUT = 1.2; // how much further away than "the whole map fits" the camera may go
 const MAX_LIGHTS = 10; // every lamp makes every pixel dearer
 const BEYOND = 14; // how many tiles the land goes on around the map
@@ -46,7 +46,7 @@ async function loadModels() {
 }
 loadModels();
 
-const hash = (text) => globalThis.MatesSprite.hash(text);
+const hash = (text) => globalThis.FolkSprite.hash(text);
 const chance = (text) => (hash(text) % 10000) / 10000;
 const spread = (i, k) => Math.abs(Math.sin(i * 127.1 + k * 311.7) * 43758.5453) % 1; // evener than chance() for a long row of numbers
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -69,7 +69,7 @@ function casts(mesh) { mesh.castShadow = true; mesh.layers.enable(SHADOW_LAYER);
 const REST = { torso: 0, head: 0, armL: 0, armR: 0, foreL: -0.18, foreR: -0.18, legL: 0, legR: 0, shinL: 0, shinR: 0, back: 0.04 };
 const wave = (t, speed, size, shift = 0) => Math.sin(t * speed + shift) * size;
 // How far each joint turns: minus is forward for arms and legs, plus is forward for the torso and head, and a knee bends with plus.
-// t is in seconds. up lifts the whole mate, turn looks aside, sway leans from side to side.
+// t is in seconds. up lifts the whole person, turn looks aside, sway leans from side to side.
 const MOVES = {
   idle: (t) => ({ ...REST, torso: wave(t, 1.5, 0.015), head: wave(t, 1.3, 0.04), armL: wave(t, 1.5, 0.05), armR: wave(t, 1.5, 0.05, 1), turn: wave(t, 0.43, 0.35) * Math.max(0, wave(t, 0.19, 1)), sway: wave(t, 0.7, 0.02), back: 0.05 + wave(t, 1.1, 0.025) }),
   walk: (t) => {
@@ -92,8 +92,8 @@ const MOVES = {
   fly: (t) => { const s = Math.sin(t * 13); return { ...REST, torso: 0.22, head: -0.2, armL: 0, armR: 0, foreL: 0, foreR: 0, spread: 0.95 + s * 0.75, legL: 0.25, legR: 0.25, up: -s * 0.05, back: 0.1 }; },
   sleep: (t) => ({ ...REST, torso: 0.12 + wave(t, 1.2, 0.02), head: 0.42 + wave(t, 1.2, 0.05), armL: -0.35, armR: -0.35, foreL: -0.7, foreR: -0.7, legL: -1.5, legR: -1.5, shinL: 1.4, shinR: 1.4 }),
 };
-// While working, the move comes from the theme's `tools`, or else from the held tool's `pose`; without a tool the mate talks with its
-// hands. A move with a beat gets t in its own turns (see MatesEffects.turns), so effects can fall on the strike.
+// While working, the move comes from the theme's `tools`, or else from the held tool's `pose`; without a tool the person talks with its
+// hands. A move with a beat gets t in its own turns (see FolkEffects.turns), so effects can fall on the strike.
 // How one with a body of its own kind goes about, from the `gait` of its body: `glide` hangs above the floor and has no legs to walk
 // with, `stiff` walks with its arms straight ahead. Each changes the moves it names.
 const GAITS = {
@@ -173,7 +173,7 @@ class Figure {
     this.root.add(this.jet);
   }
 
-  // Builds the joints from the mate's parts, with the detail of `level`. A tool sits in the right hand.
+  // Builds the joints from the person's parts, with the detail of `level`. A tool sits in the right hand.
   dress(look, prop, level) {
     if (this.wears(look, prop, level)) return;
     if (this.key !== this.keyFor(look, prop)) this.outfit(look, prop);
@@ -183,7 +183,7 @@ class Figure {
     if (this.face) this.face.group.visible = level !== FAR; // too small to see from there
   }
 
-  // One body for all joints together: every point follows its own joint, so a mate is a few draw calls at most.
+  // One body for all joints together: every point follows its own joint, so a person is a few draw calls at most.
   bodyOf(level) {
     const skeleton = this.skeleton ||= new THREE.Skeleton(this.worn.map((w) => w.joint), this.worn.map(() => new THREE.Matrix4()));
     const made = rig(this.worn.map((w) => join(w.shapes, this.paint, { detail: level, flip: w.flip }))), caster = casterOf(made);
@@ -254,7 +254,7 @@ class Figure {
   move(f, t, dt, seat) {
     const pose = POSES[f.tool?.move] ? f.tool.move : this.pose;
     this.putTogether();
-    const gait = this.gait, goal = f.state === 'work' ? POSES[pose](BEATS.has(pose) ? t * (f.tool?.rate || MatesEffects.MOVES[pose]) : t) : (gait?.[f.state] || MOVES[f.state] || MOVES.idle)(t);
+    const gait = this.gait, goal = f.state === 'work' ? POSES[pose](BEATS.has(pose) ? t * (f.tool?.rate || FolkEffects.MOVES[pose]) : t) : (gait?.[f.state] || MOVES[f.state] || MOVES.idle)(t);
     if (f.carry) Object.assign(goal, { armL: -0.6, armR: -0.6, foreL: -1, foreR: -1 }); // walks with it in both hands
     if (f.state === 'sleep' && seat === undefined) goal.shinL = goal.shinR = 0.08; // legs out on the ground
     const ease = 1 - Math.exp(-dt * 16), j = this.joints;
@@ -271,7 +271,7 @@ class Figure {
     else if (j.eyes) j.eyes.scale.y = asleep || t % 3.7 < 0.13 ? 0.08 : 1;
     this.body.rotation.x += ((lying ? -Math.PI / 2 : f.float && f.walking && f.state !== 'fly' ? 0.6 : 0) - this.body.rotation.x) * ease; // one that flies leans into it
     const sit = f.state === 'sleep' || f.state === 'eat' ? (seat ?? FLOOR_SEAT) / f.size + SEAT - this.hip * tall : 0;
-    // In bed the head goes on the pillow, however long the mate is.
+    // In bed the head goes on the pillow, however long the person is.
     const hangs = gait?.lift && !lying && !f.float && !f.act ? gait.lift + wave(t, 1.7, 0.035) : 0;
     this.body.position.y += ((lying ? 0.1 : 0) + hangs + (f.float ? 0.45 + wave(t, 2.4, 0.06) : 0) + (goal.up || 0) + sit - this.body.position.y) * ease;
     this.body.position.z += ((lying ? 1.08 * tall - 0.36 / f.size : 0) - this.body.position.z) * ease;
@@ -279,9 +279,9 @@ class Figure {
     this.jet.position.copy(this.nozzle).multiply(this.body.scale).applyEuler(this.body.rotation).add(this.body.position); this.jet.rotation.x = this.body.rotation.x;
   }
 
-  // A stunt from MatesActs, on top of how it stands. What it moves is put back before the next frame.
+  // A stunt from FolkActs, on top of how it stands. What it moves is put back before the next frame.
   takeApart(act) {
-    const A = globalThis.MatesActs, { x, y } = this.body.scale;
+    const A = globalThis.FolkActs, { x, y } = this.body.scale;
     this.whole = { scale: this.body.scale.clone(), y: this.body.position.y, joints: [] };
     if (act.move === 'melt') { const { tall, wide } = A.puddle(act); this.body.scale.set(x * wide, y * tall, x * wide); this.body.position.y *= tall; return; }
     if (act.move === 'spin') { this.whole.turn = this.body.rotation.y; this.body.rotation.y += A.spun(act); return; }
@@ -315,11 +315,11 @@ class Figure {
   dispose() { this.undress(); this.jet.dispose(); for (const o of [this.disc, this.jet]) { o.geometry.dispose(); o.material.dispose(); } }
 }
 
-// The pixel mates as they are, standing in the 3D world and always facing the camera.
+// The pixel folk as they are, standing in the 3D world and always facing the camera.
 class Cutout {
   constructor() {
     this.root = new THREE.Group();
-    const S = globalThis.MatesSprite, full = S.SIZE + 2 * S.PAD;
+    const S = globalThis.FolkSprite, full = S.SIZE + 2 * S.PAD;
     this.canvas = document.createElement('canvas');
     this.canvas.width = this.canvas.height = full;
     this.texture = pixelTexture(this.canvas);
@@ -333,7 +333,7 @@ class Cutout {
   }
   dress(look, prop) { this.look = look; this.prop = prop; }
   move(f, t, dt, seat, camera) {
-    const S = globalThis.MatesSprite, frame = S.frameAt(f.state, t * 1000);
+    const S = globalThis.FolkSprite, frame = S.frameAt(f.state, t * 1000);
     const facing = Math.sin(this.heading - camera) < 0 ? 'left' : 'right';
     const key = [this.look.key, f.state, frame % 64, facing, this.prop].join('|');
     if (key === this.key) return;
@@ -423,9 +423,9 @@ function create(container, before, art) {
       shapes = createShapes((id, level) => join(models.furniture[id].shapes, paint, { detail: level, flip: models.furniture[id].flip === true }));
     }
     if (!queue) {
-      const scattered = Array.isArray(theme.world3d?.scatter) ? theme.world3d.scatter.map((s) => s.model) : [], level = levelFor(pixels() / view.dist, -1, MatesShow.detail());
+      const scattered = Array.isArray(theme.world3d?.scatter) ? theme.world3d.scatter.map((s) => s.model) : [], level = levelFor(pixels() / view.dist, -1, FolkShow.detail());
       const wanted = new Map([...map.furniture.map((f) => f.id), ...map.edges.map(edgeModel), ...scattered, theme.world3d?.door].map((id) => [id, level]));
-      queue = [...wanted, ...[...MatesEffects.pieces(theme), ...MatesPets.pieces(theme), ...MatesTally.pieces(theme)].map((id) => [id, MIDDLE])].filter(([id, l]) => models.furniture[id] && !shapes.has(id, l));
+      queue = [...wanted, ...[...FolkEffects.pieces(theme), ...FolkPets.pieces(theme), ...FolkTally.pieces(theme)].map((id) => [id, MIDDLE])].filter(([id, l]) => models.furniture[id] && !shapes.has(id, l));
       queued = queue.length;
     }
     const until = performance.now() + 10;
@@ -437,7 +437,7 @@ function create(container, before, art) {
     wanted = 0; builtModels = modelsVersion;
     const w3 = theme.world3d && typeof theme.world3d === 'object' ? theme.world3d : {};
     look = { ...DEFAULTS, ...w3, sun: { ...DEFAULTS.sun, ...w3.sun }, ambient: { ...DEFAULTS.ambient, ...w3.ambient }, hull: { ...DEFAULTS.hull, ...w3.hull }, stars: { ...DEFAULTS.stars, ...w3.stars } };
-    const asked = new URLSearchParams(location.search).get('figures'); // ?figures=sprites compares the pixel mates
+    const asked = new URLSearchParams(location.search).get('figures'); // ?figures=sprites compares the pixel folk
     if (asked) look.figures = asked;
     if (built) drop(built);
     if (oldShapes !== shapes) oldShapes?.dispose();
@@ -471,7 +471,7 @@ function create(container, before, art) {
   // Light, sky and lamps for the time of day. The same lamp in the sky is the sun by day and the moon by night.
   const light = { day: null, low: 0, from: new THREE.Vector3() };
   function setDaylight(now, dt) {
-    const { hour, height, day, low, moving } = MatesSky.light(theme, now), still = !moving;
+    const { hour, height, day, low, moving } = FolkSky.light(theme, now), still = !moving;
     const ease = light.day === null ? 1 : 1 - Math.exp(-dt * 2.5); // a new choice fades in
     light.day = (light.day || 0) + (day - (light.day || 0)) * ease;
     light.low += (low - light.low) * ease;
@@ -491,28 +491,28 @@ function create(container, before, art) {
     scene.environmentIntensity = (look.ambient.reflect ?? 0.45) * at(0.3, 1);
     stars.material.opacity = Math.max(0, 1 - light.day * 1.6);
     if (look.stars.always) stars.material.opacity = 1; // open space has them by day too
-    stars.visible = stars.material.opacity > 0 && MatesShow.on('stars');
+    stars.visible = stars.material.opacity > 0 && FolkShow.on('stars');
     stars.position.copy(view.target);
-    if (built.pools) { built.pools.visible = MatesShow.on('lamps'); built.pools.material.opacity = at(1, 0.45); }
-    for (const { lamp, strength, phase } of built.lamps) lamp.intensity = MatesShow.on('lamps') ? strength * at(night.lamps, 1) * MatesSky.flicker(now, phase) : 0;
+    if (built.pools) { built.pools.visible = FolkShow.on('lamps'); built.pools.material.opacity = at(1, 0.45); }
+    for (const { lamp, strength, phase } of built.lamps) lamp.intensity = FolkShow.on('lamps') ? strength * at(night.lamps, 1) * FolkSky.flicker(now, phase) : 0;
   }
 
-  // The weather, on top of the time of day: less light, coloured air, and what falls. MatesSky decides, this draws.
+  // The weather, on top of the time of day: less light, coloured air, and what falls. FolkSky decides, this draws.
   const falling = new Map(); // one instanced mesh per kind on screen
   function setWeather(now) {
-    const list = MatesSky.weather(theme, now), air = MatesSky.air(list, now);
+    const list = FolkSky.weather(theme, now), air = FolkSky.air(list, now);
     sun.intensity *= 1 - air.dim; ambient.intensity = ambient.intensity * (1 - air.dim * 0.35) + air.flash * 3;
     if (air.color) scene.background.lerp(tint.set(air.color).multiplyScalar(0.15 + 0.85 * light.day), Math.max(air.dim, air.fog) * 0.8);
     scene.fog.color.copy(scene.background);
     scene.fog.near *= 1 - air.fog * 0.65; scene.fog.far *= 1 - air.fog * 0.5;
     stars.material.opacity *= 1 - Math.max(air.dim, air.fog);
     for (const mesh of falling.values()) mesh.count = 0;
-    const open = MatesSky.openTo(map), grain = 1.3 / perUnit(); // never thinner than a pixel or so
+    const open = FolkSky.openTo(map), grain = 1.3 / perUnit(); // never thinner than a pixel or so
     const reach = 8 * 1.5 ** Math.ceil(Math.log(clamp(view.dist * 1.3, 8, Math.hypot(map.W, map.H) + BEYOND) / 8) / Math.log(1.5));
     const area = { x: view.target.x - reach / 2, y: view.target.z - reach / 2, w: reach, h: reach };
     for (const w of list) if (w.kind.particles) drawFalling(w, area, open, now, grain);
   }
-  // ---- effects: MatesEffects says where everything is, this draws it ----
+  // ---- effects: FolkEffects says where everything is, this draws it ----
 
   const dotMeshes = new Map(), shown = new Map(), rings = [], beams = [], lamps = [];
   for (let i = 0; i < EFFECT_LIGHTS; i++) { const l = new THREE.PointLight('#ffffff', 0, 3, 1.6); lamps.push(l); scene.add(l); }
@@ -544,7 +544,7 @@ function create(container, before, art) {
     let mesh = dotMeshes.get(shape);
     if (!mesh) {
       if (!list.length) return;
-      mesh = new THREE.InstancedMesh(shape === 'dot' ? new THREE.IcosahedronGeometry(0.5, 1) : new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), MatesEffects.MAX_DOTS);
+      mesh = new THREE.InstancedMesh(shape === 'dot' ? new THREE.IcosahedronGeometry(0.5, 1) : new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), FolkEffects.MAX_DOTS);
       mesh.frustumCulled = false; dotMeshes.set(shape, mesh); scene.add(mesh);
     }
     const thin = 1.3 / perUnit();
@@ -589,12 +589,12 @@ function create(container, before, art) {
     const streak = (w.kind.particles.shape || 'streak') === 'streak', key = `${w.id}|${streak}`;
     let mesh = falling.get(key);
     if (!mesh) {
-      mesh = new THREE.InstancedMesh(streak ? new THREE.BoxGeometry(1, 1, 1) : new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), MatesSky.MAX);
+      mesh = new THREE.InstancedMesh(streak ? new THREE.BoxGeometry(1, 1, 1) : new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), FolkSky.MAX);
       mesh.frustumCulled = false;
       falling.set(key, mesh); scene.add(mesh);
     }
     let n = 0;
-    MatesSky.particles([w], area, open, now, (x, y, up, alpha, p, fall) => {
+    FolkSky.particles([w], area, open, now, (x, y, up, alpha, p, fall) => {
       if (!n) {
         mesh.material.color.set(p.color).multiplyScalar(0.4 + 0.6 * light.day); mesh.material.opacity = p.opacity;
         along.set(+p.drift?.[0] || 0, -fall, +p.drift?.[1] || 0).normalize(); if (along.lengthSq()) turned.setFromUnitVectors(upright, along); else turned.identity();
@@ -637,7 +637,7 @@ function create(container, before, art) {
   // pixels, or every edge would shimmer while the camera moves.
   const across = new THREE.Vector3(), upward = new THREE.Vector3(), aimed = { key: '', reach: 0 };
   function aimSun() {
-    const size = MatesShow.shadowSize() || sun.shadow.mapSize.x;
+    const size = FolkShow.shadowSize() || sun.shadow.mapSize.x;
     if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     const all = Math.hypot(map.W, map.H) / 2 + 3, needed = Math.max(3, view.dist * 0.62 * Math.max(1, width / height * 0.7));
     const reach = Math.min(all, 3 * 1.5 ** Math.ceil(Math.log(needed / 3) / Math.log(1.5)));
@@ -690,7 +690,7 @@ function create(container, before, art) {
   function sharpenBlocks() {
     let changed = false;
     for (const c of built.chunks) {
-      const { center, radius } = c.mesh.boundingSphere, away = Math.max(1, center.distanceTo(camera.position) - radius), level = Math.min(MIDDLE, levelFor(pixels() / away, c.level, MatesShow.detail()));
+      const { center, radius } = c.mesh.boundingSphere, away = Math.max(1, center.distanceTo(camera.position) - radius), level = Math.min(MIDDLE, levelFor(pixels() / away, c.level, FolkShow.detail()));
       if (level === c.level) continue;
       c.level = level; c.mesh.geometry = c.made[level]; if (c.laid) c.mesh.castShadow = level > FAR;
       changed = true;
@@ -829,7 +829,7 @@ function create(container, before, art) {
       const meshes = model ? [addModel(id, at.map(place))] : at.map((f) => addPicture(f, middle(f))).filter(Boolean);
       if (model) at.forEach((f, i) => shaken.set(f, { kind: meshes[0], i, at: middle(f), on: false }));
       if (wall) for (const mesh of meshes) built.sides.push({ x: 0, z: -1, mesh });
-      if (model) for (const to of new Set(MatesTally.rulesOf(theme).map((r) => r.turns[id]).filter((to) => models.furniture[to]))) {
+      if (model) for (const to of new Set(FolkTally.rulesOf(theme).map((r) => r.turns[id]).filter((to) => models.furniture[to]))) {
         const other = addModel(to, at.map(() => NOWHERE.clone()));
         if (wall) built.sides.push({ x: 0, z: -1, mesh: other });
         at.forEach((f, i) => {
@@ -945,7 +945,7 @@ function create(container, before, art) {
   function aim() {
     const flat = Math.sin(view.tilt) * view.dist;
     camera.position.set(view.target.x + Math.sin(view.angle) * flat, Math.cos(view.tilt) * view.dist, view.target.z + Math.cos(view.angle) * flat);
-    const lift = clamp((scale() - 4) / 10, 0, 1) * 0.5; // from close by, look at mates instead of at their feet
+    const lift = clamp((scale() - 4) / 10, 0, 1) * 0.5; // from close by, look at folk instead of at their feet
     camera.position.y += lift;
     camera.lookAt(view.target.x, lift, view.target.z);
     camera.updateMatrixWorld();
@@ -953,7 +953,7 @@ function create(container, before, art) {
   }
 
   function resize() {
-    const w = container.clientWidth, h = container.clientHeight, ratio = Math.min(2, devicePixelRatio || 1) * MatesShow.sharpness();
+    const w = container.clientWidth, h = container.clientHeight, ratio = Math.min(2, devicePixelRatio || 1) * FolkShow.sharpness();
     if (!w || !h || (w === width && h === height && ratio === renderer.getPixelRatio())) return;
     width = w; height = h;
     renderer.setPixelRatio(ratio);
@@ -1013,7 +1013,7 @@ function create(container, before, art) {
     view.target.z = clamp(view.target.z + (-right * s - ahead * c) * far, -5, map.H + 5);
     aim();
   }
-  // Moves what the camera looks at a part of the way to a place, in art pixels: for following a mate.
+  // Moves what the camera looks at a part of the way to a place, in art pixels: for following a person.
   function lookTo(x, y, part) {
     view.target.x += (x / T - view.target.x) * part; view.target.z += (y / T - FEET - view.target.z) * part;
     aim();
@@ -1030,9 +1030,9 @@ function create(container, before, art) {
     return [((p.x * side + 1) / 2) * width, ((1 - p.y * side) / 2) * height, behind];
   }
 
-  // ---- mates ----
+  // ---- folk ----
 
-  // A standing mate turns to the furniture next to it: first the side its spot faces, then behind, then in front.
+  // A standing person turns to the furniture next to it: first the side its spot faces, then behind, then in front.
   function restHeading(w) {
     if (!w.spot) return 0;
     const [x, y] = w.spot, side = w.face === 'left' ? -1 : 1;
@@ -1068,15 +1068,15 @@ function create(container, before, art) {
     if (g instanceof Cutout) g.dress(f.look, f.prop);
     else {
       around.center.copy(at).setY(0.6); around.radius = 2;
-      const fits = levelFor((pixels() / Math.max(0.1, at.distanceTo(camera.position))) * f.size, g.level, MatesShow.detail());
+      const fits = levelFor((pixels() / Math.max(0.1, at.distanceTo(camera.position))) * f.size, g.level, FolkShow.detail());
       const level = inView.intersectsSphere(around) ? fits : Math.min(fits, MIDDLE); // out of view only its shadow shows
-      // Building a mate takes a moment: with the world on screen, change at most one per frame.
+      // Building a person takes a moment: with the world on screen, change at most one per frame.
       if (g.wears(f.look, f.prop, level) || !g.key || state !== 'ready' || !dressed++) g.dress(f.look, f.prop, level);
     }
     g.move(f, (now / 1000) * (f.haste || 1) + (hash(f.id) % 100), dt, built.seats.get((w.spot || []).join(',')), view.angle);
   }
 
-  // ---------- the close-up of one mate ----------
+  // ---------- the close-up of one person ----------
 
   // It has its own figure, light and backdrop, so walls, other people and the night are never in the way. It is drawn in a corner
   // of the same picture just before the world is, and copied from there.
@@ -1087,7 +1087,7 @@ function create(container, before, art) {
   key.position.set(1.5, 2.5, 3);
   studio.scene.add(key, fill);
 
-  // Asked for every frame it is wanted; true once `canvas` shows this mate.
+  // Asked for every frame it is wanted; true once `canvas` shows this person.
   function closeUp(id, canvas) {
     if (look.figures === 'sprites') return false;
     if (studio.id !== id) { studio.id = id; studio.ready = false; studio.drawn = 0; }
@@ -1120,7 +1120,7 @@ function create(container, before, art) {
     studio.ready = true;
   }
 
-  const placePieces = () => pieces.update({ camera, pixels: pixels(), inSun, sunKey: aimed.key, detail: MatesShow.detail(), shadows: MatesShow.shadowSize() > 0, making: !wanted });
+  const placePieces = () => pieces.update({ camera, pixels: pixels(), inSun, sunKey: aimed.key, detail: FolkShow.detail(), shadows: FolkShow.shadowSize() > 0, making: !wanted });
 
   function draw(list, now, dt, fx, looks) {
     if (!map) return;
@@ -1143,7 +1143,7 @@ function create(container, before, art) {
     if (looks) swap(looks);
     if (fx) setEffects(fx);
     aimSun();
-    const shadows = MatesShow.shadowSize() > 0;
+    const shadows = FolkShow.shadowSize() > 0;
     if (sun.castShadow !== shadows) { sun.castShadow = shadows; shadowKey = ''; }
     const changed = [sharpenBlocks(), placePieces(), dressed > 0].some(Boolean);
     if (shadows) renewShadows(changed, list.length > 0 || fx?.pieces.length > 0, performance.now());
@@ -1169,8 +1169,8 @@ function create(container, before, art) {
     canvas.remove();
   }
 
-  // tall: how high a mate's head is compared with its flat picture. wall: wall height in tiles, for the room signs.
+  // tall: how high a person's head is compared with its flat picture. wall: wall height in tiles, for the room signs.
   return { build, draw, closeUp, fit, zoomTo, slide, walk, turn, look: lookTo, progress, gl: renderer.getContext(), memory: () => ({ ...renderer.info.memory, programs: renderer.info.programs?.length || 0 }), ready: () => state === 'ready', upToDate: () => state === 'ready' && !wanted, camera, inside: { scene, sun, renderer, view, studio }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
 }
 
-globalThis.MatesWorld3D = { create };
+globalThis.FolkWorld3D = { create };

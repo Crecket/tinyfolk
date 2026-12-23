@@ -1,7 +1,7 @@
 // The little people on the landing page: the same pixel characters as in Tinyfolk, taking a walk. Point at one and it stops to wave.
 (() => {
   const canvas = document.getElementById('folk'), ctx = canvas.getContext('2d');
-  const S = MatesSprite, L = MatesLook, still = matchMedia('(prefers-reduced-motion: reduce)');
+  const S = FolkSprite, L = FolkLook, still = matchMedia('(prefers-reduced-motion: reduce)');
   const JOBS = ['editing', 'reading', 'testing', 'searching', 'running'];
   const between = (a, b) => a + Math.random() * (b - a), pick = (list) => list[Math.floor(Math.random() * list.length)];
   let theme = {}, leaving = 0, folk = [], width = 0, height = 0, scale = 3, mouse = null, seen = true;

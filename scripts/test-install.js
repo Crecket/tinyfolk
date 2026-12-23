@@ -23,7 +23,7 @@ function claude({ node = process.execPath, version = null } = {}) {
   const run = (argv, { env = {}, stdin = '' } = {}) => new Promise((yes, no) => {
     if (argv[0] !== 'node' || !node) { no(new Error('not found')); return; }
     if (argv[1] === '--version' && version) { yes({ exitCode: 0, stdout: `${version}\n` }); return; }
-    const child = execFile(node, argv.slice(1), { env: { ...process.env, MATES_TEST: '1', MATES_PORT: PORT, ...env } }, (err, stdout, stderr) => yes({ exitCode: err ? 1 : 0, stdout, stderr }));
+    const child = execFile(node, argv.slice(1), { env: { ...process.env, TINYFOLK_TEST: '1', TINYFOLK_PORT: PORT, ...env } }, (err, stdout, stderr) => yes({ exitCode: err ? 1 : 0, stdout, stderr }));
     child.stdin.end(stdin);
   });
   const $ = {

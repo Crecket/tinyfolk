@@ -1,5 +1,5 @@
 // The List view: one card per session with its helpers under it, sorted so whoever needs the user comes first.
-// It runs in the page's global scope and uses the page's helpers: esc, faceOf, projectOf, mates, meta, theme and L.
+// It runs in the page's global scope and uses the page's helpers: esc, faceOf, projectOf, folk, meta, theme and L.
 
 const LIST_ORDER = { alert: 0, working: 1, sleepy: 2, done: 3 };
 const LIST_GROUPS = [
@@ -49,7 +49,7 @@ function helperRow(m) {
   const kind = [L.title(theme, m), m.background && 'in the background'].filter(Boolean).join(', ');
   return `<li class="helper st-${esc(m.state)}" title="${esc(L.doing(theme, m))}">
     ${faceOf(m, 'helper')}
-    <span class="who"><b>${esc(m.name)}</b> <small>${esc([kind, MatesNotes.onScreen(m.tokens)].filter(Boolean).join(' · '))}</small></span>
+    <span class="who"><b>${esc(m.name)}</b> <small>${esc([kind, FolkNotes.onScreen(m.tokens)].filter(Boolean).join(' · '))}</small></span>
     <span class="what">${esc(saysOf(m) || L.describe(meta, m))}</span>
     ${timeTag(m)}
   </li>`;
@@ -76,10 +76,10 @@ function sessionCard(s, helpers, state) {
         ${s.summary ? `<div class="summary">${esc(s.summary.text)}</div>` : ''}
         <div class="now">${esc(L.describe(meta, s))}</div>
       </div>
-      <div class="side">${fromHelper ? `<span class="from-helper">${fromHelper}</span>` : ''}${timeTag(s)}${s.tokens ? `<span class="used" title="${esc(MatesNotes.detail(s.tokens))}">${esc(MatesNotes.onScreen(s.tokens, s))}</span>` : ''}${s.context?.share >= 0.7 ? `<span class="used" title="${esc(MatesNotes.contextText(s))}">Context ${esc(MatesNotes.percent(s))}</span>` : ''}</div>
+      <div class="side">${fromHelper ? `<span class="from-helper">${fromHelper}</span>` : ''}${timeTag(s)}${s.tokens ? `<span class="used" title="${esc(FolkNotes.detail(s.tokens))}">${esc(FolkNotes.onScreen(s.tokens, s))}</span>` : ''}${s.context?.share >= 0.7 ? `<span class="used" title="${esc(FolkNotes.contextText(s))}">Context ${esc(FolkNotes.percent(s))}</span>` : ''}</div>
     </div>
     ${helpersBlock(helpers)}
-    ${MatesNotes.finished(s.finished?.filter((f) => !helpers.some((m) => m.id === f.id)))}
+    ${FolkNotes.finished(s.finished?.filter((f) => !helpers.some((m) => m.id === f.id)))}
   </article>`;
 }
 
@@ -90,7 +90,7 @@ function renderList(all) {
   SPRITE_SCALE.session = big ? 5 : 3;
   SPRITE_SCALE.helper = big ? 3 : 2;
   const ids = new Set(all.map((m) => m.id));
-  for (const id of listSince.keys()) if (!mates.has(id)) listSince.delete(id);
+  for (const id of listSince.keys()) if (!folk.has(id)) listSince.delete(id);
   const roots = all.filter((m) => !m.parent || !ids.has(m.parent));
   const groups = Object.fromEntries(LIST_GROUPS.map((g) => [g.key, []]));
   for (const s of roots) {

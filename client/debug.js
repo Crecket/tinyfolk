@@ -125,5 +125,5 @@
   });
   if (new URLSearchParams(location.search).has('debug')) addEventListener('DOMContentLoaded', () => toggle(true));
 
-  globalThis.MatesDebug = { toggle, begin, end, received, isOpen: () => open };
+  globalThis.FolkDebug = { toggle, begin, end, received, isOpen: () => open };
 })();

@@ -9,5 +9,5 @@
   "homepage": "https://tinyfolk.dev",
   "license": "MIT",
   "keywords": ["agents", "subagents", "visualization", "status"],
-  "skills": ["./.claude/skills/mates-naming", "./.claude/skills/new-theme", "./.claude/skills/pixel-art"]
+  "skills": ["./.claude/skills/folk-naming", "./.claude/skills/new-theme", "./.claude/skills/pixel-art"]
 }

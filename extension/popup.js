@@ -1,8 +1,8 @@
 const $ = (id) => document.getElementById(id);
-const L = globalThis.MatesLook;
+const L = globalThis.FolkLook;
 const SERVER = 'http://127.0.0.1:4747';
 const PAGE = 'http://localhost:4747';
-// Sites are opt in: mates only show on hosts listed in `sites`.
+// Sites are opt in: folk only show on hosts listed in `sites`.
 const DEFAULTS = { enabled: true, sites: [], corner: 'br', size: 'm', mode: 'walk', area: 'full', jumping: true, when: 'always' };
 const CHOICES = ['when', 'area', 'corner', 'size'];
 // One choice for the user, two settings underneath.
@@ -36,17 +36,17 @@ const RANK = { alert: 0, working: 1, sleepy: 2, done: 3 };
 const byUrgency = (a, b) => (RANK[a.state] ?? 1) - (RANK[b.state] ?? 1) || (b.born || 0) - (a.born || 0);
 
 // Sessions with their helpers right under them; a session whose helper waits for the user counts as waiting.
-function families(mates) {
-  const ids = new Set(mates.map((m) => m.id));
-  const heads = mates.filter((m) => !m.parent || !ids.has(m.parent));
-  const list = heads.map((head) => [head, ...mates.filter((m) => m !== head && m.parent === head.id).sort(byUrgency)]);
+function families(folk) {
+  const ids = new Set(folk.map((m) => m.id));
+  const heads = folk.filter((m) => !m.parent || !ids.has(m.parent));
+  const list = heads.map((head) => [head, ...folk.filter((m) => m !== head && m.parent === head.id).sort(byUrgency)]);
   const waits = (family) => (family.some((m) => m.state === 'alert') ? 0 : 1);
   return list.sort((a, b) => waits(a) - waits(b) || byUrgency(a[0], b[0]));
 }
 
 // At most MAX_LISTED rows. Whoever waits for the user, and their session, gets a row first.
-function rows(mates) {
-  const ordered = families(mates).flat();
+function rows(folk) {
+  const ordered = families(folk).flat();
   const waiting = ordered.filter((m) => m.state === 'alert');
   const first = new Set([...waiting.map((m) => m.parent), ...waiting.map((m) => m.id)]);
   const kept = new Set([...ordered.filter((m) => first.has(m.id)), ...ordered.filter((m) => !first.has(m.id))].slice(0, MAX_LISTED));
@@ -71,25 +71,25 @@ function paint(theme) {
 
 function showStatus(status) {
   const connected = !!status?.connected;
-  const mates = connected ? status.mates || [] : [];
+  const folk = connected ? status.folk || [] : [];
   const theme = status?.theme || {};
   paint(theme);
 
-  const helpers = mates.filter((m) => m.parent).length;
-  const counts = [plural(mates.length - helpers, 'session'), helpers && plural(helpers, 'helper')].filter(Boolean).join(', ');
+  const helpers = folk.filter((m) => m.parent).length;
+  const counts = [plural(folk.length - helpers, 'session'), helpers && plural(helpers, 'helper')].filter(Boolean).join(', ');
   setText($('status'), connected ? counts : 'Offline');
   $('status').title = connected ? counts : '';
   $('status').className = connected ? '' : 'off';
 
-  const waiting = mates.filter((m) => m.state === 'alert').length;
+  const waiting = folk.filter((m) => m.state === 'alert').length;
   $('needs-you').hidden = !waiting;
   setText($('needs-you'), `${waiting} need${waiting === 1 ? 's' : ''} you`);
 
-  const shown = rows(mates);
-  const rest = mates.length - shown.length;
-  setHtml($('mates'), shown.map((m) => row(theme, m)).join('') + (rest ? `<li class="more">and ${rest} more</li>` : ''));
+  const shown = rows(folk);
+  const rest = folk.length - shown.length;
+  setHtml($('folk'), shown.map((m) => row(theme, m)).join('') + (rest ? `<li class="more">and ${rest} more</li>` : ''));
   $('noServer').hidden = connected;
-  $('noMates').hidden = !connected || mates.length > 0;
+  $('noFolk').hidden = !connected || folk.length > 0;
 
   if (connected && !themesLoaded) loadThemes();
   if (themesLoaded && theme.id && document.activeElement !== $('theme')) $('theme').value = theme.id;

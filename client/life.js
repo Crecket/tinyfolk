@@ -26,14 +26,14 @@
       if (rule.face !== undefined && pick(rule.face)) w.feel = { face: pick(rule.face), until: now + num(rule.hold, 4, 0.5, 120) * 1000 };
       const text = pick(rule.show), ms = num(rule.seconds, 1.8, 0.3, 20) * 1000;
       if (text) w.sign = { text, at: now + wait, until: now + wait + ms };
-      if (rule.act) globalThis.MatesActs.start(w, rule.act, now);
+      if (rule.act) globalThis.FolkActs.start(w, rule.act, now);
       if (num(rule.hop, 0)) w.joy = { at: now + wait, high: num(rule.hop, 0, 0, 3) };
       if (rule.effect !== undefined && w.at && effects.allowed(theme, rule.effect)) effects.start(theme, rule.effect, { from: { x: w.at[0], y: w.at[1], up: 0.8 * (w.size || 1) }, now });
     }
 
     // For a pet's visit: `toward` is where it sits.
     function cheer(theme, w, rule, now, toward) {
-      express(theme, w, MatesShow.on('feelings') ? rule : { face: rule.face, hold: rule.hold }, now);
+      express(theme, w, FolkShow.on('feelings') ? rule : { face: rule.face, hold: rule.hold }, now);
       w.glance = { until: now + 2500, to: toward };
     }
 
@@ -84,11 +84,11 @@
     }
 
     // Without the signs, only the face is left.
-    const seen = (rule) => (MatesShow.on('feelings') ? rule : { face: rule.face, hold: rule.hold, act: rule.act });
+    const seen = (rule) => (FolkShow.on('feelings') ? rule : { face: rule.face, hold: rule.hold, act: rule.act });
     const goesOn = { working: (p) => p.m.state === 'working' && !p.walks, resting: (p) => p.rests, waiting: (p) => p.m.state === 'alert' };
     // A class can have feelings of its own; for what they are about, they come in place of everyone's.
     function feel(theme, rules, p, now) {
-      const news = newsOf(p, now), own = list(globalThis.MatesLook.cls(theme, p.m).feelings).filter(isObject), handled = new Set(own.flatMap((r) => list(r.when)));
+      const news = newsOf(p, now), own = list(globalThis.FolkLook.cls(theme, p.m).feelings).filter(isObject), handled = new Set(own.flatMap((r) => list(r.when)));
       [...own, ...rules].forEach((rule, i) => {
         if (i >= own.length && list(rule?.when).some((name) => handled.has(name) && !goesOn[name])) return;
         if (!isObject(rule) || (rule.activity !== undefined && !list(rule.activity).includes(p.m.activity)) || (rule.pose !== undefined && rule.pose !== p.w.pose)) return;
@@ -112,13 +112,13 @@
       lookedAt = now;
       const people = drawn.filter(({ w }) => !w.leaving && !w.goneAt && w.x !== undefined && w.wait === undefined)
         .map(({ m, w }) => { const walks = !!w.path?.length; return { id: m.id, m, w, walks, rests: m.state === 'sleepy' && !walks, lies: w.pose === 'lie' }; });
-      if (MatesShow.on('greetings')) {
+      if (FolkShow.on('greetings')) {
         if (isObject(life.meet)) meet(theme, life.meet, people.filter((p) => p.m.state !== 'alert' && p.m.state !== 'done'), now);
         if (isObject(life.chat)) chat(theme, life.chat, people, now);
       }
       for (const p of people) {
-        if (['feelings', 'faces', 'acts'].some((key) => MatesShow.on(key))) feel(theme, list(life.feelings), p, now);
-        const step = MatesShow.on('tired') && globalThis.MatesLook.tiredness(theme, p.m);
+        if (['feelings', 'faces', 'acts'].some((key) => FolkShow.on(key))) feel(theme, list(life.feelings), p, now);
+        const step = FolkShow.on('tired') && globalThis.FolkLook.tiredness(theme, p.m);
         if (step && p.m.state !== 'alert') fromTimeToTime(theme, p, { every: [15, 30], ...step }, `${p.id}|tired`, now);
       }
       if (due.size > 500) for (const [key, at] of due) if (now - at > 60e3) due.delete(key);
@@ -131,19 +131,19 @@
   const JOY_MS = 700;
   function joy(w, now) {
     const j = w.joy, k = j ? (now - j.at) / JOY_MS : -1;
-    return k < 0 || k > 1 || globalThis.MatesEffects.calm() ? 0 : j.high * Math.abs(Math.sin(k * 2 * Math.PI)) * (k < 0.5 ? 1 : 0.6);
+    return k < 0 || k > 1 || globalThis.FolkEffects.calm() ? 0 : j.high * Math.abs(Math.sin(k * 2 * Math.PI)) * (k < 0.5 ? 1 : 0.6);
   }
 
   // The name of the face someone has now: what it just felt, then how tired it is, then what the theme's `life.faces` says for what it does.
   function face(theme, m, w, now) {
-    if (!isObject(theme.life) || !MatesShow.on('faces')) return null;
+    if (!isObject(theme.life) || !FolkShow.on('faces')) return null;
     if (w.feel && now < w.feel.until) return w.feel.face;
-    const tired = MatesShow.on('tired') && m.state !== 'alert' && globalThis.MatesLook.tiredness(theme, m)?.face;
+    const tired = FolkShow.on('tired') && m.state !== 'alert' && globalThis.FolkLook.tiredness(theme, m)?.face;
     if (typeof tired === 'string') return tired;
     const faces = theme.life.faces, doing = { alert: 'waiting', sleepy: 'resting', done: 'done' }[m.state];
     const name = isObject(faces) ? (doing ? faces[doing] : faces[m.activity] ?? faces.working) : null;
     return typeof name === 'string' ? name : null;
   }
 
-  globalThis.MatesLife = { create, joy, face };
+  globalThis.FolkLife = { create, joy, face };
 })();

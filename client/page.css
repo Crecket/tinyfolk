@@ -251,7 +251,7 @@ header .spacer { flex: 1; }
 .panel.dragging h2 { cursor: grabbing; }
 .panel .pworld { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .panel .pboxes { flex: 1; overflow: auto; padding: 6px; }
-.panel .pboxes .mate { display: inline-block; vertical-align: top; margin: 3px; }
+.panel .pboxes .person { display: inline-block; vertical-align: top; margin: 3px; }
 
 /* ---------- boxes: a theme without a world ---------- */
 
@@ -270,27 +270,27 @@ header .spacer { flex: 1; }
 .station .crowd { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; }
 .family { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: var(--round); background: color-mix(in srgb, var(--fam) 14%, transparent); max-width: 100%; min-width: 0; }
 .family .of { width: 100%; font-size: 11px; color: var(--muted); padding-left: 4px; }
-.size-compact .family, .size-compact .mate { width: 100%; box-sizing: border-box; }
+.size-compact .family, .size-compact .person { width: 100%; box-sizing: border-box; }
 .more { background: none; border: 0; color: var(--muted); padding: 4px 8px; align-self: center; text-decoration: underline; text-underline-offset: 3px; }
 .more:hover { color: var(--text); }
 .more.alerting { color: var(--accent); }
 .about { font-size: 12.5px; color: var(--muted); margin: 0 2px 8px; }
 .world-info code, .about code { font-size: 11.5px; }
 
-.mate { background: var(--card); border-radius: var(--round); padding: 7px 11px; border-left: 4px solid; max-width: 240px; box-sizing: border-box; }
-.crowd.size-full > .mate { flex: 1 1 100%; max-width: none; }
-.mate .face { font-size: 20px; }
-.mate .name { font-weight: 600; }
-.mate .title { font-size: 12px; color: var(--muted); }
-.mate .session, .mate .info { font-size: 13px; overflow-wrap: anywhere; }
-.mate .info { color: var(--muted); }
-.mate.bg { border-left-style: dashed; }
-.mate.compact { padding: 3px 9px; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
-.mate.compact .info { display: inline; }
-.mate.mini { padding: 3px 8px 3px 6px; font-size: 12.5px; overflow-wrap: anywhere; }
-.mate:is(.compact, .mini) .face { font-size: 14px; }
-.mate.dot { padding: 1px 3px; border-left-width: 3px; }
-.mate.dot .face { font-size: 15px; }
+.person { background: var(--card); border-radius: var(--round); padding: 7px 11px; border-left: 4px solid; max-width: 240px; box-sizing: border-box; }
+.crowd.size-full > .person { flex: 1 1 100%; max-width: none; }
+.person .face { font-size: 20px; }
+.person .name { font-weight: 600; }
+.person .title { font-size: 12px; color: var(--muted); }
+.person .session, .person .info { font-size: 13px; overflow-wrap: anywhere; }
+.person .info { color: var(--muted); }
+.person.bg { border-left-style: dashed; }
+.person.compact { padding: 3px 9px; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+.person.compact .info { display: inline; }
+.person.mini { padding: 3px 8px 3px 6px; font-size: 12.5px; overflow-wrap: anywhere; }
+.person:is(.compact, .mini) .face { font-size: 14px; }
+.person.dot { padding: 1px 3px; border-left-width: 3px; }
+.person.dot .face { font-size: 15px; }
 .alert { outline: 2px solid var(--accent); }
 .done { opacity: .45; }
 .new { animation: pop .4s; }
@@ -337,7 +337,7 @@ header .spacer { flex: 1; }
 /* ---------- switched off in the settings, small windows, less movement ---------- */
 
 .hide-summaries #list .summary, .hide-results #list .finished, .hide-colors :is(.ptag, .swatch) { display: none; }
-.hide-colors .mate { border-left-color: var(--muted) !important; }
+.hide-colors .person { border-left-color: var(--muted) !important; }
 @media (max-width: 760px) { #tokens { display: none; } }
 @media (max-width: 560px) { header { gap: 8px; } header .brand, #demo-label i { display: none; } #views button { padding: 0 8px; } #views button.on::after { left: 8px; right: 8px; } #view { padding-inline: 10px; } }
 @media (prefers-reduced-motion: reduce) { #side.slides, .toggle, .toggle::after, #side summary::after { transition: none; } #loading g, .new { animation: none; } }

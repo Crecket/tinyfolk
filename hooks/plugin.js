@@ -50,7 +50,7 @@ function inOrder(work) {
   return last;
 }
 
-const port = async ($) => (await $.env.get('MATES_PORT')) || 4747;
+const port = async ($) => (await $.env.get('TINYFOLK_PORT')) || 4747;
 
 async function send($, event) {
   try { await post($, event); } catch {

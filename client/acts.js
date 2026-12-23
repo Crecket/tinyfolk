@@ -9,7 +9,7 @@
   const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
   const smooth = (v) => { const k = clamp(v); return k * k * (3 - 2 * k); };
   const chance = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
-  const usable = () => !globalThis.MatesEffects.calm() && MatesShow.on('acts');
+  const usable = () => !globalThis.FolkEffects.calm() && FolkShow.on('acts');
 
   // Begins one: "apart", or { move, seconds }. Whoever does it stands still for as long as it takes.
   function start(w, act, now) {
@@ -71,5 +71,5 @@
   const rulesOf = (theme) => [theme?.life?.feelings, ...Object.values(isObject(theme?.classes) ? theme.classes : {}).flat().map((c) => c?.feelings)].flatMap((l) => (Array.isArray(l) ? l : []));
   const has = (theme) => rulesOf(theme).some((r) => r?.act);
 
-  globalThis.MatesActs = { start, of, piece, shiver, headOff, puddle, spun, flat, has, MOVES };
+  globalThis.FolkActs = { start, of, piece, shiver, headOff, puddle, spun, flat, has, MOVES };
 })();

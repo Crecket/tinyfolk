@@ -5,9 +5,9 @@ import { OWN_FOLDER } from '../server/themes.js';
 import { ROOT, DATA_FOLDER } from '../server/folders.js';
 
 export async function ownFolder() {
-  if (process.env.MATES_THEMES) return path.resolve(process.env.MATES_THEMES);
+  if (process.env.TINYFOLK_THEMES) return path.resolve(process.env.TINYFOLK_THEMES);
   try {
-    const answer = await fetch(`http://127.0.0.1:${process.env.MATES_PORT || 4747}/themes`, { signal: AbortSignal.timeout(1500) });
+    const answer = await fetch(`http://127.0.0.1:${process.env.TINYFOLK_PORT || 4747}/themes`, { signal: AbortSignal.timeout(1500) });
     const { folder } = await answer.json();
     if (typeof folder === 'string' && fs.existsSync(folder)) return folder; // a server in a container has another path for it
   } catch {}

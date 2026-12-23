@@ -34,5 +34,5 @@
     if (new URLSearchParams(location.search).has('own-themes')) $('own-open').click();
   }
 
-  globalThis.MatesOwnThemes = { setup, set: (p) => { paths = p || {}; write(); } };
+  globalThis.FolkOwnThemes = { setup, set: (p) => { paths = p || {}; write(); } };
 })();

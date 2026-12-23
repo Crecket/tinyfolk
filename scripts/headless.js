@@ -7,9 +7,9 @@ import path from 'node:path';
 
 const has = (file) => { try { return fs.statSync(file).isFile(); } catch { return false; } };
 
-// MATES_BROWSER, a browser that is installed, or one that Playwright downloaded.
+// TINYFOLK_BROWSER, a browser that is installed, or one that Playwright downloaded.
 export function findBrowser() {
-  if (process.env.MATES_BROWSER) return process.env.MATES_BROWSER;
+  if (process.env.TINYFOLK_BROWSER) return process.env.TINYFOLK_BROWSER;
   const home = os.homedir(), env = process.env, found = [];
   const inPath = (name) => (env.PATH || '').split(path.delimiter).map((dir) => path.join(dir, name));
   if (process.platform === 'win32') for (const base of [env.PROGRAMFILES, env['PROGRAMFILES(X86)'], env.LOCALAPPDATA].filter(Boolean)) found.push(path.join(base, 'Google/Chrome/Application/chrome.exe'), path.join(base, 'Microsoft/Edge/Application/msedge.exe'), path.join(base, 'Chromium/Application/chrome.exe'));

@@ -49,9 +49,9 @@
     }
 
     // The art this piece has now: another one's, or its own.
-    const looks = (f) => (changed.size && MatesShow.on('tally') && changed.get(placeOf(f))?.to) || f.id;
+    const looks = (f) => (changed.size && FolkShow.on('tally') && changed.get(placeOf(f))?.to) || f.id;
     return { update, looks, count: () => changed.size };
   }
 
-  globalThis.MatesTally = { create, pieces, changes, label, rulesOf };
+  globalThis.FolkTally = { create, pieces, changes, label, rulesOf };
 })();
