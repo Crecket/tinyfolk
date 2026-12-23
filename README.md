@@ -70,9 +70,9 @@ Paste this into Claude, in the app, a terminal or your editor:
 ```
 Help me install Tinyfolk, which shows my Claude Code agents as little characters: https://github.com/Crecket/tinyfolk
 
-Read "Getting started" in its README first. Then find out what I have: my system, how I use Claude Code (desktop app, terminal, editor or WSL), and whether I have Node.js 20 or newer, or Docker. Check it yourself if you can run commands here, and ask me if you can't.
+Read "Getting started" in its README and "Helping someone install it" in its AGENTS.md first. Then find out what I have: my system, how I use Claude Code (desktop app, terminal or editor), and whether I have Node.js 20 or newer, or Docker. Check it yourself if you can run commands here, and ask me if you can't.
 
-Recommend the one way that fits my setup best and say why in a sentence or two. Claude Code does not load plugins on WSL, so there I need the way without the plugin. Never set up both the plugin and the hooks from scripts/setup.js.
+Recommend the one way that fits my setup best and say why in a sentence or two.
 
 Then take me through it one step at a time, in plain words. Ask me before you install or change anything. At the end, check that http://localhost:4747 opens and that a character walks in after I send a message in a new session.
 ```
