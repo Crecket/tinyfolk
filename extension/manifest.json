@@ -3,6 +3,8 @@
   "name": "Tinyfolk",
   "version": "0.2.0",
   "description": "Shows your Claude Code sessions as little mates on the sites you pick.",
+  "author": "Crecket",
+  "homepage_url": "https://tinyfolk.dev",
   "permissions": ["storage", "activeTab"],
   "host_permissions": ["http://127.0.0.1:4747/*", "http://localhost:4747/*"],
   "background": { "service_worker": "background.js", "scripts": ["background.js"] },

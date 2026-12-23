@@ -1,10 +1,9 @@
 {
   "name": "tinyfolk",
   "displayName": "Tinyfolk",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Little live characters for your Claude Code agents and subagents, on a local web page and in your browser.",
-  "author": { "name": "Crecket" },
-  "homepage": "https://tinyfolk.dev",
+  "author": { "name": "Crecket", "url": "https://github.com/Crecket" },
   "repository": "https://github.com/Crecket/tinyfolk",
   "homepage": "https://tinyfolk.dev",
   "license": "MIT",

@@ -5,7 +5,14 @@
   "plugins": [
     {
       "name": "tinyfolk",
+      "displayName": "Tinyfolk",
       "source": "./",
+      "author": { "name": "Crecket", "url": "https://github.com/Crecket" },
+      "homepage": "https://tinyfolk.dev",
+      "repository": "https://github.com/Crecket/tinyfolk",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": ["agents", "subagents", "visualization", "status"],
       "description": "Little live characters for your Claude Code agents and subagents, on a local web page and in your browser."
     }
   ]
