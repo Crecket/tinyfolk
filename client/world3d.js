@@ -806,7 +806,7 @@ function create(container, before, art) {
     const palette = art.palette();
     const groups = new Map();
     for (const f of map.furniture) {
-      const wall = f.layer === 'wall' && !reachesOut(f), key = `${f.id}|${wall}`;
+      const wall = f.layer === 'wall' && (models.furniture[f.id]?.falls === true || !reachesOut(f)), key = `${f.id}|${wall}`;
       if (!groups.has(key)) groups.set(key, { id: f.id, wall, at: [] });
       groups.get(key).at.push(f);
     }

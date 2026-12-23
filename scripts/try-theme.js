@@ -168,13 +168,13 @@ async function takeWorld(theme) {
 // Every room up close, with a few people at each of its activities, or resting there. In 2D they are cut from one big picture.
 const CELL_ROOM = { width: 800, height: 560 };
 async function takeRooms(theme) {
-  const page = await openPage(`&daylight=${light || 'night'}`, solid ? CELL_ROOM : { width: 2600, height: 1500 }), types = Object.keys(theme.classes || {});
+  const page = await openPage(`&daylight=${light || 'night'}`, solid ? CELL_ROOM : { width: 2000, height: 1150 }), types = Object.keys(theme.classes || {});
   const crowd = (room) => {
     const doing = Object.keys(theme.activities || {}).filter((a) => a !== 'default' && a !== 'asking' && theme.activities[a].station === room);
     return Array.from({ length: Math.max(room === theme.rest ? 9 : 5, doing.length * 2) }, (_, i) => ({ id: `${room} ${i}`, name: `${i}`, type: i % 4 ? types[1 + (i % (types.length - 1))] : 'main', parent: i % 4 ? `${room} ${i - (i % 4)}` : null, activity: doing[i % doing.length] || 'thinking', state: room === theme.rest ? 'sleepy' : 'working' }));
   };
   const rooms = Object.keys(theme.stations || {}).filter((s) => !roomsAsked.length || roomsAsked.includes(s));
-  if (!solid) { await page.run(put, rooms.flatMap(crowd)); await sleep(9000); }
+  if (!solid) { await page.run(put, rooms.flatMap(crowd)); await sleep(12000); }
   for (const room of rooms) {
     if (solid) {
       await page.run(put, crowd(room));
