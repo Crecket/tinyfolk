@@ -211,7 +211,7 @@
       const [ox, oy] = layer === 'back' ? anchor.body : layer === 'body' ? [0, 0] : anchor.head;
       const [gx, gy] = part.origin || [0, 0];
       paint(img, frames[frame % frames.length], PAD + ox + gx, PAD + oy + gy, worker.colors, layer === 'hair' && brim ? brim - gy : 0);
-      if (mien && id === skin) paint(img, mien.rows, PAD + anchor.head[0] + mien.at[0], PAD + anchor.head[1] + mien.at[1], { ...FACE_COLORS, ...worker.colors, d: darken(worker.colors.s || '#8a5a40', 0.5), t: FACE_COLORS.t, r: FACE_COLORS.r });
+      if (mien && id === skin && part.face !== false) paint(img, mien.rows, PAD + anchor.head[0] + mien.at[0], PAD + anchor.head[1] + mien.at[1], { ...FACE_COLORS, ...worker.colors, d: worker.colors[part.face?.mouth] || darken(worker.colors.s || '#8a5a40', 0.5), t: FACE_COLORS.t, r: FACE_COLORS.r });
     }
     stretch(img, worker.longer);
     const tool = prop && store.parts[prop.includes('/') ? prop : 'prop/' + prop];
@@ -253,6 +253,12 @@
     const canvas = frameCanvas(worker, opts.state || 'idle', opts.frame || 0, opts.facing === 'left' ? 'left' : 'right', opts.prop, opts.shift, opts.face);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(canvas, (opts.x || 0) - PAD * scale, (opts.y || 0) - PAD * scale, canvas.width * scale, canvas.height * scale);
+  }
+
+  // The same frame as a picture, for one that is drawn in pieces, and the rows in it where the head ends and where the feet stand.
+  function still(worker, opts = {}) {
+    const state = opts.state || 'idle', n = frameCount(worker, state), frame = (((opts.frame || 0) % n) + n) % n;
+    return { picture: frameCanvas(worker, state, frame, opts.facing === 'left' ? 'left' : 'right', null, null, opts.face), neck: PAD + 10 + anchorFor(worker, state, frame).head[1] - worker.longer, floor: PAD + SIZE };
   }
 
   const scaleOf = (opts) => (Number.isFinite(+opts.scale) && +opts.scale > 0 ? +opts.scale : 1);
@@ -312,6 +318,6 @@
     ctx.drawImage(canvas, (opts.x || 0) - PAD * scale, (opts.y || 0) - PAD * scale, canvas.width * scale, canvas.height * scale);
   }
 
-  const api = { face, facePixels, SIZE, PAD, TIMING, load, add, setPalettes, partsIn, compose, frameCount, frameAt, draw, overlay, hash };
+  const api = { face, facePixels, SIZE, PAD, TIMING, load, add, setPalettes, partsIn, compose, frameCount, frameAt, draw, still, overlay, hash };
   globalThis.MatesSprite = api;
 })();

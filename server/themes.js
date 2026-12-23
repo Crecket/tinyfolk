@@ -59,10 +59,10 @@ export function createThemes({ dir, own, log = console.error }) {
     const tool = (v) => (art.parts.has(`prop/${v}`) ? privateName(id, v) : v);
     const walk = (v, key, parent, solid) => {
       if (Array.isArray(v)) return v.map((x) => walk(x, key, parent, solid));
-      if (isObject(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [solid && key === 'tiles' ? mine(art.tiles, k) : key === 'tools' && !parent ? tool(k) : k, walk(x, k, key, solid || k === 'world3d')]));
+      if (isObject(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [solid && key === 'tiles' ? mine(art.tiles, k) : key === 'tools' && !parent ? tool(k) : key === 'turns' ? mine(art.furniture, k) : k, walk(x, k, key, solid || k === 'world3d')]));
       if (typeof v !== 'string') return v;
       if (key === 'prop' || parent === 'tools') return tool(v); // `tools` of a class: { activity: tool }
-      if (key === 'piece' || key === 'asleep' || (!solid && EDGE_KEYS.has(key)) || (key === 'on' && parent === 'reacts')) return mine(art.furniture, v);
+      if (key === 'piece' || key === 'asleep' || (!solid && EDGE_KEYS.has(key)) || parent === 'turns' || (key === 'on' && parent === 'reacts')) return mine(art.furniture, v);
       if (solid ? key === 'door' || key === 'model' : key === 'id' && parent === 'furniture') return mine(art.furniture, v);
       if (!solid && TILE_KEYS.has(key)) return mine(art.tiles, v);
       return partName(id, art, v);

@@ -28,6 +28,7 @@ const DEFAULTS = {
   hull: { keel: 0.2, slope: 0 },
   stars: { amount: 700, size: 1.6, colors: ['#dfe8ff'], vary: 0, always: false, below: false },
 };
+const NOWHERE = new THREE.Matrix4().makeScale(0, 0, 0).setPosition(0, -50, 0); // of a piece that another one stands in for
 const LOW_WALL = 0.3; // what stays of a wall that comes down for the camera
 
 const NIGHT = { sky: '#0d1530', sun: { color: '#8fb0ff', strength: 0.75 }, ambient: { sky: '#3c528f', ground: '#1a1c2c', strength: 0.55 }, lamps: 2.4 };
@@ -87,10 +88,18 @@ const MOVES = {
   // Holding something out, or taking it.
   give: (t) => ({ ...REST, torso: 0.1, armL: -0.95, armR: -0.95, foreL: -0.5 + wave(t, 2, 0.05), foreR: -0.5 + wave(t, 2, 0.05), head: 0.12 }),
   lie: (t) => ({ ...REST, torso: wave(t, 1.1, 0.012), head: 0.12, armL: -0.55, armR: -0.55, foreL: -1.0, foreR: -1.0, turn: 0.25 * Math.sign(wave(t, 0.09, 1)) }),
+  // Wings that beat, for one that travels with `move: "fly"`.
+  fly: (t) => { const s = Math.sin(t * 13); return { ...REST, torso: 0.22, head: -0.2, armL: 0, armR: 0, foreL: 0, foreR: 0, spread: 0.95 + s * 0.75, legL: 0.25, legR: 0.25, up: -s * 0.05, back: 0.1 }; },
   sleep: (t) => ({ ...REST, torso: 0.12 + wave(t, 1.2, 0.02), head: 0.42 + wave(t, 1.2, 0.05), armL: -0.35, armR: -0.35, foreL: -0.7, foreR: -0.7, legL: -1.5, legR: -1.5, shinL: 1.4, shinR: 1.4 }),
 };
 // While working, the move comes from the theme's `tools`, or else from the held tool's `pose`; without a tool the mate talks with its
 // hands. A move with a beat gets t in its own turns (see MatesEffects.turns), so effects can fall on the strike.
+// How one with a body of its own kind goes about, from the `gait` of its body: `glide` hangs above the floor and has no legs to walk
+// with, `stiff` walks with its arms straight ahead. Each changes the moves it names.
+const GAITS = {
+  glide: { lift: 0.1, walk: (t) => ({ ...REST, torso: 0.2, head: -0.12, armL: -1.15 + wave(t, 2.6, 0.12), armR: -1.15 + wave(t, 2.6, 0.12, 1.2), foreL: -0.35, foreR: -0.35, back: 0.35, sway: wave(t, 2.1, 0.06) }) },
+  stiff: { lift: 0, walk: (t) => ({ ...MOVES.walk(t * 0.72), torso: 0.02, armL: -1.5 + wave(t, 4, 0.06), armR: -1.42 + wave(t, 4, 0.06, 1.5), foreL: -0.08, foreR: -0.08, sway: wave(t, 6.5, 0.09) }) },
+};
 const BEATS = new Set(['swing', 'drill', 'cast']);
 const POSES = {
   swing: (t) => {
@@ -116,6 +125,14 @@ const SIDES = ['arm', 'fore', 'leg', 'shin', 'brow']; // joints that come in a l
 const SEAT = 0.05; // how far a sitting figure's hips are above the seat
 const MAX_JETS = 4;
 const FLOOR_SEAT = 0.03; // sitting on the ground
+// The pieces of a body that falls apart, parents first. order: which comes back when, low: how high its joint lies above the floor,
+// lies: how it is turned there (forward, round, and whether round is a matter of chance).
+const PIECES = {
+  torso: { order: 0.4, low: 0.13, lies: [-1.45, 0.5, false] }, head: { order: 1, low: 0.0, lies: [0, 0.35, false] },
+  armL: { order: 0.6, low: 0.045, lies: [1.5, 0, true] }, foreL: { order: 0.72, low: 0.045, lies: [1.5, 0, true] }, armR: { order: 0.64, low: 0.045, lies: [1.5, 0, true] }, foreR: { order: 0.76, low: 0.045, lies: [1.5, 0, true] },
+  legL: { order: 0.12, low: 0.06, lies: [1.5, 0, true] }, shinL: { order: 0, low: 0.06, lies: [1.5, 0, true] }, legR: { order: 0.16, low: 0.06, lies: [1.5, 0, true] }, shinR: { order: 0.04, low: 0.06, lies: [1.5, 0, true] },
+};
+const ONE = new THREE.Vector3(1, 1, 1);
 
 // A part's shapes for each joint. A part can be `like` another, and take over only some of its joints.
 function shapesOf(id, seen = []) {
@@ -123,6 +140,12 @@ function shapesOf(id, seen = []) {
   if (!part || seen.includes(id)) return {};
   const { like, ...own } = part;
   return like ? { ...shapesOf(like, [...seen, id]), ...own } : own;
+}
+
+// What a part says about the whole of whoever wears it: `gait` or `face`. Undefined when it says nothing.
+function ownOf(id, key, seen = []) {
+  const part = models.parts[id];
+  return !part || seen.includes(id) ? undefined : part[key] !== undefined ? part[key] : ownOf(part.like, key, [...seen, id]);
 }
 
 // Hair under a hat: strands that end above the brim are left out, the others start below it.
@@ -199,10 +222,12 @@ class Figure {
         (this.joints[def.in + side] || this.joints[def.in] || this.body).add(g);
       }
     }
-    this.face = this.joints.head && shapes.brow ? new Face(this.joints, this.paint, this.materials) : null;
+    const own = (key) => worn.map((id) => ownOf(id, key)).findLast((v) => v !== undefined);
+    this.face = this.joints.head && shapes.brow ? new Face(this.joints, this.paint, this.materials, own('face')) : null;
+    this.gait = GAITS[own('gait')] || null;
+    this.whole = null;
     this.placeJets(worn.flatMap((id) => shapesOf(id).jet || []));
     this.hip = models.joints.leg?.at[1] || 0.35;
-    if (this.joints.armL) { this.joints.armL.rotation.z = 0.13; this.joints.armR.rotation.z = -0.13; }
   }
 
   // The flames of one that flies come out of the nozzles its parts name in `jet`, counted from the joint of the back.
@@ -228,7 +253,8 @@ class Figure {
 
   move(f, t, dt, seat) {
     const pose = POSES[f.tool?.move] ? f.tool.move : this.pose;
-    const goal = f.state === 'work' ? POSES[pose](BEATS.has(pose) ? t * (f.tool?.rate || MatesEffects.MOVES[pose]) : t) : (MOVES[f.state] || MOVES.idle)(t);
+    this.putTogether();
+    const gait = this.gait, goal = f.state === 'work' ? POSES[pose](BEATS.has(pose) ? t * (f.tool?.rate || MatesEffects.MOVES[pose]) : t) : (gait?.[f.state] || MOVES[f.state] || MOVES.idle)(t);
     if (f.carry) Object.assign(goal, { armL: -0.6, armR: -0.6, foreL: -1, foreR: -1 }); // walks with it in both hands
     if (f.state === 'sleep' && seat === undefined) goal.shinL = goal.shinR = 0.08; // legs out on the ground
     const ease = 1 - Math.exp(-dt * 16), j = this.joints;
@@ -239,15 +265,51 @@ class Figure {
     to(j.head, 'y', goal.turn || 0);
     to(j.torso, 'y', goal.twist || 0);
     to(j.torso, 'z', goal.sway || 0);
+    to(j.armL, 'z', 0.13 + (goal.spread || 0)); to(j.armR, 'z', -0.13 - (goal.spread || 0));
     const asleep = f.state === 'sleep' || lying;
     if (this.face) this.face.move(f.face, t, ease, asleep);
     else if (j.eyes) j.eyes.scale.y = asleep || t % 3.7 < 0.13 ? 0.08 : 1;
-    this.body.rotation.x += ((lying ? -Math.PI / 2 : f.float && f.walking ? 0.6 : 0) - this.body.rotation.x) * ease; // one that flies leans into it
+    this.body.rotation.x += ((lying ? -Math.PI / 2 : f.float && f.walking && f.state !== 'fly' ? 0.6 : 0) - this.body.rotation.x) * ease; // one that flies leans into it
     const sit = f.state === 'sleep' || f.state === 'eat' ? (seat ?? FLOOR_SEAT) / f.size + SEAT - this.hip * tall : 0;
     // In bed the head goes on the pillow, however long the mate is.
-    this.body.position.y += ((lying ? 0.1 : 0) + (f.float ? 0.45 + wave(t, 2.4, 0.06) : 0) + (goal.up || 0) + sit - this.body.position.y) * ease;
+    const hangs = gait?.lift && !lying && !f.float && !f.act ? gait.lift + wave(t, 1.7, 0.035) : 0;
+    this.body.position.y += ((lying ? 0.1 : 0) + hangs + (f.float ? 0.45 + wave(t, 2.4, 0.06) : 0) + (goal.up || 0) + sit - this.body.position.y) * ease;
     this.body.position.z += ((lying ? 1.08 * tall - 0.36 / f.size : 0) - this.body.position.z) * ease;
+    if (f.act) this.takeApart(f.act);
     this.jet.position.copy(this.nozzle).multiply(this.body.scale).applyEuler(this.body.rotation).add(this.body.position); this.jet.rotation.x = this.body.rotation.x;
+  }
+
+  // A stunt from MatesActs, on top of how it stands. What it moves is put back before the next frame.
+  takeApart(act) {
+    const A = globalThis.MatesActs, { x, y } = this.body.scale;
+    this.whole = { scale: this.body.scale.clone(), y: this.body.position.y, joints: [] };
+    if (act.move === 'melt') { const { tall, wide } = A.puddle(act); this.body.scale.set(x * wide, y * tall, x * wide); this.body.position.y *= tall; return; }
+    if (act.move === 'spin') { this.whole.turn = this.body.rotation.y; this.body.rotation.y += A.spun(act); return; }
+    const keep = (joint) => this.whole.joints.push({ joint, at: joint.position.clone(), turn: joint.quaternion.clone() });
+    if (act.move === 'pop') { const head = this.joints.head, { up, turn } = A.headOff(act); if (head) { keep(head); head.position.y += up; head.rotation.y += turn; } return; }
+    const floor = -this.body.position.y / y, spaces = new Map([[this.body, new THREE.Matrix4()]]);
+    this.body.rotation.z = A.shiver(act) * 0.05;
+    Object.entries(PIECES).forEach(([name, { order, low, lies }], i) => {
+      const joint = this.joints[name];
+      if (!joint) return;
+      keep(joint); joint.updateMatrix();
+      const parent = spaces.get(joint.parent) || spaces.get(this.body), { down, away, up } = A.piece(act, order, i), round = (i * 2.4 + act.seed) % (Math.PI * 2), far = (0.14 + 0.3 * ((i * 0.37 + act.seed) % 1)) * away;
+      const now3 = new THREE.Vector3(), turn = new THREE.Quaternion(), size = new THREE.Vector3();
+      new THREE.Matrix4().multiplyMatrices(this.whole.bodies?.get(joint.parent) || new THREE.Matrix4(), joint.matrix).decompose(now3, turn, size);
+      (this.whole.bodies ||= new Map()).set(joint, new THREE.Matrix4().compose(now3, turn, ONE)); // where it would be if it were whole
+      const lying = new THREE.Quaternion().setFromEuler(new THREE.Euler(lies[0], lies[2] ? round : lies[1], 0, 'YXZ'));
+      const at = new THREE.Vector3(now3.x + (Math.cos(round) * far - now3.x * 0.4 * away), now3.y + (floor + low - now3.y) * down + up, now3.z + (Math.sin(round) * far - now3.z * 0.4 * away));
+      const world = new THREE.Matrix4().compose(at, turn.slerp(lying, Math.min(1, down * 1.15)), ONE);
+      spaces.set(joint, world);
+      new THREE.Matrix4().copy(parent).invert().multiply(world).decompose(joint.position, joint.quaternion, size);
+    });
+  }
+  putTogether() {
+    if (!this.whole) return;
+    const { scale, joints, turn } = this.whole;
+    this.body.scale.copy(scale); this.body.rotation.z = 0; if (turn !== undefined) this.body.rotation.y = turn;
+    for (const { joint, at, turn: q } of joints) { joint.position.copy(at); joint.quaternion.copy(q); }
+    this.whole = null;
   }
 
   dispose() { this.undress(); this.jet.dispose(); for (const o of [this.disc, this.jet]) { o.geometry.dispose(); o.material.dispose(); } }
@@ -356,7 +418,7 @@ function create(container, before, art) {
     if (!queue) {
       const scattered = Array.isArray(theme.world3d?.scatter) ? theme.world3d.scatter.map((s) => s.model) : [], level = levelFor(pixels() / view.dist, -1, MatesShow.detail());
       const wanted = new Map([...map.furniture.map((f) => f.id), ...map.edges.map(edgeModel), ...scattered, theme.world3d?.door].map((id) => [id, level]));
-      queue = [...wanted, ...[...MatesEffects.pieces(theme), ...MatesPets.pieces(theme)].map((id) => [id, MIDDLE])].filter(([id, l]) => models.furniture[id] && !shapes.has(id, l));
+      queue = [...wanted, ...[...MatesEffects.pieces(theme), ...MatesPets.pieces(theme), ...MatesTally.pieces(theme)].map((id) => [id, MIDDLE])].filter(([id, l]) => models.furniture[id] && !shapes.has(id, l));
       queued = queue.length;
     }
     const until = performance.now() + 10;
@@ -376,7 +438,7 @@ function create(container, before, art) {
     clearShown(); shaken.clear();
     built = new THREE.Group();
     pieces = createPieces(built, shapes, looks.pieces);
-    built.sides = []; built.chunks = []; built.lamps = []; built.seats = new Map(); built.beds = new Map();
+    built.sides = []; built.swaps = []; built.chunks = []; built.lamps = []; built.seats = new Map(); built.beds = new Map();
     scene.add(built);
     setLight();
     setStars();
@@ -535,6 +597,17 @@ function create(container, before, art) {
     mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
   }
 
+  // Pieces that look different for a while: looks(f) says which art a piece has now, and only that model is in its place.
+  function swap(looks) {
+    for (const s of built.swaps) {
+      const on = looks(s.f) === s.to;
+      if (on === s.on) continue;
+      s.on = on;
+      s.kinds.forEach((kind, k) => pieces.move(kind, s.i, on === (k === 1) ? s.at : NOWHERE));
+      const other = shaken.get(s.f); if (other) other.kind = s.kinds[on ? 1 : 0]; // an effect shakes the one that shows
+    }
+  }
+
   function drop(group) {
     scene.remove(group);
     pieces.dispose();
@@ -688,7 +761,7 @@ function create(container, before, art) {
       const kind = (x, y) => { const t = map.at(x, y); return t?.room !== room.id ? 'outside' : isHull(t) ? 'wall' : t.type === 'door' ? 'door' : 'floor'; };
       const id = room.wall, grain = look.tiles[id]?.[2] || 'stone', main = art.tileColors(id, 'wall', room.palette)[0];
       const paint = (key) => ({ color: new THREE.Color(key ? hexOf(key, room.palette) : main), grain });
-      const parts = hullGeometry(tiles, kind, { low: Math.min(LOW_WALL, look.wall), high: look.wall, keel: +keel || 0, slope: +slope || 0 },
+      const parts = hullGeometry(tiles, kind, { low: Math.min(LOW_WALL, look.wall), high: look.wall, keel: +keel || 0, slope: +slope || 0, square: room.square },
         { side: paint(), trim: paint(trim), under: paint(under), inner: paint(inner), light: strip && paint(strip) });
       for (const { x, z, ...made } of parts) for (const [group, g] of Object.entries(made)) {
         const key = `${x},${z},${group}`;
@@ -745,6 +818,11 @@ function create(container, before, art) {
       const meshes = model ? [addModel(id, at.map(place))] : at.map((f) => addPicture(f, middle(f))).filter(Boolean);
       if (model) at.forEach((f, i) => shaken.set(f, { kind: meshes[0], i, at: middle(f), on: false }));
       if (wall) for (const mesh of meshes) built.sides.push({ x: 0, z: -1, mesh });
+      if (model) for (const to of new Set(MatesTally.rulesOf(theme).map((r) => r.turns[id]).filter((to) => models.furniture[to]))) {
+        const other = addModel(to, at.map(() => NOWHERE.clone()));
+        if (wall) built.sides.push({ x: 0, z: -1, mesh: other });
+        at.forEach((f, i) => built.swaps.push({ f, i, to, at: place(f), kinds: [meshes[0], other], on: false }));
+      }
       for (const f of model ? at : []) {
         if (model.light) lamps.push({ f, light: model.light, at: middle(f) });
         if (Number.isFinite(model.bed)) built.beds.set(`${f.x},${f.y}`, model.bed);
@@ -1011,7 +1089,7 @@ function create(container, before, art) {
 
   const placePieces = () => pieces.update({ camera, pixels: pixels(), inSun, sunKey: aimed.key, detail: MatesShow.detail(), shadows: MatesShow.shadowSize() > 0, making: !wanted });
 
-  function draw(list, now, dt, fx) {
+  function draw(list, now, dt, fx, looks) {
     if (!map) return;
     resize();
     if (built && builtModels !== modelsVersion && !wanted) build(map, theme);
@@ -1029,6 +1107,7 @@ function create(container, before, art) {
     openWalls();
     setDaylight(now, dt);
     setWeather(now);
+    if (looks) swap(looks);
     if (fx) setEffects(fx);
     aimSun();
     const shadows = MatesShow.shadowSize() > 0;

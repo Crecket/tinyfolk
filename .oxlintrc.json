@@ -13,8 +13,8 @@
     {
       "files": ["client/**", "extension/**", "site/**"],
       "globals": {
-        "Folk": "readonly", "MatesDebug": "readonly", "MatesDemo": "readonly", "MatesEffects": "readonly", "MatesLook": "readonly", "MatesNotes": "readonly",
-        "MatesPets": "readonly", "MatesShow": "readonly", "MatesSky": "readonly", "MatesSprite": "readonly", "MatesWalk": "readonly"
+        "Folk": "readonly", "MatesActs": "readonly", "MatesDebug": "readonly", "MatesDemo": "readonly", "MatesEffects": "readonly", "MatesLook": "readonly", "MatesNotes": "readonly",
+        "MatesPets": "readonly", "MatesShow": "readonly", "MatesSky": "readonly", "MatesSprite": "readonly", "MatesTally": "readonly", "MatesWalk": "readonly"
       }
     },
     {

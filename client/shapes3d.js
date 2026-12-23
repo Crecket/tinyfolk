@@ -384,10 +384,10 @@ const BULGE = 0.1; // how far a hull's skin stands out from its tiles, which lea
 
 // One outline tile seen from above: its corners, the sides that look outside, and which way it faces. A corner tile with two
 // sides outside is cut off slantwise, as in 2D.
-function outlineTile(x, y, kind) {
+function outlineTile(x, y, kind, square) {
   const corners = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]]; // corner i and i + 1 make side i of SIDES4
   const free = SIDES4.map(([dx, dy]) => kind(x + dx, y + dy) === 'outside');
-  const cut = kind(x, y) === 'wall' && free.filter(Boolean).length === 2 && free[0] !== free[2] ? (free[0] ? (free[1] ? 1 : 0) : free[1] ? 2 : 3) : -1;
+  const cut = !square && kind(x, y) === 'wall' && free.filter(Boolean).length === 2 && free[0] !== free[2] ? (free[0] ? (free[1] ? 1 : 0) : free[1] ? 2 : 3) : -1;
   const around = [-1, 0, 1].flatMap((dx) => [-1, 0, 1].map((dy) => [dx, dy, kind(x + dx, y + dy)]));
   const face = [0, 1].map((axis) => around.reduce((sum, [dx, dy, k]) => sum + [dx, dy][axis] * (k === 'outside' ? 1 : k === 'wall' ? 0 : -1), 0));
   const angle = Math.round(Math.atan2(face[1], face[0]) / (Math.PI / 4)) * (Math.PI / 4);
@@ -411,11 +411,11 @@ function cornerMoves(tiles) {
 }
 
 // kind(x, y) says what is on a tile: 'outside', 'wall', 'door' or 'floor'. tiles: the [x, y] of the room.
-// size: { low, high, keel, slope }: walls stay up to `low` when they come down for the camera, and the hull goes `keel` below the
+// size: { low, high, keel, slope, square }: `square` keeps the outer corners, walls stay up to `low` when they come down for the camera, and the hull goes `keel` below the
 // floor, leaning in by `slope`. paint: { side, trim, under, inner, light }, each { color, grain }.
 // Returns the part that always shows and the upper parts by the way they face: [{ x, z, solid, glow }].
-export function hullGeometry(tiles, kind, { low, high, keel, slope }, paint) {
-  const list = tiles.map(([x, y]) => outlineTile(x, y, kind)), moves = cornerMoves(list);
+export function hullGeometry(tiles, kind, { low, high, keel, slope, square }, paint) {
+  const list = tiles.map(([x, y]) => outlineTile(x, y, kind, square)), moves = cornerMoves(list);
   const base = { solid: createFaces(), glow: createFaces() }, uppers = new Map();
   const wallAt = new Map(list.filter((t) => t.kind === 'wall').map((t) => [`${t.x},${t.y}`, t]));
   const upperOf = (t) => { const k = t.dir.join(); if (!uppers.has(k)) uppers.set(k, { x: t.dir[0], z: t.dir[1], solid: createFaces(), glow: createFaces() }); return uppers.get(k); };

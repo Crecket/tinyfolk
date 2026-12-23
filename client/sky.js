@@ -15,11 +15,14 @@
 
   // ---------- day and night ----------
 
+  // The hour at a part of the whole day, 0 to 1, when `dark` of it is night: the night's hours last longer and the day's shorter.
+  const cycled = (at, dark) => (at < dark / 2 ? (at / dark) * 12 : at > 1 - dark / 2 ? 24 - ((1 - at) / dark) * 12 : 6 + ((at - dark / 2) / (1 - dark)) * 12);
+
   // The hour in the world. "cycle" runs a whole day in the theme's `day.minutes`; a theme with `day: false` has no nights.
   function hour(theme, now) {
-    const choice = theme.day === false ? 'day' : globalThis.MatesShow?.daylight?.() || 'day';
+    const choice = theme.day === false ? 'day' : globalThis.MatesShow?.daylight?.(theme) || 'day';
     const length = num(theme.day?.minutes, DAY.minutes, 0.2, 1440) * 60e3;
-    if (choice === 'cycle') return { hour: ((now % length) / length) * 24, moving: true };
+    if (choice === 'cycle') return { hour: cycled((now % length) / length, num(theme.day?.dark, 0.5, 0.05, 0.95)), moving: true };
     if (choice === 'clock') { const d = new Date(now); return { hour: d.getHours() + d.getMinutes() / 60, moving: true }; }
     return { hour: choice === 'night' ? 0 : 12, moving: false };
   }

@@ -47,7 +47,7 @@ export function createPieces(parent, shapes, materials) {
     return kind;
   }
   function touch() { stale = true; }
-  function move(kind, i, to) { kind.pieces[i].matrix = to.clone(); kind.changed = stale = true; }
+  function move(kind, i, to) { const p = kind.pieces[i]; p.matrix = to.clone(); p.at.setFromMatrixPosition(to); p.grown = scale.setFromMatrixScale(to).x; kind.changed = stale = true; }
 
   // Decides for every piece what to draw. pixels: how many a tile has at one tile from the camera. inSun(at, radius): may its shadow
   // fall in view. making: whether missing levels may be made now. Returns true when anything changed.

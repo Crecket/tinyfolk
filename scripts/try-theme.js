@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Plays a theme with made-up workers and takes pictures, so you can see all of it without a real session: the world by day and
-// by night, every action with what it sets off, helpers that hand over, arrivals and every kind of weather.
-// Usage: node scripts/try-theme.js <theme id> [--mode 2d|3d] [--only world,actions,turns,events,weather] [--actions reading,web] [--out folder]
+// by night, every class in every pose, every action with what it sets off, helpers that hand over, arrivals and every kind of weather.
+// Usage: node scripts/try-theme.js <theme id> [--mode 2d|3d] [--only world,cast,actions,turns,events,weather] [--actions reading,web] [--classes knight] [--out folder]
 // It starts a server and a browser of its own and stops both. Your sessions and settings are not touched.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -13,15 +13,16 @@ import { findBrowser, openBrowser } from './headless.js';
 import { ownFolder } from './own-folder.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PARTS = ['world', 'actions', 'turns', 'events', 'weather'];
+const PARTS = ['world', 'cast', 'actions', 'turns', 'events', 'weather'];
 const stop = (text) => { console.error(text); process.exit(1); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const args = process.argv.slice(2);
 const option = (name, or) => { const at = args.indexOf(`--${name}`); return at < 0 ? or : args.splice(at, 2)[1] || or; };
 const mode = option('mode', '2d'), only = option('only', PARTS.join()).split(','), out = path.resolve(option('out', path.join(os.tmpdir(), 'tinyfolk-pictures')));
 const known = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/meta.json'), 'utf8')).activities, actions = option('actions', known.filter((a) => a !== 'default').join()).split(',');
+const classes = option('classes', '').split(',').filter(Boolean).map((c) => c.toLowerCase());
 const [id] = args;
-if (!id || args.length > 1 || !['2d', '3d'].includes(mode) || only.some((p) => !PARTS.includes(p)) || actions.some((a) => !known.includes(a))) stop(`Usage: node scripts/try-theme.js <theme id> [--mode 2d|3d] [--only ${PARTS.join()}] [--actions reading,web] [--out folder]\nActions: ${known.join(', ')}`);
+if (!id || args.length > 1 || !['2d', '3d'].includes(mode) || only.some((p) => !PARTS.includes(p)) || actions.some((a) => !known.includes(a))) stop(`Usage: node scripts/try-theme.js <theme id> [--mode 2d|3d] [--only ${PARTS.join()}] [--actions reading,web] [--classes knight] [--out folder]\nActions: ${known.join(', ')}`);
 const file = findBrowser();
 if (!file) stop('No browser found. Install Chrome, Edge or Chromium, or set MATES_BROWSER to the path of one. In WSL it has to be a Linux one: npx playwright install chromium-headless-shell');
 
@@ -61,7 +62,7 @@ const goOn = () => { if (window.realNow) Date.now = window.realNow; };
 // ---------- the pictures ----------
 
 const middle = { x: (VIEW.width - CELL.width) / 2, y: (VIEW.height - CELL.height) / 2 + 20, ...CELL };
-const cells = { world: [], actions: [], turns: [], events: [], weather: [] }, report = [];
+const cells = { world: [], cast: [], actions: [], turns: [], events: [], weather: [] }, report = [];
 let port, browser, server;
 
 async function openPage(query = '', size = VIEW) {
@@ -176,9 +177,45 @@ async function takeWeather(theme) {
 }
 const CELL_WIDE = { width: 420, height: 300 };
 
+// Every class in every pose next to each other: standing, walking, working, sitting, in bed, waiting for you, travelling, and its stunts.
+const ROW_2D = { width: 730, height: 92 }, ROW_3D = { width: 1000, height: 190 };
+const lineUp = (title, solid) => {
+  const L = globalThis.MatesLook, S = globalThis.MatesSprite, t = pageTheme, entries = Object.entries(t.classes || {});
+  const [type] = entries.find(([, c]) => [c].flat().some((x) => x.title === title));
+  let m;
+  for (let i = 0; i < 500; i++) { m = { id: `cast ${i}`, role: type === 'main' ? 'main' : 'sub', type, state: 'working', activity: 'thinking' }; if (L.cls(t, m).title === title) break; }
+  const act = (L.cls(t, m).feelings || []).concat(t.life?.feelings || []).map((f) => f.act).filter(Boolean).map((a) => a.move || a)[0], bed = Object.values(t.stations).flatMap((s) => s.room?.spots || []).find((s) => s.pose === 'lie')?.wear;
+  const out = L.sprite(t, m).travel || t.world?.travel?.wear, how = out?.move || t.world?.travel?.move, working = (activity) => ({ state: 'work', prop: L.sprite(t, { ...m, activity }).prop }), held = act && { move: act, seed: 5 };
+  const poses = [{ state: 'idle' }, { state: 'idle', back: true }, { state: 'walk', walking: true }, working('reading'), working('building'), working('searching'), { state: 'eat', prop: 'mug' }, { state: 'lie', wear: bed }, { state: 'alert' }, { state: how === 'fly' ? 'fly' : how === 'float' ? 'idle' : 'walk', walking: true, float: how === 'fly' || how === 'float', wear: out }, ...(act ? [{ state: 'idle', act: { ...held, k: 0.19 } }, { state: 'idle', act: { ...held, k: 0.45 } }, { state: 'idle', act: { ...held, k: 0.74 } }] : [])];
+  const lookOf = (wear) => { const look = S.compose(m.id, L.dressed(L.sprite(t, m), wear)); look.also = (wear?.on || []).filter((p) => !look.layers.includes(p)); look.key += look.also; return look; };
+  const face = S.face(t, 'neutral'), size = L.role(t, m).size;
+  if (solid) {
+    const p = world.painter(), draw = p.castDraw ||= p.draw, x0 = Math.max(...world.debug().rooms.map((r) => r.x0 + r.w)) + 26, y0 = 20; // past what is scattered around the map
+    p.inside.view.target.set(x0 + (poses.length - 1) * 0.625, 0.4, y0 - 0.3); Object.assign(p.inside.view, { dist: poses.length * 0.55, tilt: 1.3, angle: 0 });
+    p.draw = (list, now, dt) => draw(poses.map((q, i) => ({ id: `${title}${i}`, w: { x: (x0 + i * 1.25) * 16, y: y0 * 16, jitter: [0, 0], path: [], spot: null }, look: lookOf(q.wear), size, alpha: 1, haste: 1, face, toward: q.back ? [0.2, -1] : [0.35, 1], ...q })), now, dt);
+    return true;
+  }
+  const f = 3, w = document.createElement('canvas'); w.width = 730; w.height = 92; w.id = 'cast'; document.getElementById('cast')?.remove(); w.style.cssText = 'position:fixed;left:0;top:0;z-index:9999'; document.body.append(w);
+  const c = w.getContext('2d'); c.fillStyle = t.colors?.station || '#555'; c.fillRect(0, 0, w.width, w.height);
+  poses.filter((q) => !q.back).forEach((q, i) => {
+    const drawn = { eat: 'work', lie: 'sleep', fly: 'walk' }[q.state] || q.state, x = 14 + i * 57, y = 32, look = lookOf(q.wear), o = { state: drawn, frame: 1, scale: f, prop: q.prop, face: S.facePixels(face, 0) };
+    if (!q.act) { S.draw(c, look, { ...o, x, y }); return; }
+    const { picture, ...where } = S.still(look, o); c.imageSmoothingEnabled = false; c.save(); c.translate(x - 4 * f, y - 4 * f); globalThis.MatesActs.flat(c, picture, q.act, { ...where, f }); c.restore();
+  });
+  return true;
+};
+async function takeCast(theme) {
+  const titles = [...new Set(Object.values(theme.classes || {}).flat().map((c) => c?.title).filter(Boolean))].filter((t) => !classes.length || classes.some((c) => t.toLowerCase().includes(c)));
+  const size = solid ? ROW_3D : ROW_2D, page = await openPage('', size);
+  await page.run(put, [{ id: 'one', activity: 'planning' }]); await sleep(solid ? 2500 : 500);
+  await page.run(() => { const s = document.createElement('style'); s.textContent = 'header, #side, .toolbar, .zoom { display: none !important } #scene, .world-canvas { inset: 0 }'; document.head.append(s); dispatchEvent(new Event('resize')); });
+  for (const title of titles) { await page.run(lineUp, title, solid); await sleep(solid ? 4500 : 60); cells.cast.push({ name: title, png: await page.picture({ x: 0, y: 0, ...size }) }); }
+  await page.leave();
+}
+
 // All pictures of one part on one sheet, with their names.
 async function sheet(part) {
-  const list = cells[part], size = part === 'weather' ? CELL_WIDE : CELL, across = part === 'weather' ? 3 : 5;
+  const list = cells[part], size = { weather: CELL_WIDE, cast: solid ? ROW_3D : ROW_2D }[part] || CELL, across = { weather: 3, cast: solid ? 1 : 2 }[part] || 5;
   if (!list.length) return;
   const width = Math.min(across, list.length) * (size.width + 8) + 8, height = Math.ceil(list.length / across) * (size.height + 30) + 8;
   const page = await browser.page({ width, height });
@@ -210,7 +247,7 @@ async function main() {
   if (solid && !(theme.modes || []).includes('3d')) throw new Error(`${id} has no 3D mode: "modes" in the theme does not name it.`);
   if (!theme.world) throw new Error(`${id} has no "world", so there is nothing to walk around in.`);
   await first.leave();
-  const jobs = { world: takeWorld, actions: takeActions, turns: takeTurns, events: takeEvents, weather: takeWeather };
+  const jobs = { world: takeWorld, cast: takeCast, actions: takeActions, turns: takeTurns, events: takeEvents, weather: takeWeather };
   // In 3D the parts go one after another: this browser draws without a graphics card.
   if (solid) for (const p of only) await jobs[p](theme); else await Promise.all(only.map((p) => jobs[p](theme)));
   for (const p of only) await sheet(p);

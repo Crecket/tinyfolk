@@ -63,7 +63,7 @@
   function askArt(theme, cfg, ask) {
     for (const id of cfg.outsides) ask('tiles', id);
     for (const f of cfg.scenery) if (typeof f?.id === 'string') ask('furniture', f.id);
-    for (const id of [...globalThis.MatesEffects.pieces(theme), ...globalThis.MatesPets.pieces(theme), ...edgePieces(theme)]) ask('furniture', id);
+    for (const id of [...globalThis.MatesEffects.pieces(theme), ...globalThis.MatesTally.pieces(theme), ...globalThis.MatesPets.pieces(theme), ...edgePieces(theme)]) ask('furniture', id);
     for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop', 'gate']) if (cfg[kind]) ask('tiles', cfg[kind]);
     for (const [, s] of roomDefs(theme)) {
       const r = (s && s.room) || {}, edge = edgeOf(theme, r);
@@ -189,7 +189,7 @@
         w: plan ? Math.max(...plan.map((row) => row.length)) : w + grow, h: plan ? plan.length : h + grow, ox: Math.floor((aw - w) / 2), oy: Math.floor((ah - h) / 2), grow, level,
         label: s.label || id, emoji: s.emoji || '',
         floor: str(r.floor, cfg.floor), wall: str(r.wall, cfg.wall), wallTop: str(r.wallTop, cfg.wallTop || str(r.wall, cfg.wall)),
-        areas: r.areas, walls: r.walls, open: r.open === true, edge: edgeOf(theme, r),
+        areas: r.areas, walls: r.walls, open: r.open === true, square: r.corners === 'square', edge: edgeOf(theme, r),
         furniture: [r.furniture, ...groups.map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((f) => f && typeof f.id === 'string'),
         spots: [r.spots, ...groups.map((g) => g.spots)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((p) => p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) };
       if (rooms[id].place) return; // stands where the theme says, outside the grid
@@ -477,6 +477,7 @@
     const effects = globalThis.MatesEffects.create();
     const life = globalThis.MatesLife.create({ effects });
     const pets = globalThis.MatesPets.create({ findPath, life });
+    const tally = globalThis.MatesTally.create({ effects });
     // Everything loose in the world: what the work sets off, and the pets.
     function shapesNow(now) { const fx = effects.shapes(now); fx.pieces.push(...pets.shapes(now)); return fx; }
     const levels = {}; // room id -> { level, lowSince }: how far past its spots a crowded room has gone
@@ -682,7 +683,7 @@
       // Rugs and wall pieces that do not move are part of the background; standing pieces are drawn with the mates.
       for (const layer of ['floor', 'wall']) for (const f of mp.furniture) {
         const a = art.furniture[f.id];
-        if (a && f.layer === layer && !f.animated) ctx.drawImage(picture(a, 0, cfg.palette, 'f/' + f.id), f.x * T, f.y * T);
+        if (a && f.layer === layer && !f.animated && !globalThis.MatesTally.changes(theme, f.id)) ctx.drawImage(picture(a, 0, cfg.palette, 'f/' + f.id), f.x * T, f.y * T);
       }
       return c;
     }
@@ -692,7 +693,7 @@
       const free = (dx, dy) => { const n = mp.at(x + dx, y + dy); return !n || n.room !== r.id; };
       const [up, right, down, left] = [free(0, -1), free(1, 0), free(0, 1), free(-1, 0)];
       const px = x * T, py = y * T, tl = [px, py], tr = [px + T, py], br = [px + T, py + T], bl = [px, py + T];
-      const shape = up && left && !down && !right ? [tr, br, bl] : up && right && !down && !left ? [tl, br, bl] : down && left && !up && !right ? [tl, tr, br] : down && right && !up && !left ? [tl, tr, bl] : null;
+      const shape = r.square ? null : up && left && !down && !right ? [tr, br, bl] : up && right && !down && !left ? [tl, br, bl] : down && left && !up && !right ? [tl, tr, br] : down && right && !up && !left ? [tl, tr, bl] : null;
       const back = art.tiles[mp.outsideArt?.(x, y) || cfg.outside];
       if (back) ctx.drawImage(picture(back, 0, cfg.palette, 't/' + (mp.outsideArt?.(x, y) || cfg.outside)), px, py);
       ctx.save();
@@ -706,10 +707,10 @@
     }
 
     function drawPiece(ctx, f, now, shake = 0) {
-      const a = art.furniture[f.id];
+      const id = tally.looks(f), a = art.furniture[id], n = a?.frames.default.length;
       if (!a) return;
-      const frame = f.animated ? Math.floor((now + f.phase) / f.ms) % a.frames.default.length : 0;
-      ctx.drawImage(picture(a, frame, cfg.palette, 'f/' + f.id), (f.x + shake) * T, f.y * T);
+      const frame = n > 1 ? Math.floor((now + f.phase) / f.ms) % n : 0;
+      ctx.drawImage(picture(a, frame, cfg.palette, 'f/' + id), (f.x + shake) * T, f.y * T);
     }
 
     // ---------- spots and walking ----------
@@ -912,6 +913,15 @@
       if (!w.path.length) w.arrivedAt = now; // the least stay counts from arrival
     }
 
+    // The theme's `world.travel.effect` plays where someone gets into or out of the travel clothes.
+    function changeOutfit(w, now) {
+      const effect = cfg.travel?.effect;
+      if (effect === undefined || w.x === undefined) return;
+      const out = isOut(w), before = w.out;
+      w.out = out;
+      if (before !== undefined && before !== out && w.path?.length && !w.exit && effects.allowed(theme, effect)) effects.start(theme, effect, { from: { ...placeOf(w), up: 0.45 }, now });
+    }
+
     // Whether the spot the worker stands at still suits its activity (spots without a `for` suit everything).
     function spotFits(w, m) {
       const room = map.rooms[w.room];
@@ -1018,6 +1028,7 @@
         if (w.at) effects.turn(theme, map, m, w, !!painter, now);
         if (w.at) effects.outcome(theme, map, m, w, standing, !!painter, now); // before the next work sends it elsewhere
         advance(w, m, m.id, now, dt);
+        changeOutfit(w, now);
         if (w.x === undefined) continue;
         if (standing && (m.state === 'working' || m.state === 'alert') && !w.path.length && !w.take) effects.work(theme, map, m, w, L().sprite(theme, m).prop, !!painter, now);
         if (w.key !== bubbleKey(m)) { const seen = w.key !== undefined || w.fresh; if (seen) w.bubbleAt = now; w.key = bubbleKey(m); w.since = seen ? now : m.last || now; }
@@ -1032,6 +1043,7 @@
       const allLeft = wereLeaving && !anyLeaving();
       life.update(theme, drawn, now);
       pets.update(theme, map, drawn, now, dt);
+      tally.update(theme, map, drawn, now);
       if (following) followStep(dt);
       pointAt(now);
       if (painter) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawSolid(ctx, drawn, now, dt); }
@@ -1100,7 +1112,7 @@
       const fx = shapesNow(now);
       drawBeyond(ctx);
       ctx.drawImage(bg, 0, 0);
-      for (const f of map.furniture) if (f.layer !== 'stand' && f.animated) drawPiece(ctx, f, now);
+      for (const f of map.furniture) if (f.layer !== 'stand' && (f.animated || globalThis.MatesTally.changes(theme, f.id))) drawPiece(ctx, f, now);
       for (const r of fx.rings) if (!r.upright) drawRing(ctx, r);
       // Back to front by where things touch the floor, so a table hides the legs of a mate behind it. A piece sorts
       // a few pixels above its bottom edge, so a mate on a stool (feet 3 px above the tile's bottom) sits on top.
@@ -1199,7 +1211,7 @@
       g.globalCompositeOperation = 'source-over'; g.fillStyle = css(tint); g.fillRect(0, 0, c.width, c.height);
       g.globalCompositeOperation = 'lighter';
       for (const f of map.furniture) {
-        const lamp = art.furniture[f.id]?.light;
+        const lamp = art.furniture[tally.looks(f)]?.light;
         if (!lamp || !MatesShow.on('lamps')) continue;
         const flicker = MatesSky.flicker(now, f.x * 7 + f.y * 5, 0.08);
         const x = (f.x + f.w / T / 2) * 4, y = (f.y + f.h / T / 2) * 4, r = Math.min(20, Math.max(1, +lamp.reach || 4)) * 4 * flicker;
@@ -1248,11 +1260,11 @@
         const look = lookOf(m, p.wear);
         w.size = p.role.size; w.height = look.height;
         w.box = { walking: p.walking };
-        return { id: m.id, w, look, state: p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, toward: p.state === 'give' ? w.toward : p.glance, grown: p.grown, lift: p.lift, haste: p.haste, droop: p.droop, face: S().face(theme, globalThis.MatesLife.face(theme, m, w, now)), trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
+        return { id: m.id, w, look, act: p.act, state: p.fly && p.state === 'idle' ? 'fly' : p.state, walking: p.walking, float: p.float, carry: p.carry, tool: p.tool, toward: p.state === 'give' ? w.toward : p.glance, grown: p.grown, lift: p.lift, haste: p.haste, droop: p.droop, face: S().face(theme, globalThis.MatesLife.face(theme, m, w, now)), trail: p.float && p.walking && MatesShow.on('trails') ? str(cfg.travel.trail?.color, '') : '', size: p.role.size, alpha: p.alpha,
           prop: p.prop,
           glow: MatesShow.on('glow') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
-      painter.draw(figures, now, dt, shapesNow(now));
+      painter.draw(figures, now, dt, shapesNow(now), tally.looks);
       for (const f of figures) {
         if (f.state !== 'sleep' && f.state !== 'lie') continue;
         const z = scaleNow() * f.size, [x, y] = f.state === 'lie' ? toScreen(f.w.x, f.w.y - 4, T * 1.1) : toScreen(f.w.x, f.w.y, headUp(f.w));
@@ -1267,11 +1279,14 @@
       const coming = arriving(w, now), walking = !!(w.path && w.path.length > 0 && !still && !coming && now >= (w.pausedUntil || 0));
       let state = w.leaving ? (walking ? 'walk' : 'idle') : L().spriteState(m, walking);
       if (still && state === 'walk') state = 'idle';
-      const out = !!cfg.travel && isOut(w), float = out && cfg.travel.move === 'float';
+      const out = !!cfg.travel && isOut(w), outfit = out ? L().sprite(theme, m).travel || cfg.travel.wear : null, how = out ? outfit?.move || cfg.travel.move : '';
+      const fly = how === 'fly', float = fly || how === 'float'; // one flaps its wings, the other hangs in the air
       if (float && state === 'walk') state = 'idle';
       const posed = state === 'sleep' && !!w.pose && !walking;
       if (posed) state = w.pose; // "eat" or "lie", from the theme's spot
-      let prop = state === 'work' ? L().sprite(theme, m).prop : posed ? w.prop : null, carry = false;
+      const act = globalThis.MatesActs.of(w, now); // falls to pieces, and needs both hands for it
+      if (act && !posed) state = 'idle';
+      let prop = act ? null : state === 'work' ? L().sprite(theme, m).prop : posed ? w.prop : null, carry = false;
       if (w.give) { // brings it, and halfway the hand-over the other one has it
         if (!walking && w.give.at) state = 'give';
         prop = !w.give.at || now < w.give.at + w.give.ms / 2 ? w.give.prop : null; carry = walking;
@@ -1288,13 +1303,13 @@
       if (by === 'spin') w.face = Math.floor(going * going * 14) % 2 ? (w.exit.face === 'left' ? 'right' : 'left') : w.exit.face;
       const dip = by === 'jump' ? (going < 0.25 ? -0.12 * Math.sin(going * 4 * Math.PI) : ((going - 0.25) / 0.75) ** 2 * 5) : by === 'rise' ? going ** 2 * 3 : by && by !== 'fade' ? Math.sin(Math.min(1, going * 2.5) * Math.PI) * 0.3 : 0;
       if (w.goneAt) alpha *= Math.max(0, 1 - (now - w.goneAt) / GATE_FADE_MS);
-      return { walking, state, prop, carry, tool: state === 'work' ? globalThis.MatesEffects.tool(theme, prop) : null, grown: by === 'shrink' || by === 'spin' ? Math.max(0.05, 1 - Math.max(0, going - 0.25) ** 2 * 1.8) : coming && w.arrive.move === 'grow' ? 0.25 + 0.75 * soft : 1, lift: going ? dip : coming && w.arrive.move === 'drop' ? (1 - soft) * 3 : L().hop(step, m.id, now) + globalThis.MatesLife.joy(w, now), haste: state === 'work' ? 1 : L().haste(step || { haste: tired?.pace }), droop: tired ? Math.min(1, Math.max(0, +tired.droop || 0)) : 0, glance: now < (w.glance?.until || 0) ? w.glance.to : null, wear: out ? L().sprite(theme, m).travel || cfg.travel.wear : posed ? w.wear : null, float, alpha, role: L().role(theme, m) };
+      return { walking, state, prop, carry, tool: state === 'work' ? globalThis.MatesEffects.tool(theme, prop) : null, grown: by === 'shrink' || by === 'spin' ? Math.max(0.05, 1 - Math.max(0, going - 0.25) ** 2 * 1.8) : coming && w.arrive.move === 'grow' ? 0.25 + 0.75 * soft : 1, lift: going ? dip : coming && w.arrive.move === 'drop' ? (1 - soft) * 3 : L().hop(step, m.id, now) + globalThis.MatesLife.joy(w, now), haste: state === 'work' ? 1 : L().haste(step || { haste: tired?.pace }), droop: tired ? Math.min(1, Math.max(0, +tired.droop || 0)) : 0, glance: now < (w.glance?.until || 0) ? w.glance.to : null, wear: out ? outfit : posed ? w.wear : null, float, fly, act, alpha, role: L().role(theme, m) };
     }
 
     function drawMate(ctx, m, w, now) {
-      const { walking, state, prop, wear, float, alpha, role, tool, grown, lift, haste, glance } = poseOf(m, w, now);
+      const { walking, state, prop, wear, float, fly, act, alpha, role, tool, grown, lift, haste, glance } = poseOf(m, w, now);
       const look = lookOf(m, wear);
-      const facing = glance && Math.abs(glance[0]) > 2 ? (glance[0] < 0 ? 'left' : 'right') : walking ? w.facing : w.face || 'right';
+      const facing = act?.move === 'spin' ? (Math.sin(globalThis.MatesActs.spun(act)) < 0 ? 'left' : 'right') : glance && Math.abs(glance[0]) > 2 ? (glance[0] < 0 ? 'left' : 'right') : walking ? w.facing : w.face || 'right';
       // A session may be drawn bigger than its helpers (the theme's `roles`), its feet on the same spot.
       const f = role.size * grown;
       w.size = role.size;
@@ -1309,8 +1324,11 @@
       }
       if (alpha > 0.02) {
         // The pixel mates have no frames of their own for these: eating is slow work, and lying is sleep.
-        const drawn = { eat: 'work', lie: 'sleep', give: 'idle' }[state] || state;
-        S().draw(ctx, look, { state: drawn, frame: state === 'eat' ? Math.floor(ms / 900) : S().frameAt(drawn, ms), facing, scale: f, x, y, prop, face: mienOf(m, w, now, drawn), ...(tool?.move && handling(tool, m.id, now)) });
+        const drawn = fly ? 'walk' : { eat: 'work', lie: 'sleep', give: 'idle' }[state] || state;
+        if (act && act.move !== 'spin') {
+          const { picture: whole, ...where } = S().still(look, { state: drawn, facing, face: mienOf(m, w, now, drawn) });
+          ctx.save(); ctx.translate(x - S().PAD * f, y - S().PAD * f); globalThis.MatesActs.flat(ctx, whole, act, { ...where, f }); ctx.restore();
+        } else S().draw(ctx, look, { state: drawn, frame: state === 'eat' ? Math.floor(ms / 900) : S().frameAt(drawn, ms), facing, scale: f, x, y, prop, face: mienOf(m, w, now, drawn), ...(tool?.move && handling(tool, m.id, now)) });
         if (state === 'alert') S().overlay(ctx, 'alert', { frame: S().frameAt('alert', ms), scale: f, x, y });
         if (state === 'sleep' || state === 'lie') S().overlay(ctx, 'sleep', { frame: S().frameAt('walk', ms) >> 2, scale: f, x, y });
       }

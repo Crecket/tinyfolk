@@ -83,7 +83,7 @@ function checkRoom(id, room, say, isRest) {
 }
 
 const many = (v) => (Array.isArray(v) ? v : [v]).filter((x) => typeof x === 'string');
-const MOVES = ['swing', 'hold', 'look', 'write', 'talk', 'drill', 'cast'], ENTRANCES = ['grow', 'drop', 'fade'], EXITS = ['shrink', 'spin', 'jump', 'rise', 'fade'], FEELS = ['works', 'fails', 'done', 'failed', 'stopped', 'refreshed', 'working', 'resting', 'waiting'], MOODS = ['busy', 'done', 'failed', 'stopped', 'waiting'];
+const MOVES = ['swing', 'hold', 'look', 'write', 'talk', 'drill', 'cast'], ENTRANCES = ['grow', 'drop', 'fade'], EXITS = ['shrink', 'spin', 'jump', 'rise', 'fade'], FEELS = ['works', 'fails', 'done', 'failed', 'stopped', 'refreshed', 'working', 'resting', 'waiting'], MOODS = ['busy', 'done', 'failed', 'stopped', 'waiting'], ACTS = ['apart', 'pop', 'melt', 'spin'], TRAVELS = ['walk', 'float', 'fly'], LIGHTS = ['day', 'night', 'cycle', 'clock'];
 
 // What the work sets off: every name must exist, and an effect should be used.
 function checkEffects(theme, stations, say) {
@@ -119,15 +119,24 @@ function checkEffects(theme, stations, say) {
     for (const f of many(kind.pleases?.face)) wearsMore.push([`pets.${id}.pleases`, f]);
   }
   const faces = { ...JSON.parse(fs.readFileSync(path.join(ROOT, 'sprites/faces.json'), 'utf8')), ...(isObject(theme.faces) ? theme.faces : {}) };
-  const wears = [...wearsMore, ...list(life.feelings).map((f, i) => [`life.feelings ${i + 1}`, f?.face]), ...list(life.tired).map((f, i) => [`life.tired ${i + 1}`, f?.face]), ...Object.entries(isObject(life.faces) ? life.faces : {}).map(([k, f]) => [`life.faces.${k}`, f])];
+  const own = Object.values(theme.classes || {}).flat().flatMap((c) => list(c?.feelings).map((f, i) => [`class ${c.title}: feelings ${i + 1}`, f])), feelings = [...list(life.feelings).map((f, i) => [`life.feelings ${i + 1}`, f]), ...own];
+  if (own.length && !isObject(theme.life)) say.problem('classes have "feelings", but without "life" in the theme nobody shows any');
+  const wears = [...wearsMore, ...feelings.map(([where, f]) => [where, f?.face]), ...list(life.tired).map((f, i) => [`life.tired ${i + 1}`, f?.face]), ...Object.entries(isObject(life.faces) ? life.faces : {}).map(([k, f]) => [`life.faces.${k}`, f])];
   for (const [where, name] of wears) for (const f of many(name)) if (!faces[f]) say.problem(`${where}: there is no face "${f}"; use ${Object.keys(faces).join(', ')}`);
-  for (const [i, f] of list(life.feelings).entries()) {
-    const where = `life.feelings ${i + 1}`;
+  for (const [where, f] of feelings) {
     use(f?.effect, where);
     if (!many(f?.when).length) say.problem(`${where}: it has no "when"`);
     for (const w of many(f?.when)) if (!FEELS.includes(w)) say.problem(`${where}: "when" names "${w}"; use ${FEELS.join(', ')}`);
     for (const a of many(f?.activity)) if (!activities.includes(a)) say.problem(`${where}: "${a}" is no activity`);
+    const act = isObject(f?.act) ? f.act.move : f?.act;
+    if (f?.act !== undefined && !ACTS.includes(act)) say.problem(`${where}: "act" is one of ${ACTS.join(', ')}`);
   }
+  checkTally(theme, stations, use, say);
+  const travel = theme.world?.travel;
+  use(travel?.effect, 'world.travel');
+  for (const [where, move] of [['world.travel', travel?.move], ...Object.values(theme.classes || {}).flat().map((c) => [`class ${c?.title}: travel`, c?.sprite?.travel?.move])]) if (move !== undefined && !TRAVELS.includes(move)) say.problem(`${where}: "move" is one of ${TRAVELS.join(', ')}`);
+  if (theme.day?.first !== undefined && !LIGHTS.includes(theme.day.first)) say.problem(`day: "first" is one of ${LIGHTS.join(', ')}`);
+  if (theme.day?.dark !== undefined && !(theme.day.dark >= 0.05 && theme.day.dark <= 0.95)) say.problem('day: "dark" is a number from 0.05 to 0.95, the part of a day that is night');
   for (const [i, t] of list(life.tired).entries()) { use(t?.effect, `life.tired ${i + 1}`); if (!Number.isFinite(t?.at)) say.problem(`life.tired ${i + 1}: "at" is a number, 0.8 for a context that is 80% full`); }
   const still = activities.filter((a) => {
     const v = theme.activities?.[a] || theme.activities?.default || {}, tools = [...many(v.prop), ...Object.values(theme.classes || {}).flatMap((c) => many(c?.sprite?.tools?.[a]))];
@@ -136,6 +145,21 @@ function checkEffects(theme, stations, say) {
   });
   if (still.length && Object.keys(effects).length) say.hint(`no effect while they do this: ${still.join(', ')}`);
   for (const e of Object.keys(effects)) if (!used.has(e)) say.hint(`nothing uses the effect ${e}`);
+}
+
+// Pieces that change when a task is done: both looks must exist, and the first must stand somewhere.
+function checkTally(theme, stations, use, say) {
+  const rooms = [...Object.values(stations).map((s) => s?.room), theme.world?.gate?.room], stands = new Set([...list(theme.world?.furniture), ...rooms.flatMap((r) => [...list(r?.furniture), ...list(r?.extra).flatMap((g) => list(g?.furniture))])].map((f) => f?.id));
+  for (const [i, t] of (theme.tally === undefined ? [] : [theme.tally].flat()).entries()) {
+    const where = `tally ${i + 1}`;
+    if (!isObject(t?.turns) || !Object.keys(t.turns).length) { say.problem(`${where}: needs "turns", such as { "lamp": "lamp-lit" }`); continue; }
+    for (const w of many(t.when)) if (!['done', 'failed', 'stopped', 'works', 'fails'].includes(w)) say.problem(`${where}: "when" is done, failed, stopped, works or fails`);
+    use(t.effect, where);
+    for (const [from, to] of Object.entries(t.turns)) {
+      for (const id of [from, to]) if (!exists('furniture', id)) say.problem(`${where}: no furniture file "${id}"`); else if (list(theme.modes).includes('3d') && !models.furniture[id]) say.hint(`${where}: "${id}" has no model, so in 3D nothing changes`);
+      if (!stands.has(from)) say.hint(`${where}: "${from}" stands nowhere, so nothing will change`);
+    }
+  }
 }
 
 // The small differences between workers of one class, for the whole theme or for a class of its own.
@@ -178,7 +202,7 @@ function checkTheme(id) {
 
   // Everything that can be worn or held.
   const worn = new Set([theme.body, ...list(theme.hair)].filter(Boolean)), props = new Set([...Object.values(acts).flatMap((v) => many(v?.prop)), ...many(theme.handover?.prop), ...Object.keys(isObject(theme.tools) ? theme.tools : {})]);
-  const wear = (w) => list(w?.on).forEach((p) => worn.add(p));
+  const wear = (w) => [w?.body, ...list(w?.on)].filter(Boolean).forEach((p) => worn.add(p));
   for (const c of Object.values(theme.classes || {}).flat()) {
     for (const p of [c?.sprite?.body, ...list(c?.sprite?.parts), ...list(c?.sprite?.hair)].filter(Boolean)) worn.add(p);
     for (const p of [...many(c?.sprite?.prop), ...Object.values(c?.sprite?.tools || {}).flatMap(many)]) props.add(p);
