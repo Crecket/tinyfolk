@@ -80,6 +80,9 @@ h2 { margin: clamp(48px, 8vw, 80px) 0 6px; font-size: 30px; line-height: 1.2; sc
 .wide { margin-top: clamp(48px, 8vw, 80px); padding: 26px 28px 28px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
 .wide h2 { margin-top: 0; }
 .wide p { max-width: 38em; margin: 8px 0 0; }
+.worlds { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 18px; }
+.worlds figure { margin: 0; }
+.worlds figcaption { font-size: 15px; margin-top: 10px; }
 .wide .quiet { background: var(--soil); }
 ol { list-style: none; counter-reset: step; margin: 26px 0 0; padding: 0; display: grid; gap: 14px; }
 li { counter-increment: step; display: grid; grid-template-columns: 44px 1fr; align-items: start; padding: 20px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
@@ -89,7 +92,7 @@ li p { margin: 2px 0 0; color: var(--soft); }
 code { padding: 2px 7px; border-radius: 6px; background: color-mix(in srgb, var(--grass) 24%, transparent); color: var(--ink); font: .88em ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
 .note { margin: 0; color: var(--soft); }
 footer { padding: 10px 20px 44px; text-align: center; color: var(--soft); font-size: 15px; }
-@media (max-width: 700px) { .part { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .part, .worlds { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { #folk { height: 62px; } li { grid-template-columns: 34px 1fr; padding: 16px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button { transition: none; } .curtain { transition-duration: .15s; } }
 </style>
@@ -124,6 +127,19 @@ footer { padding: 10px 20px 44px; text-align: center; color: var(--soft); font-s
       <div class="world"><img src="/files/world-islands.jpg" loading="lazy" width="1280" height="650" alt="A group of small tropical islands seen from above, with characters at work on them"></div>
       <figcaption>Islands started as one of these requests.</figcaption>
     </figure>
+  </section>
+  <section class="wide">
+    <h2>More worlds to pick from</h2>
+    <div class="worlds">
+      <figure>
+        <a class="world" href="/demo?theme=desk" aria-label="Open the demo in The Desk"><img src="/files/world-desk.jpg" loading="lazy" width="1280" height="650" alt="A giant desk with a keyboard, an open book and a pencil case, and tiny people at work on them"></a>
+        <figcaption>The Desk: tiny people type by jumping on the keys and nap in matchboxes.</figcaption>
+      </figure>
+      <figure>
+        <a class="world" href="/demo?theme=manor" aria-label="Open the demo in Haunted Manor"><img src="/files/world-manor.jpg" loading="lazy" width="1280" height="650" alt="A haunted house by night with a crypt, a potion kitchen and a graveyard"></a>
+        <figcaption>Haunted Manor: when a command fails, the skeletons fall to pieces.</figcaption>
+      </figure>
+    </div>
   </section>
   <section class="wide">
     <h2>On other websites too</h2>

@@ -38,7 +38,7 @@ function build() {
   files['files/themes.json'] = JSON.stringify({ themes: Object.fromEntries(Object.entries(themes).map(([id, t]) => [id, { id, ...t }])), meta: { tools: meta.tools || {}, activities: meta.activities || [], describe: meta.describe || {} } });
   for (const dir of ['sprites', 'models']) files[`files/${dir}.json`] = JSON.stringify(bundle(dir));
   for (const f of ['server.js', 'folk.js', 'home.js']) files[`files/${f}`] = read(`site/${f}`);
-  for (const f of ['world.jpg', 'world-space.jpg', 'world-islands.jpg']) files[`files/${f}`] = fs.readFileSync(path.join(ROOT, 'site', f));
+  for (const f of ['world.jpg', 'world-space.jpg', 'world-islands.jpg', 'world-desk.jpg', 'world-manor.jpg']) files[`files/${f}`] = fs.readFileSync(path.join(ROOT, 'site', f));
   files['files/walk.js'] = read('extension/walk.js'); // the homepage shows the real extension at work
   files['look.js'] = read('extension/look.js');
   files['sprites/sprite.js'] = read('extension/sprite.js');
