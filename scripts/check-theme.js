@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createThemes, FORMAT } from '../themes.js';
+import { createThemes, FORMAT } from '../server/themes.js';
 import { ownFolder } from './own-folder.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -21,7 +21,7 @@ const exists = (kind, id) => fs.existsSync(art(kind, id));
 const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
 
 const models = { characters: files.models('characters').parts || {}, furniture: files.models('furniture') };
-const activities = list(readOr('meta.json', {}).activities);
+const activities = list(readOr('server/meta.json', {}).activities);
 
 // A room as a grid counted from its top left floor tile: which tiles are floor, door or blocked by furniture.
 function grid(room, blockers) {
@@ -228,7 +228,7 @@ for (const id of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(t
   const { problems, hints } = checkTheme(id);
   bad += problems.length;
   console.log(`${id}: ${problems.length ? `${problems.length} problem(s)` : 'looks fine'}`);
-  const plain = (text) => text.replaceAll(`${id}--`, ''); // the private names of its own art, see themes.js
+  const plain = (text) => text.replaceAll(`${id}--`, ''); // the private names of its own art, see server/themes.js
   for (const p of problems) console.log(`  problem: ${plain(p)}`);
   for (const h of hints) console.log(`  hint: ${plain(h)}`);
 }

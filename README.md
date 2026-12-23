@@ -23,7 +23,7 @@ In a terminal, step 2 is `/plugin marketplace add Crecket/tinyfolk` and then `/p
 For WSL, or to work on Tinyfolk itself:
 
 ```bash
-node setup.js
+node scripts/setup.js
 ```
 
 It adds the hooks to `~/.claude/settings.json` (your other settings stay, and the original is backed up once as `settings.json.mates-backup`), lets you pick a theme and links the naming skill. `--yes` accepts every default, and `--uninstall` removes the hooks. Use the plugin or these hooks, not both, or every event arrives twice.
@@ -50,7 +50,7 @@ Chrome will warn that the extension can "read and change all your data on all we
 Three layers, each one plain data you can edit while the server runs (changes apply live):
 
 1. **Hook events** come from Claude Code.
-2. **`meta.json`** turns each event into neutral worker metadata: what the worker is doing and on what. It knows nothing about looks.
+2. **`server/meta.json`** turns each event into neutral worker metadata: what the worker is doing and on what. It knows nothing about looks.
 3. **A theme** (`themes/*.json`) decides how that metadata looks: names, classes, emoji, verbs, stations and colours.
 
 ### Worker metadata
@@ -75,7 +75,7 @@ Every worker the server sends looks like this:
 
 Only names leave the hook data this way: file names, the first words of a command, a host name. File contents and full commands are never sent to the page. Notes, below, is the one exception for prompts and replies, and it is off until you turn it on.
 
-### meta.json
+### server/meta.json
 
 Rules are tried top to bottom and the first match wins:
 
@@ -104,7 +104,7 @@ Tinyfolk comes with three themes: Fantasy, Space and Islands.
 
 Click **Make or add a theme** under the theme list in the settings. It gives you a prompt to paste into Claude Code on your computer (in a terminal, or in the Code tab of the Claude desktop app). Claude tells you what it costs, asks what you want in it, and then makes it.
 
-Your themes are kept in `my-themes/`, in the plugin data folder or in this folder when you run Tinyfolk from it. Each theme is one folder with its `theme.json` and its own art, and updates never touch it. For a backup, copy the folder. That same dialog shows where it is; set `MATES_THEMES` to keep it elsewhere.
+Your themes are kept in `my-themes/`, in the plugin data folder, or in `data/` when you run Tinyfolk from a copy of this project. Each theme is one folder with its `theme.json` and its own art, and updates never touch it. For a backup, copy the folder. That same dialog shows where it is; set `MATES_THEMES` to keep it elsewhere.
 
 Claude tells you what it will cost before it starts; the numbers are in [the theme guide](.claude/skills/new-theme/SKILL.md#what-it-costs-tell-the-user-first).
 
@@ -114,14 +114,14 @@ The page has two views: **Scene** puts workers at their stations, **List** shows
 
 ## Settings
 
-Settings live in `mates.settings.json` in this folder, or in the plugin data folder when the plugin started the server (not committed; set `MATES_SETTINGS` to keep it elsewhere). The page changes it for you, and you can edit it by hand while the server runs. A broken file is ignored and the last good settings stay.
+Settings live in `data/mates.settings.json`, or in the plugin data folder when the plugin started the server (not committed; set `MATES_SETTINGS` to keep it elsewhere). The page changes it for you, and you can edit it by hand while the server runs. A broken file is ignored and the last good settings stay.
 
 ```json
 {
   "theme": "fantasy",
   "layout": "together",
   "haiku": { "on": false, "dailyLimit": 2 },
-  "projects": { "/home/me/Projects/gta7": { "name": "gta7", "color": "#d4a64a", "theme": "space", "hidden": false } }
+  "projects": { "/home/me/Projects/my-game": { "name": "my-game", "color": "#d4a64a", "theme": "space", "hidden": false } }
 }
 ```
 
@@ -149,26 +149,22 @@ The settings also switch everything that is drawn on the page: names, bubbles, s
 
 ## Naming subagents
 
-A subagent is named from a `[Name]` tag at the start of its Agent call's description, for example `[Pip] review auth`. Without a tag it gets a name from the theme's list, picked by its id, so it keeps the same name. To have your agents name their subagents, let `node setup.js` link the `mates-naming` skill into your Claude skills, or add this line to your CLAUDE.md or AGENTS.md:
+A subagent is named from a `[Name]` tag at the start of its Agent call's description, for example `[Pip] review auth`. Without a tag it gets a name from the theme's list, picked by its id, so it keeps the same name. To have your agents name their subagents, let `node scripts/setup.js` link the `mates-naming` skill into your Claude skills, or add this line to your CLAUDE.md or AGENTS.md:
 
 > When spawning a subagent, start its description with a short name in brackets, e.g. `[Pip] review auth`.
 
 ## Files
 
-- `setup.js`: the one setup script.
+- `server/`: `server.js` receives hook events, keeps state and pushes it to pages over WebSocket. `meta.json` says how events become worker metadata, `prices.json` holds the API prices per model, `themes.js` loads the themes, and `haiku.js`, `notes.js` and `tokens.js` are the Haiku calls, their prompts and the token counts.
+- `client/`: the page, starting at `index.html`.
+- `themes/`, `sprites/`, `models/`: the themes that come with Tinyfolk, their pixel art and their 3D shapes.
+- `extension/`: the Chrome/Firefox extension. Its `look.js` turns metadata and a theme into what to show, for the page too. `node scripts/icons.js` redraws its icons.
+- `hooks/`: `plugin.js` is the plugin's part inside Claude Code, `start.js` starts the server, and `send.js` forwards events for people without the plugin.
+- `scripts/`: `setup.js` for people without the plugin, and the tools to make, check and test themes.
+- `site/`: the website.
 - `.claude/skills/`: `mates-naming` (for agents in any project), `pixel-art` and `new-theme` (for making themes).
 - `AGENTS.md`: how we work on the project, for people and agents.
-- `server.js`: receives hook events, keeps state, pushes it to pages over WebSocket. No dependencies.
-- `hooks/`: `send.js` forwards each hook event to the server, `start.js` starts the server when a session starts, `hooks.json` lists them for the plugin. Every hook runs `node` directly, with no shell, so they work the same on Windows, macOS and Linux.
-- `index.html`: the page.
-- `extension/`: the Chrome/Firefox extension. `node scripts/icons.js` redraws its icons.
-- `prices.json`: API prices per model, for the cost under each character.
-- `meta.json`: how hook events become worker metadata.
-- `themes/`: one JSON file per theme that comes with Tinyfolk. `themes.js` loads them, and people's own from `my-themes/`.
-- `extension/look.js`: turns metadata and a theme into what to show; used by both the page and the extension.
-- `haiku.js`, `notes.js` and `tokens.js`: the Haiku calls and their cost, the prompts, and the token counts.
-- `haiku-spend.json`, `haiku-history.jsonl`, `haiku-cache.json` and `tokens.json`: what Notes cost and wrote, the texts to show again after a restart, and tokens per day. They stay local and are ignored by git.
-- `events.log`: every raw event received, for checking what Claude sends, with prompts, commands and file contents replaced by their length. It stays local and is ignored by git. Delete it whenever you like.
+- `data/`: everything Tinyfolk saves when you run it from this folder: settings, your own themes, token counts, what Notes wrote and cost, and `events.log` when logging is on. It stays on your computer and is ignored by git.
 
 ## The website
 

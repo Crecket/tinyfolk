@@ -1,16 +1,16 @@
 node_modules/
-events.log
 .env
 .claude/preview/
 .claude/settings.local.json
-.theme
-mates.settings.json
-mates.settings.json.tmp
-mates.settings.json.broken
-.haiku/
-haiku-spend.json*
-haiku-cache.json*
-haiku-history.jsonl*
-tokens.json*
-my-themes/
-dist/
+.claude/worktrees/
+/dist/
+# Everything Tinyfolk saves: settings, counts, texts and people's own themes
+/data/
+# The same from before there was a data folder
+/events.log
+/.theme
+/mates.settings.json*
+/.haiku/
+/haiku-*.json*
+/tokens.json*
+/my-themes/

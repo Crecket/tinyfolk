@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.MATES_PORT || 4747);
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-// CLAUDE_PLUGIN_DATA stays across plugin updates; without it (run by hand) the server saves next to itself.
-const DATA = process.env.CLAUDE_PLUGIN_DATA || ROOT;
+// CLAUDE_PLUGIN_DATA stays across plugin updates; without it (run by hand) the server saves in the project's data folder.
+const DATA = process.env.CLAUDE_PLUGIN_DATA || path.join(ROOT, 'data');
 const PAGE = `http://localhost:${PORT}`;
 const LOG_MAX = 1024 * 1024;
 
@@ -78,7 +78,7 @@ function startServer(replacing) {
   try { if (fs.statSync(logFile).size > LOG_MAX) fs.truncateSync(logFile, 0); } catch {}
   const out = fs.openSync(logFile, 'a');
   const env = { ...process.env, MATES_DATA: DATA, MATES_STARTED_BY: 'plugin', MATES_RETRY: replacing ? '1' : '' };
-  const child = spawn(process.execPath, [path.join(ROOT, 'server.js')], { cwd: DATA, env, detached: true, stdio: ['ignore', out, out], windowsHide: true });
+  const child = spawn(process.execPath, [path.join(ROOT, 'server', 'server.js')], { cwd: DATA, env, detached: true, stdio: ['ignore', out, out], windowsHide: true });
   child.unref();
 }
 

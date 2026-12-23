@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FORMAT, THEME_ID } from '../themes.js';
+import { FORMAT, THEME_ID } from '../server/themes.js';
 import { ownFolder } from './own-folder.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');

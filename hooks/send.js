@@ -1,4 +1,4 @@
-// Hook for people who run a copy of the repo (setup.js), one for every Claude Code event: forwards the event (JSON on stdin) to the tinyfolk server.
+// Hook for people who run a copy of the repo (scripts/setup.js), one for every Claude Code event: forwards the event (JSON on stdin) to the tinyfolk server.
 // Runs the same with any Node on Windows, macOS and Linux, needs no shell, prints nothing (Claude Code reads the
 // stdout of some hooks) and always exits 0 within about a second, so Claude never waits on it.
 import http from 'node:http';

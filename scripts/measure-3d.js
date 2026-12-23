@@ -158,13 +158,13 @@ async function main() {
   if (!file) throw new Error('No browser found. Install Chrome, Edge or Chromium, or set MATES_BROWSER to the path of one.');
   const own = await ownFolder();
   if (await fetch(`http://127.0.0.1:${port}/state`).then(() => true, () => false)) throw new Error(`Something already runs on port ${port}. Pick another one with --port.`);
-  server = spawn(process.execPath, ['server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, MATES_TEST: '1', MATES_PORT: String(port), ...(own && { MATES_THEMES: own }) } });
+  server = spawn(process.execPath, ['server/server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, MATES_TEST: '1', MATES_PORT: String(port), ...(own && { MATES_THEMES: own }) } });
   let up = false;
   for (let i = 0; i < 50 && !up; i++) { await sleep(100); up = await fetch(`http://127.0.0.1:${port}/state`).then((r) => r.ok, () => false); }
   if (!up) throw new Error('The test server did not start.');
   await fetch(`http://127.0.0.1:${port}/theme`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
   browser = await openBrowser(file, { card });
-  const activities = JSON.parse(fs.readFileSync(path.join(ROOT, 'meta.json'), 'utf8')).activities.filter((a) => a !== 'default' && a !== 'asking');
+  const activities = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/meta.json'), 'utf8')).activities.filter((a) => a !== 'default' && a !== 'asking');
   console.log(`${id}, ${width} by ${height}, ${people} people. Triangles and draw calls in one frame.${timed && !card ? ' Times are without the graphics card: only compare them.' : ''}\n`);
   const errors = [];
   for (const q of tried) {

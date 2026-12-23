@@ -19,7 +19,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const args = process.argv.slice(2);
 const option = (name, or) => { const at = args.indexOf(`--${name}`); return at < 0 ? or : args.splice(at, 2)[1] || or; };
 const mode = option('mode', '2d'), only = option('only', PARTS.join()).split(','), out = path.resolve(option('out', path.join(os.tmpdir(), 'tinyfolk-pictures')));
-const known = JSON.parse(fs.readFileSync(path.join(ROOT, 'meta.json'), 'utf8')).activities, actions = option('actions', known.filter((a) => a !== 'default').join()).split(',');
+const known = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/meta.json'), 'utf8')).activities, actions = option('actions', known.filter((a) => a !== 'default').join()).split(',');
 const [id] = args;
 if (!id || args.length > 1 || !['2d', '3d'].includes(mode) || only.some((p) => !PARTS.includes(p)) || actions.some((a) => !known.includes(a))) stop(`Usage: node scripts/try-theme.js <theme id> [--mode 2d|3d] [--only ${PARTS.join()}] [--actions reading,web] [--out folder]\nActions: ${known.join(', ')}`);
 const file = findBrowser();
@@ -196,7 +196,7 @@ async function main() {
   fs.mkdirSync(out, { recursive: true });
   port = await freePort();
   const own = await ownFolder();
-  server = spawn(process.execPath, ['server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, MATES_TEST: '1', MATES_PORT: String(port), ...(own && { MATES_THEMES: own }) } });
+  server = spawn(process.execPath, ['server/server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, MATES_TEST: '1', MATES_PORT: String(port), ...(own && { MATES_THEMES: own }) } });
   let up = false;
   for (let i = 0; i < 50 && !up; i++) { await sleep(100); up = await fetch(`http://127.0.0.1:${port}/state`).then((r) => r.ok, () => false); }
   if (!up) throw new Error('The test server did not start.');

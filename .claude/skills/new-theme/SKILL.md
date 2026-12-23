@@ -5,7 +5,7 @@ description: Create or change a tinyfolk theme (themes/*.json): names, classes, 
 
 # Making a tinyfolk theme
 
-A theme is one JSON file, with art of its own next to it if it has any. It decides only how workers look. What a worker is doing comes from the server as neutral metadata (see `meta.json`), and the theme maps that metadata onto a setting. The server reloads themes while it runs, so save the file and the page updates.
+A theme is one JSON file, with art of its own next to it if it has any. It decides only how workers look. What a worker is doing comes from the server as neutral metadata (see `server/meta.json`), and the theme maps that metadata onto a setting. The server reloads themes while it runs, so save the file and the page updates.
 
 Never add code for a theme. If a theme needs something the format cannot express, that is a format change for everyone: describe it in an issue.
 
@@ -92,7 +92,7 @@ node scripts/new-theme.js pirates "Pirates"
 ```
 
 ```
-my-themes/pirates/
+data/my-themes/pirates/
   theme.json
   sprites/tiles/*.json, sprites/furniture/*.json, sprites/parts/<layer>/*.json
   models/furniture.json, models/characters.json
@@ -113,7 +113,7 @@ my-themes/pirates/
 
 - `role`: `main` or `sub`. `type`: the subagent type (`Explore`, `Plan`, `general-purpose`, or custom).
 - `state`: `working`, `sleepy`, `alert` (needs the user) or `done`.
-- `activity`: one of the activities in `meta.json` (`thinking`, `reading`, `searching`, `writing`, `editing`, `running`, `testing`, `building`, `installing`, `git`, `web`, `delegating`, `planning`, `asking`, `reporting`, `compacting`, `tool`).
+- `activity`: one of the activities in `server/meta.json` (`thinking`, `reading`, `searching`, `writing`, `editing`, `running`, `testing`, `building`, `installing`, `git`, `web`, `delegating`, `planning`, `asking`, `reporting`, `compacting`, `tool`).
 - `target`: the file being worked on, with `kind` (`code`, `test`, `docs`, `config`, `style`, `markup`, `data`, `image`). `detail`: a short command or host name.
 
 ## The fields
@@ -497,7 +497,7 @@ When the theme is done, say what it really used if you can see it, next to the e
 Work in this order, in layers. Each step is checked before the next, because a mistake in the plan costs far more once the art is drawn. Steps 1 to 6 are the base: finish it, show it, and only then add the layers they chose. Do not put in effects, feelings or pets "while you are there": a layer on a layout that still changes is paid for twice.
 
 1. **Ask, then decide what makes it different.** Go through the five steps of "Ask first" above. Then write down in a few lines: the place, what its rooms are, how people get from one to the next, what they wear, and what the outside looks like. A theme is not another theme in new colours. Space has no paths, no ground and no square rooms: ships of different shapes, small crew, spacesuits in between.
-2. **Give every activity a room.** Every activity in `meta.json` should land somewhere sensible, even if several share a room. Write each station's `about` in plain words: what the agent is really doing when it stands there.
+2. **Give every activity a room.** Every activity in `server/meta.json` should land somewhere sensible, even if several share a room. Write each station's `about` in plain words: what the agent is really doing when it stands there.
 3. **Start from the starter.** `node scripts/new-theme.js <id> "<Name>"` makes the theme from [starter.json](starter.json), a small complete world with one of everything. Look up single fields in this guide, and single rooms in `themes/fantasy.json` (grid, paths, walls inside a room) or `themes/space.json` (outlines, no paths, travel outfits).
 4. **Lay out the rooms with art that exists**, then run `node scripts/check-theme.js <id>`. It finds missing files, activities without a room, holes in an outline and spots nobody can reach. Take a picture (`node scripts/try-theme.js <id> --only world`) and get the layout right before you draw anything.
 5. **Draw its own art** with the `pixel-art` skill: tiles first (they cover most of the screen), then bodies, headgear and tools, then furniture. Run `node sprites/check.js <the theme's folder>/sprites`.

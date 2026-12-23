@@ -1,10 +1,9 @@
 // tinyfolk server: takes Claude Code hook events, turns them into worker metadata, pushes it to browsers over WebSocket.
-// No dependencies. Run with: node server.js
+// No dependencies. Run with: npm start
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { discover, recentWords, hasHistory } from './discover.js';
 import { createTokens, pricer } from './tokens.js';
 import { createContext } from './context.js';
@@ -12,22 +11,24 @@ import { createHaiku } from './haiku.js';
 import { createCache } from './haiku-cache.js';
 import { askSummary, askRecap, askName } from './notes.js';
 import { createThemes, OWN_FOLDER } from './themes.js';
+import { ROOT, DATA_FOLDER, bringOldFiles } from './folders.js';
 
 const PORT = Number(process.env.MATES_PORT || 4747);
 const HOST = '127.0.0.1';
-const DIR = path.dirname(fileURLToPath(import.meta.url));
+const HERE = path.join(ROOT, 'server');
 // Saved state (settings, events.log) goes in MATES_DATA when set: the plugin points it at CLAUDE_PLUGIN_DATA,
-// because the plugin folder changes with every update. With npm start it stays in this folder.
-const DATA = path.resolve(process.env.MATES_DATA || DIR);
-try { fs.mkdirSync(DATA, { recursive: true }); } catch (err) { console.error(`could not create ${DATA}: ${err.message}`); }
+// because the plugin folder changes with every update. With npm start it is the data folder of the project.
+const DATA = path.resolve(process.env.MATES_DATA || DATA_FOLDER);
+if (process.env.MATES_DATA || !/^(1|true|yes|on)$/i.test(process.env.MATES_TEST || '')) try { fs.mkdirSync(DATA, { recursive: true }); } catch (err) { console.error(`could not create ${DATA}: ${err.message}`); }
 const LOG = path.join(DATA, 'events.log');
-const VERSION = (() => { try { return JSON.parse(fs.readFileSync(path.join(DIR, 'package.json'), 'utf8')).version || '0.0.0'; } catch { return '0.0.0'; } })();
+const VERSION = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version || '0.0.0'; } catch { return '0.0.0'; } })();
 // 'plugin' when the plugin's SessionStart hook started this server; only those are replaced after an update.
 const STARTED_BY = process.env.MATES_STARTED_BY === 'plugin' ? 'plugin' : 'manual';
 const stats = { events: 0, lastEventAt: null, startedAt: Date.now() }; // events: hook events this server received
 // Test mode (MATES_TEST=1) is for throwaway servers: no session scan, so only events sent to it show,
 // and settings stay in memory, so changing them never writes mates.settings.json.
 const TEST = /^(1|true|yes|on)$/i.test(process.env.MATES_TEST || '');
+if (!TEST && !process.env.MATES_DATA) bringOldFiles();
 const KEEP_FILES = !TEST || !!process.env.MATES_DATA; // a test server only writes counts and history to a folder it was given
 
 const NAMES = ['Pip', 'Wren', 'Moss', 'Bean', 'Fig', 'Juno', 'Kiwi', 'Nori', 'Olive', 'Pebble', 'Quill', 'Rue', 'Sprout', 'Tansy', 'Umi', 'Vale', 'Willow', 'Yuzu', 'Zinnia', 'Basil', 'Clover', 'Dot', 'Ember', 'Fern', 'Gus', 'Hazel', 'Iris', 'Jinx', 'Lark', 'Maple', 'Nib', 'Poppy'];
@@ -49,10 +50,10 @@ const hash = (s) => crypto.createHash('sha1').update(String(s)).digest().readUIn
 // People's own themes: next to the settings, so an update never touches them. See themes.js.
 const OWN_THEMES = path.resolve(process.env.MATES_THEMES || path.join(DATA, OWN_FOLDER));
 if (KEEP_FILES) try { fs.mkdirSync(OWN_THEMES, { recursive: true }); } catch (err) { console.error(`could not create ${OWN_THEMES}: ${err.message}`); }
-const themeFiles = createThemes({ dir: DIR, own: OWN_THEMES });
+const themeFiles = createThemes({ dir: ROOT, own: OWN_THEMES });
 // In WSL people open folders from Windows, which knows them by another path.
 const openable = (p) => (process.env.WSL_DISTRO_NAME && p.startsWith('/') && !p.startsWith('/mnt/') ? `\\\\wsl.localhost\\${process.env.WSL_DISTRO_NAME}${p.replaceAll('/', '\\')}` : p);
-const THEME_GUIDE = path.join(DIR, '.claude', 'skills', 'new-theme', 'SKILL.md');
+const THEME_GUIDE = path.join(ROOT, '.claude', 'skills', 'new-theme', 'SKILL.md');
 
 let META = {};
 let THEMES = {};
@@ -60,7 +61,7 @@ let themeId = null;
 
 function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
-  catch (err) { console.error(`could not read ${path.relative(DIR, file)}: ${err.message}`); return null; }
+  catch (err) { console.error(`could not read ${path.relative(ROOT, file)}: ${err.message}`); return null; }
 }
 
 // Turn rule lists into compiled regexes once; a broken pattern is skipped with a warning.
@@ -73,7 +74,7 @@ const compile = (rules) => (Array.isArray(rules) ? rules : []).flatMap((r) => {
 const hasTheme = (id) => typeof id === 'string' && Object.hasOwn(THEMES, id);
 
 function loadConfig() {
-  const meta = readJson(path.join(DIR, 'meta.json'));
+  const meta = readJson(path.join(HERE, 'meta.json'));
   if (meta) META = { ...meta, toolPatterns: compile(meta.toolPatterns), commands: compile(meta.commands), kinds: compile(meta.kinds) };
   const themes = themeFiles.load(THEMES);
   if (Object.keys(themes).length) THEMES = themes;
@@ -89,11 +90,10 @@ function pickTheme() {
 let reloadTimer = null;
 // Open pages reload themselves when the page's own files or the art change, so edits show up without a manual refresh.
 const PAGE_FILES = [
-  { dir: DIR, only: (f) => f === 'index.html' },
-  { dir: path.join(DIR, 'client') },
-  { dir: path.join(DIR, 'sprites'), recursive: true },
-  { dir: path.join(DIR, 'models') },
-  { dir: path.join(DIR, 'extension'), only: (f) => f === 'look.js' || f === 'sprite.js' },
+  { dir: path.join(ROOT, 'client') },
+  { dir: path.join(ROOT, 'sprites'), recursive: true },
+  { dir: path.join(ROOT, 'models') },
+  { dir: path.join(ROOT, 'extension'), only: (f) => f === 'look.js' || f === 'sprite.js' },
 ];
 let pageTimer = null;
 function pageReload(ms) {
@@ -107,7 +107,7 @@ function watchPage() {
         if (!file || (only && !only(String(file)))) return;
         pageReload(300);
       }).on('error', () => {});
-    } catch (err) { console.error(`not watching ${path.relative(DIR, dir) || '.'} for page changes: ${err.message}`); }
+    } catch (err) { console.error(`not watching ${path.relative(ROOT, dir) || '.'} for page changes: ${err.message}`); }
   }
 }
 
@@ -120,10 +120,10 @@ function watchConfig() {
     }, 200);
   };
   // Watch the folder, not single files: editors often replace files, which ends a watch on the file itself.
-  for (const target of [DIR, path.join(DIR, 'themes')]) {
+  for (const target of [HERE, path.join(ROOT, 'themes')]) {
     try {
-      fs.watch(target, (_, file) => { if (target !== DIR || file === 'meta.json') reload(); }).on('error', () => {});
-    } catch (err) { console.error(`not watching ${path.relative(DIR, target) || '.'}: ${err.message}`); }
+      fs.watch(target, (_, file) => { if (target !== HERE || file === 'meta.json') reload(); }).on('error', () => {});
+    } catch (err) { console.error(`not watching ${path.relative(ROOT, target) || '.'}: ${err.message}`); }
   }
   try {
     fs.watch(OWN_THEMES, { recursive: true }, (_, file) => {
@@ -156,7 +156,7 @@ const theme = () => ({ id: themeId, ...THEMES[themeId] });
 // A broken file is logged and the last good settings stay. The old .theme file is read once, when there is no settings file yet.
 
 const SETTINGS_FILE = path.resolve(process.env.MATES_SETTINGS || path.join(DATA, 'mates.settings.json'));
-const OLD_THEME_FILE = path.join(DIR, '.theme');
+const OLD_THEME_FILE = path.join(DATA, '.theme');
 const DEFAULT_SETTINGS = { theme: null, layout: 'together', order: [], snaps: {}, projects: {}, haiku: { on: false, dailyLimit: 2 } };
 const SNAP_PLACES = ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
 let settings = DEFAULT_SETTINGS;
@@ -473,7 +473,7 @@ function readMeta(transcriptPath, agentId, tries = 10) {
 const transcripts = new Map(); // agent id -> { file, main }: transcripts that may have grown since they were counted
 const context = createContext();
 const tokens = createTokens({
-  price: pricer(readJson(path.join(DIR, 'prices.json'))?.models),
+  price: pricer(readJson(path.join(HERE, 'prices.json'))?.models),
   file: KEEP_FILES ? path.join(DATA, 'tokens.json') : null,
   onChange: (id) => {
     const m = mates.get(id);
@@ -1047,16 +1047,16 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (req.method === 'GET' && ['/', '/index.html'].includes(req.url.split('?')[0])) { // ?view=list picks the page's view
-    sendFile(res, path.join(DIR, 'index.html'), { 'Content-Type': 'text/html; charset=utf-8' });
+    sendFile(res, path.join(ROOT, 'client', 'index.html'), { 'Content-Type': 'text/html; charset=utf-8' });
     return;
   }
   if (req.method === 'GET' && req.url === '/look.js') {
-    sendFile(res, path.join(DIR, 'extension', 'look.js'), { 'Content-Type': 'text/javascript; charset=utf-8' });
+    sendFile(res, path.join(ROOT, 'extension', 'look.js'), { 'Content-Type': 'text/javascript; charset=utf-8' });
     return;
   }
   // The renderer lives in extension/ because content scripts can only run files from the extension itself.
   if (req.method === 'GET' && req.url.split('?')[0] === '/sprites/sprite.js') {
-    sendFile(res, path.join(DIR, 'extension', 'sprite.js'), { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+    sendFile(res, path.join(ROOT, 'extension', 'sprite.js'), { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
     return;
   }
   if (req.method === 'GET' && themeFiles.hasOwn()) { // the lists with people's own art added
@@ -1070,9 +1070,9 @@ const server = http.createServer((req, res) => {
   }
   // The page uses the extension's icons, so there is one set of art.
   if (req.method === 'GET' && req.url === '/favicon.ico') { res.writeHead(301, { Location: '/icons/icon-32.png' }); res.end(); return; }
-  if (req.method === 'GET' && req.url.startsWith('/icons/')) { serveStatic('/icons/', path.join(DIR, 'extension', 'icons'), req.url, res); return; }
-  if (req.method === 'GET' && req.url.startsWith('/models/')) { serveStatic('/models/', path.join(DIR, 'models'), req.url, res); return; }
-  if (req.method === 'GET' && req.url.startsWith('/client/')) { serveStatic('/client/', path.join(DIR, 'client'), req.url, res); return; }
+  if (req.method === 'GET' && req.url.startsWith('/icons/')) { serveStatic('/icons/', path.join(ROOT, 'extension', 'icons'), req.url, res); return; }
+  if (req.method === 'GET' && req.url.startsWith('/models/')) { serveStatic('/models/', path.join(ROOT, 'models'), req.url, res); return; }
+  if (req.method === 'GET' && req.url.startsWith('/client/')) { serveStatic('/client/', path.join(ROOT, 'client'), req.url, res); return; }
   if (req.method === 'GET' && req.url === '/themes') {
     const list = Object.entries(THEMES).map(([id, t]) => ({ id, name: t.name || id }));
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ current: themeId, themes: list, folder: OWN_THEMES }));
@@ -1105,7 +1105,7 @@ const server = http.createServer((req, res) => {
   }
   // The plugin's SessionStart hook asks this to decide whether the running server is outdated.
   if (req.method === 'GET' && req.url === '/version') {
-    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ name: 'tinyfolk', version: VERSION, startedBy: STARTED_BY, root: DIR }));
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ name: 'tinyfolk', version: VERSION, startedBy: STARTED_BY, root: ROOT }));
     return;
   }
   // Lets the hook replace an outdated server. Only local programs: browsers always send an Origin on a POST.
@@ -1176,6 +1176,6 @@ server.listen(PORT, HOST, () => {
   watchConfig();
   watchPage();
   if (!TEST) { rescan(); setInterval(rescan, SCAN_MS); }
-  const notes = [TEST && 'test mode: no session scan, settings not saved', LOG_ON && 'logging events to events.log', DATA !== DIR && `saving to ${DATA}`].filter(Boolean);
+  const notes = [TEST && 'test mode: no session scan, settings not saved', LOG_ON && 'logging events to events.log', DATA !== DATA_FOLDER && `saving to ${DATA}`].filter(Boolean);
   console.log(`tinyfolk ${VERSION} on http://localhost:${PORT}${notes.length ? ` (${notes.join('; ')})` : ''}`);
 });

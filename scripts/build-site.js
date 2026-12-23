@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createThemes } from '../themes.js';
+import { createThemes } from '../server/themes.js';
 
 const RELEASED = false; // true once anyone can install Tinyfolk: takes the "not out yet" line off the landing page
 
@@ -33,7 +33,7 @@ function logo(word) {
 function build() {
   const files = {}; // address -> what is in it
   const themes = createThemes({ dir: ROOT, own: path.join(ROOT, 'site', 'no-own-themes') }).load({}); // only ours, never the themes of whoever builds this
-  const meta = json('meta.json');
+  const meta = json('server/meta.json');
   files['files/themes.json'] = JSON.stringify({ themes: Object.fromEntries(Object.entries(themes).map(([id, t]) => [id, { id, ...t }])), meta: { tools: meta.tools || {}, activities: meta.activities || [], describe: meta.describe || {} } });
   for (const dir of ['sprites', 'models']) files[`files/${dir}.json`] = JSON.stringify(bundle(dir));
   for (const f of ['server.js', 'folk.js']) files[`files/${f}`] = read(`site/${f}`);
@@ -52,7 +52,7 @@ function build() {
     'index.html': read('site/index.html').replace('<!-- LOGO -->', () => logo('tinyfolk'))
       .replace('<!-- NOTE -->', RELEASED ? '' : '<p class="note">Not out yet. These will be the three steps.</p>')
       .replace('<!-- SHARE -->', process.env.SITE_URL ? `<meta property="og:image" content="${new URL(`/${version}/files/world.jpg`, process.env.SITE_URL)}">` : ''),
-    'demo.html': read('index.html').replace('<title>Tinyfolk</title>', '<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Tinyfolk demo</title>')
+    'demo.html': read('client/index.html').replace('<title>Tinyfolk</title>', '<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Tinyfolk demo</title>')
       .replace('<script src="/look.js">', '<script src="/files/server.js"></script>\n$&'),
   };
 

@@ -2,26 +2,25 @@
 // Setup from a copy of the repo: Claude Code hooks and theme. The plugin is the easier way:
 //   /plugin marketplace add Crecket/tinyfolk, then /plugin install tinyfolk@tinyfolk   (inside Claude Code)
 // Use this setup in WSL, where Claude Code does not load plugins.
-//   node setup.js              ask each step (Enter accepts the default)
-//   node setup.js --yes        accept every default
-//   node setup.js --uninstall  remove the hooks and the skill link again
-//   node setup.js --print-hooks  print a settings block with the hooks, for claude --settings <file>
-//   node setup.js --force-hooks  add the hooks even when the tinyfolk plugin is installed
+//   node scripts/setup.js              ask each step (Enter accepts the default)
+//   node scripts/setup.js --yes        accept every default
+//   node scripts/setup.js --uninstall  remove the hooks and the skill link again
+//   node scripts/setup.js --print-hooks  print a settings block with the hooks, for claude --settings <file>
+//   node scripts/setup.js --force-hooks  add the hooks even when the tinyfolk plugin is installed
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline/promises';
-import { fileURLToPath } from 'node:url';
-import { createThemes, OWN_FOLDER } from './themes.js';
+import { createThemes, OWN_FOLDER } from '../server/themes.js';
+import { ROOT, DATA_FOLDER, bringOldFiles } from '../server/folders.js';
 
-const DIR = path.dirname(fileURLToPath(import.meta.url));
 // The same events as the plugin sends (hooks/plugin.js), each through send.js with an absolute path: exec form runs node with no shell.
-const SEND = path.join(DIR, 'hooks', 'send.js');
-const MATES_SETTINGS = path.resolve(process.env.MATES_SETTINGS || path.join(DIR, 'mates.settings.json'));
+const SEND = path.join(ROOT, 'hooks', 'send.js');
+const MATES_SETTINGS = path.resolve(process.env.MATES_SETTINGS || path.join(DATA_FOLDER, 'mates.settings.json'));
 const CONFIG = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
 const SETTINGS = path.join(CONFIG, 'settings.json');
 // The naming skill is linked (not copied) into the user's skills, so every project can use it.
-const SKILL = path.join(DIR, '.claude', 'skills', 'mates-naming');
+const SKILL = path.join(ROOT, '.claude', 'skills', 'mates-naming');
 const SKILL_LINK = path.join(CONFIG, 'skills', 'mates-naming');
 const EVENTS = ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest', 'PermissionDenied', 'Notification', 'Stop', 'StopFailure', 'Interrupt', 'SubagentStart', 'SubagentStop', 'PreCompact'];
 const TOOL_EVENTS = ['PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest', 'PermissionDenied'];
@@ -166,7 +165,7 @@ function installedPlugin() {
 const distro = process.env.WSL_DISTRO_NAME;
 const shown = (p) => (distro ? `\\\\wsl.localhost\\${distro}${p.replaceAll('/', '\\')}` : p);
 
-// The server's settings file (see server.js). null when there is none yet, undefined when it is broken.
+// The server's settings file (see server/server.js). null when there is none yet, undefined when it is broken.
 function readSettings() {
   let text;
   try { text = fs.readFileSync(MATES_SETTINGS, 'utf8'); } catch { return null; }
@@ -175,7 +174,7 @@ function readSettings() {
 
 function themes() {
   const own = process.env.MATES_THEMES || path.join(path.dirname(MATES_SETTINGS), OWN_FOLDER);
-  return Object.entries(createThemes({ dir: DIR, own }).load()).map(([id, t]) => ({ id, name: t.name || id }));
+  return Object.entries(createThemes({ dir: ROOT, own }).load()).map(([id, t]) => ({ id, name: t.name || id }));
 }
 
 // ---------- main ----------
@@ -196,7 +195,7 @@ if (args.includes('--uninstall')) {
 }
 
 if (!yes && !process.stdin.isTTY) {
-  console.log('Setup asks questions and needs a terminal for that. Run node setup.js --yes to accept the defaults.');
+  console.log('Setup asks questions and needs a terminal for that. Run node scripts/setup.js --yes to accept the defaults.');
   process.exit(1);
 }
 
@@ -218,9 +217,10 @@ else if (await yesNo(`1. Show mates for all your Claude Code sessions? (adds hoo
 else console.log('  Skipped. Run setup again any time.');
 
 // 2. Theme
+bringOldFiles();
 const list = themes();
 const saved = readSettings();
-const current = saved?.theme || (() => { try { return fs.readFileSync(path.join(DIR, '.theme'), 'utf8').trim(); } catch { return null; } })();
+const current = saved?.theme || (() => { try { return fs.readFileSync(path.join(DATA_FOLDER, '.theme'), 'utf8').trim(); } catch { return null; } })();
 let chosen = list.find((t) => t.id === current) || list[0];
 if (list.length > 1) {
   console.log('\n2. Theme:');
@@ -242,7 +242,7 @@ else console.log('  Skipped.');
 
 rl.close();
 
-const ext = path.join(DIR, 'extension');
+const ext = path.join(ROOT, 'extension');
 console.log(`
 Done. Next:
   Start the server:   npm start

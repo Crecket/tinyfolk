@@ -11,7 +11,7 @@ Draw everything yourself. Use reference pictures only for proportions and mood, 
 
 ## Files
 
-For someone's own theme every file goes in that theme's folder, in the same places: `my-themes/<id>/sprites/parts/<layer>/`, `sprites/tiles/` and `sprites/furniture/`. There is no `index.json` to keep there, and `node sprites/check.js <that sprites folder>` checks it. Read "Where a theme lives" in the `new-theme` skill first. The paths below are for art that ships with Tinyfolk.
+For someone's own theme every file goes in that theme's folder, in the same places: `data/my-themes/<id>/sprites/parts/<layer>/`, `sprites/tiles/` and `sprites/furniture/`. There is no `index.json` to keep there, and `node sprites/check.js <that sprites folder>` checks it. Read "Where a theme lives" in the `new-theme` skill first. The paths below are for art that ships with Tinyfolk.
 
 - `sprites/parts/<layer>/<id>.json`: one part. Layers, back to front: `back` (capes, quivers), `body`, `hair`, `head` (helmets, hats, hoods), `face` (glasses, masks), `prop` (held tools).
 - `sprites/parts/index.json`: lists every part id per layer. Add a new part here too; `node sprites/check.js` tells you when the list and the files differ.
