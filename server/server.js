@@ -168,7 +168,7 @@ const theme = () => ({ id: themeId, ...THEMES[themeId] });
 
 const SETTINGS_FILE = path.resolve(process.env.TINYFOLK_SETTINGS || path.join(DATA, 'settings.json'));
 const OLD_THEME_FILE = path.join(DATA, '.theme');
-const DEFAULT_SETTINGS = { theme: null, layout: 'together', order: [], snaps: {}, projects: {}, haiku: { on: false, dailyLimit: 2 } };
+const DEFAULT_SETTINGS = { theme: null, layout: 'together', order: [], snaps: {}, projects: {}, haiku: { on: false, dailyLimit: 0.5 } };
 const SNAP_PLACES = ['left', 'right', 'top', 'bottom', 'top-left', 'top-right', 'bottom-left', 'bottom-right'];
 let settings = DEFAULT_SETTINGS;
 let savedText = null; // what we last wrote or read, so our own write does not count as a change
@@ -247,6 +247,7 @@ function loadSettings() {
   try { parsed = JSON.parse(text); } catch (err) { console.error(`${SETTINGS_FILE} is broken, keeping the last good settings: ${err.message}`); return; }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) { console.error(`${SETTINGS_FILE} is not an object, keeping the last good settings`); return; }
   fileBroken = false;
+  if (parsed.haiku?.on === false && parsed.haiku.dailyLimit === 2) delete parsed.haiku.dailyLimit; // the standard limit from before 1.4.1, saved without anyone choosing it
   settings = mergeSettings(DEFAULT_SETTINGS, parsed);
   savedText = text;
 }

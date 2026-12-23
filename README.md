@@ -140,7 +140,7 @@ Follow "Helping someone load the extension" in its AGENTS.md. Take me through it
 
 Tinyfolk is free, and showing your agents uses no tokens at all. Two extras do use Claude, and only when you choose them:
 
-- **Notes**, off until you turn it on, has Claude Haiku write what everyone is working on. On our busiest day so far, with 32 sessions and about 300 helpers, it wrote around 1,600 short texts for **$0.25** in total. That is far less than 1% of what those agents used themselves. With a few sessions a day, expect a few cents at most. It stops at a daily limit you set ($2 unless you change it). **It only runs while you look:** Haiku writes nothing when the page is closed, in a background tab or minimised. When you come back, each session that did something gets one new text.
+- **Notes**, off until you turn it on, has Claude Haiku write what everyone is working on. On our busiest day so far, with 32 sessions and about 300 helpers, it wrote around 1,600 short texts for **$0.25** in total. That is far less than 1% of what those agents used themselves. With a few sessions a day, expect a few cents at most. It stops at a daily limit you set ($0.50 unless you change it). **It only runs while you look:** Haiku writes nothing when the page is closed, in a background tab or minimised. When you come back, each session that did something gets one new text.
 - **Making your own theme** is one bigger job for Claude. It tells you what to expect before it starts, and the estimates are in the [theme guide](.claude/skills/new-theme/SKILL.md#what-it-costs-tell-the-user-first).
 
 These are API prices. On a Claude subscription you pay nothing extra, but it counts toward your usage limits.

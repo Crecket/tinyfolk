@@ -115,7 +115,7 @@
     return `<div class="title"><h3>Notes by Haiku</h3><button class="icon close" data-n="close" title="Close (Esc)" aria-label="Close">${$('side-close').innerHTML}</button></div>
       <p>Haiku writes a summary of each busy session once a minute, names helpers and recaps their work, as long as this page is open somewhere. It uses your own Claude login, so this counts toward your plan. Costs are shown at API prices.</p>
       <div class="controls"><label><input class="toggle" type="checkbox" role="switch" data-n="on"${d.on ? ' checked' : ''}> Write notes</label>
-        <label>Stop at $<input type="number" data-n="dailyLimit" min="0" step="0.5" value="${Number(d.dailyLimit)}"> a day</label></div>
+        <label>Stop at $<input type="number" data-n="dailyLimit" min="0" step="0.1" value="${Number(d.dailyLimit)}"> a day</label></div>
       ${d.problem ? `<p class="problem">${escape(d.problem)}</p>` : ''}
       ${costs(d)}
       ${d.history.length ? `<div class="controls"><select data-n="kind" aria-label="Which notes to show">${option('recap+summary', 'Summaries and recaps')}${option('recap', 'Recaps only')}${option('summary', 'Summaries only')}</select></div>` : ''}
