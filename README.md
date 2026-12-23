@@ -19,6 +19,8 @@ It runs on your own computer, and it never slows Claude down.
 
 That is all, on Windows, Mac and Linux. The page opens by itself only the first time; after that it is at http://localhost:4747.
 
+Other ways to install it:
+
 <details>
 <summary>In a terminal</summary>
 
@@ -57,6 +59,23 @@ docker compose up -d
 Then open http://localhost:4747. It starts again together with Docker. To update, download the new version and run `docker compose up -d --build`.
 
 This is for the computer you use Claude Code on, not for a server: it shows what Claude does there, and only that computer can open the page. It can read your Claude chats, but not change them, to count tokens. **Notes** do not work this way, because Claude itself is not in the container.
+
+</details>
+
+<details>
+<summary>Not sure? Let Claude help you</summary>
+
+Paste this into Claude, in the app, a terminal or your editor:
+
+```
+Help me install Tinyfolk, which shows my Claude Code agents as little characters: https://github.com/Crecket/tinyfolk
+
+Read "Getting started" in its README first. Then find out what I have: my system, how I use Claude Code (desktop app, terminal, editor or WSL), and whether I have Node.js 20 or newer, or Docker. Check it yourself if you can run commands here, and ask me if you can't.
+
+Recommend the one way that fits my setup best and say why in a sentence or two. Claude Code does not load plugins on WSL, so there I need the way without the plugin. Never set up both the plugin and the hooks from scripts/setup.js.
+
+Then take me through it one step at a time, in plain words. Ask me before you install or change anything. At the end, check that http://localhost:4747 opens and that a character walks in after I send a message in a new session.
+```
 
 </details>
 
