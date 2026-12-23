@@ -1,0 +1,60 @@
+# Contributing
+
+Thanks for helping. For a bug or an idea, open an [issue](https://github.com/Crecket/tinyfolk/issues). For anything bigger than a small fix, open one before you build it, so we agree on it first.
+
+You need Node.js 20 or newer, and nothing to install: run `npm run dev` and open http://localhost:4747. The **Demo** switch in the settings gives you agents to look at. How the parts fit together is in [AGENTS.md](AGENTS.md). To make a theme you need none of this: see the README.
+
+## Everything visual belongs to the theme
+
+This is the point of the project: other people must be able to make their own theme by writing data, without touching the code. It holds for every change to rooms, characters, furniture, light, weather, effects and sound.
+
+- **The theme decides.** What it is, how it looks, how often it happens, how long it lasts and how random it is are fields in the theme (or in the sprite and model files it uses). The code only holds the general mechanism and the defaults.
+- **2D and 3D.** A feature works in both modes before it is done. The timing and rules are shared code; each mode only draws them its own way. If something cannot exist in one mode, say so in the theme guide.
+- **Leaving it out is fine.** A theme without the field still works and shows nothing odd.
+- **No names in code.** No theme, room, furniture, prop or weather name is checked for in code. If you need one, it is a missing theme field.
+- **Every action shows.** In our own themes each activity has an effect of its own, so people can see what someone is doing. `scripts/check-theme.js` lists the ones without.
+- **It has a switch.** Every visual effect can be turned off in the settings sidebar. A general effect is one line in `client/show.js` plus a `MatesShow.on('<key>')` where it is drawn; what a theme adds shows up there by the theme's own names.
+- **People's own themes keep working.** They live in `data/my-themes/`, or in the plugin's data folder, and `server/themes.js` loads them. Never rename or remove a theme field, a part, a tile, a furniture piece or a model without a fallback for the old name. When that is impossible, raise `FORMAT` in `themes.js`, and say in the theme guide and in `scripts/check-theme.js` what to change.
+- **The cost estimate stays right.** `.claude/skills/new-theme/SKILL.md` tells users what a theme costs in tokens. When a change makes our themes more complicated (more art or models per theme, more detail, a new field a good theme needs, another mode), update that table in the same commit. Use measured numbers where there are any: what the agent that made the theme used, as Tinyfolk shows it. Add the new measurement to the list there, and say what is still an estimate.
+- **Documented when it lands.** The field goes into `.claude/skills/new-theme/SKILL.md` (3D: `3d.md` next to it) in the same commit, with an example. If it is something a person making a theme would want to choose, add it to the questions in that guide with the level of detail it belongs to (Base, Lively or Rich; Base stays small), and take it off the list of what a theme cannot do yet. Try it in a second theme, or in a test theme, to show it is not tied to Fantasy.
+
+## Code
+
+- No dependencies: Node 20 or newer, no `npm install`. The one library is a copy of Three.js in `client/vendor/three/`, loaded only when a page shows 3D. Keep it that way unless the maintainer agrees to a package.
+- Readable code: clear names, small functions, comments only for a why the code cannot show.
+- Behaviour comes from data. A new tool, command or file type is a rule in `meta.json`; a new look is a theme. No theme names or theme-specific cases in code, and every lookup falls back to a default, so a theme can leave anything out.
+- The server never crashes on bad input: a broken theme, a broken `meta.json`, a missing folder or an odd event is logged and the last good state stays.
+- Never slow down or block Claude: the hook has a short timeout and always exits 0.
+- Only names and paths leave the server: file names, folder paths, the first words of a command, a host name. Never file contents, full commands or prompts. One exception, off by default: with Notes on, prompts, replies and helper reports go to Claude Haiku through the user's own `claude` login to make short texts. Those texts and the token counts show only on the local page; `forExtension` in `server.js` keeps them from the extension. The server binds to 127.0.0.1 and refuses requests from other websites.
+- Claude Code's own files (`~/.claude/sessions`, transcripts, subagent `meta.json`) are undocumented: use them as a first guess, keep a fallback, and say so in a comment.
+- Take ideas from other projects and pictures, never their art, names or code.
+
+## Running and testing
+
+- `node scripts/setup.js` installs the hooks and picks a theme; `--yes` accepts the defaults, `--uninstall` removes the hooks, `--print-hooks` prints a settings block for testing one session.
+- `npm start` runs the server, and `npm run dev` runs it and restarts it when its code changes.
+- Test against a throwaway server on a spare port, started and stopped in one command: `MATES_TEST=1 MATES_PORT=4799 node server/server.js & PID=$!`, send events with `echo '<json>' | MATES_PORT=4799 node hooks/send.js` or `node scripts/demo.js`, read `/state`, then `kill $PID`. `MATES_TEST=1` skips the scan of real sessions and keeps theme switches in memory, so your own sessions and saved theme stay out of it. Parallel agents each use their own port. A test server without `MATES_TEST` must set `MATES_SETTINGS` to a scratch path, so it never writes your own `data/mates.settings.json`.
+- A real run without touching any settings: `node scripts/setup.js --print-hooks > <scratch>/hooks.json`, then `MATES_PORT=4799 claude -p --settings <scratch>/hooks.json --model haiku "<prompt>"`.
+- `node scripts/check-theme.js [id]` checks theme files and `node sprites/check.js` the art: missing files, activities without a room, spots nobody can reach. Run both after changing a theme.
+- `node scripts/try-theme.js <id> [--mode 3d]` plays a theme with made-up workers and takes pictures of the world, every action with its effect, how turns end, arrivals, hand-overs and weather. Use it, and extend it when it lacks something, instead of writing a new test script. `scripts/headless.js` is the browser behind it, for other pictures of the page. Emoji show as boxes there.
+- The / key on the page (or `?debug` in the address) shows frames a second, how long the processor and the graphics card work per frame, and how much is drawn. `client/debug.js` makes it; add a number there instead of logging it.
+- `node scripts/measure-3d.js <id> [--quality all] [--time] [--pictures folder]` counts the triangles and draw calls of a 3D frame and what they are for. `--card` uses the real graphics card: agents only do that when the owner says so.
+- `data/events.log` holds every raw event the server received, shortened, when the server runs with `MATES_LOG=1` (capped at 2 MB). Read it to see what Claude Code really sends before relying on a field.
+
+There is no test suite to run in one go. Before you send a change, run the two checks above, look at it with `scripts/try-theme.js` in 2D and 3D when it is something you can see, and run `node scripts/test-install.js` when it touches `hooks/` or how the server starts.
+
+## Writing
+
+This goes for the docs, comments, issues and commits, and for what agents write in reports and chat.
+
+- Plain and direct, no filler, no hype. Short sentences and words people use every day.
+- No emoji in text. Emoji only appear as data in theme files and in the interface those produce.
+- Each paragraph is one line in the file: no hard wrapping.
+- Name things by what they do for the user. Say what was verified and what was not.
+
+## Commits and pull requests
+
+- One change per pull request. Say what someone gets from it, how you tested it and what you did not test, with a picture when it can be seen.
+- One-line commit messages that say what changed, with no body. End with `(closes #N)` when it finishes an issue.
+- Raise the version in `package.json` and `.claude-plugin/plugin.json` together, and only when users should get an update.
+- What you send in falls under the [MIT license](LICENSE).

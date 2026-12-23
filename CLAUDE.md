@@ -1,5 +1,6 @@
 # tinyfolk
 
-All rules for this project are in AGENTS.md, loaded here:
+How it works and how we work on it, both loaded here:
 
 @AGENTS.md
+@CONTRIBUTING.md
