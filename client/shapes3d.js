@@ -146,7 +146,7 @@ function roughen(g, amount) {
 
 // The same shapes with as few faces as they can do with from far away. Folds, rounded edges and cut edges are finer than a pixel there.
 function farGeometryOf(s) {
-  const around = (r) => Math.min(s.sides || 99, r < 0.03 ? 4 : r < 0.12 ? 6 : 10);
+  const around = (r) => Math.min(s.sides || 99, r < 0.03 ? 4 : r < 0.12 ? 6 : r < 0.6 ? 10 : 18);
   if (s.box) {
     const [w, h, d] = s.box, small = Math.min(w, h, d), big = Math.max(w, h, d);
     return { list: [s.round && big > 0.12 ? cutBox(w, h, d, Math.min(small * 0.3, s.round)) : new THREE.BoxGeometry(w, h, d)], height: h };

@@ -65,7 +65,7 @@ function checkRoom(id, room, say, isRest) {
   if (!known) return pieces.map((p) => p.id);
   const { tiles, walk, key } = grid(room, blockers);
   for (const p of pieces) {
-    if (p.layer === 'wall') continue;
+    if (p.layer === 'wall' || (p.layer === 'floor' && (p.x < 0 || p.y < 0))) continue; // the second is what the whole room stands on
     for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) if (!tiles.has(key(p.x + i, p.y + j))) { say.problem(`room ${id}: ${p.id} at ${p.x},${p.y} sticks out of the floor`); j = i = 99; }
   }
   const spots = groups.flatMap((g) => list(g.spots)), seen = new Set();
@@ -83,7 +83,7 @@ function checkRoom(id, room, say, isRest) {
 }
 
 const many = (v) => (Array.isArray(v) ? v : [v]).filter((x) => typeof x === 'string');
-const MOVES = ['swing', 'hold', 'look', 'write', 'talk', 'drill', 'cast'], ENTRANCES = ['grow', 'drop', 'fade'], EXITS = ['shrink', 'spin', 'jump', 'rise', 'fade'], FEELS = ['works', 'fails', 'done', 'failed', 'stopped', 'refreshed', 'working', 'resting', 'waiting'], MOODS = ['busy', 'done', 'failed', 'stopped', 'waiting'];
+const MOVES = ['swing', 'hold', 'look', 'write', 'talk', 'drill', 'cast', 'jump'], TRIPS = ['walk', 'float', 'ride'], ENTRANCES = ['grow', 'drop', 'fade'], EXITS = ['shrink', 'spin', 'jump', 'rise', 'fade'], FEELS = ['works', 'fails', 'done', 'failed', 'stopped', 'refreshed', 'working', 'resting', 'waiting'], MOODS = ['busy', 'done', 'failed', 'stopped', 'waiting'];
 
 // What the work sets off: every name must exist, and an effect should be used.
 function checkEffects(theme, stations, say) {
@@ -105,6 +105,8 @@ function checkEffects(theme, stations, say) {
   for (const a of [theme.depart, theme.depart?.session, theme.depart?.helper]) { use(a?.effect, 'depart'); if (a?.move && !EXITS.includes(a.move)) say.problem(`depart: "move" is one of ${EXITS.join(', ')}`); }
   if (theme.swap?.gradient && !(Array.isArray(theme.swap.gradient) && theme.swap.gradient.length === 3 && theme.swap.gradient.every((c) => /^#[0-9a-f]{3,8}$/i.test(c)))) say.problem('swap: "gradient" is three colours such as "#16241c"');
   for (const a of [theme.arrive, theme.arrive?.session, theme.arrive?.helper]) { use(a?.effect, 'arrive'); if (a?.move && !ENTRANCES.includes(a.move)) say.problem(`arrive: "move" is one of ${ENTRANCES.join(', ')}`); }
+  for (const [a, v] of Object.entries(isObject(theme.activities) ? theme.activities : {})) if (v?.move && !MOVES.includes(v.move)) say.problem(`activity ${a}: "move" is one of ${MOVES.join(', ')}`);
+  for (const [where, t] of [['world.travel', theme.world?.travel], ...Object.values(theme.classes || {}).flat().map((c) => [`class ${c?.title}: travel`, c?.sprite?.travel])]) if (t?.move && !TRIPS.includes(t.move)) say.problem(`${where}: "move" is one of ${TRIPS.join(', ')}`);
   use(theme.handover?.effect, 'handover');
   for (const [k, v] of Object.entries(isObject(theme.moods) ? theme.moods : {})) { if (!MOODS.includes(k)) say.problem(`moods: "${k}" is no mood; use ${MOODS.join(', ')}`); use(v?.effect, `moods.${k}`); if (v?.effect !== undefined && ['busy', 'waiting'].includes(k)) say.hint(`moods.${k}: "effect" only plays for done, failed and stopped; use "reacts" for this one`); }
   for (const [i, u] of list(theme.moods?.waiting?.urgent).entries()) { use(u?.effect, `moods.waiting.urgent ${i + 1}`); if (!Number.isFinite(u?.after)) say.problem(`moods.waiting.urgent ${i + 1}: "after" is a number of seconds`); }
@@ -178,7 +180,7 @@ function checkTheme(id) {
 
   // Everything that can be worn or held.
   const worn = new Set([theme.body, ...list(theme.hair)].filter(Boolean)), props = new Set([...Object.values(acts).flatMap((v) => many(v?.prop)), ...many(theme.handover?.prop), ...Object.keys(isObject(theme.tools) ? theme.tools : {})]);
-  const wear = (w) => list(w?.on).forEach((p) => worn.add(p));
+  const wear = (w) => [...list(w?.on), ...(typeof w?.body === 'string' ? [w.body] : [])].forEach((p) => worn.add(p));
   for (const c of Object.values(theme.classes || {}).flat()) {
     for (const p of [c?.sprite?.body, ...list(c?.sprite?.parts), ...list(c?.sprite?.hair)].filter(Boolean)) worn.add(p);
     for (const p of [...many(c?.sprite?.prop), ...Object.values(c?.sprite?.tools || {}).flatMap(many)]) props.add(p);
@@ -196,7 +198,7 @@ function checkTheme(id) {
   for (const p of props) if (!exists('parts/prop', p)) say.problem(`no prop "${p}"`);
 
   if (!isObject(theme.world)) return { problems, hints };
-  const tiles = new Set([theme.world.outside, theme.world.corridor, theme.world.wall, theme.world.wallTop, theme.world.door, theme.world.floor, theme.world.gate?.tile, ...Object.values(isObject(theme.world.edges) ? theme.world.edges : {}).flatMap((e) => [e?.ground, e?.door])].flat().filter((t) => typeof t === 'string'));
+  const tiles = new Set([theme.world.outside, theme.world.beyond, theme.world.corridor, theme.world.wall, theme.world.wallTop, theme.world.door, theme.world.floor, theme.world.gate?.tile, ...Object.values(isObject(theme.world.edges) ? theme.world.edges : {}).flatMap((e) => [e?.ground, e?.door])].flat().filter((t) => typeof t === 'string'));
   checkEffects(theme, stations, say);
   const pieces = new Set(list(theme.world.furniture).map((f) => f?.id).filter(Boolean));
   for (const f of pieces) if (!exists('furniture', f)) say.problem(`outside: no furniture file "${f}"`);
@@ -217,7 +219,7 @@ function checkTheme(id) {
     if (flat.length) say.hint(`3D: no model, so these show as a flat picture: ${flat.join(', ')}`);
     if (bare.length) say.hint(`3D: no model, so these are left out: ${bare.join(', ')}`);
     if (empty.length) say.hint(`3D: no model for these tools: ${empty.join(', ')}`);
-    for (const m of [theme.world3d?.door, ...list(theme.world3d?.scatter).map((s) => s?.model)]) if (m && !models.furniture[m]) say.problem(`world3d names the model "${m}", which does not exist`);
+    for (const m of [theme.world3d?.door, theme.world3d?.ground, ...list(theme.world3d?.scatter).map((s) => s?.model)]) if (typeof m === 'string' && !models.furniture[m]) say.problem(`world3d names the model "${m}", which does not exist`);
   }
   return { problems, hints };
 }

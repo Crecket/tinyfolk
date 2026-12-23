@@ -1,0 +1,42 @@
+{
+  "size": [64,32],
+  "colors": {"S":"#fff0a6","Y":"#e0ac28"},
+  "frames": {
+    "default": [
+      [
+        "................................................................",
+        "................................................................",
+        "................................................................",
+        "............OOOOOOOO............................................",
+        "..........OOyyyyyyyyOO..........................................",
+        "........OOyyyyyyyyyyyyOO........................................",
+        ".......OyyyyyyyyyyyyyyyyO.......................................",
+        "......OyyyyyyyyyyyyyyyyyyO......................................",
+        ".....OyyyyyySSSSSSSSSSyyyyO.....................................",
+        "....OyyyyyyySSSSSSSSSSyyyyyO....................................",
+        "...OyyyyyyyyyyyyyyyyyyyyyyyyO...................................",
+        "...OyyyyyyOOOOyyyyyyyyyyyyyyOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
+        "..OyyyyyOOvvvvOOyyyyyyyyyyyySSSSSSSSSSSSSSSSSSSSSSSSSSSSSSO.....",
+        "..OyyyyyOvvvvvvOyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyOv....",
+        "..OyyyyOvvvv....OyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyOvv...",
+        "..OyyyyOvvv.....OyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyOvv...",
+        "..OyyyyOvv......OyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyOvv...",
+        "..OyyyyyOv.....OyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyOvv...",
+        "..OyyyyyOO....OOyyyyyyyyyyyyYYYYYYYYYYYYYYYYyyyYYYYyyyyyYYOvv...",
+        "..OYyyyyyyOOOOyyyyyyyyyyyyyyYYYYYYYYYYYYYYYYyyyYYYYyyyyyYYOvv...",
+        "...OyyyyyyyyyyyyyyyyyyyyyyyyOOOOOOOOOOOOOOOOyyyYOOOyyyyyYOvvv...",
+        "...OYyyyyyyyyyyyyyyyyyyyyyyYOvvvvvvvvvvvvvvOyyyYOvOyyyyyYOvvv...",
+        "....OYyyyyyyyyyyyyyyyyyyyyYOvvvvvvvvvvvvvvvOyyyYOvOYYYYYYOvv....",
+        "....OYYyyyyyyyyyyyyyyyyyyYYOvvv............OyyyYOvvOOOOOOvvv....",
+        ".....OYYyyyyyyyyyyyyyyyyYYOvvv.............OYYYYOvv.vvvvvvvv....",
+        "......OYYYyyyyyyyyyyyyYYYOvvvv..............OOOOvvv..vvvvvv.....",
+        ".......OOYYYyyyyyyyyYYYOOvvvv................vvvvvv.............",
+        "........vOOYYYYYYYYYYOOvvvvv..................vvvv..............",
+        ".........vvOOOOOOOOOOvvvvvv.....................................",
+        "...........vvvvvvvvvvvvvv.......................................",
+        ".............vvvvvvvvvv.........................................",
+        "................................................................"
+      ]
+    ]
+  }
+}

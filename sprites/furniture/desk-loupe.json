@@ -1,0 +1,42 @@
+{
+  "size": [64,32],
+  "colors": {"W":"#ffffff","K":"#555b6b","M":"#8b94a6","R":"#a63229"},
+  "frames": {
+    "default": [
+      [
+        "................................................................",
+        "..........OOOOOOOOOOOO..........................................",
+        "........OOmmmmmmmmmmmmOO........................................",
+        ".......OmmmmmmmmmmmmmmmmO.......................................",
+        ".....OOmmmmmmmllllmmmmmmmOO.....................................",
+        "....OmmmmmmllllllllllmmmmmmO....................................",
+        "...OmmmmmllllllllllllllmmmmmO...................................",
+        "...OmmmWWWWWWlllllllllllmmmmOv..................................",
+        "..OmmmWWWWWWWWlllllllllllmmmmOv.................................",
+        ".OmmmmWWWWWWWWllllllllllllmmmmO.................................",
+        ".OmmmllWWWWWWllqqqqqqllllllmmmOv................................",
+        ".OmmmllllllllqqqqqqqqqqllllmmmOvv...............................",
+        "OmmmllllllllqqqqqqqqqqqqllllmmmOv...............................",
+        "OmmmlllllKKKKKKKKKqqKKKKqlllmmmOv...............................",
+        "OmmmlllllKKKKKKKKKqqKKKKqlllmmmOvv..............................",
+        "OmmmllllllqqqqqqqqqqqqqqqqllmmmOvv..............................",
+        "OmmmllllllqqqqqqqqqqqqqqqqllmmmOvv..............................",
+        "OmmmllllllqqqqqqqqqqqqqqqqllmmmOvv..............................",
+        "OMmmmllllKKKKKKKKKKKKKqqqqlmmmMOOOOOO...........................",
+        ".OmmmllllKKKKKKKKKKKKKqqqllmmmMMMMrrrOOOOO......................",
+        ".OmmmmlllllqqqqqqqqqqqqqqlmmmmMMMMMMrrrrrrOOOOOO................",
+        ".OMmmmmlllllqqqqqqqqqqqqlmmmmMMMMMMMrrrrrrrrrrrROOOOO...........",
+        "..OMmmmmlllllqqqqqqqqqqlmmmmMMMMMMMMrrrrrrrrrrrrrrrrrOOOOO......",
+        "...OmmmmmllllllqqqqqqllmmmmmRRRMMMMMrrrrrrrrrrrrrrrrrrrrrrOO....",
+        "...OMmmmmmmllllllllllmmmmmmMORRRRRRRrrrrrrrrrrrrrrrrrrrrrrrrO...",
+        "....OMMmmmmmmmllllmmmmmmmMMOvOORRRRRRRRRRRrrrrrrrrrrrrrrrrrrRO..",
+        ".....OOMmmmmmmmmmmmmmmmmMOOvvvvOOOOORRRRRRRRRRRrrrrrrrrrrrrrROv.",
+        "......vOMMmmmmmmmmmmmmMMOvvvvv.vvvvvOOOOORRRRRRRRRRRrrrrrrrrROvv",
+        ".......vOOMMMMMMMMMMMMOOvvvvv....vvvvvvvvOOOOOORRRRRRRRRRRRRROvv",
+        ".........vOOOOOOOOOOOOvvvvv...........vvvvvvvvvOOOOORRRRRRRROvvv",
+        "..........vvvvvvvvvvvvvvvv.................vvvvvvvvvOOOOOOOOvvvv",
+        "............vvvvvvvvvvvv.........................vvvvvvvvvvvvvv."
+      ]
+    ]
+  }
+}

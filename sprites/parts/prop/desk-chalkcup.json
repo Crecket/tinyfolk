@@ -1,0 +1,18 @@
+{
+  "size": [8,8],
+  "grip": [1,4],
+  "frames": {
+    "default": [
+      [
+        "OOOOOO..",
+        "OWAAWOO.",
+        "OWWWWOMO",
+        "OWWWWOMO",
+        "OWWWWOO.",
+        ".OOOO...",
+        "........",
+        "........"
+      ]
+    ]
+  }
+}

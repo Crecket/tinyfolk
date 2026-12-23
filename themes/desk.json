@@ -1,0 +1,4824 @@
+{
+  "format": 1,
+  "name": "The Desk",
+  "about": "Tiny people live on a giant messy desk. They jump on the keys of the keyboard, read an open book from line to line, look for things in the drawer with a torch, and take a bath in the coffee.",
+  "renderer": "sprites",
+  "motion": true,
+  "modes": [
+    "2d",
+    "3d"
+  ],
+  "names": [
+    "Pip",
+    "Dot",
+    "Smudge",
+    "Clip",
+    "Biro",
+    "Crumb",
+    "Tack",
+    "Inky",
+    "Button",
+    "Pixel",
+    "Scrap",
+    "Nib",
+    "Bolt",
+    "Thimble",
+    "Fold",
+    "Stitch",
+    "Peg",
+    "Comma",
+    "Dash",
+    "Penny",
+    "Twig",
+    "Bean",
+    "Fidget",
+    "Velcro",
+    "Marble",
+    "Snip",
+    "Quill",
+    "Domino",
+    "Tilde",
+    "Speck"
+  ],
+  "body": "body/desk-knit",
+  "hair": [
+    "hair/desk-yarn",
+    "hair/desk-brush",
+    "hair/desk-shaving",
+    "hair/desk-pinbun",
+    "hair/desk-loops"
+  ],
+  "classes": {
+    "main": {
+      "title": "Pencil knight",
+      "icon": "✏️",
+      "sprite": {
+        "body": "body/desk-foil",
+        "parts": [
+          "head/desk-paperhat",
+          "back/desk-page-long"
+        ],
+        "colors": {
+          "C": "#7d8594",
+          "A": "#dc4a3b"
+        },
+        "prop": "desk-pencil",
+        "tools": {
+          "handover": "desk-folded"
+        },
+        "travel": {
+          "move": "ride",
+          "seat": 0.16,
+          "speed": 2,
+          "on": [
+            "body/desk-car"
+          ],
+          "colors": {
+            "A": "#dc4a3b"
+          }
+        }
+      }
+    },
+    "Explore": {
+      "title": "Clip climber",
+      "icon": "📎",
+      "sprite": {
+        "body": "body/desk-knit",
+        "parts": [
+          "head/desk-headlamp",
+          "back/desk-clip"
+        ],
+        "colors": {
+          "C": "#3db5ae",
+          "A": "#ffd94f"
+        },
+        "prop": "desk-torch",
+        "tools": {
+          "handover": "desk-folded"
+        },
+        "travel": {
+          "move": "ride",
+          "seat": 0.16,
+          "speed": 1.8,
+          "on": [
+            "body/desk-skate"
+          ],
+          "colors": {
+            "A": "#f58a32"
+          }
+        }
+      }
+    },
+    "Plan": {
+      "title": "Note planner",
+      "icon": "📌",
+      "sprite": {
+        "body": "body/desk-felt",
+        "parts": [
+          "head/desk-crown",
+          "back/desk-page"
+        ],
+        "colors": {
+          "C": "#b0486c",
+          "A": "#ffd94f"
+        },
+        "prop": "desk-paper",
+        "tools": {
+          "handover": "desk-folded"
+        },
+        "travel": {
+          "move": "ride",
+          "seat": 0.4,
+          "speed": 1.5,
+          "on": [
+            "body/desk-cotton-reel"
+          ],
+          "colors": {
+            "A": "#3f74c4"
+          }
+        }
+      }
+    },
+    "general-purpose": [
+      {
+        "title": "Thimble builder",
+        "icon": "🔩",
+        "sprite": {
+          "body": "body/desk-overall",
+          "parts": [
+            "head/desk-thimble"
+          ],
+          "colors": {
+            "C": "#3f74c4",
+            "A": "#f58a32"
+          },
+          "prop": "desk-screw",
+          "tools": {
+            "handover": "desk-folded"
+          },
+          "travel": {
+            "move": "ride",
+            "seat": 0.16,
+            "speed": 2,
+            "on": [
+              "body/desk-car"
+            ],
+            "colors": {
+              "A": "#ffd94f"
+            }
+          }
+        }
+      },
+      {
+        "title": "Note courier",
+        "icon": "🗒️",
+        "sprite": {
+          "body": "body/desk-note",
+          "parts": [
+            "head/desk-notehat",
+            "back/desk-mail"
+          ],
+          "colors": {
+            "C": "#ffd94f",
+            "A": "#e0ac28"
+          },
+          "prop": "desk-folded",
+          "tools": {
+            "handover": "desk-folded"
+          },
+          "travel": {
+            "move": "ride",
+            "seat": 0.12,
+            "lift": 0.7,
+            "speed": 2.1,
+            "on": [
+              "body/desk-paperplane"
+            ]
+          }
+        }
+      },
+      {
+        "title": "Eraser cleaner",
+        "icon": "🧽",
+        "sprite": {
+          "body": "body/desk-sleeve",
+          "parts": [
+            "head/desk-eraserhat"
+          ],
+          "colors": {
+            "C": "#3f74c4",
+            "A": "#f4a6b8"
+          },
+          "prop": "desk-eraser",
+          "tools": {
+            "handover": "desk-folded"
+          },
+          "travel": {
+            "move": "ride",
+            "seat": 0.16,
+            "speed": 1.8,
+            "on": [
+              "body/desk-skate"
+            ],
+            "colors": {
+              "A": "#f4a6b8"
+            }
+          }
+        }
+      },
+      {
+        "title": "Cap mechanic",
+        "icon": "🧢",
+        "sprite": {
+          "body": "body/desk-overall",
+          "parts": [
+            "head/desk-bottlecap"
+          ],
+          "colors": {
+            "C": "#2f8a66",
+            "A": "#dc4a3b"
+          },
+          "prop": "desk-screw",
+          "tools": {
+            "handover": "desk-folded"
+          },
+          "travel": {
+            "move": "ride",
+            "seat": 0.16,
+            "speed": 2,
+            "on": [
+              "body/desk-car"
+            ],
+            "colors": {
+              "A": "#3db5ae"
+            }
+          }
+        }
+      },
+      {
+        "title": "Ink writer",
+        "icon": "🖋️",
+        "sprite": {
+          "body": "body/desk-felt",
+          "parts": [
+            "head/desk-pencap",
+            "back/desk-page"
+          ],
+          "colors": {
+            "C": "#2b528f",
+            "A": "#9ccdf2"
+          },
+          "prop": "desk-pencil",
+          "tools": {
+            "handover": "desk-folded"
+          },
+          "travel": {
+            "move": "ride",
+            "seat": 0.12,
+            "lift": 0.7,
+            "speed": 2.1,
+            "on": [
+              "body/desk-paperplane"
+            ]
+          }
+        }
+      },
+      {
+        "title": "Thread tailor",
+        "icon": "🧵",
+        "sprite": {
+          "body": "body/desk-knit",
+          "parts": [
+            "back/desk-spool",
+            "face/desk-loupe-eye"
+          ],
+          "colors": {
+            "C": "#8f72c6",
+            "A": "#f4a6b8"
+          },
+          "prop": "desk-pin",
+          "tools": {
+            "handover": "desk-folded"
+          },
+          "travel": {
+            "move": "ride",
+            "seat": 0.4,
+            "speed": 1.5,
+            "on": [
+              "body/desk-cotton-reel"
+            ],
+            "colors": {
+              "A": "#dc4a3b"
+            }
+          }
+        }
+      }
+    ],
+    "default": [
+      {
+        "title": "Thimble builder",
+        "icon": "🔩",
+        "sprite": {
+          "body": "body/desk-overall",
+          "parts": [
+            "head/desk-thimble"
+          ],
+          "colors": {
+            "C": "#3f74c4",
+            "A": "#f58a32"
+          },
+          "prop": "desk-screw",
+          "tools": {
+            "handover": "desk-folded"
+          },
+          "travel": {
+            "move": "ride",
+            "seat": 0.16,
+            "speed": 2,
+            "on": [
+              "body/desk-car"
+            ],
+            "colors": {
+              "A": "#ffd94f"
+            }
+          }
+        }
+      },
+      {
+        "title": "Note courier",
+        "icon": "🗒️",
+        "sprite": {
+          "body": "body/desk-note",
+          "parts": [
+            "head/desk-notehat",
+            "back/desk-mail"
+          ],
+          "colors": {
+            "C": "#ffd94f",
+            "A": "#e0ac28"
+          },
+          "prop": "desk-folded",
+          "tools": {
+            "handover": "desk-folded"
+          },
+          "travel": {
+            "move": "ride",
+            "seat": 0.12,
+            "lift": 0.7,
+            "speed": 2.1,
+            "on": [
+              "body/desk-paperplane"
+            ]
+          }
+        }
+      },
+      {
+        "title": "Eraser cleaner",
+        "icon": "🧽",
+        "sprite": {
+          "body": "body/desk-sleeve",
+          "parts": [
+            "head/desk-eraserhat"
+          ],
+          "colors": {
+            "C": "#3f74c4",
+            "A": "#f4a6b8"
+          },
+          "prop": "desk-eraser",
+          "tools": {
+            "handover": "desk-folded"
+          },
+          "travel": {
+            "move": "ride",
+            "seat": 0.16,
+            "speed": 1.8,
+            "on": [
+              "body/desk-skate"
+            ],
+            "colors": {
+              "A": "#f4a6b8"
+            }
+          }
+        }
+      },
+      {
+        "title": "Cap mechanic",
+        "icon": "🧢",
+        "sprite": {
+          "body": "body/desk-overall",
+          "parts": [
+            "head/desk-bottlecap"
+          ],
+          "colors": {
+            "C": "#2f8a66",
+            "A": "#dc4a3b"
+          },
+          "prop": "desk-screw",
+          "tools": {
+            "handover": "desk-folded"
+          },
+          "travel": {
+            "move": "ride",
+            "seat": 0.16,
+            "speed": 2,
+            "on": [
+              "body/desk-car"
+            ],
+            "colors": {
+              "A": "#3db5ae"
+            }
+          }
+        }
+      },
+      {
+        "title": "Ink writer",
+        "icon": "🖋️",
+        "sprite": {
+          "body": "body/desk-felt",
+          "parts": [
+            "head/desk-pencap",
+            "back/desk-page"
+          ],
+          "colors": {
+            "C": "#2b528f",
+            "A": "#9ccdf2"
+          },
+          "prop": "desk-pencil",
+          "tools": {
+            "handover": "desk-folded"
+          },
+          "travel": {
+            "move": "ride",
+            "seat": 0.12,
+            "lift": 0.7,
+            "speed": 2.1,
+            "on": [
+              "body/desk-paperplane"
+            ]
+          }
+        }
+      },
+      {
+        "title": "Thread tailor",
+        "icon": "🧵",
+        "sprite": {
+          "body": "body/desk-knit",
+          "parts": [
+            "back/desk-spool",
+            "face/desk-loupe-eye"
+          ],
+          "colors": {
+            "C": "#8f72c6",
+            "A": "#f4a6b8"
+          },
+          "prop": "desk-pin",
+          "tools": {
+            "handover": "desk-folded"
+          },
+          "travel": {
+            "move": "ride",
+            "seat": 0.4,
+            "speed": 1.5,
+            "on": [
+              "body/desk-cotton-reel"
+            ],
+            "colors": {
+              "A": "#dc4a3b"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "roles": {
+    "session": {
+      "size": 1.4,
+      "banner": true,
+      "glow": true
+    }
+  },
+  "variety": {
+    "height": [
+      0.93,
+      1.07
+    ],
+    "build": [
+      0.93,
+      1.08
+    ],
+    "parts": [
+      {
+        "chance": 0.55,
+        "of": [
+          "face/desk-plaster",
+          "face/desk-ink",
+          "face/freckles",
+          "face/glasses",
+          "face/earrings",
+          "face/moustache",
+          "face/beard-short"
+        ]
+      },
+      {
+        "chance": 0.12,
+        "of": [
+          "head/desk-beret"
+        ]
+      }
+    ],
+    "colors": {
+      "C": [
+        "#dc4a3b",
+        "#3f74c4",
+        "#2f8a66",
+        "#f58a32",
+        "#8f72c6",
+        "#3db5ae",
+        "#b0486c",
+        "#5f7f3a",
+        "#e0ac28",
+        "#4a6a8a"
+      ],
+      "A": [
+        "#ffd94f",
+        "#f4a6b8",
+        "#9ccdf2",
+        "#ffffff",
+        "#93cf6b",
+        "#f58a32"
+      ]
+    }
+  },
+  "states": {
+    "sleepy": "💤",
+    "alert": "🛎️",
+    "done": "✅"
+  },
+  "rest": "placemat",
+  "crowd": {
+    "overflow": "shrink",
+    "compact": 10
+  },
+  "stations": {
+    "keyboard": {
+      "label": "Keyboard",
+      "emoji": "⌨️",
+      "x": 3,
+      "y": 2,
+      "about": "Writing and changing files: they jump from key to key, and every jump is a letter.",
+      "room": {
+        "at": [
+          18,
+          9
+        ],
+        "open": true,
+        "edge": "bare",
+        "floor": "desk-wood",
+        "door": "desk-wood",
+        "rise": 0.45,
+        "plan": [
+          "################D#####",
+          "#....................#",
+          "#....................#",
+          "#....................#",
+          "#....................#",
+          "D....................D",
+          "#....................#",
+          "#....................#",
+          "#....................#",
+          "##########D###########"
+        ],
+        "furniture": [
+          {
+            "id": "desk-keyboard",
+            "x": -1,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": -1,
+            "y": 4
+          },
+          {
+            "id": "desk-step",
+            "x": 20,
+            "y": 4
+          },
+          {
+            "id": "desk-step",
+            "x": 9,
+            "y": 8
+          },
+          {
+            "id": "desk-step",
+            "x": 15,
+            "y": -1
+          }
+        ],
+        "spots": [
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 7,
+            "y": 3
+          },
+          {
+            "x": 11,
+            "y": 1,
+            "face": "left"
+          },
+          {
+            "x": 15,
+            "y": 3,
+            "face": "left"
+          },
+          {
+            "x": 9,
+            "y": 5
+          },
+          {
+            "x": 17,
+            "y": 1,
+            "face": "left"
+          },
+          {
+            "x": 5,
+            "y": 5
+          },
+          {
+            "x": 13,
+            "y": 5,
+            "face": "left"
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 19,
+            "y": 3,
+            "face": "left"
+          },
+          {
+            "x": 10,
+            "y": 7
+          },
+          {
+            "x": 5,
+            "y": 1
+          },
+          {
+            "x": 13,
+            "y": 1,
+            "face": "left"
+          },
+          {
+            "x": 11,
+            "y": 3
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "writing",
+          "offset": [
+            0,
+            0,
+            0.1
+          ],
+          "effect": "letters"
+        },
+        {
+          "when": "editing",
+          "offset": [
+            0,
+            0,
+            0.1
+          ],
+          "effect": "swap"
+        }
+      ]
+    },
+    "book": {
+      "label": "Open book",
+      "emoji": "📖",
+      "x": 1,
+      "y": 2,
+      "about": "Reading files: they walk along the lines of a very big book. A full memory is tidied up under the clip.",
+      "room": {
+        "at": [
+          0,
+          10
+        ],
+        "open": true,
+        "edge": "bare",
+        "floor": "desk-wood",
+        "door": "desk-wood",
+        "rise": 0.5,
+        "plan": [
+          "##########D#######",
+          "#................#",
+          "#................#",
+          "#................#",
+          "#................#",
+          "#................D",
+          "#................#",
+          "#................#",
+          "#................#",
+          "#................#",
+          "#................#",
+          "#####D#######D####"
+        ],
+        "furniture": [
+          {
+            "id": "desk-book",
+            "x": -1,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": 16,
+            "y": 4
+          },
+          {
+            "id": "desk-step",
+            "x": 9,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": 4,
+            "y": 10
+          },
+          {
+            "id": "desk-step",
+            "x": 12,
+            "y": 10
+          },
+          {
+            "id": "desk-loupe",
+            "x": 10,
+            "y": 6
+          },
+          {
+            "id": "desk-papers",
+            "x": 0,
+            "y": 8
+          },
+          {
+            "id": "desk-readlight",
+            "x": 7,
+            "y": 0
+          },
+          {
+            "id": "desk-readlight",
+            "x": 15,
+            "y": 8,
+            "phase": 200
+          }
+        ],
+        "spots": [
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 5,
+            "y": 6
+          },
+          {
+            "x": 11,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 8
+          },
+          {
+            "x": 13,
+            "y": 8,
+            "face": "left"
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "face": "left"
+          },
+          {
+            "x": 9,
+            "y": 5
+          },
+          {
+            "x": 4,
+            "y": 5
+          },
+          {
+            "x": 12,
+            "y": 3,
+            "face": "left"
+          },
+          {
+            "x": 2,
+            "y": 9,
+            "for": [
+              "compacting"
+            ]
+          },
+          {
+            "x": 2,
+            "y": 8,
+            "for": [
+              "compacting"
+            ]
+          },
+          {
+            "x": 6,
+            "y": 8
+          },
+          {
+            "x": 10,
+            "y": 9
+          },
+          {
+            "x": 14,
+            "y": 5,
+            "face": "left"
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "reading",
+          "offset": [
+            0.2,
+            0,
+            0.3
+          ],
+          "effect": "words"
+        },
+        {
+          "when": "compacting",
+          "on": "desk-papers",
+          "offset": [
+            0,
+            0,
+            0.7
+          ],
+          "effect": "clipping"
+        }
+      ]
+    },
+    "drawer": {
+      "label": "Drawer",
+      "emoji": "🔦",
+      "x": 4,
+      "y": 1,
+      "about": "Searching: with a torch through a drawer full of lost things.",
+      "room": {
+        "at": [
+          42,
+          1
+        ],
+        "open": true,
+        "edge": "bare",
+        "floor": "desk-wood",
+        "door": "desk-wood",
+        "rise": 0.12,
+        "plan": [
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "D..........D",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ],
+        "furniture": [
+          {
+            "id": "desk-drawer",
+            "x": -1,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": -1,
+            "y": 4
+          },
+          {
+            "id": "desk-step",
+            "x": 10,
+            "y": 4
+          },
+          {
+            "id": "desk-buttons",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "desk-key",
+            "x": 5,
+            "y": 0
+          },
+          {
+            "id": "desk-clips",
+            "x": 0,
+            "y": 6
+          },
+          {
+            "id": "desk-coins",
+            "x": 9,
+            "y": 0
+          },
+          {
+            "id": "desk-battery",
+            "x": 7,
+            "y": 7
+          },
+          {
+            "id": "desk-gadget",
+            "x": 3,
+            "y": 3
+          },
+          {
+            "id": "desk-marbles",
+            "x": 6,
+            "y": 4
+          },
+          {
+            "id": "desk-dice",
+            "x": 9,
+            "y": 3
+          },
+          {
+            "id": "desk-pushpin",
+            "x": 3,
+            "y": 7
+          }
+        ],
+        "spots": [
+          {
+            "x": 1,
+            "y": 1
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "face": "left"
+          },
+          {
+            "x": 2,
+            "y": 6,
+            "face": "left"
+          },
+          {
+            "x": 8,
+            "y": 1
+          },
+          {
+            "x": 6,
+            "y": 7
+          },
+          {
+            "x": 2,
+            "y": 4
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "face": "left"
+          },
+          {
+            "x": 5,
+            "y": 5
+          },
+          {
+            "x": 8,
+            "y": 5
+          },
+          {
+            "x": 4,
+            "y": 1,
+            "face": "left"
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 8,
+            "y": 3
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "searching",
+          "on": [
+            "desk-buttons",
+            "desk-key",
+            "desk-clips",
+            "desk-coins",
+            "desk-battery",
+            "desk-gadget",
+            "desk-marbles",
+            "desk-dice"
+          ],
+          "offset": [
+            0,
+            0,
+            0.35
+          ],
+          "effect": "glint"
+        }
+      ]
+    },
+    "pencilcase": {
+      "label": "Pencil case",
+      "emoji": "✏️",
+      "x": 4,
+      "y": 3,
+      "about": "The workshop: running commands at the sharpener, building with bricks and putting in what is needed.",
+      "room": {
+        "at": [
+          40,
+          27
+        ],
+        "open": true,
+        "edge": "bare",
+        "floor": "desk-wood",
+        "door": "desk-wood",
+        "rise": 0.12,
+        "plan": [
+          "#####D###########D#####",
+          "#.....................#",
+          "#.....................#",
+          "#.....................#",
+          "#.....................#",
+          "D.....................#",
+          "#.....................#",
+          "#.....................#",
+          "#.....................#",
+          "#.....................#",
+          "##########D############"
+        ],
+        "furniture": [
+          {
+            "id": "desk-pencilcase",
+            "x": -1,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": 9,
+            "y": 9
+          },
+          {
+            "id": "desk-step",
+            "x": 4,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": 16,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": -1,
+            "y": 4
+          },
+          {
+            "id": "desk-sharpener",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "id": "desk-sharpener",
+            "x": 7,
+            "y": 1,
+            "phase": 300
+          },
+          {
+            "id": "desk-bench",
+            "x": 3,
+            "y": 6
+          },
+          {
+            "id": "desk-tower",
+            "x": 11,
+            "y": 2
+          },
+          {
+            "id": "desk-bench",
+            "x": 12,
+            "y": 6,
+            "phase": 200
+          },
+          {
+            "id": "desk-logs",
+            "x": 16,
+            "y": 6
+          },
+          {
+            "id": "desk-spool",
+            "x": 15,
+            "y": 1
+          },
+          {
+            "id": "desk-tape",
+            "x": 17,
+            "y": 1
+          },
+          {
+            "id": "desk-box",
+            "x": 19,
+            "y": 3
+          },
+          {
+            "id": "desk-box",
+            "x": 19,
+            "y": 4
+          },
+          {
+            "id": "desk-shaving",
+            "x": 5,
+            "y": 3
+          },
+          {
+            "id": "desk-shaving",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "id": "desk-shaving",
+            "x": 9,
+            "y": 3
+          },
+          {
+            "id": "desk-pushpin",
+            "x": 1,
+            "y": 7
+          }
+        ],
+        "spots": [
+          {
+            "x": 2,
+            "y": 2,
+            "for": [
+              "running"
+            ]
+          },
+          {
+            "x": 5,
+            "y": 2,
+            "face": "left",
+            "for": [
+              "running"
+            ]
+          },
+          {
+            "x": 9,
+            "y": 2,
+            "face": "left",
+            "for": [
+              "running"
+            ]
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "for": [
+              "running"
+            ]
+          },
+          {
+            "x": 10,
+            "y": 3,
+            "for": [
+              "building"
+            ]
+          },
+          {
+            "x": 13,
+            "y": 3,
+            "face": "left",
+            "for": [
+              "building"
+            ]
+          },
+          {
+            "x": 12,
+            "y": 5,
+            "for": [
+              "building"
+            ]
+          },
+          {
+            "x": 18,
+            "y": 4,
+            "for": [
+              "installing"
+            ]
+          },
+          {
+            "x": 18,
+            "y": 3,
+            "for": [
+              "installing"
+            ]
+          },
+          {
+            "x": 17,
+            "y": 4,
+            "for": [
+              "installing"
+            ]
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 5,
+            "y": 6,
+            "face": "left"
+          },
+          {
+            "x": 11,
+            "y": 6
+          },
+          {
+            "x": 14,
+            "y": 6,
+            "face": "left"
+          },
+          {
+            "x": 4,
+            "y": 4
+          },
+          {
+            "x": 8,
+            "y": 5
+          },
+          {
+            "x": 16,
+            "y": 4
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "running",
+          "on": "desk-sharpener",
+          "offset": [
+            0,
+            0,
+            0.7
+          ],
+          "effect": "shavings"
+        },
+        {
+          "when": "building",
+          "on": [
+            "desk-tower",
+            "desk-bench"
+          ],
+          "effect": "click"
+        },
+        {
+          "when": "building",
+          "offset": [
+            0.8,
+            0,
+            0
+          ],
+          "effect": "bricks"
+        },
+        {
+          "when": "installing",
+          "offset": [
+            0.9,
+            0,
+            0
+          ],
+          "effect": "boxes"
+        },
+        {
+          "when": "installing",
+          "offset": [
+            0.6,
+            0,
+            0.3
+          ],
+          "effect": "unboxing"
+        },
+        {
+          "when": "tool",
+          "offset": [
+            0.4,
+            0,
+            0.4
+          ],
+          "effect": "tinker"
+        },
+        {
+          "when": [
+            "running",
+            "building",
+            "installing"
+          ],
+          "result": "ok",
+          "effect": "spark"
+        }
+      ]
+    },
+    "mat": {
+      "label": "Cutting mat",
+      "emoji": "🁫",
+      "x": 4,
+      "y": 2,
+      "about": "Tests: a row of dominoes. When it all falls the right way, the test passes.",
+      "room": {
+        "at": [
+          42,
+          12
+        ],
+        "open": true,
+        "edge": "bare",
+        "floor": "desk-wood",
+        "door": "desk-wood",
+        "rise": 0.1,
+        "plan": [
+          "###D########",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "D..........#",
+          "#..........D",
+          "#..........#",
+          "#..........#",
+          "######D#####"
+        ],
+        "furniture": [
+          {
+            "id": "desk-mat",
+            "x": -1,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": -1,
+            "y": 4
+          },
+          {
+            "id": "desk-step",
+            "x": 5,
+            "y": 8
+          },
+          {
+            "id": "desk-step",
+            "x": 10,
+            "y": 5
+          },
+          {
+            "id": "desk-step",
+            "x": 2,
+            "y": -1
+          },
+          {
+            "id": "desk-domino",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "id": "desk-domino-2",
+            "x": 3,
+            "y": 1
+          },
+          {
+            "id": "desk-domino",
+            "x": 5,
+            "y": 1
+          },
+          {
+            "id": "desk-domino-2",
+            "x": 7,
+            "y": 1
+          },
+          {
+            "id": "desk-domino-2",
+            "x": 1,
+            "y": 4
+          },
+          {
+            "id": "desk-domino",
+            "x": 3,
+            "y": 4
+          },
+          {
+            "id": "desk-domino-2",
+            "x": 5,
+            "y": 4
+          },
+          {
+            "id": "desk-domino-down",
+            "x": 7,
+            "y": 5
+          },
+          {
+            "id": "desk-knife",
+            "x": 6,
+            "y": 7
+          },
+          {
+            "id": "desk-dice",
+            "x": 0,
+            "y": 7
+          }
+        ],
+        "spots": [
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 8,
+            "y": 2,
+            "face": "left"
+          },
+          {
+            "x": 2,
+            "y": 5
+          },
+          {
+            "x": 6,
+            "y": 5,
+            "face": "left"
+          },
+          {
+            "x": 4,
+            "y": 2
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "face": "left"
+          },
+          {
+            "x": 0,
+            "y": 5
+          },
+          {
+            "x": 4,
+            "y": 5
+          },
+          {
+            "x": 3,
+            "y": 6
+          },
+          {
+            "x": 5,
+            "y": 7
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "testing",
+          "on": [
+            "desk-domino",
+            "desk-domino-2"
+          ],
+          "offset": [
+            0,
+            0,
+            0.5
+          ],
+          "effect": "wobble"
+        },
+        {
+          "when": "testing",
+          "result": "ok",
+          "on": [
+            "desk-domino",
+            "desk-domino-2"
+          ],
+          "effect": "allfall"
+        },
+        {
+          "when": "testing",
+          "result": "failed",
+          "effect": "oops"
+        }
+      ]
+    },
+    "phone": {
+      "label": "Phone",
+      "emoji": "📱",
+      "x": 5,
+      "y": 1,
+      "about": "The internet: they stand on a phone and look things up.",
+      "room": {
+        "at": [
+          54,
+          0
+        ],
+        "open": true,
+        "edge": "bare",
+        "floor": "desk-wood",
+        "door": "desk-wood",
+        "rise": 0.22,
+        "plan": [
+          "#########",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "D.......#",
+          "#.......#",
+          "#.......#",
+          "#.......#",
+          "D.......#",
+          "#.......#",
+          "#.......#",
+          "####D####"
+        ],
+        "furniture": [
+          {
+            "id": "desk-phone",
+            "x": -1,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": -1,
+            "y": 6
+          },
+          {
+            "id": "desk-step",
+            "x": -1,
+            "y": 10
+          },
+          {
+            "id": "desk-step",
+            "x": 3,
+            "y": 13
+          },
+          {
+            "id": "desk-antenna",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "desk-antenna",
+            "x": 6,
+            "y": 0,
+            "phase": 450
+          },
+          {
+            "id": "desk-earbud",
+            "x": 4,
+            "y": 9
+          }
+        ],
+        "spots": [
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "face": "left"
+          },
+          {
+            "x": 3,
+            "y": 6
+          },
+          {
+            "x": 1,
+            "y": 8
+          },
+          {
+            "x": 5,
+            "y": 6,
+            "face": "left"
+          },
+          {
+            "x": 3,
+            "y": 2
+          },
+          {
+            "x": 1,
+            "y": 11
+          },
+          {
+            "x": 5,
+            "y": 11,
+            "face": "left"
+          },
+          {
+            "x": 3,
+            "y": 9
+          },
+          {
+            "x": 1,
+            "y": 5
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "web",
+          "offset": [
+            0,
+            0,
+            0.05
+          ],
+          "effect": "signal"
+        },
+        {
+          "when": "web",
+          "offset": [
+            0.2,
+            0,
+            1.1
+          ],
+          "effect": "chats"
+        }
+      ]
+    },
+    "envelope": {
+      "label": "Envelope",
+      "emoji": "✉️",
+      "x": 5,
+      "y": 2,
+      "about": "Saving to git with a stamp, and sending off results by paper plane.",
+      "room": {
+        "at": [
+          54,
+          17
+        ],
+        "open": true,
+        "edge": "bare",
+        "floor": "desk-wood",
+        "door": "desk-wood",
+        "rise": 0.12,
+        "plan": [
+          "#####D#####",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "D.........#",
+          "#.........#",
+          "#.........#",
+          "#.........#",
+          "#####D#####"
+        ],
+        "furniture": [
+          {
+            "id": "desk-envelope",
+            "x": -1,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": -1,
+            "y": 3
+          },
+          {
+            "id": "desk-step",
+            "x": 4,
+            "y": 7
+          },
+          {
+            "id": "desk-step",
+            "x": 4,
+            "y": -1
+          },
+          {
+            "id": "desk-postage",
+            "x": 6,
+            "y": 0
+          },
+          {
+            "id": "desk-stapler",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "desk-stamp",
+            "x": 4,
+            "y": 2
+          },
+          {
+            "id": "desk-inkpad",
+            "x": 2,
+            "y": 4
+          },
+          {
+            "id": "desk-letter",
+            "x": 8,
+            "y": 5
+          },
+          {
+            "id": "desk-letter",
+            "x": 7,
+            "y": 6
+          }
+        ],
+        "spots": [
+          {
+            "x": 3,
+            "y": 3,
+            "for": [
+              "git"
+            ]
+          },
+          {
+            "x": 5,
+            "y": 3,
+            "face": "left",
+            "for": [
+              "git"
+            ]
+          },
+          {
+            "x": 4,
+            "y": 4,
+            "face": "left",
+            "for": [
+              "git"
+            ]
+          },
+          {
+            "x": 1,
+            "y": 3,
+            "for": [
+              "git"
+            ]
+          },
+          {
+            "x": 7,
+            "y": 3,
+            "for": [
+              "reporting"
+            ]
+          },
+          {
+            "x": 7,
+            "y": 4,
+            "for": [
+              "reporting"
+            ]
+          },
+          {
+            "x": 6,
+            "y": 5,
+            "for": [
+              "reporting"
+            ]
+          },
+          {
+            "x": 2,
+            "y": 6
+          },
+          {
+            "x": 5,
+            "y": 6,
+            "face": "left"
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "git",
+          "offset": [
+            0.5,
+            0,
+            0.05
+          ],
+          "effect": "stamped"
+        },
+        {
+          "when": "reporting",
+          "offset": [
+            0.4,
+            0,
+            0.7
+          ],
+          "effect": "planes"
+        }
+      ]
+    },
+    "notepad": {
+      "label": "Notepad",
+      "emoji": "💡",
+      "x": 3,
+      "y": 3,
+      "about": "Thinking between steps, planning, handing out work to helpers, and the bell to ring when they need you.",
+      "room": {
+        "at": [
+          20,
+          20
+        ],
+        "open": true,
+        "edge": "bare",
+        "floor": "desk-wood",
+        "door": "desk-wood",
+        "rise": 0.3,
+        "plan": [
+          "##################",
+          "#................#",
+          "#................#",
+          "#................#",
+          "#................#",
+          "#................#",
+          "#................D",
+          "#................#",
+          "D................#",
+          "#................#",
+          "#................#",
+          "#................D",
+          "#................#",
+          "#########D########"
+        ],
+        "furniture": [
+          {
+            "id": "desk-notepad",
+            "x": -1,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": -1,
+            "y": 7
+          },
+          {
+            "id": "desk-step",
+            "x": 16,
+            "y": 5
+          },
+          {
+            "id": "desk-step",
+            "x": 8,
+            "y": 12
+          },
+          {
+            "id": "desk-step",
+            "x": 16,
+            "y": 10
+          },
+          {
+            "id": "desk-snowglobe",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "id": "desk-plan",
+            "x": 11,
+            "y": 3
+          },
+          {
+            "id": "desk-bell",
+            "x": 2,
+            "y": 8
+          },
+          {
+            "id": "desk-notes",
+            "x": 13,
+            "y": 8
+          },
+          {
+            "id": "desk-pushpin",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "id": "desk-pushpin",
+            "x": 15,
+            "y": 3
+          }
+        ],
+        "spots": [
+          {
+            "x": 5,
+            "y": 4,
+            "for": [
+              "thinking",
+              "compacting"
+            ]
+          },
+          {
+            "x": 8,
+            "y": 4,
+            "face": "left",
+            "for": [
+              "thinking"
+            ]
+          },
+          {
+            "x": 6,
+            "y": 5,
+            "for": [
+              "thinking"
+            ]
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "for": [
+              "thinking"
+            ]
+          },
+          {
+            "x": 9,
+            "y": 3,
+            "face": "left",
+            "for": [
+              "thinking"
+            ]
+          },
+          {
+            "x": 8,
+            "y": 6,
+            "face": "left",
+            "for": [
+              "thinking"
+            ]
+          },
+          {
+            "x": 11,
+            "y": 5,
+            "for": [
+              "planning"
+            ]
+          },
+          {
+            "x": 13,
+            "y": 5,
+            "face": "left",
+            "for": [
+              "planning"
+            ]
+          },
+          {
+            "x": 12,
+            "y": 6,
+            "for": [
+              "planning"
+            ]
+          },
+          {
+            "x": 12,
+            "y": 9,
+            "for": [
+              "delegating"
+            ]
+          },
+          {
+            "x": 15,
+            "y": 9,
+            "face": "left",
+            "for": [
+              "delegating"
+            ]
+          },
+          {
+            "x": 13,
+            "y": 10,
+            "for": [
+              "delegating"
+            ]
+          },
+          {
+            "x": 4,
+            "y": 9,
+            "face": "left",
+            "for": [
+              "asking"
+            ]
+          },
+          {
+            "x": 1,
+            "y": 9,
+            "for": [
+              "asking"
+            ]
+          },
+          {
+            "x": 3,
+            "y": 10,
+            "for": [
+              "asking"
+            ]
+          },
+          {
+            "x": 9,
+            "y": 8
+          },
+          {
+            "x": 7,
+            "y": 9,
+            "face": "left"
+          },
+          {
+            "x": 10,
+            "y": 10
+          },
+          {
+            "x": 6,
+            "y": 11
+          }
+        ]
+      },
+      "reacts": [
+        {
+          "when": "thinking",
+          "offset": [
+            0.1,
+            0,
+            1
+          ],
+          "effect": "ideas"
+        },
+        {
+          "when": "planning",
+          "offset": [
+            0.5,
+            0,
+            0.6
+          ],
+          "effect": "notes"
+        },
+        {
+          "when": "delegating",
+          "on": "desk-notes",
+          "offset": [
+            0,
+            0,
+            0.9
+          ],
+          "effect": "noteflight"
+        }
+      ]
+    },
+    "placemat": {
+      "label": "Coffee corner",
+      "emoji": "☕",
+      "x": 1,
+      "y": 3,
+      "about": "Resting until your next prompt: a bath in the coffee, crumbs of biscuit, or a nap in a match box.",
+      "room": {
+        "at": [
+          0,
+          23
+        ],
+        "open": true,
+        "edge": "bare",
+        "floor": "desk-wood",
+        "door": "desk-wood",
+        "rise": 0.06,
+        "plan": [
+          "#########D####D####",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "#.................D",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "###################"
+        ],
+        "furniture": [
+          {
+            "id": "desk-placemat",
+            "x": -1,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": 17,
+            "y": 6
+          },
+          {
+            "id": "desk-step",
+            "x": 8,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": 13,
+            "y": -1
+          },
+          {
+            "id": "desk-mug",
+            "x": 1,
+            "y": 1
+          },
+          {
+            "id": "desk-mug-front",
+            "x": 1,
+            "y": 2
+          },
+          {
+            "id": "desk-teacup",
+            "x": 6,
+            "y": 1
+          },
+          {
+            "id": "desk-teacup-front",
+            "x": 6,
+            "y": 2
+          },
+          {
+            "id": "desk-matchbox",
+            "x": 11,
+            "y": 1
+          },
+          {
+            "id": "desk-matchbox",
+            "x": 13,
+            "y": 1
+          },
+          {
+            "id": "desk-matchbox",
+            "x": 15,
+            "y": 1
+          },
+          {
+            "id": "desk-matchbox",
+            "x": 11,
+            "y": 9
+          },
+          {
+            "id": "desk-matchbox",
+            "x": 13,
+            "y": 9
+          },
+          {
+            "id": "desk-matchbox",
+            "x": 15,
+            "y": 9
+          },
+          {
+            "id": "desk-biscuit",
+            "x": 3,
+            "y": 7
+          },
+          {
+            "id": "desk-sugar",
+            "x": 2,
+            "y": 8
+          },
+          {
+            "id": "desk-sugar",
+            "x": 5,
+            "y": 8
+          },
+          {
+            "id": "desk-sugar",
+            "x": 3,
+            "y": 9
+          },
+          {
+            "id": "desk-biscuit",
+            "x": 8,
+            "y": 8
+          },
+          {
+            "id": "desk-sugar",
+            "x": 7,
+            "y": 9
+          },
+          {
+            "id": "desk-sugar",
+            "x": 10,
+            "y": 9
+          },
+          {
+            "id": "desk-sugar",
+            "x": 9,
+            "y": 10
+          },
+          {
+            "id": "desk-tealight",
+            "x": 6,
+            "y": 6
+          },
+          {
+            "id": "desk-tealight",
+            "x": 12,
+            "y": 6,
+            "phase": 130
+          },
+          {
+            "id": "desk-spoon",
+            "x": 1,
+            "y": 11
+          },
+          {
+            "id": "desk-crumbs",
+            "x": 5,
+            "y": 10
+          },
+          {
+            "id": "desk-crumbs",
+            "x": 10,
+            "y": 7
+          },
+          {
+            "id": "desk-crumbs",
+            "x": 2,
+            "y": 6
+          }
+        ],
+        "spots": [
+          {
+            "x": 2,
+            "y": 2,
+            "pose": "eat",
+            "prop": "desk-chalkcup",
+            "wear": {
+              "off": [
+                "head",
+                "back",
+                "face"
+              ],
+              "body": "body/desk-swim",
+              "colors": {
+                "C": "#5fc4d8",
+                "A": "#dc4a3b"
+              }
+            }
+          },
+          {
+            "x": 5,
+            "y": 8,
+            "face": "left",
+            "pose": "eat",
+            "prop": "desk-crumb"
+          },
+          {
+            "x": 7,
+            "y": 2,
+            "pose": "eat",
+            "prop": "desk-chalkcup",
+            "wear": {
+              "off": [
+                "head",
+                "back",
+                "face"
+              ],
+              "body": "body/desk-swim",
+              "colors": {
+                "C": "#5fc4d8",
+                "A": "#dc4a3b"
+              }
+            }
+          },
+          {
+            "x": 2,
+            "y": 8,
+            "pose": "eat",
+            "prop": "desk-crumb"
+          },
+          {
+            "x": 11,
+            "y": 1,
+            "pose": "lie",
+            "wear": {
+              "off": [
+                "head",
+                "back",
+                "face"
+              ],
+              "on": [
+                "rest/desk-cover"
+              ]
+            }
+          },
+          {
+            "x": 10,
+            "y": 9,
+            "face": "left",
+            "pose": "eat",
+            "prop": "desk-crumb"
+          },
+          {
+            "x": 7,
+            "y": 9,
+            "pose": "eat",
+            "prop": "desk-crumb"
+          },
+          {
+            "x": 13,
+            "y": 1,
+            "pose": "lie",
+            "wear": {
+              "off": [
+                "head",
+                "back",
+                "face"
+              ],
+              "on": [
+                "rest/desk-cover"
+              ]
+            }
+          },
+          {
+            "x": 15,
+            "y": 1,
+            "pose": "lie",
+            "wear": {
+              "off": [
+                "head",
+                "back",
+                "face"
+              ],
+              "on": [
+                "rest/desk-cover"
+              ]
+            }
+          },
+          {
+            "x": 3,
+            "y": 9,
+            "pose": "eat",
+            "prop": "desk-crumb"
+          },
+          {
+            "x": 11,
+            "y": 9,
+            "pose": "lie",
+            "wear": {
+              "off": [
+                "head",
+                "back",
+                "face"
+              ],
+              "on": [
+                "rest/desk-cover"
+              ]
+            }
+          },
+          {
+            "x": 9,
+            "y": 10,
+            "pose": "eat",
+            "prop": "desk-crumb"
+          },
+          {
+            "x": 13,
+            "y": 9,
+            "pose": "lie",
+            "wear": {
+              "off": [
+                "head",
+                "back",
+                "face"
+              ],
+              "on": [
+                "rest/desk-cover"
+              ]
+            }
+          },
+          {
+            "x": 15,
+            "y": 9,
+            "pose": "lie",
+            "wear": {
+              "off": [
+                "head",
+                "back",
+                "face"
+              ],
+              "on": [
+                "rest/desk-cover"
+              ]
+            }
+          }
+        ]
+      },
+      "crowd": {
+        "overflow": "stack",
+        "capacity": 8
+      }
+    }
+  },
+  "activities": {
+    "default": {
+      "verb": "tinkering",
+      "emoji": "🔧",
+      "station": "pencilcase"
+    },
+    "thinking": {
+      "verb": "shaking up ideas",
+      "emoji": "💡",
+      "station": "notepad"
+    },
+    "reading": {
+      "verb": "walking the lines",
+      "emoji": "📖",
+      "station": "book",
+      "prop": "desk-lens"
+    },
+    "searching": {
+      "verb": "digging in the drawer",
+      "emoji": "🔦",
+      "station": "drawer",
+      "prop": "desk-torch"
+    },
+    "writing": {
+      "verb": "jumping out letters",
+      "emoji": "⌨️",
+      "station": "keyboard",
+      "move": "jump",
+      "rate": 0.85,
+      "reach": 0.45
+    },
+    "editing": {
+      "verb": "changing letters",
+      "emoji": "✏️",
+      "station": "keyboard",
+      "move": "jump",
+      "rate": 0.7,
+      "reach": 0.25,
+      "prop": [
+        "desk-eraser",
+        "desk-pencil"
+      ]
+    },
+    "running": {
+      "verb": "turning the sharpener",
+      "emoji": "⚙️",
+      "station": "pencilcase",
+      "prop": "desk-match"
+    },
+    "testing": {
+      "verb": "lining up dominoes",
+      "emoji": "🎲",
+      "station": "mat",
+      "prop": "desk-brushbroom"
+    },
+    "building": {
+      "verb": "clicking bricks",
+      "emoji": "🧱",
+      "station": "pencilcase",
+      "prop": "desk-screw"
+    },
+    "installing": {
+      "verb": "opening boxes",
+      "emoji": "📦",
+      "station": "pencilcase",
+      "prop": "desk-match"
+    },
+    "git": {
+      "verb": "stamping it",
+      "emoji": "📮",
+      "station": "envelope",
+      "prop": "desk-stampit"
+    },
+    "web": {
+      "verb": "asking the phone",
+      "emoji": "📱",
+      "station": "phone",
+      "prop": "desk-phonecup"
+    },
+    "delegating": {
+      "verb": "handing out notes",
+      "emoji": "🗒️",
+      "station": "notepad",
+      "prop": "desk-folded"
+    },
+    "planning": {
+      "verb": "sticking up a plan",
+      "emoji": "📌",
+      "station": "notepad",
+      "prop": "desk-pin"
+    },
+    "asking": {
+      "verb": "ringing for you",
+      "emoji": "🛎️",
+      "station": "notepad"
+    },
+    "reporting": {
+      "verb": "folding a paper plane",
+      "emoji": "✈️",
+      "station": "envelope",
+      "prop": "desk-paper"
+    },
+    "compacting": {
+      "verb": "clipping it together",
+      "emoji": "📎",
+      "station": "book",
+      "prop": "desk-paper"
+    },
+    "tool": {
+      "verb": "using a gadget",
+      "emoji": "🔧",
+      "station": "pencilcase",
+      "prop": "desk-screw"
+    }
+  },
+  "tools": {
+    "desk-pencil": {
+      "move": "write"
+    },
+    "desk-torch": {
+      "move": "look"
+    },
+    "desk-pin": {
+      "move": "swing",
+      "rate": 0.8
+    },
+    "desk-match": {
+      "move": "swing",
+      "rate": 1.1
+    },
+    "desk-eraser": {
+      "move": "swing",
+      "rate": 1.6,
+      "effect": "crumble",
+      "every": "strike"
+    },
+    "desk-paper": {
+      "move": "hold"
+    },
+    "desk-folded": {
+      "move": "cast",
+      "rate": 0.5
+    },
+    "desk-screw": {
+      "move": "swing",
+      "rate": 1
+    },
+    "desk-lens": {
+      "move": "look"
+    },
+    "desk-chalkcup": {
+      "move": "hold"
+    },
+    "desk-crumb": {
+      "move": "hold"
+    },
+    "desk-stampit": {
+      "move": "swing",
+      "rate": 0.75
+    },
+    "desk-brushbroom": {
+      "move": "swing",
+      "rate": 0.6
+    },
+    "desk-phonecup": {
+      "move": "talk"
+    }
+  },
+  "kinds": {
+    "code": "⌨️",
+    "test": "🎲",
+    "docs": "📖",
+    "config": "🔩",
+    "style": "🖍️",
+    "markup": "✉️",
+    "data": "🗂️",
+    "image": "🖼️",
+    "default": "📄"
+  },
+  "effects": {
+    "letters": {
+      "label": "Letters from the keys",
+      "every": "strike",
+      "seconds": 1.1,
+      "show": {
+        "piece": [
+          "desk-glyph-a",
+          "desk-glyph-b",
+          "desk-glyph-c",
+          "desk-glyph-d"
+        ],
+        "one": true,
+        "to": [
+          0.5,
+          -0.2,
+          1.7
+        ],
+        "arc": 0.3,
+        "spin": 0.15,
+        "size": 0.75,
+        "mirror": true,
+        "fade": true
+      },
+      "ring": {
+        "color": "#7fe3ff",
+        "size": 1.7,
+        "grow": true,
+        "width": 0.06,
+        "up": 0.05
+      },
+      "light": {
+        "color": "#7fe3ff",
+        "reach": 1.8
+      }
+    },
+    "swap": {
+      "label": "Letters that change",
+      "every": "strike",
+      "seconds": 1,
+      "ring": {
+        "color": "#ffd94f",
+        "size": 1.6,
+        "grow": true,
+        "width": 0.06,
+        "up": 0.05
+      },
+      "particles": {
+        "colors": [
+          "#f4a6b8",
+          "#ffffff",
+          "#ffd94f",
+          "#d67d93"
+        ],
+        "count": 11,
+        "speed": [
+          0.7,
+          1.7
+        ],
+        "spread": 70,
+        "life": [
+          0.4,
+          0.8
+        ],
+        "gravity": 5,
+        "size": 0.06
+      }
+    },
+    "words": {
+      "label": "Words from the page",
+      "every": [
+        1.6,
+        2.8
+      ],
+      "particles": {
+        "colors": [
+          "#353945",
+          "#7d8594",
+          "#dc4a3b"
+        ],
+        "count": 8,
+        "speed": [
+          0.25,
+          0.6
+        ],
+        "spread": 40,
+        "life": [
+          0.9,
+          1.6
+        ],
+        "gravity": -0.15,
+        "size": 0.06,
+        "shape": "streak",
+        "length": 0.16,
+        "area": 0.3,
+        "over": 0.6,
+        "swirl": 1.5
+      }
+    },
+    "clipping": {
+      "label": "Papers under the clip",
+      "every": [
+        1.3,
+        2.1
+      ],
+      "seconds": 1.1,
+      "shake": {
+        "amount": 0.05,
+        "speed": 22
+      },
+      "particles": {
+        "colors": [
+          "#ffffff",
+          "#f7f2e4",
+          "#d8dbe0"
+        ],
+        "count": 14,
+        "speed": [
+          0.9,
+          1.8
+        ],
+        "spread": 170,
+        "life": [
+          0.5,
+          0.9
+        ],
+        "gravity": 0,
+        "size": 0.1,
+        "swirl": -4,
+        "area": 0.7
+      }
+    },
+    "glint": {
+      "label": "Something shiny",
+      "every": [
+        1.2,
+        2.4
+      ],
+      "seconds": 0.9,
+      "shake": {
+        "amount": 0.04,
+        "speed": 18
+      },
+      "particles": {
+        "colors": [
+          "#ffffff",
+          "#ffe89a"
+        ],
+        "count": 9,
+        "speed": [
+          0.3,
+          1
+        ],
+        "spread": 180,
+        "life": [
+          0.25,
+          0.6
+        ],
+        "gravity": 0,
+        "size": 0.055,
+        "glow": true
+      },
+      "light": {
+        "color": "#ffe89a",
+        "reach": 2.2
+      }
+    },
+    "shavings": {
+      "label": "Pencil shavings",
+      "every": [
+        0.35,
+        0.7
+      ],
+      "shake": {
+        "amount": 0.04,
+        "speed": 34
+      },
+      "particles": {
+        "colors": [
+          "#ecd3a8",
+          "#dca75f",
+          "#ffd94f",
+          "#353945"
+        ],
+        "count": 7,
+        "speed": [
+          1,
+          2.2
+        ],
+        "spread": 60,
+        "life": [
+          0.6,
+          1.1
+        ],
+        "gravity": 5,
+        "size": 0.09,
+        "swirl": 3
+      }
+    },
+    "click": {
+      "label": "Bricks that click",
+      "every": "strike",
+      "seconds": 0.5,
+      "shake": {
+        "amount": 0.05,
+        "speed": 26
+      },
+      "particles": {
+        "colors": [
+          "#ffffff",
+          "#ffd94f"
+        ],
+        "count": 6,
+        "speed": [
+          0.9,
+          1.6
+        ],
+        "spread": 85,
+        "life": [
+          0.2,
+          0.4
+        ],
+        "gravity": 2,
+        "size": 0.05,
+        "shape": "streak",
+        "length": 0.15
+      }
+    },
+    "bricks": {
+      "label": "A tower of bricks",
+      "pile": {
+        "piece": "desk-brick",
+        "max": 5,
+        "grow": 5,
+        "keep": 25,
+        "high": 0.34,
+        "size": 0.75
+      }
+    },
+    "boxes": {
+      "label": "Boxes unpacked",
+      "pile": {
+        "piece": "desk-box",
+        "max": 4,
+        "grow": 6,
+        "keep": 25,
+        "high": 0.36,
+        "size": 0.7
+      }
+    },
+    "unboxing": {
+      "label": "Packing foam",
+      "every": [
+        1.1,
+        1.9
+      ],
+      "particles": {
+        "colors": [
+          "#ffffff",
+          "#e4e7ec",
+          "#9ccdf2"
+        ],
+        "count": 10,
+        "speed": [
+          0.8,
+          1.6
+        ],
+        "spread": 45,
+        "life": [
+          0.7,
+          1.2
+        ],
+        "gravity": 3.4,
+        "size": 0.08,
+        "swirl": 1
+      }
+    },
+    "tinker": {
+      "label": "Tinkering",
+      "every": [
+        0.9,
+        1.6
+      ],
+      "particles": {
+        "colors": [
+          "#c9d0dc",
+          "#ffd94f",
+          "#f58a32"
+        ],
+        "count": 8,
+        "speed": [
+          0.8,
+          1.7
+        ],
+        "spread": 55,
+        "life": [
+          0.4,
+          0.8
+        ],
+        "gravity": 5,
+        "size": 0.055
+      }
+    },
+    "spark": {
+      "label": "Work that went well",
+      "seconds": 0.9,
+      "ring": {
+        "color": "#93cf6b",
+        "size": 2,
+        "grow": true,
+        "width": 0.06,
+        "up": 0.05
+      },
+      "particles": {
+        "colors": [
+          "#93cf6b",
+          "#ffffff",
+          "#ffd94f"
+        ],
+        "count": 12,
+        "speed": [
+          0.9,
+          1.8
+        ],
+        "spread": 40,
+        "life": [
+          0.4,
+          0.9
+        ],
+        "gravity": 1.5,
+        "size": 0.06,
+        "glow": true
+      }
+    },
+    "wobble": {
+      "label": "Dominoes that wobble",
+      "every": [
+        0.8,
+        1.5
+      ],
+      "seconds": 0.7,
+      "shake": {
+        "amount": 0.12,
+        "speed": 15
+      },
+      "particles": {
+        "colors": [
+          "#f7f2e4",
+          "#5fb08e"
+        ],
+        "count": 5,
+        "speed": [
+          0.4,
+          0.9
+        ],
+        "spread": 85,
+        "life": [
+          0.3,
+          0.5
+        ],
+        "gravity": 1,
+        "size": 0.05
+      }
+    },
+    "allfall": {
+      "label": "Tests that pass",
+      "seconds": 1.6,
+      "shake": {
+        "amount": 0.3,
+        "speed": 9
+      },
+      "show": {
+        "piece": "desk-domino-down",
+        "to": [
+          1.4,
+          0,
+          0.2
+        ],
+        "arc": 1.2,
+        "spin": 1,
+        "size": 0.9,
+        "mirror": true
+      },
+      "ring": {
+        "color": "#93cf6b",
+        "size": 3,
+        "grow": true,
+        "width": 0.06,
+        "up": 0.05
+      },
+      "particles": {
+        "colors": [
+          "#93cf6b",
+          "#ffd94f",
+          "#9ccdf2",
+          "#f4a6b8",
+          "#ffffff"
+        ],
+        "count": 30,
+        "speed": [
+          2,
+          3.6
+        ],
+        "spread": 35,
+        "life": [
+          0.8,
+          1.5
+        ],
+        "gravity": 4.5,
+        "size": 0.09,
+        "swirl": 2
+      }
+    },
+    "oops": {
+      "label": "Tests that fail",
+      "seconds": 1.4,
+      "ring": {
+        "color": "#dc4a3b",
+        "size": 2.4,
+        "grow": true,
+        "width": 0.06,
+        "up": 0.05
+      },
+      "particles": {
+        "colors": [
+          "#dc4a3b",
+          "#a63229",
+          "#353945"
+        ],
+        "count": 18,
+        "speed": [
+          0.8,
+          1.8
+        ],
+        "spread": 80,
+        "life": [
+          0.5,
+          1
+        ],
+        "gravity": 4,
+        "size": 0.08
+      }
+    },
+    "signal": {
+      "label": "Phone signal",
+      "every": [
+        1.1,
+        1.8
+      ],
+      "seconds": 1.6,
+      "ring": {
+        "color": "#7fe3ff",
+        "size": 3.2,
+        "grow": true,
+        "width": 0.09,
+        "up": 0.05
+      },
+      "light": {
+        "color": "#7fe3ff",
+        "reach": 2.6
+      }
+    },
+    "chats": {
+      "label": "Messages",
+      "every": [
+        2,
+        3.6
+      ],
+      "seconds": 1.7,
+      "show": {
+        "piece": "desk-chat",
+        "to": [
+          0.5,
+          0,
+          1.1
+        ],
+        "arc": 0.2,
+        "size": 0.85,
+        "fade": true,
+        "mirror": true
+      }
+    },
+    "stamped": {
+      "label": "Stamped",
+      "every": "strike",
+      "seconds": 0.9,
+      "ring": {
+        "color": "#dc4a3b",
+        "size": 1.5,
+        "grow": true,
+        "width": 0.14,
+        "up": 0.05
+      },
+      "particles": {
+        "colors": [
+          "#dc4a3b",
+          "#a63229"
+        ],
+        "count": 9,
+        "speed": [
+          0.6,
+          1.4
+        ],
+        "spread": 82,
+        "life": [
+          0.25,
+          0.5
+        ],
+        "gravity": 4,
+        "size": 0.06
+      }
+    },
+    "planes": {
+      "label": "Paper planes",
+      "every": [
+        2,
+        3.4
+      ],
+      "seconds": 2.2,
+      "show": {
+        "piece": "desk-plane",
+        "to": [
+          6,
+          -2.5,
+          3
+        ],
+        "arc": 0.8,
+        "size": 1.05
+      },
+      "particles": {
+        "colors": [
+          "#ffffff",
+          "#9ccdf2"
+        ],
+        "count": 8,
+        "speed": [
+          0.6,
+          1.3
+        ],
+        "spread": 60,
+        "life": [
+          0.4,
+          0.8
+        ],
+        "gravity": 0.5,
+        "size": 0.06
+      }
+    },
+    "ideas": {
+      "label": "Ideas",
+      "every": [
+        1.5,
+        2.6
+      ],
+      "seconds": 1.6,
+      "particles": {
+        "colors": [
+          "#ffd94f",
+          "#fff0a6",
+          "#ffffff"
+        ],
+        "count": 9,
+        "speed": [
+          0.2,
+          0.5
+        ],
+        "spread": 60,
+        "life": [
+          0.8,
+          1.5
+        ],
+        "gravity": -0.4,
+        "size": 0.06,
+        "area": 0.25,
+        "over": 0.5,
+        "swirl": 2.5,
+        "glow": true
+      },
+      "light": {
+        "color": "#ffd94f",
+        "reach": 1.6,
+        "strength": 0.7
+      }
+    },
+    "notes": {
+      "label": "Notes stuck down",
+      "pile": {
+        "piece": "desk-note-fly",
+        "max": 6,
+        "grow": 3.5,
+        "keep": 20,
+        "high": 0.1,
+        "size": 0.8
+      },
+      "every": [
+        2,
+        3
+      ],
+      "particles": {
+        "colors": [
+          "#ffd94f",
+          "#f4a6b8",
+          "#9ccdf2"
+        ],
+        "count": 7,
+        "speed": [
+          0.5,
+          1.1
+        ],
+        "spread": 50,
+        "life": [
+          0.6,
+          1.1
+        ],
+        "gravity": 1.8,
+        "size": 0.08
+      }
+    },
+    "noteflight": {
+      "label": "Notes that fly off",
+      "every": [
+        1.3,
+        2.2
+      ],
+      "seconds": 1.8,
+      "show": {
+        "piece": "desk-note-fly",
+        "to": [
+          3,
+          -1.6,
+          2.2
+        ],
+        "arc": 0.6,
+        "spin": 0.8,
+        "size": 0.9,
+        "mirror": true,
+        "fade": true
+      },
+      "ring": {
+        "color": "#ffd94f",
+        "size": 1.8,
+        "grow": true,
+        "width": 0.06,
+        "up": 0.05
+      }
+    },
+    "ringing": {
+      "label": "The bell",
+      "every": [
+        1.2,
+        1.9
+      ],
+      "seconds": 1.2,
+      "ring": {
+        "color": "#dc4a3b",
+        "size": 2.6,
+        "grow": true,
+        "width": 0.09,
+        "up": 0.05
+      },
+      "particles": {
+        "colors": [
+          "#ffd94f",
+          "#ffffff"
+        ],
+        "count": 9,
+        "speed": [
+          1,
+          1.7
+        ],
+        "spread": 70,
+        "life": [
+          0.3,
+          0.6
+        ],
+        "gravity": 0,
+        "size": 0.06,
+        "shape": "streak",
+        "length": 0.18,
+        "glow": true
+      },
+      "light": {
+        "color": "#ffd94f",
+        "reach": 2
+      }
+    },
+    "crumble": {
+      "label": "Eraser crumbs",
+      "particles": {
+        "colors": [
+          "#f4a6b8",
+          "#d67d93",
+          "#ffffff"
+        ],
+        "count": 6,
+        "speed": [
+          0.4,
+          0.9
+        ],
+        "spread": 85,
+        "life": [
+          0.4,
+          0.7
+        ],
+        "gravity": 5,
+        "size": 0.055
+      }
+    },
+    "confetti": {
+      "label": "Punch hole confetti",
+      "seconds": 1.8,
+      "ring": {
+        "color": "#ffd94f",
+        "size": 3,
+        "grow": true,
+        "width": 0.06,
+        "up": 0.05
+      },
+      "beam": {
+        "color": "#fff0a6",
+        "width": 1.1,
+        "height": 3.4,
+        "opacity": 0.4
+      },
+      "particles": {
+        "colors": [
+          "#dc4a3b",
+          "#ffd94f",
+          "#3f74c4",
+          "#93cf6b",
+          "#f4a6b8",
+          "#ffffff"
+        ],
+        "count": 60,
+        "speed": [
+          2.4,
+          4.4
+        ],
+        "spread": 32,
+        "life": [
+          1.1,
+          2.1
+        ],
+        "gravity": 4,
+        "size": 0.1,
+        "swirl": 3
+      }
+    },
+    "blot": {
+      "label": "Ink blot",
+      "seconds": 1.4,
+      "ring": {
+        "color": "#2b528f",
+        "size": 2.4,
+        "grow": true,
+        "width": 0.06,
+        "up": 0.05,
+        "fill": true
+      },
+      "particles": {
+        "colors": [
+          "#2b528f",
+          "#182236",
+          "#3f74c4"
+        ],
+        "count": 26,
+        "speed": [
+          1.2,
+          2.6
+        ],
+        "spread": 60,
+        "life": [
+          0.5,
+          1
+        ],
+        "gravity": 6,
+        "size": 0.1
+      }
+    },
+    "flare": {
+      "label": "Waiting for you",
+      "seconds": 1.4,
+      "ring": {
+        "color": "#dc4a3b",
+        "size": 3.4,
+        "grow": true,
+        "width": 0.1,
+        "up": 0.05
+      },
+      "beam": {
+        "color": "#ff8a7a",
+        "width": 0.5,
+        "height": 4,
+        "opacity": 0.5
+      },
+      "light": {
+        "color": "#ff8a7a",
+        "reach": 4
+      }
+    },
+    "steam": {
+      "label": "Steam from the train",
+      "seconds": 1.8,
+      "particles": {
+        "colors": [
+          "#ffffff",
+          "#e4e7ec",
+          "#c3c9d2"
+        ],
+        "count": 40,
+        "speed": [
+          0.5,
+          1.5
+        ],
+        "spread": 75,
+        "life": [
+          0.9,
+          1.8
+        ],
+        "gravity": -0.7,
+        "size": 0.2,
+        "area": 0.5,
+        "over": 0.7,
+        "opacity": 0.8
+      },
+      "ring": {
+        "color": "#ffffff",
+        "size": 2.4,
+        "grow": true,
+        "width": 0.06,
+        "up": 0.05
+      }
+    },
+    "popup": {
+      "label": "Out of a note",
+      "seconds": 1.2,
+      "show": {
+        "piece": "desk-note-fly",
+        "to": [
+          0,
+          0,
+          1.4
+        ],
+        "spin": 1,
+        "size": 1.1,
+        "fade": true
+      },
+      "particles": {
+        "colors": [
+          "#ffd94f",
+          "#fff0a6",
+          "#e0ac28"
+        ],
+        "count": 16,
+        "speed": [
+          0.9,
+          1.8
+        ],
+        "spread": 65,
+        "life": [
+          0.5,
+          1
+        ],
+        "gravity": 2.6,
+        "size": 0.09,
+        "swirl": 3
+      }
+    },
+    "handing": {
+      "label": "A note handed over",
+      "switch": false,
+      "seconds": 1.2,
+      "ring": {
+        "color": "#ffd94f",
+        "size": 1.7,
+        "grow": true,
+        "width": 0.06,
+        "up": 0.05
+      },
+      "particles": {
+        "colors": [
+          "#ffd94f",
+          "#ffffff",
+          "#f4a6b8"
+        ],
+        "count": 14,
+        "speed": [
+          0.7,
+          1.4
+        ],
+        "spread": 55,
+        "life": [
+          0.5,
+          1
+        ],
+        "gravity": 1,
+        "size": 0.07,
+        "glow": true
+      }
+    },
+    "rubbed": {
+      "switch": false,
+      "seconds": 1,
+      "particles": {
+        "colors": [
+          "#f4a6b8",
+          "#d67d93",
+          "#ffffff"
+        ],
+        "count": 26,
+        "speed": [
+          1,
+          2.2
+        ],
+        "spread": 80,
+        "life": [
+          0.5,
+          1
+        ],
+        "gravity": 5,
+        "size": 0.09
+      }
+    }
+  },
+  "reacts": [
+    {
+      "when": "asking",
+      "on": "desk-bell",
+      "offset": [
+        0,
+        0,
+        0.6
+      ],
+      "effect": "ringing"
+    },
+    {
+      "result": "failed",
+      "effect": "blot",
+      "chance": 0.4
+    }
+  ],
+  "handover": {
+    "prop": "desk-folded",
+    "seconds": 1.8,
+    "keep": 2.5,
+    "effect": "handing"
+  },
+  "arrive": {
+    "seconds": 1.8,
+    "helpers": "parent",
+    "session": {
+      "move": "drop",
+      "effect": "steam"
+    },
+    "helper": {
+      "move": "grow",
+      "effect": "popup",
+      "seconds": 1.2
+    }
+  },
+  "depart": {
+    "seconds": 1.2,
+    "move": "spin",
+    "effect": "rubbed"
+  },
+  "swap": {
+    "gradient": [
+      "#c68f5c",
+      "#ffd94f",
+      "#3f74c4"
+    ]
+  },
+  "bubble": {
+    "bg": "#ffffff",
+    "text": "#22304a",
+    "border": "#22304a"
+  },
+  "moods": {
+    "done": {
+      "say": "All ticked off",
+      "icon": "check",
+      "color": "#2c7d4f",
+      "bg": "#eaf8e4",
+      "effect": "confetti"
+    },
+    "failed": {
+      "say": "Ink all over it",
+      "icon": "cross",
+      "color": "#a63229",
+      "bg": "#ffeae4",
+      "effect": "blot"
+    },
+    "stopped": {
+      "say": "Put down for now",
+      "icon": "pause",
+      "color": "#5a6478",
+      "bg": "#eef1f5"
+    },
+    "waiting": {
+      "bg": "#fff3c4",
+      "urgent": [
+        {
+          "after": 30,
+          "hop": 0.2,
+          "haste": 1.3
+        },
+        {
+          "after": 120,
+          "hop": 0.4,
+          "haste": 1.7,
+          "pulse": true,
+          "effect": "flare",
+          "every": [
+            5,
+            8
+          ]
+        },
+        {
+          "after": 600,
+          "hop": 0.6,
+          "haste": 2.2,
+          "pulse": true,
+          "effect": "flare",
+          "every": [
+            2.5,
+            4
+          ]
+        }
+      ]
+    }
+  },
+  "life": {
+    "meet": {
+      "show": [
+        "👋",
+        "📎",
+        "✌️",
+        "😄"
+      ],
+      "chance": 0.7,
+      "again": 90,
+      "stop": 0.8
+    },
+    "chat": {
+      "show": [
+        "☕",
+        "🍪",
+        "🐞",
+        "😂",
+        "🧩",
+        "⌨️"
+      ],
+      "reply": [
+        "😂",
+        "👍",
+        "😮",
+        "🙈",
+        "😋"
+      ],
+      "every": [
+        6,
+        16
+      ]
+    },
+    "faces": {
+      "waiting": "worried",
+      "resting": "content",
+      "done": "smile",
+      "asking": "worried",
+      "searching": "peering",
+      "editing": "focused",
+      "writing": "smile"
+    },
+    "feelings": [
+      {
+        "when": "works",
+        "face": "joy",
+        "hold": 5,
+        "activity": [
+          "testing",
+          "building",
+          "running"
+        ],
+        "show": [
+          "💪",
+          "👌",
+          "🎯"
+        ],
+        "hop": 0.3
+      },
+      {
+        "when": "fails",
+        "face": "cry",
+        "hold": 6,
+        "show": [
+          "😖",
+          "💦",
+          "🫠"
+        ],
+        "chance": 0.7
+      },
+      {
+        "when": "done",
+        "face": "joy",
+        "hold": 8,
+        "show": [
+          "🎉",
+          "🏅",
+          "✅"
+        ],
+        "hop": 0.5,
+        "seconds": 2.4
+      },
+      {
+        "when": "failed",
+        "face": "cry",
+        "hold": 10,
+        "show": [
+          "😱",
+          "🖋️"
+        ],
+        "seconds": 2.4
+      },
+      {
+        "when": "stopped",
+        "face": "puzzled",
+        "hold": 4,
+        "show": [
+          "🤷",
+          "✋"
+        ]
+      },
+      {
+        "when": "working",
+        "face": "puzzled",
+        "hold": 4,
+        "activity": "thinking",
+        "show": [
+          "💡",
+          "❓",
+          "🧐"
+        ],
+        "every": [
+          15,
+          40
+        ]
+      },
+      {
+        "when": "working",
+        "face": "surprised",
+        "hold": 4,
+        "activity": [
+          "reading",
+          "searching"
+        ],
+        "show": [
+          "🔍",
+          "😲",
+          "🔑"
+        ],
+        "every": [
+          30,
+          80
+        ]
+      },
+      {
+        "when": "resting",
+        "pose": "lie",
+        "show": [
+          "💭",
+          "🌙"
+        ],
+        "every": [
+          20,
+          60
+        ]
+      },
+      {
+        "when": "resting",
+        "pose": "eat",
+        "show": [
+          "☕",
+          "😋",
+          "♨️"
+        ],
+        "every": [
+          25,
+          60
+        ]
+      },
+      {
+        "when": "refreshed",
+        "face": "joy",
+        "hold": 4,
+        "show": [
+          "✨",
+          "📎"
+        ],
+        "hop": 0.4,
+        "seconds": 2.4
+      }
+    ],
+    "tired": [
+      {
+        "at": 0.7,
+        "face": "sleepy",
+        "show": [
+          "🥱"
+        ],
+        "every": [
+          25,
+          50
+        ],
+        "pace": 0.85,
+        "droop": 0.35
+      },
+      {
+        "at": 0.88,
+        "face": "sleepy",
+        "show": [
+          "🥱",
+          "☕",
+          "😵‍💫"
+        ],
+        "every": [
+          10,
+          20
+        ],
+        "pace": 0.65,
+        "droop": 0.9
+      }
+    ]
+  },
+  "faces": {
+    "peering": {
+      "eyes": {
+        "open": 0.55
+      },
+      "brows": {
+        "tilt": -0.2,
+        "lift": 0.8
+      },
+      "mouth": {
+        "curve": 0.1,
+        "width": 0.6,
+        "side": 0.3
+      },
+      "pixels": {
+        "at": [
+          8,
+          4
+        ],
+        "frames": [
+          [
+            ".....",
+            ".....",
+            ".O.O.",
+            ".....",
+            "..dd."
+          ]
+        ]
+      }
+    },
+    "focused": {
+      "eyes": {
+        "open": 0.8
+      },
+      "brows": {
+        "tilt": -0.35,
+        "up": -0.1
+      },
+      "mouth": {
+        "curve": 0.25,
+        "width": 0.5,
+        "open": 0.12,
+        "side": 0.5
+      },
+      "pixels": {
+        "at": [
+          8,
+          4
+        ],
+        "frames": [
+          [
+            ".O.O.",
+            ".....",
+            ".....",
+            ".....",
+            "...d."
+          ]
+        ]
+      }
+    }
+  },
+  "pets": {
+    "count": [
+      4,
+      6
+    ],
+    "kinds": {
+      "ladybug": {
+        "piece": "desk-ladybug",
+        "asleep": "desk-ladybug-asleep",
+        "max": 3,
+        "rooms": [
+          "book",
+          "notepad",
+          "placemat",
+          "envelope"
+        ],
+        "speed": 0.6,
+        "size": 0.8,
+        "roams": 0.2,
+        "visits": 0.35,
+        "naps": 0.25,
+        "hop": 0.02,
+        "pleases": {
+          "face": "smile",
+          "hold": 5,
+          "show": [
+            "🐞",
+            "❤️"
+          ]
+        }
+      },
+      "windup": {
+        "piece": "desk-windup",
+        "asleep": "desk-windup-asleep",
+        "max": 2,
+        "rooms": [
+          "pencilcase",
+          "mat",
+          "drawer",
+          "placemat"
+        ],
+        "speed": 1.9,
+        "roams": 0.25,
+        "visits": 0.4,
+        "naps": 0.3,
+        "pause": [
+          1,
+          5
+        ],
+        "pleases": {
+          "face": "surprised",
+          "hold": 4,
+          "show": [
+            "🐭",
+            "😂",
+            "🔧"
+          ],
+          "hop": 0.15
+        }
+      },
+      "crane": {
+        "piece": "desk-crane",
+        "asleep": "desk-crane-asleep",
+        "max": 2,
+        "rooms": [
+          "notepad",
+          "envelope",
+          "phone",
+          "keyboard"
+        ],
+        "speed": 1.2,
+        "floats": 0.9,
+        "roams": 0.3,
+        "visits": 0.35,
+        "naps": 0.25,
+        "pleases": {
+          "face": "content",
+          "hold": 5,
+          "show": [
+            "🕊️",
+            "✨"
+          ]
+        }
+      }
+    }
+  },
+  "day": {
+    "minutes": 10,
+    "night": "#5b6fae",
+    "dusk": "#ff9a5c"
+  },
+  "weather": {
+    "kinds": {
+      "clear": {
+        "chance": 5,
+        "minutes": [
+          10,
+          30
+        ]
+      },
+      "dust": {
+        "label": "Dust in the sun",
+        "chance": 4,
+        "minutes": [
+          6,
+          18
+        ],
+        "fade": 20,
+        "particles": {
+          "shape": "dot",
+          "color": "#fff3c0",
+          "opacity": 0.75,
+          "amount": 0.7,
+          "fall": 0.12,
+          "drift": [
+            0.25,
+            0.05
+          ],
+          "sway": 0.35,
+          "height": 6,
+          "size": 0.07
+        }
+      },
+      "crumbs": {
+        "label": "Somebody has a biscuit",
+        "chance": 2,
+        "minutes": [
+          3,
+          7
+        ],
+        "fade": 8,
+        "dim": 0.08,
+        "color": "#8a6a4a",
+        "particles": {
+          "shape": "dot",
+          "color": "#b27d3d",
+          "opacity": 0.95,
+          "amount": 0.4,
+          "fall": 5.5,
+          "drift": [
+            0.3,
+            0
+          ],
+          "size": 0.17
+        }
+      },
+      "drips": {
+        "label": "Coffee drips",
+        "chance": 1,
+        "minutes": [
+          2,
+          5
+        ],
+        "fade": 8,
+        "dim": 0.2,
+        "color": "#6a4a38",
+        "particles": {
+          "shape": "streak",
+          "color": "#7a4a2c",
+          "opacity": 0.9,
+          "amount": 0.5,
+          "fall": 10,
+          "drift": [
+            0,
+            0
+          ],
+          "length": 0.55,
+          "size": 0.08
+        }
+      },
+      "confetti": {
+        "label": "Punch hole confetti",
+        "chance": 1,
+        "months": [
+          12,
+          1
+        ],
+        "minutes": [
+          4,
+          10
+        ],
+        "fade": 10,
+        "particles": {
+          "shape": "dot",
+          "color": "#ffffff",
+          "opacity": 0.95,
+          "amount": 0.4,
+          "fall": 0.9,
+          "drift": [
+            0.3,
+            0.1
+          ],
+          "sway": 0.3,
+          "height": 7,
+          "size": 0.13
+        }
+      }
+    }
+  },
+  "colors": {
+    "bg": "#eef2f7",
+    "card": "#ffffff",
+    "station": "#dde5ee",
+    "text": "#22304a",
+    "muted": "#5d6a80",
+    "accent": "#c93a2c"
+  },
+  "ui": {
+    "font": "rounded",
+    "headings": "mono",
+    "corners": 5,
+    "closeUp": "#cfe0ee"
+  },
+  "labels": {
+    "signBg": "#ffd94f",
+    "signText": "#2a2430",
+    "bg": "rgba(28,38,60,.9)",
+    "text": "#ffffff",
+    "alert": "#dc4a3b"
+  },
+  "world": {
+    "size": [
+      66,
+      42
+    ],
+    "endless": true,
+    "beyond": "desk-carpet",
+    "outside": [
+      "desk-wood",
+      "desk-wood",
+      "desk-wood",
+      "desk-wood-2",
+      "desk-wood-2",
+      "desk-wood-3",
+      "desk-wood-3",
+      "desk-wood-knot"
+    ],
+    "floor": "desk-wood",
+    "wall": "desk-wood",
+    "door": "desk-wood",
+    "corridor": "desk-wood",
+    "edges": {
+      "bare": {
+        "along": "desk-none",
+        "ground": "desk-wood",
+        "door": "desk-wood"
+      }
+    },
+    "travel": {
+      "free": true,
+      "move": "ride",
+      "seat": 0.16,
+      "speed": 1.8,
+      "wear": {
+        "on": [
+          "body/desk-skate"
+        ],
+        "colors": {
+          "A": "#f58a32"
+        }
+      }
+    },
+    "furniture": [
+      {
+        "id": "desk-track",
+        "x": 0,
+        "y": 2
+      },
+      {
+        "id": "desk-lamp",
+        "x": 14,
+        "y": 0
+      },
+      {
+        "id": "desk-monitor",
+        "x": 20,
+        "y": 0
+      },
+      {
+        "id": "desk-pens",
+        "x": 38,
+        "y": 1
+      },
+      {
+        "id": "desk-plant",
+        "x": 63,
+        "y": 2
+      },
+      {
+        "id": "desk-mouse",
+        "x": 38,
+        "y": 19
+      },
+      {
+        "id": "desk-ruler",
+        "x": 20,
+        "y": 35
+      },
+      {
+        "id": "desk-scissors",
+        "x": 43,
+        "y": 23,
+        "layer": "stand",
+        "base": 3
+      },
+      {
+        "id": "desk-pencil-flat",
+        "x": 24,
+        "y": 37,
+        "layer": "stand",
+        "base": 2
+      },
+      {
+        "id": "desk-rubber",
+        "x": 35,
+        "y": 37
+      },
+      {
+        "id": "desk-paperball",
+        "x": 38,
+        "y": 25
+      },
+      {
+        "id": "desk-paperball",
+        "x": 63,
+        "y": 14
+      },
+      {
+        "id": "desk-coin",
+        "x": 18,
+        "y": 21
+      },
+      {
+        "id": "desk-coin",
+        "x": 19,
+        "y": 34
+      },
+      {
+        "id": "desk-coin",
+        "x": 41,
+        "y": 11
+      },
+      {
+        "id": "desk-clip",
+        "x": 38,
+        "y": 34
+      },
+      {
+        "id": "desk-clip",
+        "x": 56,
+        "y": 26
+      },
+      {
+        "id": "desk-clip",
+        "x": 14,
+        "y": 9
+      },
+      {
+        "id": "desk-band",
+        "x": 63,
+        "y": 28
+      },
+      {
+        "id": "desk-stain",
+        "x": 16,
+        "y": 38
+      },
+      {
+        "id": "desk-stain",
+        "x": 40,
+        "y": 23
+      },
+      {
+        "id": "desk-note-pink",
+        "x": 63,
+        "y": 7
+      },
+      {
+        "id": "desk-note-blue",
+        "x": 63,
+        "y": 33
+      },
+      {
+        "id": "desk-dice",
+        "x": 38,
+        "y": 30
+      },
+      {
+        "id": "desk-marble",
+        "x": 39,
+        "y": 32
+      },
+      {
+        "id": "desk-crumbs",
+        "x": 19,
+        "y": 24
+      },
+      {
+        "id": "desk-crumbs",
+        "x": 18,
+        "y": 30
+      },
+      {
+        "id": "desk-crumbs",
+        "x": 3,
+        "y": 38
+      },
+      {
+        "id": "desk-crumbs",
+        "x": 39,
+        "y": 28
+      },
+      {
+        "id": "desk-pushpin",
+        "x": 64,
+        "y": 11
+      },
+      {
+        "id": "desk-front",
+        "x": 0,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 1,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 2,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 3,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 4,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 5,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 6,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 7,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 8,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 9,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 10,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 11,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 12,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 13,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 14,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 15,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 16,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 17,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 18,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 19,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 20,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 21,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 22,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 23,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 24,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 25,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 26,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 27,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 28,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 29,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 30,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 31,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 32,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 33,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 34,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 35,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 36,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 37,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 38,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 39,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 40,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 41,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 42,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 43,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 44,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 45,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 46,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 47,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 48,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 49,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 50,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 51,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 52,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 53,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 54,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 55,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 56,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 57,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 58,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 59,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 60,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 61,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 62,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 63,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 64,
+        "y": 41
+      },
+      {
+        "id": "desk-front",
+        "x": 65,
+        "y": 41
+      }
+    ],
+    "gate": {
+      "x": 1,
+      "y": 1,
+      "label": "Toy station",
+      "emoji": "🚂",
+      "about": "New people arrive by toy train, and who is done takes it home.",
+      "arrive": "middle",
+      "room": {
+        "at": [
+          1,
+          1
+        ],
+        "open": true,
+        "edge": "bare",
+        "floor": "desk-wood",
+        "door": "desk-wood",
+        "rise": 0.25,
+        "plan": [
+          "#############",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........D",
+          "#...........#",
+          "####D####D###"
+        ],
+        "furniture": [
+          {
+            "id": "desk-station",
+            "x": -1,
+            "y": -1
+          },
+          {
+            "id": "desk-step",
+            "x": 11,
+            "y": 4
+          },
+          {
+            "id": "desk-step",
+            "x": 3,
+            "y": 6
+          },
+          {
+            "id": "desk-step",
+            "x": 8,
+            "y": 6
+          },
+          {
+            "id": "desk-train",
+            "x": 6,
+            "y": 0
+          },
+          {
+            "id": "desk-wagon",
+            "x": 3,
+            "y": 0
+          },
+          {
+            "id": "desk-wagon-2",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "desk-signal",
+            "x": 10,
+            "y": 3
+          },
+          {
+            "id": "desk-bench-peg",
+            "x": 1,
+            "y": 4
+          }
+        ]
+      }
+    },
+    "palette": {
+      "1": "#c68f5c",
+      "2": "#bd8552",
+      "3": "#cf9a68",
+      "4": "#f8ece4",
+      "5": "#eec4ba",
+      "6": "#dd9488",
+      "7": "#7d8594",
+      "8": "#6f7787",
+      "9": "#ffffff",
+      "O": "#2a2430",
+      "v": "#94653d",
+      "x": "#6a4529",
+      "u": "#dcae7c",
+      "w": "#b67c4a",
+      "p": "#f7f2e4",
+      "P": "#ded5bd",
+      "W": "#ffffff",
+      "Q": "#efe7d2",
+      "k": "#353945",
+      "K": "#555b6b",
+      "q": "#e4e7ec",
+      "s": "#c3c9d2",
+      "t": "#8d95a4",
+      "m": "#c9d0dc",
+      "M": "#8b94a6",
+      "z": "#182236",
+      "Z": "#24344f",
+      "b": "#3f74c4",
+      "B": "#2b528f",
+      "l": "#9ccdf2",
+      "r": "#dc4a3b",
+      "R": "#a63229",
+      "y": "#ffd94f",
+      "Y": "#e0ac28",
+      "g": "#2f8a66",
+      "G": "#24704f",
+      "h": "#93cf6b",
+      "H": "#5d9b45",
+      "f": "#f58a32",
+      "F": "#c2641c",
+      "n": "#f4a6b8",
+      "N": "#d67d93",
+      "i": "#8f72c6",
+      "I": "#6b51a0",
+      "j": "#3db5ae",
+      "J": "#2a8682",
+      "c": "#5a3320",
+      "C": "#87583a",
+      "d": "#ecd3a8",
+      "e": "#dca75f",
+      "E": "#b27d3d",
+      "a": "#cfa06e",
+      "A": "#a97b4d",
+      "o": "#7fe3ff",
+      "S": "#fff0a6",
+      "D": "#d9b98f",
+      "L": "#5fb08e"
+    }
+  },
+  "world3d": {
+    "sky": "#c3d3e2",
+    "wall": 1,
+    "ground": "desk-top",
+    "sun": {
+      "color": "#fff1d6",
+      "strength": 1.95,
+      "from": [
+        -0.6,
+        1,
+        0.45
+      ]
+    },
+    "ambient": {
+      "sky": "#eaf2ff",
+      "ground": "#a07a58",
+      "strength": 0.6,
+      "reflect": 0.5
+    },
+    "tiles": {
+      "desk-wood": [
+        0,
+        0,
+        "plain"
+      ]
+    },
+    "night": {
+      "sky": "#131b33",
+      "sun": {
+        "color": "#8fa8ea",
+        "strength": 0.55
+      },
+      "ambient": {
+        "sky": "#4a5a92",
+        "ground": "#4a383c",
+        "strength": 0.85
+      },
+      "lamps": 2.8
+    },
+    "dusk": {
+      "sky": "#f0b48c",
+      "sun": "#ff9a5a"
+    }
+  }
+}

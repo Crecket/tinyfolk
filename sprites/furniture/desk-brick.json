@@ -1,0 +1,26 @@
+{
+  "size": [16,16],
+  "colors": {"W":"#ffffff","R":"#a63229"},
+  "frames": {
+    "default": [
+      [
+        "...OOOO..OOOO...",
+        "..OrrrrOOrrrrO..",
+        "..OrrrrOOrrrrO..",
+        ".OOrrrrOOrrrrOO.",
+        "OWWRRRRWWRRRRWWO",
+        "OrrRRRRrrRRRRrrO",
+        "OrrrrrrrrrrrrrrO",
+        "OrrrrrrrrrrrrrrO",
+        "OrrrrrrrrrrrrrrO",
+        "OrrrrrrrrrrrrrrO",
+        "OrrrrrrrrrrrrrrO",
+        "OrrrrrrrrrrrrrrO",
+        "OrrrrrrrrrrrrrrO",
+        "ORRRRRRRRRRRRRRO",
+        "ORRRRRRRRRRRRRRO",
+        ".OOOOOOOOOOOOOO."
+      ]
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "size": [144,32],
+  "layer": "floor",
+  "colors": {"M":"#8b94a6","S":"#fff0a6","d":"#ecd3a8","Y":"#e0ac28"},
+  "frames": {
+    "default": [
+      [
+        "................................................................................................................................................",
+        "................................................................................................................................................",
+        "................................................................................................................................................",
+        "................................................................................................................................................",
+        "................................................................................................................................................",
+        "..OOOOOOOOOOOOOOOOOOOOOO........................................................................................................................",
+        ".OnnnnnnnnmmmMMmmmMMmmyyOOOOOOOOOOOOOOOOOOOO....................................................................................................",
+        ".OnnnnnnnnmmmMMmmmMMmmSSyyyyyyyyyyyyyyyyyyyyOOOOOOOOOOOOOOOOOOO.................................................................................",
+        ".OnnnnnnnnmmmMMmmmMMmmSSSSSSSSSSSSSSSSSSSSSSyyyyyyyyyyyyyyyyyyyOOOOOOOOOOOOOOOOOOO..............................................................",
+        ".OnnnnnnnnmmmMMmmmMMmmyySSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSyyyyyyyyyyyyyyyyyyyOOOOOOOOOOOOOOOOOOO...........................................",
+        ".OnnnnnnnnmmmMMmmmMMmmyyyyyyyyyyyyyyyyyyyyySSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSyyyyyyyyyyyyyyyyyyyOOOOOOOOOOOOOOOOOO.........................",
+        ".OnnnnnnnnmmmMMmmmMMmmyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyySSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSyyyyyyyyyyyyyyyyydOO.......................",
+        ".OnnnnnnnnmmmMMmmmMMmmyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyySSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSdddOOO....................",
+        ".OnnnnnnnnmmmMMmmmMMmmyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyySSSSSSSSSSSSSSSSSddddddOO..................",
+        ".OnnnnnnnnmmmMMmmmMMmmYYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyddddddddOOO...............",
+        ".OnnnnnnnnmmmMMmmmMMmmYYYYYYYYYYYYYYYYYYYYYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyydddddddddddOOO............",
+        ".OnnnnnnnnmmmMMmmmMMmmYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyydddddddddddddkOO..........",
+        "..OnnnnnnnmmmMMmmmMMmmYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyydddddddddddddkkkOOO.......",
+        "...OOOOOnnmmmMMmmmMMmmYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYyyyyyyyyyyyyyyyyydddddddddddddkkkkkkO......",
+        "....vvvvOOOOOOOOOOOOOOOOYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYdddddddddddddkkkkkOvv.....",
+        ".....vvvvvvvvvvvvvvvvvvvOOOOOOOOOOOOOOOOOOOYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYdddddddddddddkOOOOvvvv....",
+        "..........vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvOOOOOOOOOOOOOOOOOOOYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYddddddddddOOOOvvvvvvv.....",
+        "..........................vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvOOOOOOOOOOOOOOOOOOOYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYdddddddOOOvvvvvvvvvv......",
+        ".............................................vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvOOOOOOOOOOOOOOOOOOOYYYYYYYYYYYYYYYYYYdddOOOOvvvvvvvvv..........",
+        "................................................................vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvOOOOOOOOOOOOOOOOOOOOOvvvvvvvvv..............",
+        "...................................................................................vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv.................",
+        "......................................................................................................vvvvvvvvvvvvvvvvvvvvv.....................",
+        "................................................................................................................................................",
+        "................................................................................................................................................",
+        "................................................................................................................................................",
+        "................................................................................................................................................",
+        "................................................................................................................................................"
+      ]
+    ]
+  }
+}

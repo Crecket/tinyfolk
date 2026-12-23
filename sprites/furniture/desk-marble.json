@@ -1,0 +1,26 @@
+{
+  "size": [16,16],
+  "colors": {"B":"#2b528f","W":"#ffffff"},
+  "frames": {
+    "default": [
+      [
+        "................",
+        "................",
+        "......OOOO......",
+        "....OOBBBBOO....",
+        "...OBWlllllBO...",
+        "..OBWWWlllllBO..",
+        "..OlWWWylllllO..",
+        ".OBllWyyyllllBO.",
+        ".OBllyyyyggllBO.",
+        ".OBllyyyyggglBO.",
+        ".OBllyyyyggglBO.",
+        "..OlllyygggllO..",
+        "..OBllllllllBO..",
+        "...OBllllllBO...",
+        "....OOBBBBOO....",
+        "......OOOO......"
+      ]
+    ]
+  }
+}

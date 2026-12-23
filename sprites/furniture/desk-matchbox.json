@@ -1,0 +1,42 @@
+{
+  "size": [16,32],
+  "colors": {"e":"#dca75f","W":"#ffffff","D":"#d9b98f","j":"#3db5ae","J":"#2a8682"},
+  "frames": {
+    "default": [
+      [
+        "OOOOOOOOOOOOOOOO",
+        "OeeeeeeeeeeeeeeO",
+        "OeWWWWWWWWWWWWeO",
+        "OeWWqqqqqqqqWWeO",
+        "OeWqqqqqqqqqqWeO",
+        "OeWqqqqqqqqqqWeO",
+        "OeWqqqqqqqqqqWeO",
+        "OeWqqqqqqqqqqWeO",
+        "OeWWqqqqqqqqWWeO",
+        "OeWWWWWWWWWWWWeO",
+        "OeWWWWWWWWWWWWeO",
+        "OeWWWWWWWWWWWWeO",
+        "OeDWDWDWDWDWDWeO",
+        "OeWWWWWWWWWWWWeO",
+        "OeWWWWWWWWWWWWeO",
+        "OejjjjjjjjjjjjeO",
+        "OejjjjjjjjjjjjeO",
+        "OejjJJJJJJJJjjeO",
+        "OejjJJJJJJJJjjeO",
+        "OejjJJyyyyJJjjeO",
+        "OejjJJyyyyJJjjeO",
+        "OejjJJyyyyJJjjeO",
+        "OejjJJyyyyJJjjeO",
+        "OejjJJJJJJJJjjeO",
+        "OejjJJJJJJJJjjeO",
+        "OejjJJJJJJJJjjeO",
+        "OejjjjjjjjjjjjeO",
+        "OejjjjjjjjjjjjeO",
+        "OejjjjjjjjjjjjeO",
+        "OnnnnnnnnnnnnnnO",
+        "OrrrrrrrrrrrrrrO",
+        "OOOOOOOOOOOOOOOO"
+      ]
+    ]
+  }
+}

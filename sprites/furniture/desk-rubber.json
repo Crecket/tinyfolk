@@ -1,0 +1,42 @@
+{
+  "size": [48,32],
+  "colors": {"W":"#ffffff","N":"#d67d93","B":"#2b528f"},
+  "frames": {
+    "default": [
+      [
+        "................................................",
+        "................................................",
+        "................................................",
+        "......OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO......",
+        "....OOnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnOO....",
+        "...OnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnO...",
+        "...OnnWWWWWWWWWnnnbbbbbbbbbbbbbbbbnnnnnnnnnnOv..",
+        "..OnnnWWWWWWWWWnnnWWWWWWWWWWWWWWWWnnnnnnnnnnnOv.",
+        "..OnnnnnnnnnnnnnnnWWWWWWWWWWWWWWWWnnnnnnnnnnnOvv",
+        "..OnnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnnOvv",
+        "..OnnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnnOvv",
+        "..OnnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnnOvv",
+        "..OnnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnnOvv",
+        "..OnnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnnOvv",
+        "..OnnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnnOvv",
+        "..OnnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnnOvv",
+        "..OnnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnnOvv",
+        "..OnnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnnOvv",
+        "..OnnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnnOvv",
+        "..OnnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnnOvv",
+        "..OnnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnnOvv",
+        "..OnnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnnOvv",
+        "..ONnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnNOvv",
+        "..ONnnnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnnnNOvv",
+        "..ONNNnnnnnnnnnnnnbbbbbbbbbbbbbbbbnnnnnnnnNNNOvv",
+        "..ONNNNNNNNNNNNNNNBBBBBBBBBBBBBBBBNNNNNNNNNNNOvv",
+        "...ONNNNNNNNNNNNNNBBBBBBBBBBBBBBBBNNNNNNNNNNOvvv",
+        "...ONNNNNNNNNNNNNNBBBBBBBBBBBBBBBBNNNNNNNNNNOvvv",
+        "....OONNNNNNNNNNNNBBBBBBBBBBBBBBBBNNNNNNNNOOvvvv",
+        ".....vOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOvvvvvv",
+        "......vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+        ".......vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv."
+      ]
+    ]
+  }
+}
