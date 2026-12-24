@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Takes the picture of a theme's world for the website and the README: site/world-<id>.jpg, 1280x650, in 3D, without names and bubbles.
+// It also makes the small one for the window where people choose a theme: themes/previews/<id>.jpg. For someone's own theme it makes only that one, preview.jpg in its folder.
 // Usage: node scripts/site-picture.js <theme id> [--light day|night] [--closer 0.8] [--down 0] [--out file.jpg]
 // --closer: how far the camera is, compared with the whole world in view. --down: how many tiles it looks further to the front.
 // It starts a server and a browser of its own and stops both. Without the graphics card, so it takes about half a minute.
@@ -37,8 +38,20 @@ try {
   await page.run((closer, down) => { const { view } = world.painter().inside; world.setZoom?.(1.05); view.dist *= closer; view.target.z += down; }, closer, down);
   await page.run(() => { for (const canvas of document.querySelectorAll('#world canvas')) if (canvas.getContext('2d')) canvas.style.display = 'none'; }); // bubbles
   await wait(6);
-  const file = out || path.join(ROOT, 'site', `world-${id}.jpg`);
-  fs.writeFileSync(file, await page.picture(null, 88));
-  console.log(file);
+  const picture = await page.picture(null, 88), save = (file, data) => { fs.writeFileSync(file, data); console.log(file); };
+  const small = async () => Buffer.from(await page.run(async (data) => {
+    const img = new Image(), canvas = document.createElement('canvas');
+    img.src = `data:image/jpeg;base64,${data}`;
+    await img.decode();
+    canvas.width = 480; canvas.height = 244;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, 480, 244);
+    return canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+  }, picture.toString('base64')), 'base64');
+  const own = path.join((await fetch(`${url}/themes`).then((r) => r.json())).folder, id);
+  if (out) save(out, picture);
+  else if (fs.existsSync(path.join(own, 'theme.json'))) save(path.join(own, 'preview.jpg'), await small());
+  else { save(path.join(ROOT, 'site', `world-${id}.jpg`), picture); save(path.join(ROOT, 'themes', 'previews', `${id}.jpg`), await small()); }
   if (page.errors.length) { console.error(page.errors.join('\n')); process.exitCode = 1; }
 } finally { await browser?.close(); server.kill(); }

@@ -109,12 +109,14 @@ data/my-themes/pirates/
   theme.json
   sprites/tiles/*.json, sprites/furniture/*.json, sprites/parts/<layer>/*.json
   models/furniture.json, models/characters.json
+  preview.jpg
 ```
 
 - **Never put someone's own theme or art in `themes/`, `sprites/` or `models/`.** An update would clash with it or, with the plugin, leave it behind. Do not edit Tinyfolk's own files for it either.
 - In `theme.json` use the plain names, such as `"id": "anvil"`. A file in the theme's folder comes before ours of the same name, only in this theme. Everything else in Tinyfolk can be used too. There is no list of parts to keep up to date.
 - The two model files look like the ones in `models/`, with only the theme's own pieces: `{ "anchor": { "shapes": [...] } }` for furniture and `{ "parts": { "head/tricorn": { "head": [...] } } }` for people. A piece drawn anew needs its own model as well, or 3D shows its picture.
 - **A small change to a theme we have**, such as other names or colours: add `--extends fantasy`. The file then holds only what is different, and improvements to Fantasy keep coming in. Objects are merged key by key, lists are replaced, and `null` takes something out: `"weather": null`.
+- `preview.jpg` is the picture in the window where people choose a theme, 480 by 244 pixels. Make it last, with `node scripts/site-picture.js <id>`: that needs a 3D mode. Without the file the window shows three of the theme's characters in front of its colours.
 - `format` is the version of this format, 1 now. Leave it as the script wrote it.
 - The page reloads by itself when a file changes. Pick the theme in the settings on the page.
 
@@ -185,6 +187,7 @@ These come with Tinyfolk. Use them, and do not write your own server, browser or
 | `node scripts/check-theme.js <id>` | Reads the theme: missing files, wrong names, spots nobody can reach, actions without a room or an effect. Takes a second, so run it after every change. |
 | `node sprites/check.js <the theme's folder>/sprites` | Reads the drawings. |
 | `node scripts/draw-models.js --theme <id> --preview <file.png> anvil=1x1 tower=2x3` | Draws the 2D pictures of furniture from the 3D models, with the size in tiles (`--folder <the theme's folder>` for someone's own theme). For a theme with both modes: make the models first, and nothing has to be drawn by hand but people, pets and tiles. Look at the preview: a tall piece needs its foot low in the model, about half a tile to the front for each extra row. |
+| `node scripts/site-picture.js <id>` | Takes the picture for the window where people choose a theme, in 3D. `--light night` and `--closer 1.1` where that suits it. |
 | `node scripts/try-theme.js <id>` | Plays the theme with made-up workers, takes pictures and says what it saw for each action. |
 
 `try-theme.js` starts a server and a browser of its own, stops both, and leaves the user's sessions and graphics card alone. It prints where its pictures are; look at them with Read:

@@ -1040,7 +1040,7 @@ function sendFile(res, file, headers) {
 }
 
 // Read-only files under sprites/, models/ and client/ for the page. Anything that is not a plain path inside the folder is a 404.
-const STATIC_TYPES = { json: 'application/json', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', png: 'image/png' };
+const STATIC_TYPES = { json: 'application/json', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', png: 'image/png', jpg: 'image/jpeg' };
 function serveStatic(prefix, root, url, res) {
   const rel = url.slice(prefix.length).split('?')[0];
   const type = STATIC_TYPES[path.extname(rel).slice(1).toLowerCase()];
@@ -1106,6 +1106,12 @@ function answer(req, res) {
   if (req.method === 'GET' && req.url.startsWith('/sprites/')) {
     const { root, rel } = themeFiles.sprite(req.url.slice('/sprites/'.length).split('?')[0]);
     serveStatic('/sprites/', root, `/sprites/${rel}`, res);
+    return;
+  }
+  const [, pictured] = /^\/previews\/([a-z0-9-]+)\.jpg$/i.exec(req.url) || [];
+  if (req.method === 'GET' && pictured) {
+    const { root, rel } = themeFiles.preview(pictured);
+    serveStatic('/previews/', root, `/previews/${rel}`, res);
     return;
   }
   // The page uses the extension's icons, so there is one set of art.

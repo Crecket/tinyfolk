@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16.png">
 <link rel="apple-touch-icon" href="/icons/icon-128.png">
 <link rel="stylesheet" href="/client/page.css">
+<link rel="stylesheet" href="/client/theme-picker.css">
 <script src="/look.js"></script>
 <script>
 // The theme this page showed last time, so it starts in the right colours before the server has said anything.
@@ -44,7 +45,7 @@ if (lastTheme) FolkLook.paint(document.documentElement, lastTheme);
   <div class="top"><h2>Settings</h2><button id="side-close" class="icon" title="Close (Esc)" aria-label="Close settings"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
   <div class="scroll">
     <div class="block">
-      <div class="theme"><select id="theme" aria-label="Theme"></select><button id="own-open" class="link">Make or add a theme</button></div>
+      <div class="theme"><button id="theme" type="button" aria-haspopup="dialog" title="Choose a theme"></button><button id="own-open" class="link">Make or add a theme</button></div>
       <div class="row"><span id="layout-label">Layout</span><div class="icons" id="layout" role="radiogroup" aria-labelledby="layout-label"><label title="All projects together in one world"><input type="radio" name="layout" value="together" aria-label="All projects together in one world"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="19" height="13" rx="2"/><g fill="currentColor" stroke="none"><circle cx="7" cy="6" r="1.5"/><circle cx="14.5" cy="5.5" r="1.5"/><circle cx="8.5" cy="10.8" r="1.5"/><circle cx="15" cy="10.5" r="1.5"/></g></svg></span></label><label title="Projects side by side"><input type="radio" name="layout" value="split" aria-label="Projects side by side"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="8.5" height="13" rx="2"/><rect x="12" y="1.5" width="8.5" height="13" rx="2"/><g fill="currentColor" stroke="none"><circle cx="5.75" cy="8" r="1.5"/><circle cx="16.25" cy="8" r="1.5"/></g></svg></span></label><label title="One project only"><input type="radio" name="layout" value="focus" aria-label="One project only"><span><svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M1.5 5V3.5a2 2 0 0 1 2-2H6M16 1.5h2.5a2 2 0 0 1 2 2V5M20.5 11v1.5a2 2 0 0 1-2 2H16M6 14.5H3.5a2 2 0 0 1-2-2V11"/><circle cx="11" cy="8" r="2.6" fill="currentColor" stroke="none"/></svg></span></label></div></div>
       <label class="row" id="focus-field" hidden><span>Project shown</span><select id="focus"></select></label>
       <div id="side-day"></div>
@@ -80,6 +81,7 @@ if (lastTheme) FolkLook.paint(document.documentElement, lastTheme);
 <script src="/client/list.js"></script>
 <script src="/client/loading.js"></script>
 <script src="/client/demo.js"></script>
+<script src="/client/theme-picker.js"></script>
 <script src="/client/own-themes.js"></script>
 <script>
 const L = globalThis.FolkLook;
@@ -798,13 +800,18 @@ function showTheme(t) {
   looks.clear();
 }
 
-let themeList = null;
-function showThemes() {
-  const sel = document.getElementById('theme');
-  const html = Object.values(themes).map((t) => `<option value="${esc(t.id)}">${esc(t.name || t.id)}</option>`).join('');
-  if (html !== themeList) sel.innerHTML = themeList = html;
-  sel.value = pageTheme.id;
-  sel.onchange = () => fetch('/theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: sel.value }) });
+const pickTheme = (id) => fetch('/theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+document.getElementById('theme').onclick = () => FolkThemePicker.open(Object.values(themes), pageTheme.id, pickTheme);
+
+// The button in the settings: the picture and the name of the theme the page has now.
+let themeShown = null;
+function showThemeButton() {
+  const key = JSON.stringify([pageTheme.id, pageTheme.name, spritesSettled]); // a theme without a picture needs the sprites
+  if (!pageTheme.id || !spritesSettled || key === themeShown) return;
+  themeShown = key;
+  const name = document.createElement('span');
+  name.textContent = pageTheme.name || pageTheme.id;
+  document.getElementById('theme').replaceChildren(FolkThemePicker.picture(pageTheme), name);
 }
 
 FolkNotes.setup();
@@ -841,7 +848,7 @@ function connect() {
       settings = { layout: 'together', projects: {}, ...msg.settings };
       stats = msg.stats || null;
       sawEvent = false; // stats now say whether it heard anything
-      showThemes();
+      showThemeButton();
     }
     if (msg.type === 'person') { realFolk.set(msg.person.id, msg.person); sawEvent = true; }
     if (msg.type === 'remove') { realFolk.delete(msg.id); forget(msg.id); }
@@ -996,7 +1003,7 @@ function tick(nowPerf) {
 }
 
 if (globalThis.FolkSprite) {
-  FolkSprite.load('/sprites/').then(() => { spritesReady = FolkSprite.partsIn('body').length > 0; spritesSettled = true; render(); });
+  FolkSprite.load('/sprites/').then(() => { spritesReady = FolkSprite.partsIn('body').length > 0; spritesSettled = true; showThemeButton(); render(); });
   requestAnimationFrame(tick);
 }
 

@@ -119,6 +119,9 @@ export function createThemes({ dir, own, log = console.error }) {
     return spriteIn(art.home, folder + name) ? { root: path.join(art.home, 'sprites'), rel: `${folder}${name}.json` } : { root: ours, rel: `${folder}${name}.json` };
   }
 
+  // The small picture of a theme, for the window where someone chooses one: preview.jpg in the folder of their own theme, or ours.
+  const preview = (id) => (extra.has(id) ? { root: extra.get(id).home, rel: 'preview.jpg' } : { root: path.join(dir, 'themes', 'previews'), rel: `${id}.jpg` });
+
   // sprites/parts/index.json with everyone's own parts added.
   function partsIndex() {
     const index = { ...readIf(path.join(dir, 'sprites', 'parts', 'index.json')) };
@@ -140,5 +143,5 @@ export function createThemes({ dir, own, log = console.error }) {
     return out;
   }
 
-  return { load, follow, sprite, partsIndex, models, isOwn: (id) => extra.has(id), hasOwn: () => extra.size > 0 };
+  return { load, follow, sprite, preview, partsIndex, models, isOwn: (id) => extra.has(id), hasOwn: () => extra.size > 0 };
 }

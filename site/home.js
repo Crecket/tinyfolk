@@ -1,12 +1,11 @@
-// The homepage's switch between the worlds, which the build makes from the themes, and the three people of the browser extension that walk over it.
+// The homepage's switch between the worlds, and the three people of the browser extension that walk over it.
 (async () => {
-  const page = document.documentElement, button = document.getElementById('walkers'), radios = [...document.querySelectorAll('[name=world]')];
+  const page = document.documentElement, button = document.getElementById('walkers'), choose = document.getElementById('worlds');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = innerWidth < 700;
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   function show(world) {
     page.dataset.world = world;
-    for (const r of radios) r.checked = r.value === world;
     for (const a of document.querySelectorAll('[data-demo]')) a.href = `/demo?theme=${world}`;
   }
   show(page.dataset.world);
@@ -43,7 +42,8 @@
     } finally { curtain.remove(); busy = false; }
     if (wanted !== page.dataset.world) swap(); // chosen while the curtain went up
   }
-  for (const r of radios) r.addEventListener('change', () => { wanted = r.value; try { localStorage.setItem('tinyfolk-world', wanted); } catch {} swap(); });
+  const worlds = [...choose.querySelectorAll('[data-id]')].map((name) => themes[name.dataset.id]); // in the order of the build
+  choose.addEventListener('click', () => FolkThemePicker.open(worlds, wanted, (id) => { wanted = id; try { localStorage.setItem('tinyfolk-world', wanted); } catch {} swap(); }));
 
   // ---------- the extension ----------
 

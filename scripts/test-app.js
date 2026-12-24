@@ -51,6 +51,30 @@ async function hidesTheRest({ browser, server }) {
   await page.leave();
 }
 
+// The button in the settings opens a window with every theme, and a click on one shows it.
+async function picksATheme({ browser, server }) {
+  await server.post('/theme', { id: 'fantasy' });
+  const page = await open(browser, server, 'mode=2d&settings&loading=off', () => !!pageTheme.id && !!document.querySelector('#theme img'), 'the button', { width: 390, height: 760, phone: true });
+  const press = async (selector) => {
+    const at = await page.run((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, selector);
+    await page.click(...at);
+  };
+  await press('#theme');
+  const shown = await page.run(() => ({ themes: document.querySelectorAll('.picker[open] .picker-theme').length, now: document.querySelector('.picker-theme[aria-current]').textContent, first: [...document.querySelectorAll('.picker-theme')].slice(0, 3).map((b) => b.getBoundingClientRect().top), wide: document.documentElement.scrollWidth }));
+  assert.equal(shown.themes, (await server.get('/themes')).themes.length);
+  assert.equal(shown.now, 'Fantasy');
+  assert(shown.first[0] === shown.first[1] && shown.first[2] > shown.first[0], 'two in a row');
+  assert.equal(shown.wide, 390);
+  await press('.picker-theme');
+  const id = await until(async () => page.run(() => pageTheme.id !== 'fantasy' && document.querySelector('#theme span').textContent === pageTheme.name && pageTheme.id), 20000);
+  assert(id, 'the page shows the theme that was clicked');
+  assert.equal((await server.get('/themes')).current, id);
+  assert.equal(await page.run(() => document.querySelector('.picker').open), false);
+  await page.until(() => theme.id === pageTheme.id && !!world && world.ready(), 20, 'the world of the theme that was clicked');
+  assert.deepEqual(page.errors, []);
+  await page.leave();
+}
+
 // On a phone fingers move, zoom, turn and tilt the world, and the page itself stays as it is.
 async function takesFingers({ browser, server }, mode) {
   const page = await open(browser, server, `mode=${mode}&loading=off`, () => !!pageTheme.id && !!world && world.ready() && world.debug().rooms?.length > 1, 'the world', { width: 390, height: 760, phone: true, ...inQuality('low') });
@@ -123,7 +147,7 @@ async function main() {
   const file = findBrowser();
   assert(file, 'No browser found. Install Chrome, Edge or Chromium, or set TINYFOLK_BROWSER to the path of one.');
   const themes = fs.readdirSync(path.join(ROOT, 'themes')).filter((f) => f.endsWith('.json')).map((f) => path.basename(f, '.json'));
-  const only = process.argv[2] || '', tests = [['a hostile theme or file name runs no code', runsNoCode], ['the U key hides everything but the world', hidesTheRest], ...['2d', '3d'].map((mode) => [`fingers move the world in ${mode.toUpperCase()}`, (on) => takesFingers(on, mode)]), ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, (on) => opens(on, id, mode)])), ['the highest quality opens in 3D', (on) => opens(on, 'fantasy', '3d', 'high')]].filter(([name]) => name.includes(only));
+  const only = process.argv[2] || '', tests = [['a hostile theme or file name runs no code', runsNoCode], ['the U key hides everything but the world', hidesTheRest], ['the window with every theme changes the theme', picksATheme], ...['2d', '3d'].map((mode) => [`fingers move the world in ${mode.toUpperCase()}`, (on) => takesFingers(on, mode)]), ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, (on) => opens(on, id, mode)])), ['the highest quality opens in 3D', (on) => opens(on, 'fantasy', '3d', 'high')]].filter(([name]) => name.includes(only));
   const one = async () => {
     for (let next = tests.shift(); next; next = tests.shift()) {
       const [name, run] = next;

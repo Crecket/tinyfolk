@@ -138,8 +138,11 @@ header .spacer { flex: 1; }
 #side .row select:hover { color: var(--text); }
 #side select option { background: var(--card); color: var(--text); }
 #side .theme { margin-bottom: 8px; }
-#side .theme select { width: 100%; padding: 9px 12px; background-color: var(--bg); border: 1px solid transparent; border-radius: var(--round); font: 600 15px var(--headings); }
-#side .theme select:hover { border-color: var(--line); }
+#theme { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 6px 14px 6px 6px; background: var(--bg); border: 1px solid transparent; border-radius: var(--round); font: 600 15px var(--headings); text-align: left; }
+#theme:hover { border-color: var(--line); }
+#theme > :first-child { flex: none; width: 80px; height: 41px; object-fit: cover; border-radius: calc(var(--round) * .7); }
+#theme span:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#theme::after { content: ""; flex: none; width: 6px; height: 6px; border: solid var(--muted); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
 #side .theme .link { margin-top: 7px; }
 #side .icons { display: flex; gap: 2px; border: 0; margin: 0; padding: 0; }
 #side .icons label { position: relative; cursor: pointer; }

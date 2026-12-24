@@ -48,7 +48,7 @@ function worldsOf(themes) {
   return ids.map((id) => {
     const picture = fs.existsSync(path.join(ROOT, 'site', `world-${id}.jpg`));
     if (!picture) console.warn(`The homepage shows ${id} without a picture: run node scripts/site-picture.js ${id}.`);
-    return { id, theme: themes[id], name: escaped(themes[id].name || id), about: escaped(caption(themes[id].about)), picture };
+    return { id, theme: themes[id], name: escaped(themes[id].name || id), about: escaped(caption(themes[id].about)), picture, preview: fs.existsSync(path.join(ROOT, 'themes', 'previews', `${id}.jpg`)) };
   });
 }
 
@@ -67,10 +67,10 @@ function withWorlds(html, worlds) {
   const parts = {
     '/* WORLDS */[]': JSON.stringify(worlds.map((w) => w.id)),
     '/* LOOKS */': [...worlds.filter((w) => w.id !== FIRST).map(look), ...worlds.map(({ id }) => `:root:not([data-world="${id}"]) .in-${id}, :root[data-world="${id}"] .not-${id} { display: none; }`)].join('\n'),
-    '<!-- SWITCH -->': worlds.map((w, i) => `<label><input type="radio" name="world" value="${w.id}"${i ? '' : ' checked'}>${w.name}</label>`).join(''),
+    '<!-- SWITCH -->': worlds.map((w) => `${w.preview ? `<img class="in-${w.id}" src="/previews/${w.id}.jpg" alt="" width="480" height="244"${w.id === FIRST ? '' : ' loading="lazy"'}>` : ''}<span class="in-${w.id}" data-id="${w.id}">${w.name}</span>`).join(''),
     '<!-- PICTURES -->': worlds.filter((w) => w.picture).map((w, i) => picture(w, ` class="in-${w.id}"${i ? ' loading="lazy"' : ''}`)).join('\n      '),
     '<!-- CAPTIONS -->': worlds.map((w) => `<span class="in-${w.id}">${w.about}</span>`).join(''),
-    '<!-- CARDS -->': worlds.filter((w) => w.picture).map((w) => `<figure class="not-${w.id}"><a class="world" href="/demo?theme=${w.id}" aria-label="Open the demo in ${w.name}">${picture(w, ' loading="lazy"')}</a><figcaption><b>${w.name}.</b> ${w.about}</figcaption></figure>`).join('\n      '),
+    '<!-- CARDS -->': worlds.filter((w) => w.picture).map((w) => `<figure class="not-${w.id}"><a class="world" href="/demo?theme=${w.id}" aria-label="Open the demo in ${w.name}">${picture(w, ' loading="lazy"')}</a><figcaption><b>${w.name}<span class="about">.</span></b> <span class="about">${w.about}</span></figcaption></figure>`).join('\n      '),
   };
   for (const [place, text] of Object.entries(parts)) {
     if (!html.includes(place)) throw new Error(`site/index.html has no place for ${place}`);
@@ -87,6 +87,7 @@ function build() {
   for (const dir of ['sprites', 'models']) files[`files/${dir}.json`] = JSON.stringify(bundle(dir));
   for (const f of ['server.js', 'folk.js', 'home.js']) files[`files/${f}`] = read(`site/${f}`);
   for (const f of fs.readdirSync(path.join(ROOT, 'site')).filter((f) => f.endsWith('.jpg'))) files[`files/${f}`] = fs.readFileSync(path.join(ROOT, 'site', f));
+  for (const f of fs.readdirSync(path.join(ROOT, 'themes/previews'))) files[`previews/${f}`] = fs.readFileSync(path.join(ROOT, 'themes/previews', f));
   const worlds = worldsOf(themes);
   files['files/walk.js'] = read('extension/walk.js'); // the homepage shows the real extension at work
   files['look.js'] = read('extension/look.js');
@@ -98,7 +99,7 @@ function build() {
   const hash = createHash('sha256');
   for (const [name, data] of Object.entries(files).sort()) hash.update(name).update(data);
   const version = `v-${hash.digest('hex').slice(0, 10)}`;
-  const placed = (text) => text.replace(/(["'`(])\/(client|sprites|models|icons|files|look\.js)(?=[/"'`)])/g, `$1/${version}/$2`);
+  const placed = (text) => text.replace(/(["'`(])\/(client|sprites|models|icons|files|previews|look\.js)(?=[/"'`)])/g, `$1/${version}/$2`);
   const pages = {
     'index.html': withWorlds(read('site/index.html'), worlds).replace('<!-- LOGO -->', () => logo('tinyfolk'))
       .replace('<!-- NOTE -->', RELEASED ? '' : '<p class="note">Not out yet. These will be the three steps.</p>')

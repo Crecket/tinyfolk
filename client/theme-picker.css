@@ -1,0 +1,17 @@
+/* The window to choose a theme, two in a row: client/theme-picker.js. Its colours are the page's own, see the variables. */
+.picker { box-sizing: border-box; width: min(680px, calc(100vw - 24px)); max-width: none; max-height: min(820px, calc(100dvh - 24px)); padding: 0; overflow: hidden; border: 0; border-radius: 16px; background: var(--card); color: var(--text); box-shadow: 0 10px 32px rgba(0, 0, 0, .42), 0 0 0 1px var(--line); }
+.picker[open] { display: flex; flex-direction: column; }
+.picker::backdrop { background: rgba(0, 0, 0, .55); }
+.picker-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 10px 20px; }
+.picker-top h2 { margin: 0; font-size: 18px; line-height: 1.3; }
+.picker-close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; }
+.picker-close:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+.picker-list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; padding: 6px 20px 20px; overflow-y: auto; overscroll-behavior: contain; }
+.picker-theme { display: block; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.picker-theme:focus-visible { outline: none; }
+.picker-theme > :first-child { display: block; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 480 / 244; object-fit: cover; border-radius: 10px; background: var(--bg); outline: 1px solid var(--line); transition: filter .12s; }
+.picker-theme:hover > :first-child { filter: brightness(1.1); outline: 2px solid var(--muted); }
+.picker-theme[aria-current] > :first-child, .picker-theme:focus-visible > :first-child { outline: 3px solid var(--accent); outline-offset: 2px; }
+.picker-name { display: block; margin-top: 8px; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.picker-theme[aria-current] .picker-name { font-weight: 650; }
+@media (max-width: 480px) { .picker-list { gap: 14px 12px; padding: 6px 14px 16px; } .picker-top { padding-left: 14px; } .picker-name { font-size: 14px; } }
