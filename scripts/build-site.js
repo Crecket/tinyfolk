@@ -47,7 +47,7 @@ function worldsOf(themes) {
   const ids = [...new Set([FIRST, ...Object.keys(themes)])].filter((id) => themes[id]);
   return ids.map((id) => {
     const picture = fs.existsSync(path.join(ROOT, 'site', `world-${id}.jpg`));
-    if (!picture) console.warn(`The homepage shows ${id} without a picture: add site/world-${id}.jpg, 1280x650.`);
+    if (!picture) console.warn(`The homepage shows ${id} without a picture: run node scripts/site-picture.js ${id}.`);
     return { id, theme: themes[id], name: escaped(themes[id].name || id), about: escaped(caption(themes[id].about)), picture };
   });
 }

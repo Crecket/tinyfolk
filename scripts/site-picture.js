@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+// Takes the picture of a theme's world for the website and the README: site/world-<id>.jpg, 1280x650, in 3D, without names and bubbles.
+// Usage: node scripts/site-picture.js <theme id> [--light day|night] [--closer 0.8] [--down 0] [--out file.jpg]
+// --closer: how far the camera is, compared with the whole world in view. --down: how many tiles it looks further to the front.
+// It starts a server and a browser of its own and stops both. Without the graphics card, so it takes about half a minute.
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { findBrowser, openBrowser } from './headless.js';
+import { freePort } from '../test/server.js';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const option = (name, or) => { const at = args.indexOf(`--${name}`); return at < 0 ? or : args.splice(at, 2)[1] || or; };
+const light = option('light', 'day'), closer = Number(option('closer', 0.8)), down = Number(option('down', 0)), out = option('out', ''), id = args[0];
+if (!/^[a-z0-9-]+$/.test(id || '')) { console.error('Usage: node scripts/site-picture.js <theme id> [--light day|night] [--closer 0.8] [--down 0] [--out file.jpg]'); process.exit(1); }
+
+const HIDDEN = ['names', 'summaries', 'results', 'activity', 'moods', 'rooms', 'urgent', 'arrows', 'colors', 'feelings', 'greetings'];
+const wait = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
+const port = await freePort(), url = `http://127.0.0.1:${port}`;
+const server = spawn(process.execPath, ['server/server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, TINYFOLK_TEST: '1', TINYFOLK_PORT: String(port) } });
+let browser;
+try {
+  for (let i = 0; i < 50 && !(await fetch(`${url}/version`).catch(() => null)); i++) await wait(0.2);
+  await fetch(`${url}/theme`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+  browser = await openBrowser(findBrowser(), {});
+  const page = await browser.page({ width: 1280, height: 650, before: `localStorage.setItem('tinyfolk-hidden', '${JSON.stringify(HIDDEN)}')` });
+  await page.go(`${url}/?mode=3d&loading=off&demo&weather=clear&daylight=${light}`);
+  await page.until(() => !!pageTheme.id && world.ready() && !!world.painter(), 90, 'the world');
+  await page.run(() => {
+    const style = document.createElement('style');
+    style.textContent = 'header, button, #world *:not(canvas):not(:has(canvas)) { display: none !important } #world { height: 100vh !important }';
+    document.head.append(style); dispatchEvent(new Event('resize'));
+  });
+  await wait(14); // people walk to their rooms
+  await page.run((closer, down) => { const { view } = world.painter().inside; world.setZoom?.(1.05); view.dist *= closer; view.target.z += down; }, closer, down);
+  await page.run(() => { for (const canvas of document.querySelectorAll('#world canvas')) if (canvas.getContext('2d')) canvas.style.display = 'none'; }); // bubbles
+  await wait(6);
+  const file = out || path.join(ROOT, 'site', `world-${id}.jpg`);
+  fs.writeFileSync(file, await page.picture(null, 88));
+  console.log(file);
+  if (page.errors.length) { console.error(page.errors.join('\n')); process.exitCode = 1; }
+} finally { await browser?.close(); server.kill(); }
