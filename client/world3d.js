@@ -1008,7 +1008,7 @@ function create(container, before, art) {
     const sheet = new THREE.BufferGeometry().setIndex(index);
     for (const [name, list, n] of [['position', place, 3], ['normal', place.map((_, i) => +(i % 3 === 1)), 3], ['grain', grain, 1], ['grainAt', grainAt, 3], ['sea', out, 1]]) sheet.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
     shoreMaterial ||= createShoreMaterial();
-    shoreMaterial.paint(shore, art.tileColors(shore.tile, 'floor')[0], art.tileColors(art.tileArt({ type: 'outside' }), 'outside')[0], sea);
+    shoreMaterial.paint(shore, art.tileColors(shore.tile, 'floor')[0], art.tileColors(art.tileArt({ type: 'outside' }), 'outside')[0], sea && (shore.water.length > 0 || !!shore.foam));
     const mesh = new THREE.Mesh(sheet, shoreMaterial);
     mesh.receiveShadow = true; mesh.name = 'shore';
     built.add(mesh);
@@ -1021,7 +1021,8 @@ function create(container, before, art) {
     plane.setAttribute('grain', new THREE.Float32BufferAttribute([0, 1, 2, 3].map(() => GRAINS[look.tiles[id]?.[2]] ?? GRAINS.leaf), 1));
     plane.setAttribute('grainAt', new THREE.Float32BufferAttribute([...plane.attributes.position.array].map((v) => v * 0.45), 3));
     const ground = new THREE.Mesh(plane, materials.solid);
-    ground.position.set(map.W / 2, -0.06, map.H / 2); ground.receiveShadow = true; ground.name = 'ground';
+    ground.position.set(map.W / 2, map.shore ? -0.25 : -0.06, map.H / 2); // well below a coast, or the two flicker from far away
+    ground.receiveShadow = true; ground.name = 'ground';
     built.add(ground);
   }
 

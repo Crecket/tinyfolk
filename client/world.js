@@ -743,7 +743,9 @@
         onScreen(ctx, null, (x, y, w, h) => ctx.rect(x, y, w, h));
         ctx.clip(); ctx.drawImage(sea.still, -sea.far, -sea.far); ctx.restore();
       }
-      if (sea.foam.length) ctx.drawImage(sea.foam[globalThis.FolkShore.foamFrame(map.shore, now)], -sea.far, -sea.far);
+      if (!sea.foam.length) return;
+      ctx.drawImage(sea.foam[globalThis.FolkShore.foamFrame(map.shore, now)], -sea.far, -sea.far);
+      for (const f of map.furniture) if (f.layer === 'floor' && !f.animated && (map.at(f.x, f.y)?.type || 'outside') === 'outside') drawPiece(ctx, f, now); // bridges go over it
     }
 
     // The theme's clouds of colour over `n` by `n` outside tiles, counted from the top left of the world.
