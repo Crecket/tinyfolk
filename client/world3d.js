@@ -1001,7 +1001,7 @@ function create(container, before, art) {
     for (let y = -M; y < map.H + M; y++) for (let x = -M; x < map.W + M; x++) {
       const t = map.at(x, y), s = shore.at(x + 0.5, y + 0.5);
       if (t?.type === 'floor' || s > (sea ? shore.reach + 0.8 : 0.8)) continue; // under a floor, or out at sea
-      const n = Math.abs(s) < 1.6 ? PER : 1;
+      const n = Math.abs(s) < 1.2 ? PER : 1;
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) quad(x + i / n, y + j / n, 1 / n);
     }
     if (!index.length) return;
