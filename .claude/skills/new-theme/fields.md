@@ -134,7 +134,7 @@ A bubble shows at a glance whether someone is still at work or finished. Every m
 ```
 
 - `icon` is the mark in front of the words: `check`, `cross`, `pause` or `bang` drawn on a disc in `color`, or a short text or emoji of your own. `busy` has none, because its words start with the emoji of the activity.
-- `color` also colours the edge; `border` changes only the edge. `bg` and `text` replace those of `bubble`. Keep `bg` close to the normal bubble, so the words stay easy to read.
+- `color` also colours the edge; `border` changes only the edge. `bg` and `text` replace those of `bubble`. Keep `bg` close to the normal bubble, so the words stay easy to read. A theme with light words on dark bubbles needs a dark `bg` for every mood; `check-theme.js` says when words can hardly be read.
 - `say` is short. It shows for `ms` when there is no summary or result to show; with one, that text gets the colours and the mark.
 - `effect` is a name in `effects`. It plays once, where the worker stands, for `done`, `failed` and `stopped`. Make `done` bigger than what they do all day. For `waiting`, use a reaction to `asking`.
 - `urgent` belongs to `waiting`: how someone tries harder to be seen the longer you let them wait. Each step starts `after` so many seconds and replaces the one before: `hop` is how high they jump in tiles, `haste` how much faster they wave, `pulse` makes the bubble glow, `effect` plays again and again, as often as `every` says. Without it there are two mild steps; `[]` keeps them calm. **More urgent over time** in the settings turns it off.

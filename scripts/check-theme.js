@@ -83,6 +83,9 @@ function checkRoom(id, room, say, isRest) {
 }
 
 const many = (v) => (Array.isArray(v) ? v : [v]).filter((x) => typeof x === 'string');
+// How well one colour can be read on another, from 1 (not at all) to 21. Only for #rrggbb; anything else counts as fine.
+const brightness = (hex) => [1, 3, 5].reduce((sum, i, n) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return sum + [0.2126, 0.7152, 0.0722][n] * (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); }, 0);
+const contrast = (a, b) => { if (![a, b].every((c) => /^#[0-9a-f]{6}$/i.test(c))) return 21; const [low, high] = [brightness(a), brightness(b)].sort((p, q) => p - q); return (high + 0.05) / (low + 0.05); };
 const MOVES = ['swing', 'hold', 'look', 'write', 'talk', 'drill', 'cast', 'jump'], ENTRANCES = ['grow', 'drop', 'fade'], EXITS = ['shrink', 'spin', 'jump', 'rise', 'fade'], FEELS = ['works', 'fails', 'done', 'failed', 'stopped', 'refreshed', 'working', 'resting', 'waiting'], MOODS = ['busy', 'done', 'failed', 'stopped', 'waiting'], ACTS = ['apart', 'pop', 'melt', 'spin'], TRAVELS = ['walk', 'float', 'fly', 'ride'], LIGHTS = ['day', 'night', 'cycle', 'clock'];
 
 // What the work sets off: every name must exist, and an effect should be used.
@@ -113,6 +116,10 @@ function checkEffects(theme, stations, say) {
   for (const [a, v] of Object.entries(isObject(theme.activities) ? theme.activities : {})) if (v?.move && !MOVES.includes(v.move)) say.problem(`activity ${a}: "move" is one of ${MOVES.join(', ')}`);
   use(theme.handover?.effect, 'handover');
   for (const [k, v] of Object.entries(isObject(theme.moods) ? theme.moods : {})) { if (!MOODS.includes(k)) say.problem(`moods: "${k}" is no mood; use ${MOODS.join(', ')}`); use(v?.effect, `moods.${k}`); if (v?.effect !== undefined && ['busy', 'waiting'].includes(k)) say.hint(`moods.${k}: "effect" only plays for done, failed and stopped; use "reacts" for this one`); }
+  for (const [k, v] of Object.entries({ bubble: theme.bubble, ...(isObject(theme.moods) ? theme.moods : {}) })) {
+    const bg = v?.bg ?? theme.bubble?.bg, text = v?.text ?? theme.bubble?.text;
+    if (contrast(bg, text) < 3) say.problem(`${k === 'bubble' ? k : `moods.${k}`}: the words (${text}) can hardly be read on "bg" ${bg}`);
+  }
   for (const [i, u] of list(theme.moods?.waiting?.urgent).entries()) { use(u?.effect, `moods.waiting.urgent ${i + 1}`); if (!Number.isFinite(u?.after)) say.problem(`moods.waiting.urgent ${i + 1}: "after" is a number of seconds`); }
   const life = isObject(theme.life) ? theme.life : {}, wearsMore = [];
   for (const [id, kind] of Object.entries(isObject(theme.pets?.kinds) ? theme.pets.kinds : {})) {
