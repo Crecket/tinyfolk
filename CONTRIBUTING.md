@@ -64,5 +64,5 @@ This goes for the docs, comments, issues and commits, and for what agents write 
 
 - One change per pull request. Say what someone gets from it, how you tested it and what you did not test, with a picture when it can be seen.
 - One-line commit messages that say what changed, with no body. End with `(closes #N)` when it finishes an issue.
-- Everything that lands on `master` raises the version, because people only get an update when it goes up. `node scripts/bump-version.js` does it: `patch` for a fix or a small change, `minor` for something new such as a theme, `major` when something that worked stops working. Do it once per push, in its last commit. A pull request leaves the version alone: GitHub raises it by a `patch` after the merge, once the tests pass.
+- Everything that lands on `master` raises the version, because people only get an update when it goes up. `node scripts/bump-version.js` does it, for the package, the plugin and the browser extension at once: `patch` for a fix or a small change, `minor` for something new such as a theme, `major` when something that worked stops working. Do it once per push, in its last commit. A pull request leaves the version alone: GitHub raises it by a `patch` after the merge, once the tests pass.
 - What you send in falls under the [MIT license](LICENSE).
