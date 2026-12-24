@@ -194,7 +194,7 @@ class Figure {
   // One body for all joints together: every point follows its own joint, so a person is a few draw calls at most.
   bodyOf(level) {
     const skeleton = this.skeleton ||= new THREE.Skeleton(this.worn.map((w) => w.joint), this.worn.map(() => new THREE.Matrix4()));
-    const made = rig(this.worn.map((w) => join(w.shapes, this.paint, { detail: level, flip: w.flip }))), caster = casterOf(made);
+    const made = rig(this.worn.map((w) => join(w.shapes, this.paint, { detail: level, flip: w.flip }))), caster = casterOf(level === FAR ? made : rig(this.worn.map((w) => join(w.shapes, this.paint, { detail: level - 1, flip: w.flip })))); // a shadow has no small details
     const list = GROUPS.filter((k) => made[k]).map((k) => { const mesh = new THREE.SkinnedMesh(made[k], this.materials[k]); mesh.receiveShadow = k === 'solid' || k === 'metal'; return mesh; });
     if (caster) { const mesh = new THREE.SkinnedMesh(caster, this.materials.solid); mesh.castShadow = true; mesh.layers.set(SHADOW_LAYER); list.push(mesh); }
     for (const mesh of list) { mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.6, 0), 1.3); this.root.add(mesh); mesh.bind(skeleton, new THREE.Matrix4()); }
@@ -693,21 +693,22 @@ function create(container, before, art) {
       mesh.receiveShadow = true; mesh.name = name;
       mesh.computeBoundingSphere();
       built.add(mesh);
-      if (laid) { casts(mesh); built.chunks.push({ mesh, made, laid, level: MIDDLE }); return mesh; }
-      // Walls keep their cut edges, which show from anywhere; only what throws their shadow gets simpler.
-      const caster = new THREE.InstancedMesh(made[MIDDLE], materials.tile, list.length);
+      const raised = laid && list.some((b) => b.y + b.h > 0.05);
+      if (laid) { casts(mesh); mesh.castShadow = raised; built.chunks.push({ mesh, made, raised, level: MIDDLE }); return mesh; }
+      // Walls keep their cut edges, which show from anywhere; plain blocks throw the same shadow.
+      const caster = new THREE.InstancedMesh(made[FAR], materials.tile, list.length);
       caster.instanceMatrix = mesh.instanceMatrix; caster.boundingSphere = mesh.boundingSphere; caster.name = name; caster.castShadow = true; caster.layers.set(SHADOW_LAYER);
-      built.add(caster); built.chunks.push({ mesh: caster, made, laid, level: MIDDLE });
+      built.add(caster);
       return [mesh, caster];
     });
   }
-  // From far away floors are only their tops, and do not throw shadows in their own joints.
+  // From far away floors are only their tops. They only throw a shadow when they lie higher than the land: in their joints it shows nothing.
   function sharpenBlocks() {
     let changed = false;
     for (const c of built.chunks) {
       const { center, radius } = c.mesh.boundingSphere, away = Math.max(1, center.distanceTo(camera.position) - radius), level = Math.min(MIDDLE, levelFor(pixels() / away, c.level, FolkShow.detail()));
       if (level === c.level) continue;
-      c.level = level; c.mesh.geometry = c.made[level]; if (c.laid) c.mesh.castShadow = level > FAR;
+      c.level = level; c.mesh.geometry = c.made[level]; c.mesh.castShadow = level > FAR && c.raised;
       changed = true;
     }
     return changed;

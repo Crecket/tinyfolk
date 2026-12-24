@@ -7,6 +7,7 @@ export const SHADOW_LAYER = 1; // what the sun sees; the camera only sees layer 
 const LEVELS = [FAR, MIDDLE, CLOSE];
 const FROM = [0, 44, 100]; // pixels on the screen that one tile must have at least, for each level
 const SLACK = 0.85; // a level stays until a tile is this much smaller, so it does not switch back and forth
+const casterLevel = (level) => Math.max(FAR, level - 1); // a shadow has no small details, so what throws it can be coarser
 const EDGE = 0.5; // tiles around the view where pieces are drawn already
 
 // Which level fits a tile of `pixels`. detail: 1 as fine as it looks good, less for later, 0 for never the finest.
@@ -65,7 +66,7 @@ export function createPieces(parent, shapes, materials) {
         const seen = kind.visible && frustum.intersectsSphere(ball), lit = shadows && kind.visible && kind.casts && inSun(p.at, round);
         const wanted = levelFor((pixels / away) * size, p.level, detail), level = seen ? wanted : Math.min(wanted, MIDDLE); // out of view only its shadow shows
         if (p.level !== level || p.seen !== seen || p.lit !== lit) { p.level = level; p.seen = seen; p.lit = lit; kind.changed = true; }
-        if ((seen || lit) && !shapes.has(kind.id, level) && (!missing || away < missing.away)) missing = { id: kind.id, level, away };
+        for (const need of [seen && level, lit && casterLevel(level)]) if (need !== false && !shapes.has(kind.id, need) && (!missing || away < missing.away)) missing = { id: kind.id, level: need, away };
       }
       if (kind.changed) { fill(kind); kind.changed = false; changed = true; }
     }
@@ -83,11 +84,12 @@ export function createPieces(parent, shapes, materials) {
     for (const meshes of kind.meshes.values()) for (const m of Object.values(meshes)) m.count = 0;
     for (const p of kind.pieces) {
       if (!p.seen && !p.lit) continue;
-      const level = shapes.best(kind.id, p.level);
-      if (level === undefined) continue;
-      if (!kind.meshes.has(level)) kind.meshes.set(level, meshesFor(kind, level));
-      const meshes = kind.meshes.get(level);
-      for (const [group, m] of Object.entries(meshes)) if (group === 'caster' ? p.lit : p.seen) m.setMatrixAt(m.count++, p.matrix);
+      for (const [wanted, caster] of [p.seen && [p.level, false], p.lit && [casterLevel(p.level), true]].filter(Boolean)) {
+        const level = shapes.best(kind.id, wanted);
+        if (level === undefined) continue;
+        if (!kind.meshes.has(level)) kind.meshes.set(level, meshesFor(kind, level));
+        for (const [group, m] of Object.entries(kind.meshes.get(level))) if ((group === 'caster') === caster) m.setMatrixAt(m.count++, p.matrix);
+      }
     }
     for (const meshes of kind.meshes.values()) for (const m of Object.values(meshes)) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; }
   }
