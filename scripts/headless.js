@@ -81,7 +81,7 @@ export async function openBrowser(file, { card = false } = {}) {
       await ask('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     };
     const leave = () => { listeners.delete(sessionId); return send('Target.closeTarget', { targetId }).catch(() => {}); };
-    return { leave, go: (url) => ask('Page.navigate', { url }), run, until, picture, click, touch, press, size, errors };
+    return { leave, ask, go: (url) => ask('Page.navigate', { url }), run, until, picture, click, touch, press, size, errors };
   }
 
   async function close() {

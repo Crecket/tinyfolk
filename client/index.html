@@ -695,12 +695,17 @@ function renderEmpty(all, visible, anyShown) {
 let mode = new URLSearchParams(location.search).get('mode') || localStorage.getItem('tinyfolk-mode') || '';
 const modeFor = (t) => (L.modes(t).includes(mode) ? mode : L.modes(t)[0]);
 let world3d = null; // null: not asked for yet, then "loading", "ready" or "failed"
-function solid(t) {
-  if (modeFor(t) !== '3d') return false;
+let loading3d = null; // the promise of that
+function load3d() {
   if (!world3d) {
     world3d = 'loading';
-    import('/client/world3d.js').then(() => { world3d = 'ready'; }, (err) => { world3d = 'failed'; console.warn('3D did not load, drawing flat:', err.message); }).then(render);
+    loading3d = import('/client/world3d.js').then(() => { world3d = 'ready'; }, (err) => { world3d = 'failed'; console.warn('3D did not load, drawing flat:', err.message); }).then(render);
   }
+  return loading3d;
+}
+function solid(t) {
+  if (modeFor(t) !== '3d') return false;
+  load3d();
   return world3d === 'ready';
 }
 const in3d = (t) => ({ solid: solid(t), coming: modeFor(t) === '3d' && world3d === 'loading' });
@@ -742,7 +747,7 @@ function showView(v) {
 for (const m of ['2d', '3d']) document.getElementById(`m-${m}`).onclick = () => {
   const change = () => { mode = m; localStorage.setItem('tinyfolk-mode', m); showView('scene'); };
   if (view === 'scene' && modeFor(theme) === m) return;
-  if (view !== 'scene' || !swapWorlds({ theme, change })) change();
+  if (view !== 'scene' || !swapWorlds({ theme, change, to: m })) change();
 };
 for (const v of ['scene', 'list']) document.getElementById(`v-${v}`).onclick = () => showView(v);
 
@@ -834,11 +839,12 @@ function connect() {
     FolkDebug.received(e.data.length);
     receive(JSON.parse(e.data));
   };
+  let nextSnapshot = null; // of the theme that is being made ready
   function receive(msg) {
     if (msg.type === 'reload') { location.reload(); return; }
     if (msg.type === 'snapshot' || msg.type === 'totals') FolkNotes.header(msg);
     if (msg.type === 'totals' || msg.type === 'ping') return;
-    if (msg.type === 'snapshot' && !msg.swapped && (msg.theme?.id !== pageTheme.id || FolkLoading.busy()) && swapWorlds({ theme: msg.theme, leave: true, change: () => receive({ ...msg, swapped: true }) })) return;
+    if (msg.type === 'snapshot' && !msg.swapped && (msg.theme?.id !== pageTheme.id || FolkLoading.busy()) && swapWorlds({ theme: msg.theme, leave: true, change: () => { nextSnapshot = null; receive({ ...msg, swapped: true }); } })) { nextSnapshot = msg; return; }
     if (msg.type === 'snapshot') {
       realFolk.clear(); msg.folk.forEach((m) => { realFolk.set(m.id, m); known.add(m.id); });
       meta = msg.meta || {};
@@ -850,21 +856,30 @@ function connect() {
       sawEvent = false; // stats now say whether it heard anything
       showThemeButton();
     }
+    if (nextSnapshot && (msg.type === 'person' || msg.type === 'remove')) { // what happens while the next world is made
+      const id = msg.person?.id || msg.id;
+      nextSnapshot.folk = nextSnapshot.folk.filter((m) => m.id !== id).concat(msg.person || []);
+    }
     if (msg.type === 'person') { realFolk.set(msg.person.id, msg.person); sawEvent = true; }
     if (msg.type === 'remove') { realFolk.delete(msg.id); forget(msg.id); }
     render();
   }
 }
 
-// Goes to another theme, or from 2D to 3D, behind the curtain. False: there is no world on the screen to do that with.
-function swapWorlds({ theme: next, leave, change }) {
+// Goes to another theme, or `to` 2D or 3D. The next world is made first, while this one goes on; the curtain only hides the change.
+// False: there is no world on the screen to do that with.
+function swapWorlds({ theme: next, leave, change, to = modeFor(next) }) {
   const shown = usingWorld() ? [world] : splitWorlds();
   if (!pageTheme.id || document.hidden || !FolkShow.on('swap') || !shown.some(Boolean) || !next?.world) return false;
   document.documentElement.classList.add('glides');
   FolkLoading.swap({
     theme: next, change, stage: loadingStage,
     leave: () => (leave ? Math.max(0, ...shown.map((w) => w.depart())) : 0),
-    ahead: FolkWorld.preload(next),
+    ready: async () => {
+      if (to === '3d') await load3d();
+      await (usingWorld() && world ? world.prepare(next, { solid: to === '3d' && world3d === 'ready' }) : FolkWorld.preload(next));
+    },
+    part: () => (usingWorld() && world ? world.ahead() : 0),
     settled: () => (usingWorld() ? [world] : splitWorlds()).every((w) => !w || w.settled()),
   });
   return true;

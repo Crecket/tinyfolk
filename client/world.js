@@ -42,7 +42,7 @@
 
   const art = { tiles: {}, furniture: {}, asked: new Set(), pending: 0, version: 0 };
 
-  const early = new Map(); // "tiles/floor" -> the promise of a file fetched ahead
+  const early = new Map(); // "tiles/floor" -> the promise of a file that is on its way for a world to come
   const get = (base, key) => fetch(`${base}${key}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
 
   function want(kind, id, base) {
@@ -95,12 +95,13 @@
     return found;
   }
 
-  // Fetches another theme's art ahead, while this one still shows. It only waits in `early`, so nothing on the screen is built again.
+  // Fetches another theme's art while this one still shows. It does not count as new art, so nothing on the screen is built again.
   function preload(theme, base = '/sprites/') {
     if (!theme?.world) return Promise.resolve();
     askArt(theme, settings(theme), (kind, id) => {
       const key = kind + '/' + id;
-      if (/^[\w-]+$/.test(id) && !art.asked.has(key) && !early.has(key)) early.set(key, get(base, key));
+      if (!/^[\w-]+$/.test(id) || art.asked.has(key) || early.has(key)) return;
+      early.set(key, get(base, key).then((a) => { if (a?.frames?.default?.length && early.delete(key)) { art.asked.add(key); art[kind][id] = a; } return a; }));
     });
     return Promise.allSettled(early.values());
   }
@@ -111,15 +112,17 @@
   }
 
   // One frame of a tile or furniture piece as a canvas, in the theme's palette. Cached per palette.
-  const pics = new Map();
+  const picsOf = new WeakMap();
   function picture(a, frame, palette, key) {
+    if (!picsOf.has(palette)) picsOf.set(palette, new Map());
+    const pics = picsOf.get(palette);
     const k = key + '|' + frame;
     if (pics.has(k)) return pics.get(k);
     const frames = a.frames.default;
     const rows = frames[frame % frames.length] || [];
     const [w, h] = sizeOf(a);
     const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const ctx = c.getContext('2d');
+    const ctx = c.getContext('2d', { willReadFrequently: key.startsWith('t/') });
     const img = ctx.createImageData(w, h);
     const colors = { ...palette, ...(a.colors || {}), ...palette };
     rows.forEach((row, y) => {
@@ -193,7 +196,13 @@
 
   // Rooms from the theme's stations, doors and corridors between neighbours, and which tiles can be walked on.
   // levels: how far each crowded room has gone past its spots (see crowdLevel): first its `extra` groups, then growth.
-  function layout(theme, cfg, levels = {}) {
+  // The coast takes longest, so a world that is made ahead asks for the rest first and then for that, in steps.
+  function layout(theme, cfg, levels) {
+    const map = layRooms(theme, cfg, levels);
+    map.shore = globalThis.FolkShore.field(theme, map);
+    return map;
+  }
+  function layRooms(theme, cfg, levels = {}) {
     const rooms = {};
     let cols = 1, rows = 1;
     roomDefs(theme).forEach(([id, s], i) => {
@@ -297,9 +306,7 @@
     const gate = rooms[GATE] ? openGate(rooms[GATE], theme.world.gate, tiles, W, H, free) : null;
     const edges = layEdges(rooms, tiles, (x, y) => outside(x, y).art || cfg.outside);
     const walkable = (x, y) => { const t = at(x, y); return !!t && !t.blocked && (t.type === 'floor' || t.type === 'door' || t.type === 'corridor' || t.type === 'gate' || (free && t.type === 'outside')); };
-    const map = { rooms, tiles, furniture, edges, W, H, outsideArt: (x, y) => outside(x, y).art, at, walkable, gate, reachable: reachFrom(tiles, walkable) };
-    map.shore = globalThis.FolkShore.field(theme, map);
-    return map;
+    return { rooms, tiles, furniture, edges, W, H, outsideArt: (x, y) => outside(x, y).art, at, walkable, gate, reachable: reachFrom(tiles, walkable) };
   }
 
   // What a room has around it in place of walls: `room.edge`, by name from `world.edges` or written out. Null for walls.
@@ -498,6 +505,7 @@
     container.append(canvas, card, info, box);
 
     let theme = {}, meta = {}, cfg = settings({}), map = null, mapKey = '', bg = null;
+    let looks = new Map(), coasts = {}, scattered = {}, beyond = {}; // what is made once for a theme and its map
     let workers = [];
     let first = true;
     const walkers = new Map();
@@ -516,7 +524,7 @@
       fx.passing = globalThis.FolkTraffic.passing(theme, map, now); fx.slid = globalThis.FolkTraffic.slid(theme, now);
       return fx;
     }
-    const levels = {}; // room id -> { level, lowSince }: how far past its spots a crowded room has gone
+    let levels = {}; // room id -> { level, lowSince }: how far past its spots a crowded room has gone
     let zoom = opts.zoom === 'fit' || !Number.isFinite(+opts.zoom) ? 'fit' : +opts.zoom;
     let scale = 1, panX = 0, panY = 0;
     let hovered = null, lingering = null, openRoom = null;
@@ -536,6 +544,7 @@
     function update(list, t, m, extra = {}) {
       workers = list || [];
       marks = !!extra.marks;
+      if (next?.made && isFor(next, t, extra.solid)) enterNext(t); else if (next && t !== theme) forgetNext();
       setSolid(!!extra.solid);
       if (coming !== !!extra.coming) { coming = !coming; mapKey = ''; }
       meta = m || {};
@@ -543,9 +552,8 @@
         const other = (!!theme.id && t?.id !== theme.id) || [...walkers.values()].some((w) => w.exit); // not when a file of the same theme was edited
         theme = t || {};
         cfg = settings(theme);
-        pics.clear();
         mapKey = '';
-        for (const k of Object.keys(levels)) delete levels[k];
+        levels = {};
         if (other) enterAgain();
       }
       const known = first; first = false;
@@ -616,19 +624,106 @@
       if (on === !!painter || (on && painterFailed)) return;
       if (painter) { painter.destroy(); painter = null; }
       if (on) {
-        try { painter = globalThis.FolkWorld3D.create(container, canvas, { tileArt, tileColors, palette: () => cfg?.palette || {}, picture: pieceStill, settled: () => !art.pending }); }
-        catch (err) { painterFailed = true; console.warn('[world] 3D is not available, drawing flat:', err.message); return; }
+        painter = newPainter();
+        if (!painter) return;
       }
       mapKey = '';
       setZoom('fit');
     }
+    function newPainter() {
+      try { return globalThis.FolkWorld3D.create(container, canvas, { tileArt, tileColors, palette: () => cfg?.palette || {}, picture: pieceStill, settled: () => !art.pending }); }
+      catch (err) { painterFailed = true; console.warn('[world] 3D is not available, drawing flat:', err.message); return null; }
+    }
+
+    // ---------- the next world, made while this one goes on ----------
+
+    // It is made by the same functions as always, which then work on another theme and map for a moment: `own` holds those.
+    const SLICE_MS = 7; // work at a time, so every frame of the world on the screen is in time
+    let next = null; // { theme, text, solid, own, painter, made, part, off }
+    const isFor = (job, t, solid) => !!t && job.solid === (!!solid && !painterFailed) && (t === job.theme || (t.id === job.theme.id && JSON.stringify(t) === job.text));
+    const mine = () => ({ theme, cfg, map, mapKey, bg, looks, coasts, scattered, beyond, levels });
+    const putMine = (o) => { ({ theme, cfg, map, mapKey, bg, looks, coasts, scattered, beyond, levels } = o); };
+    function inside(job, work) {
+      const kept = mine();
+      putMine(job.own);
+      try { return work(); } finally { job.own = mine(); putMine(kept); }
+    }
+
+    // Makes the world of a theme, so that update() can show it at once. Resolves to whether that worked out.
+    async function prepare(t, { solid = false } = {}) {
+      if (next && !next.off && isFor(next, t, solid)) { next.theme = t; return next.promise; }
+      forgetNext();
+      const job = next = { theme: t, text: JSON.stringify(t), solid: solid && !painterFailed, own: { theme: t, cfg: settings(t), map: null, mapKey: '', bg: null, looks: new Map(), coasts: {}, scattered: {}, beyond: {}, levels: {} }, painter: null, made: null, part: 0, off: false };
+      job.promise = work(job).catch((err) => { console.error('could not make the next world ahead', err); if (next === job) forgetNext(); return false; });
+      return job.promise;
+    }
+    async function work(job) {
+      await preload(job.theme, base);
+      job.steps = steps(job);
+      while (!job.off) {
+        const until = performance.now() + SLICE_MS;
+        let step;
+        do { step = inside(job, () => job.steps.next()); } while (!step.done && performance.now() < until);
+        if (step.done) { job.part = 1; job.made = step.value; return true; }
+        job.part = Math.max(job.part, step.value || 0);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      return false;
+    }
+    function* steps(job) {
+      updateLevels(Date.now(), true);
+      mapKey = keyOf(crowds());
+      map = layRooms(theme, cfg, crowds());
+      yield 0.02;
+      const coastline = globalThis.FolkShore.fieldSteps(theme, map);
+      let it; while (!(it = coastline.next()).done) yield 0.05;
+      map.shore = it.value;
+      if (!job.solid) {
+        const picturing = coastSteps(map);
+        while (!picturing.next().done) yield 0.4;
+        bg = drawBackground(map); yield 0.7;
+        makeScatter(); yield 0.85;
+        makeBeyond(); yield 0.95;
+        for (const m of workers) { lookOf(m); yield 0.98; }
+        return {};
+      }
+      const brush = painter || (job.painter = newPainter());
+      if (!brush) throw new Error('no 3D here');
+      if (job.painter) brush.canvas.style.visibility = 'hidden';
+      const people = [];
+      for (const m of workers) { const look = lookOf(m); people.push({ id: m.id, look, prop: null, size: L().sprite(theme, m).size || 1 }); yield 0.1; }
+      const making = brush.ahead(map, theme, people);
+      job.stop = () => inside(job, () => making.return());
+      let part; while (!(part = making.next()).done) yield 0.1 + part.value * 0.9;
+      job.stop = null;
+      return part.value;
+    }
+    function forgetNext() {
+      const job = next;
+      next = null;
+      if (!job) return;
+      job.off = true;
+      if (job.stop) job.stop(); else job.made?.drop?.();
+      job.painter?.destroy();
+    }
+    // Puts the world that is ready in place of this one.
+    function enterNext(t) {
+      const job = next, other = !!theme.id && t.id !== theme.id;
+      next = null;
+      if (painter && !job.solid) { painter.destroy(); painter = null; }
+      if (job.painter) { painter = job.painter; painter.canvas.style.visibility = ''; }
+      putMine({ ...job.own, theme: t });
+      painter?.show(job.made);
+      coming = false;
+      if (other || [...walkers.values()].some((w) => w.exit)) enterAgain(); else setZoom('fit');
+    }
 
     // How many workers each room should hold, and from that each room's crowd level. A level goes up at once and
     // down only after SHRINK_MS, so furniture and walls do not flicker while workers come and go.
-    function updateLevels(now) {
+    function updateLevels(now, anew = false) {
       const demand = {};
       for (const m of workers) {
-        const w = walkers.get(m.id);
+        const w = anew ? null : walkers.get(m.id);
         const id = L().station(theme, m, w && w.room);
         demand[id] = (demand[id] || 0) + 1;
       }
@@ -642,11 +737,13 @@
       }
     }
 
+    const crowds = () => Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level]));
+    const keyOf = (lv) => art.version + '|' + JSON.stringify([theme.world, theme.stations, lv, FolkShow.on('clouds')]);
+
     // Rebuilds the rooms and the drawn background when the theme, the loaded art or a room's crowd level changes.
     function ensureMap(now) {
       if (map) updateLevels(now);
-      const lv = Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level]));
-      const key = art.version + '|' + JSON.stringify([theme.world, theme.stations, lv, FolkShow.on('clouds')]);
+      const lv = crowds(), key = keyOf(lv);
       if (key === mapKey && map) return;
       mapKey = key;
       askArt(theme, cfg, (kind, id) => want(kind, id, base));
@@ -734,13 +831,17 @@
     }
 
     // The coast of `world.shore` as pictures, made once for every map: { still, foam, far }, far in pixels. Null without one.
-    const coasts = { from: null, ground: null, made: null };
     function coast(mp) {
+      const steps = coastSteps(mp);
+      for (;;) { const { done, value } = steps.next(); if (done) return value; }
+    }
+    function* coastSteps(mp) {
       if (!mp.shore) return null;
       const ground = art.tiles[mp.shore.tile], path = art.tiles[mp.shore.paths?.tile];
       if ((!ground || (mp.shore.paths && !path)) && art.pending) return null; // it is slow to make, so not before its tiles are here
       if (coasts.from !== mp.shore || coasts.ground !== ground || coasts.path !== path) {
-        coasts.from = mp.shore; coasts.ground = ground; coasts.path = path; coasts.made = { ...globalThis.FolkShore.pictures(mp.shore, mp, T, ground && picture(ground, 0, cfg.palette, 't/' + mp.shore.tile), path && picture(path, 0, cfg.palette, 't/' + mp.shore.paths.tile)), far: mp.shore.far * T };
+        const made = yield* globalThis.FolkShore.pictureSteps(mp.shore, mp, T, ground && picture(ground, 0, cfg.palette, 't/' + mp.shore.tile), path && picture(path, 0, cfg.palette, 't/' + mp.shore.paths.tile));
+        coasts = { from: mp.shore, ground, path, made: { ...made, far: globalThis.FolkShore.FAR * T } };
       }
       return coasts.made;
     }
@@ -1180,11 +1281,9 @@
 
     // Trees, stones and flowers that the theme scatters outside (`world.scatter`), as one picture that goes on past the edge of the map.
     // Nobody walks behind them, so they are drawn once.
-    const scattered = { key: '', canvas: null };
-    function drawScatter(ctx) {
-      if (!cfg.scatter.length) return;
+    function makeScatter() {
       const far = cfg.endless ? SCATTER_BEYOND : 0;
-      if (scattered.key !== mapKey) {
+      if (cfg.scatter.length && scattered.key !== mapKey) {
         const c = scattered.canvas = document.createElement('canvas'), g = c.getContext('2d'); c.width = (map.W + far * 2) * T; c.height = (map.H + far * 2) * T;
         for (const s of scatterOf(map, cfg.scatter, far).sort((a, b) => a.y - b.y)) {
           const a = art.furniture[s.id];
@@ -1195,23 +1294,30 @@
         }
         scattered.key = mapKey;
       }
+      return far;
+    }
+    function drawScatter(ctx) {
+      if (!cfg.scatter.length) return;
+      const far = makeScatter();
       ctx.drawImage(scattered.canvas, -far * T, -far * T);
     }
 
     // The outside tiles going on past the edge of the map.
-    const beyond = { key: '', canvas: null };
-    function drawBeyond(ctx, slid) {
-      if (!cfg.endless) return;
-      if (beyond.key !== mapKey) {
+    function makeBeyond() {
+      if (cfg.endless && beyond.key !== mapKey) {
         const N = globalThis.FolkSky.clouds(theme, true, 80 * T / 2)?.tiles || 24; // as many as it takes for the clouds to go on
         const c = beyond.canvas = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = N * T;
         for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const id = cfg.beyond || map.outsideArt(x, y) || cfg.outside, a = art.tiles[id]; if (a) g.drawImage(picture(a, 0, cfg.palette, 't/' + id), x * T, y * T); }
         if (N > 24) addClouds(g, 0, 0, N);
-        beyond.key = mapKey;
+        beyond.key = mapKey; beyond.pattern = g.createPattern(c, 'repeat');
       }
+    }
+    function drawBeyond(ctx, slid) {
+      if (!cfg.endless) return;
+      makeBeyond();
       const v = inView(), size = beyond.canvas.width, by = slid?.ground ? slid.by * T % size : 0, x = by * (slid?.way[0] || 0), y = by * (slid?.way[1] || 0);
       ctx.save(); ctx.translate(x, y);
-      ctx.fillStyle = ctx.createPattern(beyond.canvas, 'repeat'); ctx.fillRect(v.x - x, v.y - y, v.w, v.h);
+      ctx.fillStyle = beyond.pattern; ctx.fillRect(v.x - x, v.y - y, v.w, v.h);
       ctx.restore();
     }
 
@@ -1505,7 +1611,6 @@
       ctx.fillRect(x + 1, y + 1, 5, 3);
     }
 
-    const looks = new Map();
     // wear: a change of clothes from the theme, such as for in bed.
     function lookOf(m, wear) {
       const spec = L().dressed(L().sprite(theme, m), wear);
@@ -1780,6 +1885,8 @@
       zoomBy: (f) => setZoom(scaleNow() * f),
       zoom: scaleNow,
       depart,
+      prepare,
+      ahead: () => next?.part || 0, // how far prepare() is
       ready: () => !painter || painter.ready(),
       settled: () => !!mapKey && worldReady(), // everything of the theme it was last given is on the screen
       progress: () => (painter ? painter.progress() : 1),
@@ -1787,7 +1894,7 @@
       pets: () => pets.all(), // for tests: may be changed
       traffic: () => traffic.all(), // the same
       anyLeaving,
-      destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); removeEventListener('keydown', onEscape); box.remove(); canvas.remove(); card.remove(); info.remove(); },
+      destroy() { alive = false; forgetNext(); if (painter) painter.destroy(); removeEventListener('mouseup', onUp); removeEventListener('keydown', onEscape); box.remove(); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.
       debug: () => ({ hovered, following, arrows: labels.arrows(), labels: labels.debug(), weather: FolkSky.weather(theme, Date.now()).map((w) => [w.id, w.amount]), cost: painter && painter.cost(), levels: Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level])), positions: workers.map((m) => { const w = walkers.get(m.id); return w && w.x !== undefined ? { id: m.id, name: m.name, room: w.room, at: toScreen(w.x, w.y, T / 2), walking: !!(w.path && w.path.length), tile: [w.x / T, w.y / T] } : null; }).filter(Boolean),
         effects: effects.shapes(Date.now()), signs: [...walkers.values()].filter((w) => w.sign && Date.now() >= w.sign.at && Date.now() < w.sign.until).map((w) => w.sign.text),

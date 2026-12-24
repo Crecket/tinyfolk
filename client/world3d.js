@@ -432,7 +432,7 @@ function create(container, before, art) {
   const figures = new Map();
   let shapes = null, oldShapes = null, pieces = null; // the furniture's joined shapes, kept while the theme's palette and the models stay the same
   let keptFor = '', queue = null, queued = 0, state = 'waiting', skyKey = ''; // state: waiting, building, compiling, ready
-  const shaken = new Map(); // furniture -> which piece it is, so an effect can shake one
+  let shaken = new Map(); // furniture -> which piece it is, so an effect can shake one
   let look = DEFAULTS, map = null, theme = {}, built = null, wanted = 0, builtModels = -1;
   let width = 1, height = 1, dressed = 0;
 
@@ -440,9 +440,9 @@ function create(container, before, art) {
 
   function build(newMap, newTheme) { map = newMap; theme = newTheme; wanted = performance.now(); queue = null; }
 
-  // Joins the furniture's shapes a few milliseconds per frame, so the page stays smooth. Returns true when all are done.
+  // Joins the furniture's shapes for `ms` milliseconds, so the page stays smooth. Returns true when all are done.
   // Only the detail that fits the view now; the rest is made when somebody comes closer.
-  function prepare() {
+  function prepare(ms = 10) {
     const palette = art.palette(), grain = theme.world3d?.grain || {};
     const now = JSON.stringify([palette, grain, modelsVersion]);
     if (now !== keptFor) {
@@ -457,35 +457,113 @@ function create(container, before, art) {
       queue = [...wanted, ...[...FolkEffects.pieces(theme), ...FolkPets.pieces(theme), ...FolkTraffic.pieces(theme), ...FolkTally.pieces(theme)].map((id) => [id, MIDDLE])].filter(([id, l]) => models.furniture[id] && !shapes.has(id, l));
       queued = queue.length;
     }
-    const until = performance.now() + 10;
+    const until = performance.now() + ms;
     while (queue.length && performance.now() < until) shapes.make(...queue.shift());
     return !queue.length;
   }
 
-  function rebuild() {
-    wanted = 0; builtModels = modelsVersion;
+  function readLook() {
     const w3 = theme.world3d && typeof theme.world3d === 'object' ? theme.world3d : {};
     look = { ...DEFAULTS, ...w3, sun: { ...DEFAULTS.sun, ...w3.sun }, ambient: { ...DEFAULTS.ambient, ...w3.ambient }, hull: { ...DEFAULTS.hull, ...w3.hull }, stars: { ...DEFAULTS.stars, ...w3.stars } };
     const asked = new URLSearchParams(location.search).get('figures'); // ?figures=sprites compares the pixel folk
     if (asked) look.figures = asked;
+  }
+
+  // Everything that stands still, in a group that is not in the scene yet. A yield after each part.
+  function* raise() {
+    built = new THREE.Group();
+    pieces = createPieces(built, shapes, looks.pieces);
+    built.sides = []; built.swaps = []; built.chunks = []; built.lamps = []; built.pools = null; built.seats = new Map(); built.beds = new Map(); built.tops = topsOf();
+    for (const add of [addTiles, addHulls, addDoors, addFurniture, addEdges, addLand, addAround]) { add(); yield; }
+  }
+
+  function rebuild() {
+    wanted = 0; builtModels = modelsVersion;
+    readLook();
     if (built) drop(built);
     if (oldShapes !== shapes) oldShapes?.dispose();
     oldShapes = null;
     clearShown(); shaken.clear();
-    built = new THREE.Group();
-    pieces = createPieces(built, shapes, looks.pieces);
-    built.sides = []; built.swaps = []; built.chunks = []; built.lamps = []; built.pools = null; built.seats = new Map(); built.beds = new Map(); built.tops = topsOf();
-    scene.add(built);
-    setLight();
-    setStars();
-    setClouds();
-    addTiles();
-    addHulls();
-    addDoors();
-    addFurniture();
-    addEdges();
-    addLand(); addAround();
+    for (const step = raise(); !step.next().done;);
+    enter();
     for (const [id, f] of figures) if ((f instanceof Cutout) !== (look.figures === 'sprites')) { scene.remove(f.root); f.dispose(); figures.delete(id); }
+  }
+  function enter() { scene.add(built); setLight(); setStars(); setClouds(); }
+
+  // ---- the next world, made while this one is on the screen ----
+
+  // All that belongs to one world. inside() lets the functions here work on another one for a moment.
+  const own = () => ({ map, theme, look, built, pieces, shapes, oldShapes, keptFor, queue, queued, wanted, builtModels, shaken, reflections, skyKey, shoreMaterial });
+  const putOwn = (o) => { ({ map, theme, look, built, pieces, shapes, oldShapes, keptFor, queue, queued, wanted, builtModels, shaken, reflections, skyKey, shoreMaterial } = o); };
+  function inside(other, work) {
+    const mine = own(), { dist } = view, target = view.target.clone();
+    putOwn(other.own); if (other.dist) { view.dist = other.dist; view.target.copy(other.target); aim(); }
+    try { return work(); } finally { Object.assign(other.own, own()); putOwn(mine); if (other.dist) { view.dist = dist; view.target.copy(target); aim(); } }
+  }
+  const emptyOwn = () => ({ map: null, theme: {}, look: DEFAULTS, built: null, pieces: null, shapes: null, oldShapes: null, keptFor: '', queue: null, queued: 0, wanted: 0, builtModels: -1, shaken: new Map(), reflections: null, skyKey: '', shoreMaterial: null });
+
+  // Makes a world ready to show, in small steps with a yield between them: how far it is, 0 to 1. show() puts it in place of this one.
+  // people: [{ id, look, prop, size }], who will be in it. drop() is for when it is not wanted after all.
+  let dressing = new Map(); // people who are dressed for it already
+  function* ahead(nextMap, nextTheme, people) {
+    const next = { own: { ...emptyOwn(), map: nextMap, theme: nextTheme }, dist: 0, target: new THREE.Vector3(nextMap.W / 2, 0, nextMap.H / 2), people: new Map() };
+    const step = (work) => inside(next, work);
+    next.drop = () => { step(discard); for (const g of next.people.values()) g.dispose(); next.people.clear(); };
+    const first = !built; // nothing to look at yet, so it may already stand in the scene, for its light
+    let whole = false;
+    try {
+      while (!modelsVersion) yield 0;
+      resize();
+      next.dist = step(() => fitDistance(nextMap));
+      while (!step(() => prepare(4))) yield 0.45 * step(() => (queued ? 1 - queue.length / queued : 1));
+      step(() => { readLook(); builtModels = modelsVersion; });
+      const raising = raise();
+      for (let i = 0; !step(() => raising.next()).done; i++) yield 0.45 + 0.02 * i;
+      step(makeReflections); yield 0.6;
+      step(() => { if (first) { enter(); setDaylight(Date.now(), 0); } openWalls(); aimSun(); placePieces(); }); yield 0.62;
+      while (!step(() => makeShaders(built))) yield 0.65;
+      const parts = [...next.own.built.children];
+      for (let i = 0; i < parts.length; i++) { step(() => upload(parts[i])); if (i % 4 === 3) yield 0.7 + (0.15 * i) / parts.length; }
+      if (next.own.look.figures !== 'sprites') for (let i = 0; i < people.length; i++) {
+        const { id, look: worn, prop, size } = people[i], g = new Figure(looks.people);
+        next.people.set(id, g);
+        step(() => g.dress(worn, prop, Math.min(MIDDLE, levelFor((pixels() / view.dist) * size, -1, FolkShow.detail()))));
+        yield 0.85 + (0.15 * i) / people.length;
+      }
+      whole = true;
+      return next;
+    } finally { if (!whole) next.drop(); }
+  }
+  // Puts what a mesh is made of on the graphics card, which would otherwise all happen in the first frame that shows it.
+  const alone = new THREE.Scene(), plain = new THREE.MeshBasicMaterial();
+  let corner = null; // a very small picture to draw it in
+  alone.overrideMaterial = plain;
+  function upload(mesh) {
+    if (!mesh.isMesh || !mesh.visible) return;
+    corner ||= new THREE.WebGLRenderTarget(1, 1);
+    const eye = camera.clone(), shadows = renderer.shadowMap.needsUpdate, culled = mesh.frustumCulled, home = mesh.parent;
+    mesh.frustumCulled = false; // also what is out of view
+    eye.layers.enableAll();
+    alone.children = [mesh];
+    renderer.shadowMap.needsUpdate = false;
+    renderer.setRenderTarget(corner); renderer.render(alone, eye); renderer.setRenderTarget(null);
+    renderer.shadowMap.needsUpdate = shadows; alone.children = []; mesh.frustumCulled = culled; mesh.parent = home;
+  }
+  function discard() {
+    if (built) drop(built);
+    shapes?.dispose(); if (oldShapes !== shapes) oldShapes?.dispose();
+    reflections?.dispose(); shoreMaterial?.dispose();
+    built = shapes = oldShapes = pieces = reflections = shoreMaterial = null;
+  }
+  function show(next) {
+    clearShown();
+    discard();
+    for (const g of figures.values()) { scene.remove(g.root); g.dispose(); }
+    figures.clear();
+    for (const g of dressing.values()) g.dispose();
+    putOwn(next.own); dressing = next.people;
+    enter();
+    shadowKey = ''; state = 'ready';
   }
 
   // Only where the world floats: with ground there is no sky to see from above.
@@ -702,8 +780,13 @@ function create(container, before, art) {
     scene.fog.color.set(look.sky);
 
     ambient.color.set(look.ambient.sky); ambient.groundColor.set(look.ambient.ground); ambient.intensity = look.ambient.strength;
-    if (skyKey !== look.sky + look.sun.color) { skyKey = look.sky + look.sun.color; reflections?.dispose(); reflections = createReflections(renderer, look.sky, look.sun.color); }
+    makeReflections();
     scene.environment = reflections.texture; scene.environmentIntensity = look.ambient.reflect ?? 0.45;
+  }
+
+  function makeReflections() {
+    if (skyKey === look.sky + look.sun.color) return;
+    skyKey = look.sky + look.sun.color; reflections?.dispose(); reflections = createReflections(renderer, look.sky, look.sun.color);
   }
 
   // Shadows cover what is in view, so they get sharper from close by. Their area grows in steps and moves by whole shadow
@@ -1204,7 +1287,7 @@ function create(container, before, art) {
   const inView = new THREE.Frustum(), around = new THREE.Sphere();
   function placeFigure(f, now, dt) {
     let g = figures.get(f.id);
-    if (!g) { g = look.figures === 'sprites' ? new Cutout() : new Figure(looks.people); figures.set(f.id, g); scene.add(g.root); g.heading = restHeading(f.w); }
+    if (!g) { g = look.figures === 'sprites' ? new Cutout() : dressing.get(f.id) || new Figure(looks.people); dressing.delete(f.id); figures.set(f.id, g); scene.add(g.root); g.heading = restHeading(f.w); }
     const w = f.w, [jx, jy] = f.walking || !w.jitter ? [0, 0] : w.jitter;
     const at = toWorld(w.x + jx + (f.hop?.x || 0) * T, w.y + jy + (f.hop?.y || 0) * T, 0);
     const next = f.walking && w.path[0];
@@ -1284,14 +1367,14 @@ function create(container, before, art) {
 
   // Everything that needs a shader, once for each way of drawing: what is in the world now, and what only shows up later. Without
   // the later ones, the picture would stop for a moment at the first spark, the first rain or the first person with a glass.
-  function shadersToMake() {
+  function shadersToMake(world) {
     const later = new THREE.Group(), shape = new THREE.BufferGeometry();
     for (const name of ['position', 'normal', 'color']) shape.setAttribute(name, new THREE.Float32BufferAttribute(new Float32Array(3), 3)); // without them it would be another shader
     for (const k of GROUPS) later.add(new THREE.SkinnedMesh(shape, looks.people[k]), new THREE.Mesh(shape, looks.loose[k]), new THREE.InstancedMesh(shape, looks.pieces[k], 1));
     later.add(makeRing(), makeBeam(), makeFalling(true, 1));
     dotMesh('dot');
     const found = new Map();
-    for (const from of [scene, later]) from.traverse((o) => {
+    for (const from of [world, later]) from.traverse((o) => {
       if (!o.isMesh && !o.isPoints) return;
       const m = o.material, own = m.type === 'MeshStandardMaterial' ? m.uuid : `${m.type}${m.transparent}${m.side}${m.vertexColors}${!!m.map}${m.fog}`; // small ones that are alike share theirs
       const key = `${own}|${!!o.isInstancedMesh}|${!!o.instanceColor}|${!!o.isSkinnedMesh}`;
@@ -1299,12 +1382,12 @@ function create(container, before, art) {
     });
     return [...found.values()];
   }
-  let making = null, makingSince = 0;
+  let making = null, makingFor = null, makingSince = 0;
   const asked = new WeakSet();
   // A few milliseconds of it per frame. Returns true when all of them are ready: Three's own compileAsync only looks at the last one
   // of each material, and the first frame then waits for the others.
-  function makeShaders() {
-    if (!making) { making = shadersToMake(); makingSince = performance.now(); }
+  function makeShaders(world = scene) {
+    if (!making || makingFor !== world) { makingFor = world; making = shadersToMake(world); makingSince = performance.now(); }
     const until = performance.now() + 6;
     while (making.length && performance.now() < until) renderer.compile(making.shift(), camera, scene);
     if (making.length || (!renderer.info.programs.every((p) => p.isReady()) && performance.now() - makingSince < SHADER_WAIT_MS)) return false;
@@ -1353,22 +1436,23 @@ function create(container, before, art) {
 
   function destroy() {
     for (const g of figures.values()) g.dispose();
+    for (const g of dressing.values()) g.dispose();
     studio.figure?.dispose();
-    if (built) drop(built);
-    shapes?.dispose(); oldShapes?.dispose();
+    discard();
+    plain.dispose(); corner?.dispose();
     for (const m of Object.values(looks).flatMap((set) => Object.values(set))) m.dispose();
     stars.geometry.dispose(); stars.material.dispose();
-    clouds.geometry.dispose(); clouds.material.map.dispose(); clouds.material.dispose(); shoreMaterial?.dispose();
+    clouds.geometry.dispose(); clouds.material.map.dispose(); clouds.material.dispose();
     clearShown();
     for (const o of [...rings.flatMap((g) => g.children), ...beams]) { o.geometry.dispose(); o.material.dispose(); }
     for (const mesh of [...falling.values(), ...dotMeshes.values()]) { mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); }
-    sun.shadow.map?.dispose(); reflections?.dispose();
+    sun.shadow.map?.dispose();
     renderer.dispose(); renderer.forceContextLoss();
     canvas.remove();
   }
 
   // tall: how high a person's head is compared with its flat picture. wall: wall height in tiles, for the room signs.
-  return { build, draw, closeUp, fit, zoomTo, slide, walk, turn, twist, look: lookTo, progress, gl: renderer.getContext(), memory: () => ({ ...renderer.info.memory, programs: renderer.info.programs?.length || 0 }), ready: () => state === 'ready', upToDate: () => state === 'ready' && !wanted, camera, heightAt, inside: { scene, sun, renderer, view, studio }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
+  return { canvas, build, draw, ahead, show, closeUp, fit, zoomTo, slide, walk, turn, twist, look: lookTo, progress, gl: renderer.getContext(), memory: () => ({ ...renderer.info.memory, programs: renderer.info.programs?.length || 0 }), ready: () => state === 'ready', upToDate: () => state === 'ready' && !wanted, camera, heightAt, inside: { scene, sun, renderer, view, studio }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
 }
 
 globalThis.FolkWorld3D = { create };

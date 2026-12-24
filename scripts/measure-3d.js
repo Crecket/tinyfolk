@@ -2,9 +2,11 @@
 // Counts what the 3D world draws: triangles and draw calls in a frame, split into the picture, the shadows and the close-up, and
 // into what they are for. With --time it also times whole frames.
 // Usage: node scripts/measure-3d.js <theme id> [--size 3840x2160] [--people 20] [--views far,middle,near] [--quality all|high,medium,low,...]
-//        [--time] [--card] [--pictures folder] [--parts 8] [--port <a free one>]
+//        [--time] [--card] [--pictures folder] [--parts 8] [--port <a free one>] [--change <theme ids> [--mode 2d]]
 // Counting draws nothing, so it is quick at any size. --time and --pictures do draw, without the graphics card: such times are only
 // good to compare with each other. --card uses the real graphics card, with the browser that TINYFOLK_BROWSER names.
+// --change desk,neon goes from this theme to those, one after another, and says how long the page stood still on the way: in 3D, or in 2D
+// with --mode 2d. It draws nothing either, so that is only the work of the page itself.
 // It starts a server and a browser of its own and stops both.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -36,7 +38,7 @@ const args = process.argv.slice(2);
 const option = (name, or) => { const at = args.indexOf(`--${name}`); return at < 0 ? or : args.splice(at, 2)[1] || or; };
 const flag = (name) => { const at = args.indexOf(`--${name}`); if (at >= 0) args.splice(at, 1); return at >= 0; };
 const [width, height] = option('size', '3840x2160').split('x').map(Number), people = Number(option('people', 20)), port = Number(option('port', 0)) || await freePort(), parts = Number(option('parts', 8));
-const views = option('views', VIEWS.join()).split(','), pictures = option('pictures', ''), quality = option('quality', 'high'), timed = flag('time'), card = flag('card');
+const views = option('views', VIEWS.join()).split(','), pictures = option('pictures', ''), quality = option('quality', 'high'), timed = flag('time'), card = flag('card'), changes = option('change', '').split(',').filter(Boolean), mode = option('mode', '3d');
 const tried = quality === 'all' ? Object.keys(SETTINGS) : quality.split(',');
 const [id] = args;
 if (!id || args.length > 1 || !width || !height || views.some((v) => !VIEWS.includes(v)) || tried.some((q) => !SETTINGS[q])) stop(`Usage: node scripts/measure-3d.js <theme id> [--size 3840x2160] [--people 20] [--views ${VIEWS.join()}] [--quality all or some of: ${Object.keys(SETTINGS).join(', ')}] [--time] [--card] [--pictures folder] [--parts 8] [--port <a free one>]`);
@@ -123,6 +125,25 @@ const time = (seconds) => new Promise((done) => {
   begin();
 });
 
+// Goes to another theme and keeps the time of every frame until the curtain is open again. Stalls count per part of the way.
+const change = (id) => new Promise((done) => {
+  const start = performance.now(), parts = { before: [], behind: [], after: [] }, link = WebGL2RenderingContext.prototype.linkProgram, at = {};
+  let last = start, programs = 0, ended = 0;
+  WebGL2RenderingContext.prototype.linkProgram = function (...given) { programs++; return link.apply(this, given); };
+  const step = () => {
+    const now = performance.now(), closed = !!document.querySelector('#loading.closed'), there = pageTheme.id === id;
+    if (closed) at.closed ||= now - start;
+    if (there && !closed && at.closed) at.open ||= now - start;
+    parts[at.open ? 'after' : at.closed ? 'behind' : 'before'].push(now - last);
+    last = now;
+    if (at.open && !ended) ended = now + 2500;
+    if ((ended && now > ended) || now - start > 45000) { WebGL2RenderingContext.prototype.linkProgram = link; done({ at, programs, parts: Object.fromEntries(Object.entries(parts).map(([k, l]) => [k, { longest: Math.max(0, ...l), stood: l.filter((g) => g > 50).reduce((a, g) => a + g - 16, 0), frames: l.length }])) }); return; }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  fetch('/theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+});
+
 // ---------- the tables ----------
 
 const sum = (pass) => Object.values(pass).reduce(([a, b], [c, d]) => [a + c, b + d], [0, 0]);
@@ -166,8 +187,23 @@ async function main() {
   await fetch(`http://127.0.0.1:${port}/theme`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
   browser = await openBrowser(file, { card });
   const activities = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/meta.json'), 'utf8')).activities.filter((a) => a !== 'default' && a !== 'asking');
-  console.log(`${id}, ${width} by ${height}, ${people} people. Triangles and draw calls in one frame.${timed && !card ? ' Times are without the graphics card: only compare them.' : ''}\n`);
+  console.log(`${id}, ${width} by ${height}, ${people} people. ${changes.length ? 'Changing the theme.' : 'Triangles and draw calls in one frame.'}${timed && !card ? ' Times are without the graphics card: only compare them.' : ''}\n`);
   const errors = [];
+  if (changes.length) {
+    const page = await browser.page({ width, height, before: `(${prepare})(${JSON.stringify(SETTINGS[tried[0]])}, false)` });
+    await page.go(`http://127.0.0.1:${port}/?mode=${mode}&loading=off&weather=clear&daylight=day`);
+    await page.until(() => !!pageTheme.id && !!world, 20, 'the page');
+    await page.run(fill, people, activities);
+    await page.until(() => world.ready() && world.settled(), 50, 'the world to be ready');
+    await sleep(1500);
+    row(`to, in ${mode}, ms`, 'curtain shuts', 'opens', 'longest stop', 'behind it', 'after it', 'stood still', 'new shaders');
+    for (const to of changes) {
+      const { at, parts: p, programs } = await page.run(change, to);
+      row(`  ${to}`, n(at.closed || 0), n(at.open || 0), n(p.before.longest), n(p.behind.longest), n(p.after.longest), n(p.before.stood + p.behind.stood + p.after.stood), programs);
+    }
+    if (page.errors.length) throw new Error(page.errors.join('\n'));
+    return;
+  }
   for (const q of tried) {
     const page = await browser.page({ width, height, before: `(${prepare})(${JSON.stringify(SETTINGS[q])}, ${timed})` });
     const began = Date.now();

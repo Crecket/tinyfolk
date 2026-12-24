@@ -4,6 +4,7 @@
 (() => {
   const FADE_MS = 450;
   const GIVE_UP_MS = 30000; // never hide a page that did load behind a stuck screen
+  const READY_MS = 20000; // the next world may take this long before the curtain closes anyway
   const COVER_MS = 500, OPEN_MS = 800; // the curtain: how long it takes to close and to open
   let box = null, watching = false, swapping = null, shown = 0, since = 0;
 
@@ -57,16 +58,17 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const place = () => { box.style.top = `${document.querySelector('header').getBoundingClientRect().bottom}px`; };
 
-  // theme: the one to come, for the colours. leave(): sends everyone off and returns how many ms that takes. ahead: a promise of what is
-  // fetched meanwhile. change(): puts the next world there. stage: as for watch. settled(): the next world is complete.
+  // theme: the one to come, for the colours. ready(): makes the next world while this one goes on, a promise; part(): how far that is.
+  // leave(): sends everyone off and returns how many ms that takes. change(): puts the next world there. stage: as for watch. settled(): the next world is complete.
   // A second swap while one runs only replaces what comes out of it.
   async function swap(next) {
     if (swapping) { swapping = next; if (box) FolkLook.paint(box, next.theme); return; }
     swapping = next;
     try {
+      do { next = swapping; await soon(next); } while (swapping !== next);
       const quick = matchMedia('(prefers-reduced-motion: reduce)').matches, cover = quick ? 150 : COVER_MS;
       const leaving = next.leave?.() || 0;
-      await Promise.all([wait(Math.max(0, leaving - cover * 0.6)), Promise.race([next.ahead, wait(4000)])]);
+      await wait(Math.max(0, leaving - cover * 0.6));
       if (box) { box.remove(); box = null; }
       open('curtain');
       FolkLook.paint(box, swapping.theme);
@@ -76,13 +78,29 @@
       box.classList.add('closed');
       await wait(cover + 30);
       let done;
-      do { done = swapping; done.change(); await covered(done); } while (swapping !== done);
+      do { done = swapping; if (done !== next) await Promise.race([done.ready?.(), wait(READY_MS)]); done.change(); await covered(done); } while (swapping !== done);
       box.style.transitionDuration = `${quick ? 150 : OPEN_MS}ms`;
       box.classList.remove('closed');
       const old = box;
       box = null;
       setTimeout(() => old.remove(), OPEN_MS + 100);
     } finally { swapping = null; }
+  }
+
+  // Waits until the next world is made. The one on the screen goes on, with a small note that says what is coming.
+  async function soon(next) {
+    let there = false;
+    const since = performance.now(), note = document.createElement('div');
+    Promise.resolve(next.ready?.()).catch(() => {}).then(() => { there = true; });
+    note.id = 'soon'; note.setAttribute('role', 'status');
+    note.innerHTML = '<span></span><i></i>';
+    note.firstChild.textContent = `Getting ${next.theme.name || 'the next world'} ready`;
+    while (!there && swapping === next && performance.now() - since < READY_MS) {
+      if (!note.isConnected && performance.now() - since > 250) document.body.append(note);
+      note.style.setProperty('--part', next.part?.() || 0);
+      await wait(50);
+    }
+    note.remove();
   }
 
   // Holds the curtain until the next world is drawn. The blocks and the bar only show when that takes a while.

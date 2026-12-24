@@ -15,10 +15,21 @@
   const isColor = (v) => /^#[0-9a-f]{6}$/i.test(v || '');
   const chance = (x, y, seed) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
 
+  // The same as chance() for whole numbers, remembered per seed: noise() asks for the same few corners over and over.
+  const corners = new Map();
+  function corner(i, j, seed) {
+    let known = corners.get(seed);
+    if (!known || known.size > 50000) corners.set(seed, known = new Map());
+    const key = (i + 32768) * 65536 + j + 32768;
+    let v = known.get(key);
+    if (v === undefined) known.set(key, v = chance(i, j, seed));
+    return v;
+  }
+
   // Smooth noise from 0 to 1, one hill about every tile.
   function noise(x, y, seed) {
     const i = Math.floor(x), j = Math.floor(y), ease = (k) => k * k * (3 - 2 * k), u = ease(x - i), v = ease(y - j);
-    const top = chance(i, j, seed) * (1 - u) + chance(i + 1, j, seed) * u, low = chance(i, j + 1, seed) * (1 - u) + chance(i + 1, j + 1, seed) * u;
+    const top = corner(i, j, seed) * (1 - u) + corner(i + 1, j, seed) * u, low = corner(i, j + 1, seed) * (1 - u) + corner(i + 1, j + 1, seed) * u;
     return top * (1 - v) + low * v;
   }
 
@@ -29,12 +40,19 @@
     const good = lines.map((l) => ({ points: l.points.filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])), half: num(l.width, num(own.width, 1.6, 0.4, 12), 0.4, 12) / 2 })).filter((l) => l.points.length);
     return good.length ? { tile: own.tile, lines: good } : null;
   }
+  // The pieces of those lines, each with the box around it, so most of them can be passed over.
+  const piecesOf = (lines) => lines.flatMap(({ points, half }) => Array.from({ length: Math.max(1, points.length - 1) }, (_, i) => {
+    const [ax, ay] = points[i], [bx, by] = points[i + 1] || points[i];
+    return { ax, ay, dx: bx - ax, dy: by - ay, long: (bx - ax) ** 2 + (by - ay) ** 2, half, x0: Math.min(ax, bx) - half, x1: Math.max(ax, bx) + half, y0: Math.min(ay, by) - half, y1: Math.max(ay, by) + half };
+  }));
   // How far a place is from the edge of the nearest path, below 0 on it.
-  function fromPath(lines, x, y) {
+  function fromPath(pieces, x, y) {
     let least = 99;
-    for (const { points, half } of lines) for (let i = 0; i < Math.max(1, points.length - 1); i++) {
-      const [ax, ay] = points[i], [bx, by] = points[i + 1] || points[i], long = (bx - ax) ** 2 + (by - ay) ** 2, k = long ? Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / long)) : 0;
-      const dx = x - ax - (bx - ax) * k, dy = y - ay - (by - ay) * k; least = Math.min(least, Math.sqrt(dx * dx + dy * dy) - half);
+    for (let i = 0; i < pieces.length; i++) {
+      const p = pieces[i];
+      if (p.x0 - x > least || x - p.x1 > least || p.y0 - y > least || y - p.y1 > least) continue;
+      const k = p.long ? Math.min(1, Math.max(0, ((x - p.ax) * p.dx + (y - p.ay) * p.dy) / p.long)) : 0, dx = x - p.ax - p.dx * k, dy = y - p.ay - p.dy * k, d = Math.sqrt(dx * dx + dy * dy) - p.half;
+      if (d < least) least = d;
     }
     return least + (noise(x * 0.8, y * 0.8, 31) - 0.5) * 0.5;
   }
@@ -53,46 +71,63 @@
     };
   }
 
-  // A room as rows of tiles, [x from, x to, y], which is all it takes to know how far a place is from it.
+  // A room as blocks of tiles, [x from, x to, y from, y to], which is all it takes to know how far a place is from it.
   function rowsOf(map, room) {
     const rows = [];
     for (let y = room.y0; y <= room.y1; y++) {
       let from = null, to = null;
       for (let x = room.x0; x <= room.x1; x++) if (map.at(x, y)?.room === room.id) { from ??= x; to = x; }
-      if (from !== null) rows.push([from, to + 1, y]);
+      if (from === null) continue;
+      const above = rows.at(-1);
+      if (above?.[0] === from && above[1] === to + 1 && above[3] === y) above[3]++; else rows.push([from, to + 1, y, y + 1]);
     }
     return rows;
   }
   const away = (rows, x, y) => {
     let least = Infinity;
-    for (const [from, to, at] of rows) { const dx = Math.max(from - x, 0, x - to), dy = Math.max(at - y, 0, y - at - 1); least = Math.min(least, dx * dx + dy * dy); }
+    for (let i = 0; i < rows.length; i++) {
+      const [from, to, top, low] = rows[i], dx = x < from ? from - x : x > to ? x - to : 0, dy = y < top ? top - y : y > low ? y - low : 0, d = dx * dx + dy * dy;
+      if (d < least) least = d;
+    }
     return Math.sqrt(least);
   };
 
   // How far every place is from the coast: { at(x, y) } in tiles, below 0 on land, above it in the water. Null without a shore.
-  let kept = { key: '', field: null };
+  // It takes a moment, so fieldSteps is there to do it in small steps, with a yield between them, while another world is on the screen.
+  const kept = new Map(), KEPT = 3; // what it was worked out from -> the field, for the last few
   function field(theme, map) {
+    const steps = fieldSteps(theme, map);
+    for (;;) { const { done, value } = steps.next(); if (done) return value; }
+  }
+  function* fieldSteps(theme, map) {
     const s = settings(theme);
     if (!s) return null;
     const rooms = Object.values(map.rooms), own = (r) => theme.stations?.[r.id]?.room?.shore ?? (theme.stations?.[r.id] ? undefined : theme.world.gate?.room?.shore);
     const key = JSON.stringify([s, map.W, map.H, rooms.map((r) => [r.id, r.x0, r.y0, r.x1, r.y1, own(r)])]);
-    if (kept.key === key) return kept.field;
+    if (kept.has(key)) return kept.get(key);
     const shapes = rooms.filter((r) => own(r) !== false).map((r) => ({ rows: rowsOf(map, r), box: [r.x0, r.x1 + 1, r.y0, r.y1 + 1], width: num(own(r), s.width, 0, 6) }));
-    for (const l of s.land) shapes.push({ x: l.x, y: l.y, width: num(l.r, 1, 0.3, 10) });
+    const land = s.land.map((l) => ({ x: l.x, y: l.y, width: num(l.r, 1, 0.3, 10) }));
     const w = (map.W + FAR * 2) * PER + 1, h = (map.H + FAR * 2) * PER + 1, out = new Float32Array(w * h), ways = s.paths && new Float32Array(w * h).fill(99);
-    for (let j = 0, o = 0; j < h; j++) for (let i = 0; i < w; i++, o++) {
-      const x = i / PER - FAR, y = j / PER - FAR;
-      const slack = s.wobble / 2 + BLEND, near = shapes.filter(({ box, width }) => !box || Math.max(box[0] - x, x - box[1], box[2] - y, y - box[3]) < width + slack + s.reach + 1);
-      if (!near.length) { out[o] = 99; continue; }
-      const bend = noise(x / s.size, y / s.size, s.seed) * 0.7 + noise((x / s.size) * 2.3, (y / s.size) * 2.3, s.seed + 9) * 0.3 - 0.5;
-      let sea = 99;
-      for (const { rows, width, x: lx, y: ly } of near) {
-        const d = (rows ? away(rows, x, y) : Math.hypot(x - lx, y - ly)) - width - bend * s.wobble * Math.min(1, width);
-        const k = Math.max(BLEND - Math.abs(sea - d), 0) / BLEND; // where two come together they flow into each other
-        sea = Math.min(sea, d) - k * k * BLEND * 0.25;
+    const slack = s.wobble / 2 + BLEND, near = [], trails = s.paths && piecesOf(s.paths.lines);
+    for (let j = 0, o = 0; j < h; j++) {
+      const y = j / PER - FAR, level = shapes.filter(({ box, width }) => Math.max(box[2] - y, y - box[3]) < width + slack + s.reach + 1); // the ones this row can reach
+      if (j % 4 === 3) yield;
+      for (let i = 0; i < w; i++, o++) {
+        const x = i / PER - FAR;
+        near.length = 0;
+        for (const shape of level) if (Math.max(shape.box[0] - x, x - shape.box[1]) < shape.width + slack + s.reach + 1) near.push(shape);
+        if (!near.length && !land.length) { out[o] = 99; continue; }
+        const bend = (noise(x / s.size, y / s.size, s.seed) * 0.7 + noise((x / s.size) * 2.3, (y / s.size) * 2.3, s.seed + 9) * 0.3 - 0.5) * s.wobble;
+        let sea = 99;
+        const join = (d) => { const k = Math.max(BLEND - Math.abs(sea - d), 0) / BLEND; sea = Math.min(sea, d) - k * k * BLEND * 0.25; }; // where two come together they flow into each other
+        for (const { rows, width } of near) join(away(rows, x, y) - width - bend * Math.min(1, width));
+        for (let n = 0; n < land.length; n++) {
+          const l = land[n], dx = x - l.x, dy = y - l.y, far = dx * dx + dy * dy, own = l.width + bend * Math.min(1, l.width), most = sea + BLEND + own;
+          if (most > 0 && far < most * most) join(Math.sqrt(far) - own); // further away it changes nothing
+        }
+        out[o] = sea;
+        if (ways && sea < 0) ways[o] = fromPath(trails, x, y);
       }
-      out[o] = sea;
-      if (ways && sea < 0) ways[o] = fromPath(s.paths.lines, x, y);
     }
     const read = (from) => (x, y) => {
       const u = Math.min(w - 1.001, Math.max(0, (x + FAR) * PER)), v = Math.min(h - 1.001, Math.max(0, (y + FAR) * PER)), i = Math.floor(u), j = Math.floor(v), o = j * w + i, a = u - i, b = v - j;
@@ -104,8 +139,10 @@
     const at = read(out), lean = s.drop * LEAN;
     // How high the ground is in 3D that far from the coast: 0 on land, down a cliff to the water.
     const height = (sea) => { const k = lean ? Math.min(1, Math.max(0, sea / lean)) : 0; return k * -s.drop; };
-    kept = { key, field: { ...s, at, foot: read(feet), path: ways ? read(ways) : null, height, lean, far: FAR } };
-    return kept.field;
+    const made = { ...s, at, foot: read(feet), path: ways ? read(ways) : null, height, lean, far: FAR };
+    kept.set(key, made);
+    if (kept.size > KEPT) kept.delete(kept.keys().next().value);
+    return made;
   }
 
   // Where the foam is at a part of its coming and going (0 to 1): how far out, and how wide it is there. It breaks up in places.
@@ -121,26 +158,33 @@
 
   // The coast as pixel art of `t` pixels a tile, `far` tiles larger than the map on every side: { still, foam: [canvas, ...] }.
   // ground, way: the tiles of the land and of its paths as a canvas.
-  function pictures(shore, map, t, ground, way) {
+  function pictures(...given) {
+    const steps = pictureSteps(...given);
+    for (;;) { const { done, value } = steps.next(); if (done) return value; }
+  }
+  function* pictureSteps(shore, map, t, ground, way) {
     const w = (map.W + FAR * 2) * t, h = (map.H + FAR * 2) * t, rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
     const make = () => { const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; const ctx = canvas.getContext('2d'); return { canvas, ctx, image: ctx.createImageData(w, h) }; };
     const still = make(), foam = shore.foam ? Array.from({ length: FOAM_FRAMES }, make) : [], dots = (c) => c?.getContext('2d').getImageData(0, 0, c.width, c.height), tile = dots(ground), gravel = shore.path && dots(way);
     const put = (image, o, [r, g, b], alpha = 255) => { image.data[o] = r; image.data[o + 1] = g; image.data[o + 2] = b; image.data[o + 3] = alpha; };
     const water = shore.water.map((b) => ({ ...b, rgb: rgb(b.color) })), wet = shore.wet && rgb(shore.wet), cliff = shore.drop && shore.cliff && rgb(shore.cliff), white = shore.foam && rgb(shore.foam.color);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const o = (y * w + x) * 4, u = (x + 0.5) / t - FAR, v = (y + 0.5) / t - FAR, land = shore.at(u, v), s = land < 0 ? land : shore.drop ? shore.foot(u, v) : land;
-      if (s > shore.reach + 0.5) { x += 3; continue; } // far out at sea: nothing to draw
-      const dither = ((BAYER[(y % 4) * 4 + (x % 4)] + 0.5) / 16 - 0.5) * 0.5;
-      if (land >= 0 && s < 0) {
-        if (cliff) put(still.image, o, cliff.map((c) => c * rock(shore, u, v, dither)));
-      } else if (s < 0) {
-        if (wet && s > -0.28 + dither * 0.3) put(still.image, o, wet);
-        else { const from = gravel && shore.path(u, v) < dither * 0.5 ? gravel : tile; if (from) { const i = ((y % from.height) * from.width + (x % from.width)) * 4; put(still.image, o, from.data.subarray(i, i + 3)); } }
-      } else {
-        const drift = shore.billows ? (noise(u * 0.16, v * 0.3, 41) * 0.7 + noise(u * 0.5, v * 0.9, 42) * 0.3 - 0.5) * 2 * shore.billows : 0, band = water.find((b) => s + drift < b.to + dither);
-        if (band) put(still.image, o, band.rgb, Math.round(band.strength * 255));
+    for (let y = 0; y < h; y++) {
+      if (y % 8 === 7) yield;
+      for (let x = 0; x < w; x++) {
+        const o = (y * w + x) * 4, u = (x + 0.5) / t - FAR, v = (y + 0.5) / t - FAR, land = shore.at(u, v), s = land < 0 ? land : shore.drop ? shore.foot(u, v) : land;
+        if (s > shore.reach + 0.5) { x += 3; continue; } // far out at sea: nothing to draw
+        const dither = ((BAYER[(y % 4) * 4 + (x % 4)] + 0.5) / 16 - 0.5) * 0.5;
+        if (land >= 0 && s < 0) {
+          if (cliff) put(still.image, o, cliff.map((c) => c * rock(shore, u, v, dither)));
+        } else if (s < 0) {
+          if (wet && s > -0.28 + dither * 0.3) put(still.image, o, wet);
+          else { const from = gravel && shore.path(u, v) < dither * 0.5 ? gravel : tile; if (from) { const i = ((y % from.height) * from.width + (x % from.width)) * 4; put(still.image, o, from.data.subarray(i, i + 3)); } }
+        } else {
+          const drift = shore.billows ? (noise(u * 0.16, v * 0.3, 41) * 0.7 + noise(u * 0.5, v * 0.9, 42) * 0.3 - 0.5) * 2 * shore.billows : 0, band = water.find((b) => s + drift < b.to + dither);
+          if (band) put(still.image, o, band.rgb, Math.round(band.strength * 255));
+        }
+        if (s > -0.2 && s < 0.7 && (land >= 0 || !shore.drop)) foam.forEach(({ image }, i) => { const f = foamAt(u, v, i / (FOAM_FRAMES * 2 - 2)); if (Math.abs(s - f.out) < f.wide) put(image, o, white, 235); });
       }
-      if (s > -0.2 && s < 0.7 && (land >= 0 || !shore.drop)) foam.forEach(({ image }, i) => { const f = foamAt(u, v, i / (FOAM_FRAMES * 2 - 2)); if (Math.abs(s - f.out) < f.wide) put(image, o, white, 235); });
     }
     for (const { ctx, image } of [still, ...foam]) ctx.putImageData(image, 0, 0);
     return { still: still.canvas, foam: foam.map((f) => f.canvas) };
@@ -152,5 +196,5 @@
     return i < FOAM_FRAMES ? i : round - i;
   }
 
-  globalThis.FolkShore = { field, settings, pictures, foamFrame, FAR };
+  globalThis.FolkShore = { field, fieldSteps, settings, pictures, pictureSteps, foamFrame, FAR };
 })();

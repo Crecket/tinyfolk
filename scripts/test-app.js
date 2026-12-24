@@ -75,6 +75,31 @@ async function picksATheme({ browser, server }) {
   await page.leave();
 }
 
+// Another theme, or 3D: the world on the screen goes on until the next one is made, and that one is then there at once.
+async function goesOnMeanwhile({ browser, server }) {
+  await server.post('/theme', { id: 'fantasy' });
+  const page = await open(browser, server, 'mode=2d&loading=off&demo', () => !!pageTheme.id && !!world && world.settled(), 'the world', { width: 480, height: 320, ...inQuality('low') });
+  await page.run(() => {
+    window.madeAhead = [];
+    const prepare = world.prepare;
+    world.prepare = async (t, o) => { const made = await prepare(t, o); window.madeAhead.push({ made, for: t.id, solid: o.solid, still: theme.id, flat: !world.painter(), covered: !!document.querySelector('#loading') }); return made; };
+  });
+  const arrives = (id, solid) => page.until(`(() => theme.id === '${id}' && !!world.painter() === ${solid} && world.settled() && !FolkLoading.busy())`, 60, `${id} ${solid ? 'in 3D' : 'in 2D'}`);
+  await server.post('/theme', { id: 'neon' });
+  await arrives('neon', false);
+  await page.run(() => { document.getElementById('m-3d').click(); });
+  await arrives('neon', true);
+  await server.post('/theme', { id: 'hunters' });
+  await sleep(300);
+  await server.post('/theme', { id: 'desk' }); // another choice before the first one is made
+  await arrives('desk', true);
+  const seen = await page.run(() => window.madeAhead);
+  assert.deepEqual(seen.filter((s) => s.made).map((s) => [s.for, s.solid, s.still, s.flat, s.covered]), [['neon', false, 'fantasy', true, false], ['neon', true, 'neon', true, false], ['desk', true, 'neon', false, false]]);
+  assert.equal(await page.run(() => [...document.querySelectorAll('#world canvas')].filter((c) => c.style.visibility === 'hidden').length), 0, 'no unfinished world stays behind');
+  assert.deepEqual(page.errors, []);
+  await page.leave();
+}
+
 // On a phone fingers move, zoom, turn and tilt the world, and the page itself stays as it is.
 async function takesFingers({ browser, server }, mode) {
   const page = await open(browser, server, `mode=${mode}&loading=off`, () => !!pageTheme.id && !!world && world.ready() && world.debug().rooms?.length > 1, 'the world', { width: 390, height: 760, phone: true, ...inQuality('low') });
@@ -147,7 +172,7 @@ async function main() {
   const file = findBrowser();
   assert(file, 'No browser found. Install Chrome, Edge or Chromium, or set TINYFOLK_BROWSER to the path of one.');
   const themes = fs.readdirSync(path.join(ROOT, 'themes')).filter((f) => f.endsWith('.json')).map((f) => path.basename(f, '.json'));
-  const only = process.argv[2] || '', tests = [['a hostile theme or file name runs no code', runsNoCode], ['the U key hides everything but the world', hidesTheRest], ['the window with every theme changes the theme', picksATheme], ...['2d', '3d'].map((mode) => [`fingers move the world in ${mode.toUpperCase()}`, (on) => takesFingers(on, mode)]), ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, (on) => opens(on, id, mode)])), ['the highest quality opens in 3D', (on) => opens(on, 'fantasy', '3d', 'high')]].filter(([name]) => name.includes(only));
+  const only = process.argv[2] || '', tests = [['a hostile theme or file name runs no code', runsNoCode], ['the U key hides everything but the world', hidesTheRest], ['the window with every theme changes the theme', picksATheme], ['a world goes on until the next one is made', goesOnMeanwhile], ...['2d', '3d'].map((mode) => [`fingers move the world in ${mode.toUpperCase()}`, (on) => takesFingers(on, mode)]), ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, (on) => opens(on, id, mode)])), ['the highest quality opens in 3D', (on) => opens(on, 'fantasy', '3d', 'high')]].filter(([name]) => name.includes(only));
   const one = async () => {
     for (let next = tests.shift(); next; next = tests.shift()) {
       const [name, run] = next;
