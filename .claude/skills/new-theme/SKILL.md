@@ -337,6 +337,16 @@ Rooms do not have to be rectangles in a grid. Space uses this for its ships.
 
 `world` keys that go with it: `size` (`[width, height]` in tiles; as large as needed when left out), `outside` as a list of tiles to mix (name one twice to see it more often), `endless` (the outside goes on past the edge; it only matters in 2D, because in 3D the ground or the stars always go on), `beyond` (with `endless`: another tile past the edge, for land that stops there, such as the floor far below a table top; in 3D see `ground` in [3d.md](3d.md)), and `furniture`, things that are outside, counted from the top left of the world. A gate with `"arrive": "middle"` lets workers appear in its middle.
 
+`world.clouds` puts soft clouds of colour in the dark behind the rooms, for a place that floats in space, deep water or mist. They are made from these numbers, so nothing has to be drawn:
+
+```json
+"clouds": { "colors": ["#0f7686", "#1d48b4", "#6a2fa6", "#b43a6e"], "size": 30, "amount": 0.58, "strength": 0.62, "seed": 2 }
+```
+
+- `colors` go over into each other in this order, so put colours that mix well next to each other. They are added as light, so choose dark ones over a dark outside. A light outside, such as sand, only gets lighter.
+- `size` is how large a cloud is in tiles (28), `amount` how much of the dark they cover (0 to 1, 0.5) and `strength` how bright they are (0 to 1, 0.5). Another `seed` gives other clouds: try a few until they frame the rooms.
+- In 2D they lie over the `outside` tiles. In 3D they show with `"ground": false`, far behind the stars. The switch **Clouds of colour** turns them off.
+
 ### A whole object as a place
 
 A place can also be one big thing that people walk on: an open book, a keyboard, a raft. The Desk is made of these.

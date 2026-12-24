@@ -126,5 +126,51 @@
   // Weather stays out of rooms, unless the room is `open` to the sky.
   const openTo = (map) => (x, y) => { const t = map.at(x, y); return !t || !t.room || map.rooms[t.room]?.open === true || t.type === 'corridor'; };
 
-  globalThis.FolkSky = { light, flicker, tints, weather, air, particles, openTo, MAX: MAX_PARTICLES };
+  // ---------- clouds of colour behind everything ----------
+
+  const CLOUDS = { colors: ['#3a4a9a'], size: 28, amount: 0.5, strength: 0.5, seed: 1 };
+  const CLOUD_TILES = 80; // the picture repeats after this many tiles
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+  // Smooth noise from 0 to 1 that repeats after `cells`.
+  function noiseOf(cells, seed) {
+    const at = Array.from({ length: cells * cells }, (_, i) => chance(i % 9973, seed + i / 9973)), ease = (k) => k * k * (3 - 2 * k);
+    return (x, y) => {
+      const i = Math.floor(x * cells), j = Math.floor(y * cells), u = ease(x * cells - i), v = ease(y * cells - j);
+      const of = (a, b) => at[mod(b, cells) * cells + mod(a, cells)], top = of(i, j) + (of(i + 1, j) - of(i, j)) * u, low = of(i, j + 1) + (of(i + 1, j + 1) - of(i, j + 1)) * u;
+      return top + (low - top) * v;
+    };
+  }
+
+  // The theme's `world.clouds` as a picture to add to the dark behind the rooms, or null. It repeats without a seam. flat: in steps, for
+  // pixel art; otherwise smooth, for 3D. across: how many pixels it is wide, `tiles` how many tiles that covers.
+  let kept = [];
+  function clouds(theme, flat, across) {
+    const own = theme.world?.clouds;
+    if (!isObject(own) || globalThis.FolkShow?.on?.('clouds') === false) return null;
+    const key = JSON.stringify([own, flat, across]), before = kept.find((k) => k.key === key);
+    if (before) return before;
+    const c = { ...CLOUDS, ...own }, seed = num(c.seed, 1, 0, 9999), cells = Math.round(CLOUD_TILES / num(c.size, CLOUDS.size, 6, CLOUD_TILES));
+    const colors = (Array.isArray(c.colors) ? c.colors : []).filter((v) => /^#[0-9a-f]{6}$/i.test(v)).map((v) => [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)));
+    if (!colors.length) return null;
+    const layers = [1, 2, 4, 8].map((k) => noiseOf(cells * k, seed + k)), bend = [noiseOf(cells, seed + 41), noiseOf(cells, seed + 53)], mix = noiseOf(Math.max(2, Math.round(cells * 0.7)), seed + 67);
+    const least = 0.68 - num(c.amount, CLOUDS.amount, 0, 1) * 0.36, strength = num(c.strength, CLOUDS.strength, 0, 1);
+    const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'); canvas.width = canvas.height = across;
+    const image = ctx.createImageData(across, across), out = image.data;
+    for (let y = 0, o = 0; y < across; y++) for (let x = 0; x < across; x++, o += 4) {
+      const u = x / across, v = y / across, p = u + (bend[0](u, v) - 0.5) * 0.7 / cells, q = v + (bend[1](u, v) - 0.5) * 0.7 / cells;
+      const thick = (layers[0](p, q) + layers[1](p, q) * 0.5 + layers[2](p, q) * 0.25 + layers[3](p, q) * 0.125) / 1.875;
+      const seen = smooth(thick, least, least + 0.34) * strength, threshold = (BAYER[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
+      const much = flat ? Math.floor(seen * 12 + threshold) / 12 : seen;
+      const at = smooth(mix(p, q), 0.28, 0.72) * (colors.length - 1), a = colors[Math.floor(at)], b = colors[Math.min(colors.length - 1, Math.floor(at) + 1)], k = at % 1;
+      for (let i = 0; i < 3; i++) out[o + i] = (a[i] + (b[i] - a[i]) * k) * much + (flat ? 0 : threshold); // the little bit extra hides the steps between dark colours
+      out[o + 3] = 255;
+    }
+    ctx.putImageData(image, 0, 0);
+    const made = { key, canvas, tiles: CLOUD_TILES };
+    kept = [made, ...kept].slice(0, 2);
+    return made;
+  }
+
+  globalThis.FolkSky = { light, flicker, tints, weather, air, particles, openTo, clouds, MAX: MAX_PARTICLES };
 })();

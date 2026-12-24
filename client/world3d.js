@@ -383,6 +383,20 @@ function createStars() {
   return new THREE.Points(starPlaces(DEFAULTS.stars), new THREE.PointsMaterial({ vertexColors: true, size: DEFAULTS.stars.size, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false }));
 }
 
+// The theme's clouds of colour, far behind the stars and everything else. They only add light, so they are drawn after what stands in
+// front of them, and cost nothing there. The picture is laid out around straight down, where the camera mostly looks.
+const CLOUDS_FAR = 480;
+function createClouds() {
+  const dome = new THREE.SphereGeometry(CLOUDS_FAR, 36, 20), at = dome.attributes.position, uv = dome.attributes.uv;
+  for (let i = 0; i < at.count; i++) {
+    const [x, y, z] = [at.getX(i), at.getY(i), at.getZ(i)], flat = Math.hypot(x, z) || 1, off = Math.acos(-y / CLOUDS_FAR) * 1.2;
+    uv.setXY(i, (x / flat) * off, (-z / flat) * off);
+  }
+  const mesh = new THREE.Mesh(dome, new THREE.MeshBasicMaterial({ map: new THREE.Texture(), side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }));
+  mesh.renderOrder = -1; mesh.frustumCulled = false; mesh.name = 'clouds'; mesh.visible = false;
+  return mesh;
+}
+
 // ---------- the painter ----------
 
 // art: { tileArt(tile), tileColors(artId, type), palette(), picture(furnitureId) } from the flat world. Throws when there is no WebGL.
@@ -407,7 +421,8 @@ function create(container, before, art) {
 
   const view = { target: new THREE.Vector3(), dist: 60, angle: 0, tilt: TILT.start };
   const tint = new THREE.Color(), stars = createStars();
-  stars.name = 'stars'; scene.add(stars);
+  const clouds = createClouds();
+  stars.name = 'stars'; scene.add(stars, clouds);
   const figures = new Map();
   let shapes = null, oldShapes = null, pieces = null; // the furniture's joined shapes, kept while the theme's palette and the models stay the same
   let keptFor = '', queue = null, queued = 0, state = 'waiting', skyKey = ''; // state: waiting, building, compiling, ready
@@ -457,6 +472,7 @@ function create(container, before, art) {
     scene.add(built);
     setLight();
     setStars();
+    setClouds();
     addTiles();
     addHulls();
     addDoors();
@@ -464,6 +480,16 @@ function create(container, before, art) {
     addEdges();
     addLand();
     for (const [id, f] of figures) if ((f instanceof Cutout) !== (look.figures === 'sprites')) { scene.remove(f.root); f.dispose(); figures.delete(id); }
+  }
+
+  // Only where the world floats: with ground there is no sky to see from above.
+  function setClouds() {
+    const made = look.ground === false ? FolkSky.clouds(theme, false, 512) : null, map = clouds.material.map;
+    if (made && map.image !== made.canvas) {
+      map.dispose();
+      clouds.material.map = Object.assign(new THREE.CanvasTexture(made.canvas), { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, colorSpace: THREE.SRGBColorSpace });
+    }
+    clouds.visible = !!made;
   }
 
   let starsFor = '';
@@ -500,7 +526,7 @@ function create(container, before, art) {
     stars.material.opacity = Math.max(0, 1 - light.day * 1.6);
     if (look.stars.always) stars.material.opacity = 1; // open space has them by day too
     stars.visible = stars.material.opacity > 0 && FolkShow.on('stars');
-    stars.position.copy(view.target);
+    stars.position.copy(view.target); clouds.position.copy(camera.position);
     if (built.pools) { built.pools.visible = FolkShow.on('lamps'); built.pools.material.opacity = at(1, 0.45); }
     for (const { lamp, strength, phase } of built.lamps) lamp.intensity = FolkShow.on('lamps') ? strength * at(night.lamps, 1) * FolkSky.flicker(now, phase) : 0;
   }
@@ -513,7 +539,7 @@ function create(container, before, art) {
     if (air.color) scene.background.lerp(tint.set(air.color).multiplyScalar(0.15 + 0.85 * light.day), Math.max(air.dim, air.fog) * 0.8);
     scene.fog.color.copy(scene.background);
     scene.fog.near *= 1 - air.fog * 0.65; scene.fog.far *= 1 - air.fog * 0.5;
-    stars.material.opacity *= 1 - Math.max(air.dim, air.fog);
+    stars.material.opacity *= 1 - Math.max(air.dim, air.fog); clouds.material.opacity = 1 - air.dim;
     for (const mesh of falling.values()) mesh.count = 0;
     const open = FolkSky.openTo(map), grain = 1.3 / perUnit(); // never thinner than a pixel or so
     const reach = 8 * 1.5 ** Math.ceil(Math.log(clamp(view.dist * 1.3, 8, Math.hypot(map.W, map.H) + BEYOND) / 8) / Math.log(1.5));
@@ -747,7 +773,7 @@ function create(container, before, art) {
       const id = art.tileArt(t), colors = art.tileColors(id, t.type, map.rooms[t.room]?.palette), split = look.tiles[id], grain = split?.[2] || 'stone';
       if (split && !(split[0] > 0 && split[1] > 0)) { // [0, 0, ...] is ground without joints
         const color = pieceColor(colors, `${x},${y}`, split[3] ?? 0);
-        base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, h: 0.19 + up, w: 1, d: 1, grain, color });
+        if (up || !hasHull(map.rooms[t.room])) base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, h: 0.19 + up, w: 1, d: 1, grain, color }); // with a hull around it nobody sees its sides
         open.push({ x, y, up, grain, color });
         continue;
       }
@@ -782,7 +808,7 @@ function create(container, before, art) {
     const places = [], normals = [], colors = [], grains = [], grainAt = [];
     for (const t of tiles) for (const [i, j] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
       places.push(t.x + i, t.up || 0, t.y + j); normals.push(0, 1, 0); colors.push(t.color.r, t.color.g, t.color.b);
-      grains.push(GRAINS[t.grain] ?? 0); grainAt.push((t.x + i) * 0.45, 0, (t.y + j) * 0.45);
+      grains.push(GRAINS[t.grain] ?? 0); if (t.grain === 'panel') grainAt.push((t.x + i) * 1.1, (t.y + j) * 0.5, 0); else grainAt.push((t.x + i) * 0.45, 0, (t.y + j) * 0.45);
     }
     const sheet = new THREE.BufferGeometry();
     for (const [name, list, n] of [['position', places, 3], ['normal', normals, 3], ['color', colors, 3], ['grain', grains, 1], ['grainAt', grainAt, 3]]) sheet.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
@@ -792,11 +818,12 @@ function create(container, before, art) {
   }
 
   // Rooms with a drawn outline get smooth walls that follow it, slanted corners and all, and a hull below the floor.
+  const hasHull = (room) => !!room?.plan && !(room.edge && typeof look.ground === 'string'); // an outdoor place on a table top or a raft lies on it
   const isHull = (t) => t.type === 'wall' && !t.inner && !t.edge && !!map.rooms[t.room]?.plan;
   function addHulls() {
     const { keel, slope, trim, under, inner, light: strip } = look.hull, facing = new Map(); // what faces the same way comes down together, in every room
     for (const room of Object.values(map.rooms)) {
-      if (!room.plan || (room.edge && typeof look.ground === 'string')) continue; // an outdoor place on a table top or a raft lies on it
+      if (!hasHull(room)) continue;
       const tiles = [];
       for (let y = room.y0; y <= room.y1; y++) for (let x = room.x0; x <= room.x1; x++) if (map.at(x, y)?.room === room.id) tiles.push([x, y]);
       const kind = (x, y) => { const t = map.at(x, y); return t?.room !== room.id ? 'outside' : isHull(t) ? 'wall' : t.type === 'door' ? 'door' : 'floor'; };
@@ -1233,6 +1260,7 @@ function create(container, before, art) {
     shapes?.dispose(); oldShapes?.dispose();
     for (const m of Object.values(looks).flatMap((set) => Object.values(set))) m.dispose();
     stars.geometry.dispose(); stars.material.dispose();
+    clouds.geometry.dispose(); clouds.material.map.dispose(); clouds.material.dispose();
     clearShown();
     for (const o of [...rings.flatMap((g) => g.children), ...beams]) { o.geometry.dispose(); o.material.dispose(); }
     for (const mesh of [...falling.values(), ...dotMeshes.values()]) { mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); }
