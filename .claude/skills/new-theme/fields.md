@@ -280,6 +280,10 @@ A place can also be one big thing that people walk on: an open book, a keyboard,
 - `rise` is how high people stand there in 3D, 0 to 3 tiles. A door is a step of half that height. 2D has no height, so the drawing has to show it.
 - `world.furniture` with `"layer": "stand"` stands between the places: people walk behind it and around its `base`.
 
+### Paths of your own
+
+Rooms with a place of their own (`at`) are not linked by paths. Either let people cross the open (`world.travel.free`), or lay the paths yourself with `world.paths`: `[{ "x": 26, "y": 9, "w": 2 }, { "x": 33, "y": 13, "h": 5 }]`, each from its top left tile, `w` and `h` 1 when left out, in the tile of `world.corridor`. Let them end at a door (`D` in the plan) on both sides. This is how the carriages of a train are joined by gangways, or houses in a tree by rope bridges.
+
 ### Between the rooms: travel outfits
 
 `world.travel` is what happens on the way from one room to the next. It works with paths and without.
@@ -416,7 +420,7 @@ Large things that go around by themselves. Nobody rides in them and nobody bumps
 - `behind` makes a train: `[{ "piece": "wagon", "by": 4 }]`, each `by` tiles behind the front, along the same route.
 - `size`, `bob` (how far it floats up and down) and `beat` (milliseconds a frame, when the art has more than one).
 - **The art drives to the right in 2D**, and is mirrored to the left. `views: { "up": "...", "down": "..." }` gives it other art for going up and down. In 3D the model turns by itself: make it with its front towards +z. `node scripts/draw-models.js plane=8x4@90` draws the 2D art from the side of such a model. `low` moves large 2D art down, in tiles, when its middle should be on the route instead of its foot.
-- In 2D it gets a shadow on the ground when it is in the air. Its lamps give no light around them, but what glows in the model glows.
+- In 2D it gets a shadow on the ground when it is in the air; `"shadow": false` leaves it out, for smoke. Its lamps give no light around them, but what glows in the model glows.
 
 ### A landscape that slides past
 

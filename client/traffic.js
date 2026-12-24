@@ -87,7 +87,7 @@
           const view = steep && isObject(part.views) ? part.views[at.dir[1] < 0 ? 'up' : 'down'] : null, art = names(part.piece);
           const size = num(part.size ?? r.k.size, 1, 0.2, 6), ends = r.way.loop ? 1 : Math.min(1, mine / FADE, (r.way.long - mine) / FADE);
           out.push({ key: `traffic-${r.id}-${slot}-${i}`, id: art[slot % art.length], flat: view || art[slot % art.length], x: at.x, y: at.y, up: at.up + num(part.bob ?? r.k.bob, 0, 0, 2) * (1 + Math.sin(now / 700 + slot + i * 0.7)),
-            turn, flip: !view && at.dir[0] < 0, spin: 0, size, alpha: Math.max(0, ends), low: num(part.low ?? r.k.low, 0, 0, 6), still: at.up < 1.5, shade: at.up > 0.3, frame: Math.floor(now / num(part.beat ?? r.k.beat, 220, 50, 5000)) });
+            turn, flip: !view && at.dir[0] < 0, spin: 0, size, alpha: Math.max(0, ends), low: num(part.low ?? r.k.low, 0, 0, 6), still: at.up < 1.5, land: true, shade: at.up > 0.3 && r.k.shadow !== false, frame: Math.floor(now / num(part.beat ?? r.k.beat, 220, 50, 5000)) });
         });
       }
       return out;

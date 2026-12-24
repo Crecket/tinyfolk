@@ -137,6 +137,7 @@ function checkEffects(theme, stations, say) {
     for (const part of [k, ...list(k.behind)]) { for (const p of many(part?.piece)) drawn(p, where); for (const p of Object.values(isObject(part?.views) ? part.views : {})) if (typeof p !== 'string' || !exists('furniture', p)) say.problem(`${where}: no furniture file "${p}"`); }
     for (const [i, b] of list(k.behind).entries()) if (!many(b?.piece).length || !Number.isFinite(b.by)) say.problem(`${where}.behind ${i + 1}: needs a "piece", and "by": how many tiles it is behind`);
   }
+  for (const [i, p] of list(theme.world?.paths).entries()) if (!Number.isFinite(p?.x) || !Number.isFinite(p?.y)) say.problem(`world.paths ${i + 1}: needs "x" and "y", and "w" or "h" for how long it is`);
   const passing = theme.world?.passing;
   if (passing !== undefined) {
     if (!isObject(passing)) say.problem('world.passing: is an object with "speed", "toward" and "lines"');

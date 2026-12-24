@@ -1,0 +1,1154 @@
+{
+  "format": 1,
+  "name": "Night Train",
+  "about": "A train that never stops, through woods, villages and snow. Conductors, stokers and passengers read in the library car, shovel coal in the engine and sleep in a bunk.",
+  "renderer": "sprites",
+  "motion": true,
+  "modes": ["2d", "3d"],
+  "names": [
+    "Agatha",
+    "Hercule",
+    "Orla",
+    "Milo",
+    "Greta",
+    "Anton",
+    "Vera",
+    "Casper",
+    "Ines",
+    "Hugo",
+    "Mabel",
+    "Otis",
+    "Freya",
+    "Emil",
+    "Ruth",
+    "Oscar",
+    "Lena",
+    "Bruno",
+    "Pearl",
+    "Felix",
+    "Dora",
+    "Ivan",
+    "Stella",
+    "Walter",
+    "Nell",
+    "Viktor",
+    "Rosa",
+    "Edgar"
+  ],
+  "body": "body/base",
+  "hair": ["hair/short", "hair/bun", "hair/curls", "hair/ponytail", "hair/bob", "hair/swept", "hair/wavy"],
+  "classes": {
+    "main": [
+      {
+        "title": "Conductor",
+        "icon": "🎫",
+        "sprite": {
+          "parts": ["body/captain-coat", "head/train-kepi"],
+          "colors": { "C": "#35528c", "A": "#e0b04a" },
+          "variety": { "parts": [{ "chance": 0.5, "of": ["face/moustache", "face/beard-short", "face/glasses"] }] }
+        }
+      },
+      {
+        "title": "Engine driver",
+        "icon": "🚂",
+        "sprite": { "parts": ["body/desk-overall", "head/peaked-cap", "face/scarf"], "colors": { "C": "#4a5a78", "A": "#c23a3a" }, "tools": { "running": "manor-shovel" } }
+      },
+      { "title": "Head waiter", "icon": "🍽", "sprite": { "parts": ["body/manor-tailcoat", "face/moustache"], "colors": { "C": "#23242c", "A": "#f0e6d0" } } },
+      {
+        "title": "Night porter",
+        "icon": "🧳",
+        "sprite": {
+          "parts": ["body/uniform", "head/train-kepi"],
+          "colors": { "C": "#8c2f3a", "A": "#e0b04a" },
+          "variety": { "parts": [{ "chance": 0.5, "of": ["face/moustache", "face/beard-short", "face/glasses"] }] }
+        }
+      }
+    ],
+    "Explore": [
+      {
+        "title": "Detective",
+        "icon": "🕵",
+        "sprite": {
+          "parts": ["body/coat", "head/train-bowler"],
+          "colors": { "C": "#7a6248", "A": "#3a2e24" },
+          "tools": { "searching": "desk-lens" },
+          "variety": { "parts": [{ "chance": 0.5, "of": ["face/moustache", "face/manor-monocle"] }] }
+        }
+      }
+    ],
+    "Plan": [{ "title": "Professor", "icon": "👓", "sprite": { "parts": ["body/suit", "face/glasses"], "colors": { "C": "#5a6a4a", "A": "#c8a860" } } }],
+    "general-purpose": [
+      { "title": "Traveller", "icon": "🎒", "sprite": { "parts": ["body/vest", "back/backpack", "head/cap"], "colors": { "C": "#4a7a5c", "A": "#d8a048" } } },
+      {
+        "title": "Lady with a hat",
+        "icon": "👒",
+        "sprite": { "parts": ["body/dress", "head/train-cloche", "face/earrings"], "colors": { "C": "#6a4a8c", "A": "#e8c8d8" }, "hair": ["hair/bob", "hair/bun", "hair/short"] }
+      },
+      {
+        "title": "Singer",
+        "icon": "🎤",
+        "sprite": { "parts": ["body/manor-gown", "face/earrings"], "colors": { "C": "#b8344a", "A": "#f0d070" }, "hair": ["hair/wavy", "hair/long", "hair/bun"] }
+      },
+      { "title": "Musician", "icon": "🎻", "sprite": { "parts": ["body/suit", "back/lute", "head/train-bowler"], "colors": { "C": "#3a3a4c", "A": "#b83a3a" } } },
+      {
+        "title": "Stoker",
+        "icon": "🔥",
+        "sprite": { "parts": ["body/apron", "head/bandana"], "colors": { "C": "#4a4a52", "A": "#c8542c" }, "tools": { "running": "manor-shovel" } }
+      },
+      { "title": "Early riser", "icon": "🌙", "sprite": { "parts": ["body/robe", "head/manor-nightcap"], "colors": { "C": "#7a98c8", "A": "#f0e6d0" } } },
+      { "title": "Skier", "icon": "🎿", "sprite": { "parts": ["body/desk-knit", "head/beanie", "face/goggles"], "colors": { "C": "#3a8ab0", "A": "#f0f0f0" } } }
+    ],
+    "default": [{ "title": "Passenger", "icon": "🎟", "sprite": { "parts": ["body/coat", "face/scarf"], "colors": { "C": "#6a5a7c", "A": "#c8a050" } } }]
+  },
+  "roles": { "session": { "size": 1.4, "banner": true } },
+  "states": { "sleepy": "💤", "alert": "🔔", "done": "🧳" },
+  "rest": "sleeping",
+  "crowd": { "overflow": "shrink", "compact": 10 },
+  "activities": {
+    "default": { "verb": "working", "emoji": "⚙", "station": "engine" },
+    "thinking": { "verb": "looking out of the window", "emoji": "🤔", "station": "bridge" },
+    "reading": { "verb": "reading", "emoji": "📖", "station": "library", "prop": "book" },
+    "searching": { "verb": "looking through the night for", "emoji": "🔭", "station": "lookout", "prop": "manor-lantern" },
+    "writing": { "verb": "typing", "emoji": "🖋", "station": "studio", "prop": "desk-pencil" },
+    "editing": { "verb": "retyping", "emoji": "✏", "station": "studio", "prop": "desk-pencil" },
+    "running": { "verb": "shovelling coal for", "emoji": "🔥", "station": "engine", "prop": "manor-shovel" },
+    "testing": { "verb": "testing the brakes with", "emoji": "🚦", "station": "signals", "prop": "wrench" },
+    "building": { "verb": "building on the move", "emoji": "🔨", "station": "workshop", "prop": "hammer" },
+    "installing": { "verb": "bolting on", "emoji": "🔩", "station": "workshop", "prop": "wrench" },
+    "git": { "verb": "stamping for the mail", "emoji": "📮", "station": "mail", "prop": "desk-stampit" },
+    "web": { "verb": "telegraphing", "emoji": "📡", "station": "telegraph" },
+    "delegating": { "verb": "ringing for the passengers", "emoji": "🛎", "station": "bridge" },
+    "planning": { "verb": "drawing the route", "emoji": "🗺", "station": "bridge" },
+    "asking": { "verb": "pulling the emergency cord", "emoji": "🚨", "station": "bridge" },
+    "reporting": { "verb": "handing in a parcel", "emoji": "📦", "station": "mail" },
+    "compacting": { "verb": "throwing out ballast", "emoji": "🧳", "station": "bridge" },
+    "tool": { "verb": "turning a valve", "emoji": "🔧", "station": "engine", "prop": "wrench" }
+  },
+  "kinds": { "code": "📜", "test": "🚦", "docs": "📖", "config": "🔑", "style": "🎨", "markup": "🧾", "data": "📦", "image": "🖼", "default": "📄" },
+  "colors": { "bg": "#141c30", "card": "#1f2a44", "station": "#2a3654", "text": "#f4ead6", "muted": "#a4aec4", "accent": "#f0b44a" },
+  "ui": { "font": "sans", "headings": "serif", "corners": 5, "closeUp": "#2a3654" },
+  "labels": { "signBg": "rgba(20,28,48,.9)", "signText": "#f4dca0" },
+  "traffic": {
+    "express": {
+      "label": "An express the other way",
+      "piece": "train-express",
+      "route": [[160, -7], [-90, -7]],
+      "speed": 26,
+      "every": [70, 160],
+      "first": [15, 60],
+      "low": 2,
+      "behind": [
+        { "piece": "train-express-car", "by": 6.6 },
+        { "piece": "train-express-car", "by": 13.2 },
+        { "piece": "train-express-car", "by": 19.799999999999997 },
+        { "piece": "train-express-car", "by": 26.4 },
+        { "piece": "train-express-car", "by": 33 }
+      ]
+    },
+    "smoke": {
+      "label": "Smoke",
+      "piece": "train-smoke",
+      "route": [[98, 10, 6.4], [86, 9.4, 8.4], [62, 8, 11.5]],
+      "speed": 9,
+      "every": [0.5, 0.8],
+      "first": 0,
+      "count": 8,
+      "size": 0.9,
+      "shadow": false
+    },
+    "smoke2": {
+      "label": "Smoke",
+      "piece": "train-smoke",
+      "route": [[93, 25, 6.4], [82, 24.4, 8.4], [62, 23, 11.5]],
+      "speed": 9,
+      "every": [0.6, 0.9],
+      "first": 0.3,
+      "count": 6,
+      "size": 0.8,
+      "shadow": false
+    }
+  },
+  "effects": {
+    "passing": {
+      "label": "Lights that flash by",
+      "every": [1.8, 3.2],
+      "seconds": 1.2,
+      "particles": { "shape": "streak", "colors": ["#ffd98a", "#ffffff"], "count": 7, "speed": [2.4, 4], "spread": 12, "life": [0.3, 0.6], "gravity": 0, "glow": true }
+    },
+    "route": {
+      "label": "The route on the map",
+      "every": [1.6, 2.8],
+      "seconds": 1.6,
+      "ring": { "color": "#d8a648", "size": 1.6, "grow": true, "width": 0.07, "up": 0.65 },
+      "particles": { "colors": ["#8c2f34", "#d8a648"], "count": 6, "speed": [0.4, 0.9], "spread": 50, "life": [0.7, 1.4], "gravity": -0.2, "size": 0.07, "area": 0.2 }
+    },
+    "ding": {
+      "label": "The bell",
+      "every": [1.8, 3],
+      "seconds": 1.4,
+      "ring": { "color": "#ffd98a", "size": 2.4, "grow": true, "width": 0.07, "up": 0.05 },
+      "particles": {
+        "colors": ["#ffd98a", "#ffffff"],
+        "count": 8,
+        "speed": [0.4, 0.9],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": 0.3,
+        "size": 0.07,
+        "area": 0.2,
+        "glow": true,
+        "over": 0.7
+      }
+    },
+    "overboard": {
+      "label": "Luggage that goes overboard",
+      "every": [1, 1.8],
+      "seconds": 1.2,
+      "show": { "piece": "train-parcel", "to": [-1.6, -0.6, 0.4], "arc": 1, "size": 0.8, "spin": 200, "fade": true },
+      "particles": { "colors": ["#d8c8a8"], "count": 8, "speed": [0.4, 0.9], "spread": 50, "life": [0.7, 1.4], "gravity": 0.3, "size": 0.07, "area": 0.2, "opacity": 0.6 }
+    },
+    "cord": {
+      "label": "The emergency cord",
+      "every": [1.2, 1.9],
+      "seconds": 1.3,
+      "ring": { "color": "#ff5a4a", "size": 2.2, "grow": true, "width": 0.1, "up": 0.05 },
+      "light": { "color": "#ff5a4a", "reach": 2.8 }
+    },
+    "pages": {
+      "label": "Pages that turn",
+      "every": [2, 3.6],
+      "seconds": 1.5,
+      "particles": {
+        "colors": ["#efe4c8", "#ffffff", "#d8c8a0"],
+        "count": 6,
+        "speed": [0.4, 0.9],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": 0.15,
+        "size": 0.11,
+        "area": 0.2,
+        "swirl": 2
+      }
+    },
+    "beam": {
+      "label": "A beam of light in the night",
+      "every": [1.2, 2.2],
+      "seconds": 1.7,
+      "light": { "color": "#ffe29a", "reach": 3 },
+      "particles": {
+        "colors": ["#ffe29a", "#ffffff"],
+        "count": 9,
+        "speed": [0.4, 0.9],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": -0.2,
+        "size": 0.07,
+        "area": 0.2,
+        "glow": true,
+        "swirl": 2
+      }
+    },
+    "keys": {
+      "label": "Keys that rattle",
+      "every": [0.6, 1.2],
+      "seconds": 0.7,
+      "shake": { "amount": 0.04, "speed": 34 },
+      "particles": { "colors": ["#efe4c8", "#d8a648"], "count": 6, "speed": [0.7, 1.3], "spread": 50, "life": [0.7, 1.4], "gravity": 1.6, "size": 0.07, "area": 0.2 }
+    },
+    "crumple": {
+      "label": "A page that did not make it",
+      "every": [1.3, 2.4],
+      "seconds": 1.1,
+      "show": { "piece": "train-papers", "to": [0.9, 0.7, 0], "arc": 0.8, "spin": 300, "size": 0.6, "fade": true }
+    },
+    "sheets": { "label": "Paper that piles up", "pile": { "piece": "train-papers", "max": 4, "grow": 8, "keep": 25, "high": 0.18, "size": 0.8 } },
+    "fire": {
+      "label": "Fire from the firebox",
+      "every": [0.8, 1.5],
+      "seconds": 1.2,
+      "light": { "color": "#ff8a2a", "reach": 4 },
+      "particles": {
+        "colors": ["#ffd23a", "#ff8a2a", "#ff4a1a"],
+        "count": 18,
+        "speed": [0.8, 1.9],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": -0.6,
+        "size": 0.07,
+        "area": 0.2,
+        "glow": true
+      }
+    },
+    "steam": {
+      "label": "Steam from the valves",
+      "every": [1, 1.9],
+      "seconds": 1.5,
+      "particles": { "colors": ["#ffffff", "#d8e2ec"], "count": 16, "speed": [0.6, 1.5], "spread": 25, "life": [0.7, 1.4], "gravity": -0.8, "size": 0.16, "area": 0.2, "opacity": 0.55 }
+    },
+    "brakes": {
+      "label": "Sparks from the brakes",
+      "every": [0.9, 1.7],
+      "seconds": 1,
+      "particles": { "shape": "streak", "colors": ["#ffd23a", "#ff9a3a", "#ffffff"], "count": 16, "speed": [1.6, 3.4], "spread": 75, "life": [0.2, 0.5], "gravity": 6, "glow": true }
+    },
+    "clear": {
+      "label": "Line clear",
+      "seconds": 1.6,
+      "ring": { "color": "#5af09a", "size": 3, "grow": true, "width": 0.14, "up": 0.05 },
+      "light": { "color": "#5af09a", "reach": 4 },
+      "particles": { "colors": ["#5af09a", "#ffffff"], "count": 22, "speed": [0.8, 1.8], "spread": 50, "life": [0.7, 1.4], "gravity": 0.3, "size": 0.07, "area": 0.2, "glow": true }
+    },
+    "danger": {
+      "label": "Signals at danger",
+      "seconds": 5,
+      "turns": { "train-signal": "train-signal-red" },
+      "light": { "color": "#ff4a3a", "reach": 5 },
+      "shake": { "amount": 0.08, "speed": 22 },
+      "particles": { "colors": ["#ff4a3a", "#3a3f48"], "count": 22, "speed": [0.8, 2], "spread": 85, "life": [0.7, 1.4], "gravity": 3, "size": 0.07, "area": 0.2 }
+    },
+    "hammering": {
+      "label": "Sparks at the bench",
+      "every": "strike",
+      "seconds": 0.5,
+      "particles": { "shape": "streak", "colors": ["#ffd27a", "#ff9a3a"], "count": 12, "speed": [1.4, 3], "spread": 75, "life": [0.2, 0.45], "gravity": 7, "glow": true }
+    },
+    "bolts": {
+      "label": "Nuts and bolts",
+      "every": [1.1, 2],
+      "seconds": 1,
+      "particles": { "colors": ["#8d96a3", "#d8a648", "#c8d2dc"], "count": 11, "speed": [0.8, 1.7], "spread": 50, "life": [0.7, 1.4], "gravity": 4, "size": 0.09, "area": 0.2 }
+    },
+    "stamp": {
+      "label": "A stamp on it",
+      "every": [1.1, 1.9],
+      "seconds": 0.9,
+      "show": { "piece": "train-letter", "from": "worker", "to": "target", "arc": 0.8, "spin": 180 },
+      "ring": { "color": "#8c2f34", "size": 0.9, "grow": true, "width": 0.1, "up": 0.6 }
+    },
+    "parcels": { "label": "Parcels that pile up", "pile": { "piece": "train-parcel", "max": 5, "grow": 8, "keep": 25, "high": 0.36, "size": 0.7 } },
+    "delivered": {
+      "label": "A delivery",
+      "every": [1.8, 3],
+      "seconds": 1.7,
+      "beam": { "color": "#ffd98a", "width": 0.6, "height": 2.6, "opacity": 0.3 },
+      "particles": {
+        "colors": ["#8c2f34", "#d8a648", "#efe4c8"],
+        "count": 14,
+        "speed": [0.4, 0.9],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": 1.2,
+        "size": 0.07,
+        "area": 0.2,
+        "over": 0.8
+      }
+    },
+    "dots": {
+      "label": "Dots and dashes",
+      "every": [0.7, 1.4],
+      "seconds": 1.2,
+      "light": { "color": "#8fd8ff", "reach": 2.2 },
+      "particles": { "shape": "streak", "colors": ["#bfeaff", "#8fd8ff"], "count": 9, "speed": [0.9, 1.9], "spread": 20, "life": [0.4, 0.8], "gravity": -0.4, "glow": true }
+    },
+    "arrivedwell": {
+      "label": "A task that is done",
+      "seconds": 2.4,
+      "ring": { "color": "#ffd98a", "size": 3, "grow": true, "width": 0.1, "up": 0.05 },
+      "particles": {
+        "colors": ["#d8a648", "#c23a3a", "#5af09a", "#8fd8ff", "#ffffff"],
+        "count": 44,
+        "speed": [1.2, 2.8],
+        "spread": 45,
+        "life": [1, 2.2],
+        "gravity": 1.5,
+        "size": 0.1,
+        "area": 0.2
+      }
+    },
+    "derailed": {
+      "label": "A task that failed",
+      "seconds": 2.2,
+      "particles": {
+        "colors": ["#5a616e", "#3a3f48", "#8d96a3"],
+        "count": 32,
+        "speed": [0.7, 1.8],
+        "spread": 70,
+        "life": [0.7, 1.4],
+        "gravity": -0.3,
+        "size": 0.18,
+        "area": 0.2,
+        "opacity": 0.7
+      }
+    },
+    "flare": { "switch": false, "seconds": 1.8, "beam": { "color": "#ff5a4a", "width": 0.5, "height": 5, "opacity": 0.5 }, "light": { "color": "#ff5a4a", "reach": 4 } },
+    "puff": {
+      "switch": false,
+      "seconds": 1.4,
+      "particles": {
+        "colors": ["#ffffff", "#d8e2ec", "#b4b9c8"],
+        "count": 24,
+        "speed": [0.6, 1.6],
+        "spread": 75,
+        "life": [0.7, 1.4],
+        "gravity": -0.4,
+        "size": 0.17,
+        "area": 0.2,
+        "opacity": 0.7
+      }
+    },
+    "lit": {
+      "switch": false,
+      "seconds": 1.2,
+      "particles": {
+        "colors": ["#ffd98a", "#ffffff"],
+        "count": 14,
+        "speed": [0.4, 0.9],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": 0.3,
+        "size": 0.07,
+        "area": 0.2,
+        "glow": true,
+        "over": 0.6
+      }
+    }
+  },
+  "reacts": [{ "when": "asking", "effect": "cord" }],
+  "moods": {
+    "done": { "say": "Right on time", "icon": "check", "color": "#2f7a4e", "bg": "#eef8e6", "effect": "arrivedwell" },
+    "failed": { "say": "Derailed", "icon": "cross", "color": "#b0342a", "bg": "#fde9e0", "effect": "derailed" },
+    "stopped": { "say": "Unscheduled stop", "icon": "pause", "color": "#5a6478", "bg": "#eef0f4" },
+    "waiting": {
+      "bg": "#fdf0cc",
+      "urgent": [
+        { "after": 30, "hop": 0.2, "haste": 1.3 },
+        { "after": 120, "hop": 0.4, "haste": 1.7, "pulse": true, "effect": "flare", "every": [5, 8] },
+        { "after": 600, "hop": 0.6, "haste": 2.2, "pulse": true, "effect": "flare", "every": [2.5, 4] }
+      ]
+    }
+  },
+  "bubble": { "bg": "#fbf5e6", "text": "#1f2433", "border": "#a8803a" },
+  "life": {
+    "meet": { "show": ["👋", "🎩", "🎫", "☕"], "chance": 0.7, "again": 90, "stop": 0.8 },
+    "chat": { "show": ["🚂", "☕", "🌙", "😂", "🃏", "🗻", "🥐"], "reply": ["😂", "👍", "😮", "🎩", "🙄"], "every": [6, 16] },
+    "faces": { "waiting": "worried", "resting": "content", "done": "smile", "asking": "worried" },
+    "feelings": [
+      { "when": "works", "face": "joy", "hold": 5, "activity": ["testing", "building"], "show": ["🟢", "😄", "👏"], "hop": 0.25 },
+      { "when": "fails", "face": "cry", "hold": 6, "show": ["🔴", "😱"], "chance": 0.7 },
+      { "when": "done", "face": "joy", "hold": 8, "show": ["🎉", "🎩", "🚂"], "hop": 0.5, "seconds": 2.4 },
+      { "when": "failed", "face": "cry", "hold": 10, "show": ["😱", "😭"], "seconds": 2.4 },
+      { "when": "stopped", "face": "puzzled", "hold": 4, "show": ["🤷", "👌"] },
+      { "when": "working", "face": "puzzled", "hold": 4, "activity": "thinking", "show": ["💡", "🌙", "❓"], "every": [15, 40] },
+      { "when": "working", "face": "surprised", "hold": 4, "activity": ["reading", "searching"], "show": ["🤓", "👀", "🦉"], "every": [30, 80] },
+      { "when": "resting", "pose": "lie", "show": ["💭", "🌙", "🐑"], "every": [20, 60] },
+      { "when": "refreshed", "face": "joy", "hold": 4, "show": ["✨", "☕"], "hop": 0.4, "seconds": 2.4 }
+    ],
+    "tired": [
+      { "at": 0.7, "face": "sleepy", "show": ["🥱"], "every": [25, 50], "pace": 0.85, "droop": 0.35 },
+      { "at": 0.88, "face": "sleepy", "show": ["🥱", "😵‍💫"], "every": [10, 20], "pace": 0.65, "droop": 0.9 }
+    ]
+  },
+  "variety": { "height": [0.95, 1.05], "build": [0.95, 1.05] },
+  "tools": {
+    "hammer": { "move": "swing", "rate": 1.3 },
+    "desk-pencil": { "move": "write" },
+    "manor-shovel": { "move": "swing", "rate": 0.8 },
+    "manor-lantern": { "move": "look" },
+    "desk-lens": { "move": "look" },
+    "book": { "move": "hold" },
+    "wrench": { "move": "swing", "rate": 0.9 },
+    "desk-stampit": { "move": "swing", "rate": 1.1 },
+    "train-suitcase": { "move": "hold" }
+  },
+  "handover": { "prop": "train-suitcase", "seconds": 1.8, "keep": 2.5, "effect": "lit" },
+  "arrive": { "seconds": 1.4, "move": "grow", "helpers": "parent", "session": { "effect": "puff" }, "helper": { "effect": "puff", "seconds": 1.1 } },
+  "depart": { "seconds": 1.1, "move": "jump", "effect": "puff" },
+  "swap": { "gradient": ["#d8a648", "#7c2c38", "#141c30"] },
+  "day": { "minutes": 12, "first": "night", "night": "#8088c4", "dusk": "#e8a080" },
+  "weather": {
+    "kinds": {
+      "clear": { "chance": 5, "minutes": [8, 25] },
+      "snow": {
+        "label": "Snow",
+        "chance": 4,
+        "minutes": [6, 18],
+        "fade": 20,
+        "dim": 0.06,
+        "particles": { "shape": "dot", "color": "#ffffff", "opacity": 0.85, "amount": 0.55, "fall": 1.6, "drift": [-4, 0], "life": 4, "sway": 0.3, "size": 0.07 }
+      },
+      "rain": {
+        "label": "Rain",
+        "chance": 2,
+        "minutes": [4, 10],
+        "fade": 15,
+        "dim": 0.14,
+        "particles": { "shape": "streak", "color": "#b8d0e8", "opacity": 0.5, "amount": 0.6, "fall": 11, "drift": [-5, 0], "length": 0.5, "size": 0.02 }
+      },
+      "fog": { "label": "Fog", "chance": 2, "minutes": [4, 10], "fade": 30, "dim": 0.05, "fog": 0.45, "color": "#8a98b8" }
+    }
+  },
+  "pets": {
+    "count": [1, 2],
+    "kinds": {
+      "cat": {
+        "piece": "cat",
+        "asleep": "cat-asleep",
+        "max": 1,
+        "rooms": ["sleeping", "library", "bridge"],
+        "speed": 1.1,
+        "visits": 0.4,
+        "naps": 0.4,
+        "pleases": { "face": "smile", "hold": 5, "show": ["🐈", "❤️"] }
+      },
+      "mouse": {
+        "piece": "museum-mouse",
+        "asleep": "museum-mouse-asleep",
+        "max": 1,
+        "rooms": ["mail", "workshop", "studio"],
+        "speed": 2.2,
+        "visits": 0.2,
+        "naps": 0.1,
+        "pause": [0.4, 2],
+        "pleases": { "face": "surprised", "hold": 4, "show": ["🐁", "😲"] }
+      }
+    }
+  },
+  "tally": { "label": "Stamped mail and lamps for finished work", "when": "done", "turns": { "train-lamp-off": "train-lamp" }, "minutes": 60, "effect": "lit" },
+  "stations": {
+    "library": {
+      "label": "Library car",
+      "emoji": "📚",
+      "about": "Reading files, in a deep chair with a lamp.",
+      "room": {
+        "at": [28, 6],
+        "corners": "square",
+        "palette": { "1": "#2a5a4a", "2": "#1c4034", "3": "#d8a648", "4": "#ffd98a" },
+        "floor": "train-carpet-red",
+        "plan": ["##############", "#............#", "#............#", "#............#", "D............D", "#............#", "#............#", "#####D########"],
+        "furniture": [
+          { "id": "train-bookcase", "x": 0, "y": 0, "base": 1 },
+          { "id": "train-bookcase", "x": 2, "y": 0, "base": 1 },
+          { "id": "train-bookcase", "x": 7, "y": 0, "base": 1 },
+          { "id": "train-bookcase", "x": 9, "y": 0, "base": 1 },
+          { "id": "train-lamp", "x": 5, "y": 0, "base": 1 },
+          { "id": "train-armchair", "x": 1, "y": 3, "base": 1 },
+          { "id": "train-armchair", "x": 4, "y": 3, "base": 1 },
+          { "id": "train-armchair", "x": 8, "y": 3, "base": 1 },
+          { "id": "train-lamp-off", "x": 10, "y": 3, "base": 1 }
+        ],
+        "spots": [
+          { "x": 1, "y": 4, "pose": "eat" },
+          { "x": 4, "y": 4, "pose": "eat" },
+          { "x": 8, "y": 4, "pose": "eat" },
+          { "x": 1, "y": 2 },
+          { "x": 3, "y": 2, "face": "left" },
+          { "x": 8, "y": 2 },
+          { "x": 9, "y": 2, "face": "left" },
+          { "x": 6, "y": 4, "face": "left" },
+          { "x": 6, "y": 2 }
+        ]
+      },
+      "x": 1,
+      "y": 1,
+      "reacts": [{ "when": "reading", "effect": "pages" }]
+    },
+    "lookout": {
+      "label": "Observation car",
+      "emoji": "🔭",
+      "about": "Searching: looking for a word or a file from under the glass dome.",
+      "room": {
+        "at": [12, 6],
+        "corners": "square",
+        "palette": { "1": "#2c4270", "2": "#1e2e50", "3": "#d8a648", "4": "#ffd98a" },
+        "floor": "train-carpet-blue",
+        "plan": ["##############", "#............#", "#............#", "#............#", "D............D", "#............#", "#............#", "######D#######"],
+        "furniture": [
+          { "id": "train-dome", "x": 4, "y": -3, "layer": "wall" },
+          { "id": "train-scope", "x": 1, "y": 0, "base": 1 },
+          { "id": "train-scope", "x": 5, "y": 0, "base": 1 },
+          { "id": "train-scope", "x": 10, "y": 0, "base": 1 },
+          { "id": "train-starmap", "x": 7, "y": 2, "base": 1 },
+          { "id": "train-starmap", "x": 2, "y": 3, "base": 1 }
+        ],
+        "spots": [
+          { "x": 1, "y": 2 },
+          { "x": 5, "y": 2 },
+          { "x": 10, "y": 2 },
+          { "x": 7, "y": 4 },
+          { "x": 8, "y": 4, "face": "left" },
+          { "x": 1, "y": 4 },
+          { "x": 4, "y": 4, "face": "left" },
+          { "x": 9, "y": 3, "face": "left" }
+        ]
+      },
+      "x": 2,
+      "y": 1,
+      "reacts": [{ "when": "searching", "effect": "beam" }]
+    },
+    "studio": {
+      "label": "Writing car",
+      "emoji": "🖋",
+      "about": "Writing new files and changing ones that exist, on typewriters that rattle along.",
+      "room": {
+        "at": [44, 6],
+        "corners": "square",
+        "palette": { "1": "#54386c", "2": "#3a254c", "3": "#d8a648", "4": "#ffd98a" },
+        "floor": "train-planks",
+        "plan": ["##############", "#............#", "#............#", "#............#", "D............D", "#............#", "#............#", "##############"],
+        "furniture": [
+          { "id": "train-typewriter", "x": 0, "y": 0, "base": 1 },
+          { "id": "train-typewriter", "x": 3, "y": 0, "base": 1 },
+          { "id": "train-typewriter", "x": 6, "y": 0, "base": 1 },
+          { "id": "train-typewriter", "x": 9, "y": 0, "base": 1 },
+          { "id": "train-lamp-off", "x": 11, "y": 0, "base": 1 },
+          { "id": "train-typewriter", "x": 2, "y": 3, "base": 1 },
+          { "id": "train-typewriter", "x": 7, "y": 3, "base": 1 },
+          { "id": "train-papers", "x": 5, "y": 4 },
+          { "id": "train-papers", "x": 10, "y": 4 }
+        ],
+        "spots": [
+          { "x": 0, "y": 2 },
+          { "x": 3, "y": 2 },
+          { "x": 6, "y": 2 },
+          { "x": 9, "y": 2 },
+          { "x": 1, "y": 2, "face": "left" },
+          { "x": 4, "y": 2, "face": "left" },
+          { "x": 7, "y": 2, "face": "left" },
+          { "x": 10, "y": 2, "face": "left" },
+          { "x": 4, "y": 4, "face": "left" },
+          { "x": 9, "y": 4, "face": "left" }
+        ]
+      },
+      "x": 3,
+      "y": 1,
+      "reacts": [
+        { "when": "writing", "on": "train-typewriter", "offset": [0, 0.2, 0.8], "effect": "keys" },
+        { "when": "writing", "offset": [0.8, 0.2, 0], "effect": "sheets" },
+        { "when": "editing", "on": "train-typewriter", "offset": [0, 0.2, 0.8], "effect": "keys" },
+        { "when": "editing", "effect": "crumple" }
+      ]
+    },
+    "bridge": {
+      "label": "Conductor's saloon",
+      "emoji": "🗺",
+      "about": "Thinking between steps, making a plan, handing out work to helpers, asking you questions and tidying up a full memory.",
+      "room": {
+        "at": [60, 6],
+        "corners": "square",
+        "palette": { "1": "#7c2c38", "2": "#561c26", "3": "#d8a648", "4": "#ffd98a" },
+        "floor": "train-carpet-red",
+        "plan": ["################", "#..............#", "#..............#", "#..............#", "D..............D", "#..............#", "#..............#", "####D###########"],
+        "furniture": [
+          { "id": "train-carpet", "x": 3, "y": 2, "layer": "floor" },
+          { "id": "train-clock", "x": 0, "y": 0, "base": 1 },
+          { "id": "train-ticket-rack", "x": 2, "y": 0, "base": 1 },
+          { "id": "train-ticket-rack", "x": 10, "y": 0, "base": 1 },
+          { "id": "train-clock", "x": 13, "y": 0, "base": 1 },
+          { "id": "train-round-table", "x": 4, "y": 1, "base": 2 },
+          { "id": "train-round-table", "x": 9, "y": 3, "base": 2 },
+          { "id": "train-lamp-off", "x": 7, "y": 0, "base": 1 }
+        ],
+        "spots": [
+          { "x": 3, "y": 2, "for": ["planning", "delegating"] },
+          { "x": 6, "y": 2, "face": "left", "for": ["planning", "delegating"] },
+          { "x": 8, "y": 4, "for": ["planning"] },
+          { "x": 11, "y": 4, "face": "left", "for": ["planning"] },
+          { "x": 2, "y": 3 },
+          { "x": 7, "y": 3, "face": "left" },
+          { "x": 12, "y": 2, "face": "left" },
+          { "x": 1, "y": 4 },
+          { "x": 6, "y": 4 },
+          { "x": 5, "y": 4, "face": "left" },
+          { "x": 12, "y": 4, "face": "left" }
+        ]
+      },
+      "x": 1,
+      "y": 2,
+      "reacts": [
+        { "when": "thinking", "effect": "passing" },
+        { "when": "planning", "on": "train-round-table", "offset": [0, 0, 0.6], "effect": "route" },
+        { "when": "delegating", "effect": "ding" },
+        { "when": "compacting", "effect": "overboard" }
+      ]
+    },
+    "engine": {
+      "label": "The engine",
+      "emoji": "🚂",
+      "about": "Running commands and other tools: coal in the fire, hands on the valves.",
+      "room": {
+        "at": [78, 6],
+        "corners": "square",
+        "palette": { "1": "#46505e", "2": "#303843", "3": "#d8a648", "4": "#ffd98a" },
+        "floor": "train-steel",
+        "plan": ["##############", "#............#", "#............#", "#............#", "D............#", "#............#", "#............#", "##############"],
+        "furniture": [
+          { "id": "train-firebox", "x": 8, "y": 0, "base": 1 },
+          { "id": "train-firebox", "x": 3, "y": 0, "base": 1 },
+          { "id": "train-coal", "x": 1, "y": 2, "base": 1 },
+          { "id": "train-coal", "x": 6, "y": 3, "base": 1 },
+          { "id": "train-valves", "x": 10, "y": 3, "base": 1 },
+          { "id": "train-lever", "x": 6, "y": 0, "base": 1 },
+          { "id": "train-lever", "x": 0, "y": 0, "base": 1 },
+          { "id": "train-lever", "x": 11, "y": 0, "base": 1 }
+        ],
+        "spots": [
+          { "x": 8, "y": 2, "face": "left" },
+          { "x": 9, "y": 2 },
+          { "x": 4, "y": 2, "face": "left" },
+          { "x": 3, "y": 2 },
+          { "x": 5, "y": 2, "face": "left" },
+          { "x": 10, "y": 2, "face": "left" },
+          { "x": 1, "y": 4 },
+          { "x": 3, "y": 4 },
+          { "x": 9, "y": 4 },
+          { "x": 5, "y": 4 }
+        ]
+      },
+      "x": 2,
+      "y": 2,
+      "reacts": [
+        { "when": "running", "on": "train-firebox", "offset": [0, 0.3, 0.6], "effect": "fire" },
+        { "when": "tool", "on": "train-valves", "offset": [0, 0.2, 0.7], "effect": "steam" },
+        { "when": ["running", "tool"], "result": "failed", "effect": "derailed" }
+      ]
+    },
+    "sleeping": {
+      "label": "Sleeping car",
+      "emoji": "🛏",
+      "about": "Resting: whoever has nothing to do sleeps in a bunk or has a late supper, until you give them something.",
+      "crowd": { "overflow": "stack", "capacity": 6 },
+      "room": {
+        "at": [2, 21],
+        "corners": "square",
+        "palette": { "1": "#2c4270", "2": "#1e2e50", "3": "#d8a648", "4": "#ffd98a" },
+        "floor": "train-carpet-blue",
+        "plan": [
+          "################D#####",
+          "#....................#",
+          "#....................#",
+          "#....................#",
+          "#....................D",
+          "#....................#",
+          "#....................#",
+          "######################"
+        ],
+        "furniture": [
+          { "id": "train-bunk", "x": 0, "y": 0 },
+          { "id": "train-bunk", "x": 2, "y": 0 },
+          { "id": "train-bunk", "x": 4, "y": 0 },
+          { "id": "train-bunk", "x": 6, "y": 0 },
+          { "id": "train-bunk", "x": 8, "y": 0 },
+          { "id": "train-bunk", "x": 10, "y": 0 },
+          { "id": "train-dining", "x": 13, "y": 1, "base": 2 },
+          { "id": "train-dining", "x": 17, "y": 1, "base": 2 },
+          { "id": "train-dining", "x": 2, "y": 3, "base": 2 },
+          { "id": "train-dining", "x": 7, "y": 3, "base": 2 },
+          { "id": "train-stool", "x": 12, "y": 2 },
+          { "id": "train-stool", "x": 15, "y": 2 },
+          { "id": "train-stool", "x": 16, "y": 2 },
+          { "id": "train-stool", "x": 19, "y": 2 },
+          { "id": "train-stool", "x": 1, "y": 4 },
+          { "id": "train-stool", "x": 4, "y": 4 },
+          { "id": "train-stool", "x": 6, "y": 4 },
+          { "id": "train-stool", "x": 9, "y": 4 },
+          { "id": "train-lamp-off", "x": 19, "y": 0, "base": 1 }
+        ],
+        "spots": [
+          { "x": 0, "y": 0, "pose": "lie", "wear": { "off": ["head", "back"] } },
+          { "x": 2, "y": 0, "pose": "lie", "wear": { "off": ["head", "back"] } },
+          { "x": 4, "y": 0, "pose": "lie", "wear": { "off": ["head", "back"] } },
+          { "x": 6, "y": 0, "pose": "lie", "wear": { "off": ["head", "back"] } },
+          { "x": 8, "y": 0, "pose": "lie", "wear": { "off": ["head", "back"] } },
+          { "x": 10, "y": 0, "pose": "lie", "wear": { "off": ["head", "back"] } },
+          { "x": 12, "y": 2, "pose": "eat", "prop": "mug" },
+          { "x": 15, "y": 2, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 16, "y": 2, "pose": "eat", "prop": "mug" },
+          { "x": 19, "y": 2, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 1, "y": 4, "pose": "eat", "prop": "mug" },
+          { "x": 4, "y": 4, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 6, "y": 4, "pose": "eat", "prop": "mug" },
+          { "x": 9, "y": 4, "face": "left", "pose": "eat", "prop": "mug" }
+        ]
+      },
+      "x": 3,
+      "y": 2
+    },
+    "mail": {
+      "label": "Mail car",
+      "emoji": "📮",
+      "about": "Git and reporting back: what is finished gets a stamp and goes in the bag.",
+      "room": {
+        "at": [26, 21],
+        "corners": "square",
+        "palette": { "1": "#a8702e", "2": "#7a4e1e", "3": "#d8a648", "4": "#ffd98a" },
+        "floor": "train-planks",
+        "plan": ["#######D######", "#............#", "#............#", "#............#", "D............D", "#............#", "#............#", "##############"],
+        "furniture": [
+          { "id": "train-pigeonholes", "x": 0, "y": 0, "base": 1 },
+          { "id": "train-pigeonholes", "x": 3, "y": 0, "base": 1 },
+          { "id": "train-pigeonholes", "x": 9, "y": 0, "base": 1 },
+          { "id": "train-mailbag", "x": 0, "y": 4 },
+          { "id": "train-mailbag", "x": 1, "y": 4 },
+          { "id": "train-mailbag", "x": 11, "y": 4 },
+          { "id": "train-parcel", "x": 9, "y": 4 },
+          { "id": "train-parcel", "x": 10, "y": 4 },
+          { "id": "train-parcel", "x": 4, "y": 3 },
+          { "id": "train-parcel", "x": 5, "y": 3 }
+        ],
+        "spots": [
+          { "x": 0, "y": 2 },
+          { "x": 2, "y": 2, "face": "left" },
+          { "x": 4, "y": 2 },
+          { "x": 5, "y": 2, "face": "left" },
+          { "x": 9, "y": 2 },
+          { "x": 10, "y": 2, "face": "left" },
+          { "x": 8, "y": 4 },
+          { "x": 6, "y": 4, "face": "left" },
+          { "x": 3, "y": 4 }
+        ]
+      },
+      "x": 1,
+      "y": 3,
+      "reacts": [
+        { "when": "git", "on": "train-pigeonholes", "offset": [0, 0.2, 0.6], "effect": "stamp" },
+        { "when": "git", "offset": [0.7, 0.2, 0], "effect": "parcels" },
+        { "when": "reporting", "effect": "delivered" }
+      ]
+    },
+    "workshop": {
+      "label": "Workshop car",
+      "emoji": "🔧",
+      "about": "Building and installing: spare wheels, crates and a bench that never stands still.",
+      "room": {
+        "at": [42, 21],
+        "corners": "square",
+        "palette": { "1": "#46505e", "2": "#303843", "3": "#d8a648", "4": "#ffd98a" },
+        "floor": "train-planks",
+        "plan": ["##############", "#............#", "#............#", "#............#", "D............D", "#............#", "#............#", "##############"],
+        "furniture": [
+          { "id": "train-bench", "x": 0, "y": 0, "base": 1 },
+          { "id": "train-bench", "x": 4, "y": 0, "base": 1 },
+          { "id": "train-bench", "x": 8, "y": 0, "base": 1 },
+          { "id": "train-wheel", "x": 5, "y": 3, "layer": "floor" },
+          { "id": "train-wheel", "x": 9, "y": 3, "layer": "floor" },
+          { "id": "train-crate", "x": 11, "y": 0, "base": 1 },
+          { "id": "train-crate", "x": 2, "y": 3, "base": 1 },
+          { "id": "train-crate", "x": 3, "y": 3, "base": 1 }
+        ],
+        "spots": [
+          { "x": 0, "y": 2 },
+          { "x": 2, "y": 2, "face": "left" },
+          { "x": 4, "y": 2 },
+          { "x": 6, "y": 2, "face": "left" },
+          { "x": 8, "y": 2 },
+          { "x": 10, "y": 2, "face": "left" },
+          { "x": 4, "y": 4 },
+          { "x": 8, "y": 3 },
+          { "x": 11, "y": 3, "face": "left" },
+          { "x": 7, "y": 4, "face": "left" }
+        ]
+      },
+      "x": 2,
+      "y": 3,
+      "reacts": [
+        { "when": "building", "on": "train-bench", "offset": [0, 0.2, 0.7], "effect": "hammering" },
+        { "when": "installing", "on": "train-bench", "offset": [0, 0.2, 0.7], "effect": "bolts" }
+      ]
+    },
+    "telegraph": {
+      "label": "Telegraph car",
+      "emoji": "📡",
+      "about": "Looking things up on the web: dots and dashes along the line.",
+      "room": {
+        "at": [58, 21],
+        "corners": "square",
+        "palette": { "1": "#2a5a4a", "2": "#1c4034", "3": "#d8a648", "4": "#ffd98a" },
+        "floor": "train-check",
+        "plan": ["######D######", "#...........#", "#...........#", "#...........#", "D...........D", "#...........#", "#...........#", "#############"],
+        "furniture": [
+          { "id": "train-aerial", "x": 0, "y": -3, "layer": "wall" },
+          { "id": "train-telegraph", "x": 0, "y": 0, "base": 1 },
+          { "id": "train-telegraph", "x": 3, "y": 0, "base": 1 },
+          { "id": "train-telegraph", "x": 8, "y": 0, "base": 1 },
+          { "id": "train-coil", "x": 2, "y": 0, "base": 1 },
+          { "id": "train-coil", "x": 10, "y": 0, "base": 1 },
+          { "id": "train-telegraph", "x": 6, "y": 3, "base": 1 }
+        ],
+        "spots": [
+          { "x": 0, "y": 2 },
+          { "x": 1, "y": 2, "face": "left" },
+          { "x": 3, "y": 2 },
+          { "x": 4, "y": 2, "face": "left" },
+          { "x": 8, "y": 2 },
+          { "x": 9, "y": 2, "face": "left" },
+          { "x": 5, "y": 4 },
+          { "x": 8, "y": 4, "face": "left" }
+        ]
+      },
+      "x": 3,
+      "y": 3,
+      "reacts": [{ "when": "web", "on": "train-telegraph", "offset": [0, 0.2, 0.8], "effect": "dots" }]
+    },
+    "signals": {
+      "label": "Brake van",
+      "emoji": "🚦",
+      "about": "Testing: will it stop in time? The signals turn red when a test fails.",
+      "room": {
+        "at": [73, 21],
+        "corners": "square",
+        "palette": { "1": "#7c2c38", "2": "#561c26", "3": "#d8a648", "4": "#ffd98a" },
+        "floor": "train-steel",
+        "plan": ["##############", "#............#", "#............#", "#............#", "D............#", "#............#", "#............#", "##############"],
+        "furniture": [
+          { "id": "train-signal", "x": 0, "y": 0, "base": 1 },
+          { "id": "train-brake", "x": 1, "y": 0, "base": 1 },
+          { "id": "train-signal", "x": 4, "y": 0, "base": 1 },
+          { "id": "train-brake", "x": 5, "y": 0, "base": 1 },
+          { "id": "train-signal", "x": 8, "y": 0, "base": 1 },
+          { "id": "train-brake", "x": 9, "y": 0, "base": 1 },
+          { "id": "train-buffer", "x": 2, "y": 3, "base": 1 },
+          { "id": "train-buffer", "x": 7, "y": 3, "base": 1 },
+          { "id": "train-signal", "x": 11, "y": 2, "base": 1 }
+        ],
+        "spots": [
+          { "x": 1, "y": 2 },
+          { "x": 2, "y": 2, "face": "left" },
+          { "x": 5, "y": 2 },
+          { "x": 6, "y": 2, "face": "left" },
+          { "x": 9, "y": 2 },
+          { "x": 10, "y": 2, "face": "left" },
+          { "x": 1, "y": 4 },
+          { "x": 4, "y": 4, "face": "left" },
+          { "x": 9, "y": 4, "face": "left" }
+        ]
+      },
+      "x": 1,
+      "y": 4,
+      "reacts": [
+        { "when": "testing", "on": "train-brake", "offset": [0, 0.2, 0.5], "effect": "brakes" },
+        { "when": "testing", "result": "ok", "effect": "clear" },
+        { "when": "testing", "result": "failed", "effect": "danger" }
+      ]
+    }
+  },
+  "world": {
+    "size": [103, 33],
+    "endless": true,
+    "outside": ["train-grass", "train-grass-2"],
+    "wall": "train-side",
+    "wallTop": "train-side-top",
+    "door": "train-door",
+    "floor": "train-planks",
+    "corridor": "train-gangway",
+    "paths": [
+      { "x": 10, "y": 10, "w": 2 },
+      { "x": 26, "y": 10, "w": 2 },
+      { "x": 42, "y": 10, "w": 2 },
+      { "x": 58, "y": 10, "w": 2 },
+      { "x": 76, "y": 10, "w": 2 },
+      { "x": 24, "y": 25, "w": 2 },
+      { "x": 40, "y": 25, "w": 2 },
+      { "x": 56, "y": 25, "w": 2 },
+      { "x": 71, "y": 25, "w": 2 },
+      { "x": 18, "y": 14, "h": 7 },
+      { "x": 33, "y": 14, "h": 7 },
+      { "x": 64, "y": 14, "h": 7 }
+    ],
+    "furniture": [
+      { "id": "train-sill-lit", "x": 0, "y": 14 },
+      { "id": "train-sill-lit", "x": 2, "y": 14 },
+      { "id": "train-sill-lit", "x": 4, "y": 14 },
+      { "id": "train-sill-lit", "x": 6, "y": 14 },
+      { "id": "train-sill-lit", "x": 8, "y": 14 },
+      { "id": "train-sill-lit", "x": 12, "y": 14 },
+      { "id": "train-sill-lit", "x": 14, "y": 14 },
+      { "id": "train-sill-lit", "x": 16, "y": 14 },
+      { "id": "train-sill", "x": 18, "y": 14 },
+      { "id": "train-sill-lit", "x": 20, "y": 14 },
+      { "id": "train-sill-lit", "x": 22, "y": 14 },
+      { "id": "train-sill-lit", "x": 24, "y": 14 },
+      { "id": "train-sill-lit", "x": 28, "y": 14 },
+      { "id": "train-sill-lit", "x": 30, "y": 14 },
+      { "id": "train-sill", "x": 32, "y": 14 },
+      { "id": "train-sill-lit", "x": 34, "y": 14 },
+      { "id": "train-sill-lit", "x": 36, "y": 14 },
+      { "id": "train-sill-lit", "x": 38, "y": 14 },
+      { "id": "train-sill-lit", "x": 40, "y": 14 },
+      { "id": "train-sill-lit", "x": 44, "y": 14 },
+      { "id": "train-sill-lit", "x": 46, "y": 14 },
+      { "id": "train-sill-lit", "x": 48, "y": 14 },
+      { "id": "train-sill-lit", "x": 50, "y": 14 },
+      { "id": "train-sill-lit", "x": 52, "y": 14 },
+      { "id": "train-sill-lit", "x": 54, "y": 14 },
+      { "id": "train-sill-lit", "x": 56, "y": 14 },
+      { "id": "train-sill-lit", "x": 60, "y": 14 },
+      { "id": "train-sill-lit", "x": 62, "y": 14 },
+      { "id": "train-sill", "x": 64, "y": 14 },
+      { "id": "train-sill-lit", "x": 66, "y": 14 },
+      { "id": "train-sill-lit", "x": 68, "y": 14 },
+      { "id": "train-sill-lit", "x": 70, "y": 14 },
+      { "id": "train-sill-lit", "x": 72, "y": 14 },
+      { "id": "train-sill-lit", "x": 74, "y": 14 },
+      { "id": "train-sill-lit", "x": 2, "y": 29 },
+      { "id": "train-sill-lit", "x": 4, "y": 29 },
+      { "id": "train-sill-lit", "x": 6, "y": 29 },
+      { "id": "train-sill-lit", "x": 8, "y": 29 },
+      { "id": "train-sill-lit", "x": 10, "y": 29 },
+      { "id": "train-sill-lit", "x": 12, "y": 29 },
+      { "id": "train-sill-lit", "x": 14, "y": 29 },
+      { "id": "train-sill-lit", "x": 16, "y": 29 },
+      { "id": "train-sill-lit", "x": 18, "y": 29 },
+      { "id": "train-sill-lit", "x": 20, "y": 29 },
+      { "id": "train-sill-lit", "x": 22, "y": 29 },
+      { "id": "train-sill-lit", "x": 26, "y": 29 },
+      { "id": "train-sill-lit", "x": 28, "y": 29 },
+      { "id": "train-sill-lit", "x": 30, "y": 29 },
+      { "id": "train-sill-lit", "x": 32, "y": 29 },
+      { "id": "train-sill-lit", "x": 34, "y": 29 },
+      { "id": "train-sill-lit", "x": 36, "y": 29 },
+      { "id": "train-sill-lit", "x": 38, "y": 29 },
+      { "id": "train-sill-lit", "x": 42, "y": 29 },
+      { "id": "train-sill-lit", "x": 44, "y": 29 },
+      { "id": "train-sill-lit", "x": 46, "y": 29 },
+      { "id": "train-sill-lit", "x": 48, "y": 29 },
+      { "id": "train-sill-lit", "x": 50, "y": 29 },
+      { "id": "train-sill-lit", "x": 52, "y": 29 },
+      { "id": "train-sill-lit", "x": 54, "y": 29 },
+      { "id": "train-sill-lit", "x": 58, "y": 29 },
+      { "id": "train-sill-lit", "x": 60, "y": 29 },
+      { "id": "train-sill-lit", "x": 62, "y": 29 },
+      { "id": "train-sill-lit", "x": 64, "y": 29 },
+      { "id": "train-sill-lit", "x": 66, "y": 29 },
+      { "id": "train-sill-lit", "x": 68, "y": 29 },
+      { "id": "train-sill-lit", "x": 69, "y": 29 },
+      { "id": "train-sill-lit", "x": 78, "y": 14 },
+      { "id": "train-sill-lit", "x": 80, "y": 14 },
+      { "id": "train-sill-lit", "x": 82, "y": 14 },
+      { "id": "train-sill-lit", "x": 84, "y": 14 },
+      { "id": "train-sill-lit", "x": 86, "y": 14 },
+      { "id": "train-sill-lit", "x": 88, "y": 14 },
+      { "id": "train-sill-lit", "x": 90, "y": 14 },
+      { "id": "train-sill-lit", "x": 73, "y": 29 },
+      { "id": "train-sill-lit", "x": 75, "y": 29 },
+      { "id": "train-sill-lit", "x": 77, "y": 29 },
+      { "id": "train-sill-lit", "x": 79, "y": 29 },
+      { "id": "train-sill-lit", "x": 81, "y": 29 },
+      { "id": "train-sill-lit", "x": 83, "y": 29 },
+      { "id": "train-sill-lit", "x": 85, "y": 29 },
+      { "id": "train-bogie", "x": 0, "y": 13, "ms": 90 },
+      { "id": "train-bogie", "x": 6, "y": 13, "ms": 90 },
+      { "id": "train-bogie", "x": 12, "y": 13, "ms": 90 },
+      { "id": "train-bogie", "x": 22, "y": 13, "ms": 90 },
+      { "id": "train-bogie", "x": 28, "y": 13, "ms": 90 },
+      { "id": "train-bogie", "x": 38, "y": 13, "ms": 90 },
+      { "id": "train-bogie", "x": 44, "y": 13, "ms": 90 },
+      { "id": "train-bogie", "x": 54, "y": 13, "ms": 90 },
+      { "id": "train-bogie", "x": 60, "y": 13, "ms": 90 },
+      { "id": "train-bogie", "x": 72, "y": 13, "ms": 90 },
+      { "id": "train-bogie", "x": 2, "y": 28, "ms": 90 },
+      { "id": "train-bogie", "x": 20, "y": 28, "ms": 90 },
+      { "id": "train-bogie", "x": 11, "y": 28, "ms": 90 },
+      { "id": "train-bogie", "x": 26, "y": 28, "ms": 90 },
+      { "id": "train-bogie", "x": 36, "y": 28, "ms": 90 },
+      { "id": "train-bogie", "x": 42, "y": 28, "ms": 90 },
+      { "id": "train-bogie", "x": 52, "y": 28, "ms": 90 },
+      { "id": "train-bogie", "x": 58, "y": 28, "ms": 90 },
+      { "id": "train-bogie", "x": 67, "y": 28, "ms": 90 },
+      { "id": "train-drivers", "x": 79, "y": 13, "ms": 90 },
+      { "id": "train-drivers", "x": 86, "y": 13, "ms": 90 },
+      { "id": "train-drivers", "x": 74, "y": 28, "ms": 90 },
+      { "id": "train-drivers", "x": 81, "y": 28, "ms": 90 },
+      { "id": "train-nose", "x": 91, "y": 3, "base": 1 },
+      { "id": "train-nose-red", "x": 86, "y": 18, "base": 1 }
+    ],
+    "passing": {
+      "speed": 7,
+      "toward": "left",
+      "ground": true,
+      "reach": 44,
+      "stretch": 420,
+      "scenes": ["woods", "village", "snow"],
+      "lines": [
+        { "pieces": ["train-track"], "at": 10, "gap": 4, "loose": 0, "layer": "floor", "low": 4.2 },
+        { "pieces": ["train-track"], "at": 25, "gap": 4, "loose": 0, "layer": "floor", "low": 4.2 },
+        { "pieces": ["train-track-small"], "at": -7, "gap": 4, "loose": 0, "layer": "floor", "low": 2.2 },
+        { "pieces": ["train-pole"], "at": 0.5, "gap": 15, "loose": 0 },
+        { "pieces": ["train-pole"], "at": 33.5, "gap": 15, "loose": 0 },
+        { "pieces": ["train-pine", "train-pine", "train-bush"], "at": [35, 48], "gap": 3.4, "scene": "woods", "size": [0.8, 1.4] },
+        { "pieces": ["train-pine", "train-pine", "train-pine", "train-bush"], "at": [-26, -12.5], "gap": 2.6, "scene": "woods", "size": [0.8, 1.5] },
+        { "pieces": ["train-house", "train-house-2", "train-house", "train-church"], "at": [-22, -14], "gap": 7, "scene": "village", "loose": 0.5, "size": [0.9, 1.15] },
+        { "pieces": ["train-house", "train-house-2", "train-pine"], "at": [39, 46], "gap": 9, "scene": "village", "loose": 0.6 },
+        { "pieces": ["train-lamp-post"], "at": 35.5, "gap": 8, "loose": 0, "scene": "village" },
+        { "pieces": ["train-platform"], "at": 3, "gap": 140, "chance": 0.6, "scene": "village" },
+        { "pieces": ["train-pine-snow", "train-pine-snow", "train-pine-snow", "train-hut"], "at": [-26, -13], "gap": 3.4, "scene": "snow", "size": [0.8, 1.4] },
+        { "pieces": ["train-pine-snow", "train-pine-snow", "train-snowman"], "at": [35.5, 48], "gap": 4, "scene": "snow", "size": [0.8, 1.3] },
+        { "pieces": ["train-drift"], "at": [-30, -11], "gap": 3.2, "scene": "snow", "layer": "floor", "size": [0.8, 1.7] },
+        { "pieces": ["train-drift"], "at": [34, 50], "gap": 3.4, "scene": "snow", "layer": "floor", "size": [0.8, 1.7] },
+        { "pieces": ["train-drift"], "at": 16.8, "gap": 11, "scene": "snow", "layer": "floor", "size": [0.4, 0.6] },
+        { "pieces": ["train-hill"], "at": [-44, -36], "gap": 26, "pace": 0.35 },
+        { "pieces": ["train-mountain"], "at": [-86, -78], "gap": 52, "pace": 0.08, "size": [1, 1.4] }
+      ]
+    },
+    "gate": {
+      "x": 9,
+      "y": 9,
+      "label": "Back platform",
+      "emoji": "🧳",
+      "about": "New passengers climb on here, and whoever is done gets off with a suitcase.",
+      "arrive": "middle",
+      "room": {
+        "at": [0, 6],
+        "corners": "square",
+        "palette": { "1": "#a8702e", "2": "#7a4e1e", "3": "#d8a648", "4": "#ffd98a" },
+        "floor": "train-planks",
+        "plan": ["##########", "#........#", "#........#", "#........#", "#........D", "#........#", "#........#", "##########"],
+        "furniture": [
+          { "id": "train-mat", "x": 2, "y": 2, "layer": "floor" },
+          { "id": "train-luggage", "x": 0, "y": 0, "base": 1 },
+          { "id": "train-luggage", "x": 5, "y": 0, "base": 1 },
+          { "id": "train-tail-lamp", "x": 0, "y": 4, "base": 1 },
+          { "id": "train-lamp-off", "x": 3, "y": 0, "base": 1 }
+        ]
+      }
+    },
+    "palette": {
+      "u": "#a86c3e",
+      "w": "#7a4a2c",
+      "v": "#53301e",
+      "x": "#3a2618",
+      "m": "#c8d2dc",
+      "k": "#3a3f48",
+      "s": "#8d96a3",
+      "q": "#a8b0bc",
+      "t": "#5a616e",
+      "c": "#f0e2c4",
+      "W": "#ffffff",
+      "O": "#14141c"
+    }
+  },
+  "world3d": {
+    "sky": "#7f9cc0",
+    "wall": 0.95,
+    "drop": 1.62,
+    "sun": { "color": "#ffeed0", "strength": 1.9, "from": [-0.4, 1, 0.5] },
+    "ambient": { "sky": "#dfe8ff", "ground": "#4a5a50", "strength": 0.9, "reflect": 0.45 },
+    "hull": { "keel": 0.75, "slope": 0.08 },
+    "tiles": {
+      "train-grass": [0, 0, "leaf"],
+      "train-grass-2": [0, 0, "leaf"],
+      "train-planks": [1, 4, "boards"],
+      "train-carpet-red": [8, 8, "plain", "inlay"],
+      "train-carpet-blue": [8, 8, "plain", "inlay"],
+      "train-steel": [1, 1, "panel"],
+      "train-check": [2, 2, "stone", "inlay"],
+      "train-gangway": [4, 1, "panel"],
+      "train-side": [2, 1, "panel"],
+      "train-side-top": [2, 1, "panel"],
+      "train-door": [1, 1, "panel"]
+    },
+    "grain": { "wood": "uwvx", "stone": "qst" },
+    "night": { "sky": "#101a38", "sun": { "color": "#a8bcff", "strength": 0.95 }, "ambient": { "sky": "#8a98c4", "ground": "#3a4448", "strength": 1.15 }, "lamps": 3 },
+    "dusk": { "sky": "#c87a5a", "sun": "#ff9a58" },
+    "stars": { "amount": 900, "colors": ["#ffffff", "#dfe8ff", "#ffe9b8"] }
+  }
+}

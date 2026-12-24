@@ -148,7 +148,7 @@
     return {
       cell: [int(cell[0], WORLD.cell[0], 5, 40), int(cell[1], WORLD.cell[1], 5, 40)],
       outside: str([w.outside].flat()[0], WORLD.outside), outsides: [w.outside].flat().filter((id) => typeof id === 'string'),
-      size: Array.isArray(w.size) ? w.size : [], endless: w.endless === true, beyond: str(w.beyond, ''), scenery: Array.isArray(w.furniture) ? w.furniture : [], scatter: Array.isArray(w.scatter) ? w.scatter.filter((f) => typeof f?.id === 'string') : [], travel: w.travel && typeof w.travel === 'object' ? w.travel : null, handover: theme.handover && typeof theme.handover === 'object' ? theme.handover : null, corridor: str(w.corridor, WORLD.corridor), wall: str(w.wall, WORLD.wall),
+      paths: Array.isArray(w.paths) ? w.paths : [], size: Array.isArray(w.size) ? w.size : [], endless: w.endless === true, beyond: str(w.beyond, ''), scenery: Array.isArray(w.furniture) ? w.furniture : [], scatter: Array.isArray(w.scatter) ? w.scatter.filter((f) => typeof f?.id === 'string') : [], travel: w.travel && typeof w.travel === 'object' ? w.travel : null, handover: theme.handover && typeof theme.handover === 'object' ? theme.handover : null, corridor: str(w.corridor, WORLD.corridor), wall: str(w.wall, WORLD.wall),
       door: str(w.door, WORLD.door), floor: str(w.floor, WORLD.floor), wallTop: str(w.wallTop, ''), palette,
       gate: str(w.gate && w.gate.tile, str(w.door, WORLD.door)),
       colWidths: sizes(w.colWidths), rowHeights: sizes(w.rowHeights),
@@ -290,6 +290,8 @@
       const tall = Math.ceil(ph / T), low = int(f.base, int(a.base, tall, 1, tall), 1, tall);
       for (let j = tall - low; j < tall; j++) for (let i = 0; i < Math.ceil(pw / T); i++) { const t = at(int(f.x, 0, -20, 400) + i, int(f.y, 0, -20, 400) + j); if (t?.type === 'outside') t.blocked = true; }
     }
+    // Paths the theme lays itself, such as gangways between carriages: for rooms that stand outside the grid, which get none.
+    for (const p of cfg.paths) for (let y = int(p?.y, 0, 0, 400); y < int(p?.y, 0, 0, 400) + int(p?.h, 1, 1, 99); y++) for (let x = int(p?.x, 0, 0, 400); x < int(p?.x, 0, 0, 400) + int(p?.w, 1, 1, 99); x++) if (at(x, y)?.type === 'outside') tiles[y][x] = { type: 'corridor' };
     const free = cfg.travel?.free === true; // no paths: one crosses the outside from door to door
     if (!free) linkRooms(all.filter((r) => !r.place), tiles, colX, rowY);
     const gate = rooms[GATE] ? openGate(rooms[GATE], theme.world.gate, tiles, W, H, free) : null;

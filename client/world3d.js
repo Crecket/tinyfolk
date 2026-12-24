@@ -531,7 +531,7 @@ function create(container, before, art) {
     if (map?.shore) shoreMaterial?.move(map.shore, now, !FolkShow.on('surf'));
     stars.position.copy(view.target); clouds.position.copy(camera.position);
     if (built.pools) { built.pools.visible = FolkShow.on('lamps'); built.pools.material.opacity = at(1, 0.45); }
-    for (const { lamp, strength, phase } of built.lamps) lamp.intensity = FolkShow.on('lamps') ? strength * at(night.lamps, 1) * FolkSky.flicker(now, phase) : 0;
+    for (const { lamp, strength, phase, off } of built.lamps) lamp.intensity = FolkShow.on('lamps') && !off ? strength * at(night.lamps, 1) * FolkSky.flicker(now, phase) : 0;
   }
 
   // The weather, on top of the time of day: less light, coloured air, and what falls. FolkSky decides, this draws.
@@ -615,7 +615,7 @@ function create(container, before, art) {
         for (const mesh of meshesOf(made, materials)) g.add(mesh);
         shown.set(key, g); scene.add(g);
       }
-      g.position.set(p.x, p.up, p.y); g.rotation.set(rad(p.spin), p.turn, 0); g.scale.setScalar(p.size * Math.max(0.01, p.alpha));
+      g.position.set(p.x, p.land ? p.up - dropOf() : p.up, p.y); g.rotation.set(rad(p.spin), p.turn, 0); g.scale.setScalar(p.size * Math.max(0.01, p.alpha));
     }
   }
   // The landscape that slides past: many of the same, so each kind goes to the graphics card at once.
@@ -633,7 +633,7 @@ function create(container, before, art) {
         meshes = meshesOf(made, materials).map((one) => { const m = new THREE.InstancedMesh(one.geometry, one.material, room); m.castShadow = one.castShadow && models.furniture[id].shadow !== false; m.receiveShadow = one.receiveShadow; m.layers.mask = one.layers.mask; m.frustumCulled = false; m.userData.room = room; m.name = `passing/${id}`; scene.add(m); return m; });
         passers.set(id, meshes);
       }
-      all.forEach((p, i) => { spot.compose(place.set(p.x, p.up, p.y), turned.setFromAxisAngle(facingUp, p.turn), sized.setScalar(p.size * Math.max(0.01, p.alpha))); for (const m of meshes) m.setMatrixAt(i, spot); });
+      all.forEach((p, i) => { spot.compose(place.set(p.x, p.up - dropOf(), p.y), turned.setFromAxisAngle(facingUp, p.turn), sized.setScalar(p.size * Math.max(0.01, p.alpha))); for (const m of meshes) m.setMatrixAt(i, spot); });
       for (const m of meshes) { m.visible = true; m.count = all.length; m.instanceMatrix.needsUpdate = true; }
     }
   }
@@ -677,6 +677,8 @@ function create(container, before, art) {
       if (now === s.now) continue;
       for (const [art, at] of [[s.now, NOWHERE], [now, s.at]]) { pieces.move(art.kind, s.i, at); art.pool?.show?.(art === now); }
       s.now = now;
+      const own = built.lamps.find((l) => l.f === s.f); // its lamp takes the colour of what shows now, or goes out with it
+      if (own) { own.off = !now.light; if (now === s.arts.get(s.f.id)) own.lamp.color.copy(own.colour); else if (now.light?.color) own.lamp.color.set(hexOf(now.light.color, theme.world?.palette)); }
       const other = shaken.get(s.f); if (other) other.kind = now.kind; // an effect shakes the one that shows
     }
   }
@@ -920,7 +922,7 @@ function create(container, before, art) {
       if (model) at.forEach((f, i) => shaken.set(f, { kind: meshes[0], i, at: middle(f), on: false }));
       if (wall) for (const mesh of meshes) built.sides.push({ x: 0, z: -1, mesh });
       const others = model ? new Set([...FolkTally.rulesOf(theme).map((r) => r.turns[id]), ...FolkEffects.turns(theme).map(([from, to]) => from === id && to)].filter((to) => to !== id && models.furniture[to])) : [];
-      const swaps = others.size ? at.map((f, i) => { const now = { kind: meshes[0], pool: own.get(f) }; return { f, i, at: place(f), arts: new Map([[id, now]]), now }; }) : [];
+      const swaps = others.size ? at.map((f, i) => { const now = { kind: meshes[0], pool: own.get(f), light: model.light }; return { f, i, at: place(f), arts: new Map([[id, now]]), now }; }) : [];
       built.swaps.push(...swaps);
       for (const to of others) {
         const other = addModel(to, at.map(() => NOWHERE.clone()));
@@ -928,7 +930,7 @@ function create(container, before, art) {
         at.forEach((f, i) => {
           const pool = models.furniture[to].pool && { pool: models.furniture[to].pool, at: middle(f), off: true };
           if (pool) pools.push(pool);
-          swaps[i].arts.set(to, { kind: other, pool });
+          swaps[i].arts.set(to, { kind: other, pool, light: models.furniture[to].light });
         });
       }
       for (const f of model ? at : []) {
@@ -999,12 +1001,13 @@ function create(container, before, art) {
     const lamp = new THREE.PointLight(hexOf(light.color, palette), light.strength || 4, light.reach || 6, 1.6);
     lamp.position.copy(at).add(new THREE.Vector3().fromArray(light.at || [0, 1, 0]));
     built.add(lamp);
-    built.lamps.push({ lamp, strength: lamp.intensity, phase: f.x * 1.7 + f.y });
+    built.lamps.push({ lamp, f, colour: lamp.color.clone(), strength: lamp.intensity, phase: f.x * 1.7 + f.y });
   }
 
   // `world.scatter` shows in 2D too, `world3d.scatter` only here.
   const scatterList = () => [theme.world?.scatter, theme.world3d?.scatter].flatMap((l) => (Array.isArray(l) ? l : [])).map((s) => ({ ...s, id: s?.id || s?.model }));
 
+  const dropOf = () => clamp(+look.drop || 0, 0, 20); // how far the land lies below the floors
   // The land around the rooms, with what the theme scatters over it. With `ground: false` there is only the sky.
   function addLand() {
     const land = typeof look.ground === 'string' && models.furniture[look.ground]; // a model in the middle of the map: a table top, a raft
@@ -1013,7 +1016,7 @@ function create(container, before, art) {
     const spots = new Map(), up = new THREE.Vector3(0, 1, 0);
     for (const { id, x, y, size, turn } of globalThis.FolkWorld.scatterOf(map, scatterList(), BEYOND, (i, j, out) => !land || (!out && !map.at(i, j).blocked))) {
       if (!spots.has(id)) spots.set(id, []);
-      spots.get(id).push(new THREE.Matrix4().compose(new THREE.Vector3(x, land ? 0 : -0.06 + (map.shore?.height(map.shore.at(x, y)) || 0), y), new THREE.Quaternion().setFromAxisAngle(up, turn), new THREE.Vector3(size, size, size)));
+      spots.get(id).push(new THREE.Matrix4().compose(new THREE.Vector3(x, land ? 0 : -0.06 - dropOf() + (map.shore?.height(map.shore.at(x, y)) || 0), y), new THREE.Quaternion().setFromAxisAngle(up, turn), new THREE.Vector3(size, size, size)));
     }
     for (const [name, list] of spots) if (models.furniture[name]) addModel(name, list, 'scatter');
   }
@@ -1065,7 +1068,7 @@ function create(container, before, art) {
     plane.setAttribute('grain', new THREE.Float32BufferAttribute([0, 1, 2, 3].map(() => GRAINS[look.tiles[id]?.[2]] ?? GRAINS.leaf), 1));
     plane.setAttribute('grainAt', new THREE.Float32BufferAttribute([...plane.attributes.position.array].map((v) => v * 0.45), 3));
     const ground = new THREE.Mesh(plane, materials.solid);
-    ground.position.set(map.W / 2, map.shore ? -0.25 - map.shore.drop : -0.06, map.H / 2); // well below a coast, or the two flicker from far away
+    ground.position.set(map.W / 2, (map.shore ? -0.25 - map.shore.drop : -0.06) - dropOf(), map.H / 2); // well below a coast, or the two flicker from far away
     ground.receiveShadow = true; ground.name = 'ground';
     ground.userData.home = ground.position.clone(); built.ground = ground;
     built.add(ground);
