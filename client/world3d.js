@@ -447,7 +447,7 @@ function create(container, before, art) {
     }
     if (!queue) {
       const scattered = scatterList().map((s) => s.id), level = levelFor(pixels() / view.dist, -1, FolkShow.detail());
-      const wanted = new Map([...map.furniture.map((f) => f.id), ...map.edges.map(edgeModel), ...scattered, theme.world3d?.door, theme.world3d?.ground].map((id) => [id, level]));
+      const wanted = new Map([...map.furniture.map((f) => f.id), ...map.edges.map(edgeModel), ...scattered, theme.world3d?.door, theme.world3d?.ground, ...aroundList().map((a) => a.model)].map((id) => [id, level]));
       queue = [...wanted, ...[...FolkEffects.pieces(theme), ...FolkPets.pieces(theme), ...FolkTally.pieces(theme)].map((id) => [id, MIDDLE])].filter(([id, l]) => models.furniture[id] && !shapes.has(id, l));
       queued = queue.length;
     }
@@ -478,7 +478,7 @@ function create(container, before, art) {
     addDoors();
     addFurniture();
     addEdges();
-    addLand();
+    addLand(); addAround();
     for (const [id, f] of figures) if ((f instanceof Cutout) !== (look.figures === 'sprites')) { scene.remove(f.root); f.dispose(); figures.delete(id); }
   }
 
@@ -1012,6 +1012,17 @@ function create(container, before, art) {
     const mesh = new THREE.Mesh(sheet, shoreMaterial);
     mesh.receiveShadow = true; mesh.name = 'shore';
     built.add(mesh);
+  }
+
+  // Large things around the map, such as the wall behind a table: `world3d.around`. One with a `side` goes away when the camera looks from there.
+  const aroundList = () => (Array.isArray(theme.world3d?.around) ? theme.world3d.around : []).filter((a) => models.furniture[a?.model] && Array.isArray(a.at));
+  function addAround() {
+    const up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+    for (const { model, at, side, turn } of aroundList()) {
+      const mesh = addModel(model, [new THREE.Matrix4().compose(new THREE.Vector3(+at[0] || 0, +at[2] || 0, +at[1] || 0), new THREE.Quaternion().setFromAxisAngle(up, (+turn || 0) * Math.PI / 180), one)], 'around');
+      const [x, z] = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0] }[side] || [0, 0];
+      if (x || z) built.sides.push({ x, z, mesh });
+    }
   }
 
   function addGround() {
