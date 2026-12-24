@@ -3,10 +3,12 @@
 // It takes no pictures. Usage: node scripts/test-app.js [a part of the names of the tests to run]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { ROOT, sleep, startServer, until } from '../test/server.js';
 import { findBrowser, openBrowser } from './headless.js';
 
+const AT_ONCE = Math.max(2, Math.min(6, Math.floor(os.availableParallelism() / 2)));
 const servers = [];
 let browser;
 
@@ -56,7 +58,7 @@ async function hidesTheRest() {
 async function takesFingers(mode) {
   const server = await startServer();
   servers.push(server);
-  const page = await open(server, `demo&mode=${mode}&loading=off`, () => folk.size > 3 && world.ready() && world.debug().rooms?.length > 1, 'the world', { width: 390, height: 760, phone: true });
+  const page = await open(server, `demo&mode=${mode}&loading=off`, () => folk.size > 3 && world.ready() && world.debug().rooms?.length > 1, 'the world', { width: 390, height: 760, phone: true, before: `localStorage.setItem('tinyfolk-quality', 'low')` });
   if (mode === '3d') await page.until(() => !!world.painter(), 60, 'the 3D world');
   await sleep(1500);
   // Two rooms far apart say how the view lies: where the first one is, and how far and in which direction the last one is from it.
@@ -118,6 +120,8 @@ async function main() {
   browser = await openBrowser(file);
   const themes = fs.readdirSync(path.join(ROOT, 'themes')).filter((f) => f.endsWith('.json')).map((f) => path.basename(f, '.json'));
   const only = process.argv[2] || '', tests = [['a hostile theme or file name runs no code', runsNoCode], ['the U key hides everything but the world', hidesTheRest], ...['2d', '3d'].map((mode) => [`fingers move the world in ${mode.toUpperCase()}`, () => takesFingers(mode)]), ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, () => opens(id, mode)]))].filter(([name]) => name.includes(only));
-  await Promise.all(tests.map(([name, run]) => run().then(() => console.log(`ok  ${name}`), (e) => { console.error(`FAILED  ${name}: ${e.message}`); process.exitCode = 1; })));
+  // A few at a time: 3D without a graphics card is hard work, and all at once they wait for each other until they give up.
+  const one = async () => { for (let next = tests.shift(); next; next = tests.shift()) { const [name, run] = next; await run().then(() => console.log(`ok  ${name}`), (e) => { console.error(`FAILED  ${name}: ${e.message}`); process.exitCode = 1; }); } };
+  await Promise.all(Array.from({ length: AT_ONCE }, one));
 }
 main().catch((e) => { console.error(e.message); process.exitCode = 1; }).finally(async () => { await browser?.close(); await Promise.all(servers.map((s) => s.stop())); });
