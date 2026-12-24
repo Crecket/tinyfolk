@@ -296,6 +296,16 @@ A place can also be one big thing that people walk on: an open book, a keyboard,
 - `move` is `walk`, `float` (hangs in the air), `fly` (beats its wings: in 2D the `walk` frames, in 3D the arms go up and down) or `ride`: sitting in or on what they wear, such as a car or a paper plane. `ride` has `seat` (how high they sit, in tiles, 0.2) and `lift` (how high it flies, 0). A class can have its own `move`, `speed`, `seat` and `lift` in `sprite.travel`, so one drives and another flies: `"travel": { "move": "ride", "lift": 0.7, "on": ["body/paper-plane"] }`.
 - `speed` is compared with walking indoors. `trail` leaves puffs behind one that floats in 2D. In 3D it is a flame in that `color` from the nozzles of its jetpack, and `length` is not used.
 
+### Clothes of a room
+
+`wear` in a `room` changes everyone for as long as they are in it: hard hats in a workshop, lab coats, white and blue in a freezer. It has the same `off`, `on`, `colors` and `body` as above, and what they wear in bed or at the table there comes on top.
+
+```json
+"room": { "at": [50, 5], "floor": "food-frost", "wear": { "shades": ["#16324a", "#5a9cc8", "#e6f6ff"] } }
+```
+
+`shades` redraws them in a few colours only, from dark to light, whatever they wear: `["#1c1a18", "#f6f0e0"]` is ink on paper, three browns an old photo. It works in every `wear`, also for travelling and resting. Leave enough between the darkest and the lightest, or faces get lost. In the `sprite` of a class it counts everywhere: a marble or bronze statue made of ordinary clothes, hair and skin.
+
 ### Resting places
 
 A spot in the `rest` room may have a `pose`: `"eat"` (sitting at a table) or `"lie"` (asleep in a bed; the spot is the bed's top tile). Resting workers take any free one, and past those they sleep on the floor. `prop` is what they hold there, and `wear` a change of clothes: `off` takes off whole layers, `on` puts parts on, `body` puts another base body in place of theirs, such as bare arms for a bath, and `colors` recolours. A part that only has a 3D model shows only in 3D.

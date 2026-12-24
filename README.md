@@ -8,10 +8,11 @@ Little live characters for your Claude Code agents. Every session and every help
 
 - **See what is going on.** They read in the library, hammer in the forge and nap when they wait for your next message. Speech bubbles say what they are working on.
 - **Notice when you are needed.** Someone who waits for your answer waves, and waves harder the longer it takes.
-- **Six worlds, in 2D and 3D.** Fantasy, Space, Deep Sea, The Fridge, The Desk and Haunted Manor. Or have Claude make you one of your own.
+- **Seven worlds, in 2D and 3D.** Fantasy, Space, Deep Sea, The Fridge, The Museum, The Desk and Haunted Manor. Or have Claude make you one of your own.
 - **On other websites too.** With the browser extension they can walk along the bottom of the pages you choose.
 
 <img src="site/world-space.jpg" width="49%" alt="The Space world: a small fleet of ships with crew at work"> <img src="site/world-deepsea.jpg" width="49%" alt="The Deep Sea: divers and sea creatures at work in a submarine, a wreck, a giant clam and the mouth of a monster">
+<img src="site/world-fridge.jpg" width="49%" alt="The Fridge: milk cartons and vegetables at work on a cake, a pizza and in the freezer"> <img src="site/world-museum.jpg" width="49%" alt="The Museum: statues and portraits at work in paintings, each in an art style of its own">
 <img src="site/world-desk.jpg" width="49%" alt="The Desk: tiny people at work on a giant desk in an office, with a keyboard, an open book and a pencil case"> <img src="site/world-manor.jpg" width="49%" alt="Haunted Manor by night: a haunted house with a crypt, a potion kitchen and a graveyard">
 
 It runs on your own computer, and it never slows Claude down.

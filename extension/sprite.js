@@ -88,9 +88,10 @@
     const layers = chosen
       .filter(p => store.parts[p] && !hidden.has(p.split('/')[0]))
       .sort((a, b) => LAYERS.indexOf(a.split('/')[0]) - LAYERS.indexOf(b.split('/')[0]));
-    const colors = slotColors(id, spec.colors || {});
+    const shades = shadesOf(spec.shades), own = slotColors(id, spec.colors || {});
+    const colors = shades ? Object.fromEntries(Object.entries(own).map(([slot, c]) => [slot, inShades(c, shades)])) : own;
     const { height = 1, build = 1 } = spec; // how tall and how broad, 1 is normal
-    return { id, layers, colors, height, build, longer: pixelsTaller(height, layers), key: [id, layers.join(','), JSON.stringify(colors), height, build].join('|') };
+    return { id, layers, colors, shades, height, build, longer: pixelsTaller(height, layers), key: [id, layers.join(','), JSON.stringify(colors), shades, height, build].join('|') };
   }
 
   // Pixel folk are whole pixels, so a height is one more, one less or none. Someone with a very high hat has no room to grow.
@@ -114,6 +115,16 @@
       if (shade !== slot && RAMP_SLOTS[shade] && !given[shade]) colors[shade] = darken(value, 0.72);
     }
     return colors;
+  }
+
+  // Someone drawn in a few tones only, from dark to light: ink on paper, an old photo, a bronze statue.
+  const shadesOf = (list) => { const good = (Array.isArray(list) ? list : []).filter(c => /^#[0-9a-f]{6}$/i.test(c)); return good.length > 1 ? good : null; };
+  const channels = (hex) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  function inShades(hex, shades) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+    const [r, g, b] = channels(hex), at = (r * 0.299 + g * 0.587 + b * 0.114) / 255 * (shades.length - 1), i = Math.min(shades.length - 2, Math.floor(at));
+    const from = channels(shades[i]), to = channels(shades[i + 1]);
+    return '#' + from.map((v, k) => Math.round(v + (to[k] - v) * (at - i)).toString(16).padStart(2, '0')).join('');
   }
 
   function darken(hex, f) {
@@ -322,6 +333,6 @@
     ctx.drawImage(canvas, (opts.x || 0) - PAD * scale, (opts.y || 0) - PAD * scale, canvas.width * scale, canvas.height * scale);
   }
 
-  const api = { face, facePixels, SIZE, PAD, TIMING, load, add, setPalettes, partsIn, compose, frameCount, frameAt, draw, still, overlay, hash };
+  const api = { face, facePixels, SIZE, PAD, TIMING, load, add, setPalettes, partsIn, compose, inShades, frameCount, frameAt, draw, still, overlay, hash };
   globalThis.FolkSprite = api;
 })();

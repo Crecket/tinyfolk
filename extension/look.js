@@ -279,6 +279,7 @@
       hair: Array.isArray(s.hair) ? s.hair : Array.isArray(theme.hair) ? theme.hair : null,
       body: vary.parts.findLast((p) => p.startsWith('body/')) || body,
       prop: oneName(s.tools?.[m.activity], m.id) || oneName(activity(theme, m).prop, m.id) || oneName(s.prop, m.id),
+      ...(s.shades && { shades: s.shades }), // a statue: everything about it in a few tones
       travel: s.travel || null, // its own outfit between rooms, in place of the theme's `world.travel.wear`
     };
   }
@@ -289,7 +290,7 @@
     if (!wear || typeof wear !== 'object') return spec;
     const list = (v) => (Array.isArray(v) ? v.filter((p) => typeof p === 'string') : []);
     const off = list(wear.off);
-    return { ...spec, parts: [...spec.parts.filter((p) => !off.includes(p.split('/')[0])), ...list(wear.on)], colors: { ...spec.colors, ...wear.colors }, ...(typeof wear.body === 'string' && { body: wear.body }), ...(off.includes('hair') && { hair: [] }) };
+    return { ...spec, parts: [...spec.parts.filter((p) => !off.includes(p.split('/')[0])), ...list(wear.on)], colors: { ...spec.colors, ...wear.colors }, ...(wear.shades && { shades: wear.shades }), ...(typeof wear.body === 'string' && { body: wear.body }), ...(off.includes('hair') && { hair: [] }) };
   }
 
   // Which animation a sprite plays: walking wins, then the worker's state.

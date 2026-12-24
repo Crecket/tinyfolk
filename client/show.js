@@ -31,6 +31,7 @@
     { key: 'faces', label: 'Faces', about: 'They smile, cry, look tired and more' },
     { key: 'tired', label: 'Tiredness', about: 'Someone whose context is nearly full gets tired' },
   ];
+  const ROOMWEAR = { key: 'roomwear', label: 'Clothes of a room', about: 'People change to fit the room they are in' }; // only in a theme with a room that has `wear`
   const ACTS = { key: 'acts', label: 'Stunts', about: 'Someone who falls to pieces, loses his head or melts, and gets back together' }; // only in a theme with an `act`
   const TALLY = { key: 'tally', label: 'Marks of finished work', about: 'Things in the world that change when a task is done' }; // only in a theme with a `tally`
   const EFFECTS = [
@@ -106,7 +107,7 @@
   const effectKey = (t, id) => `effect/${t.id || ''}/${id}`;
   function effectItems() {
     const own = Object.entries(theme.effects && typeof theme.effects === 'object' ? theme.effects : {}).filter(([, e]) => e && typeof e === 'object' && e.switch !== false);
-    return [EFFECTS[0], ...(theme.pets ? [PETS] : []), ...(theme.life ? LIFE : []), ...(FolkActs.has(theme) ? [ACTS] : []), ...(FolkTally.rulesOf(theme).length ? [{ ...TALLY, label: FolkTally.label(theme) || TALLY.label }] : []), ...(theme.handover ? [EFFECTS[1]] : []), ...(own.length ? [EFFECTS[2], ...own.map(([id, e]) => ({ key: effectKey(theme, id), label: nameOf(id, e), part: 'effects' }))] : [])];
+    return [EFFECTS[0], ...(Object.values(theme.stations || {}).some((s) => s?.room?.wear) ? [ROOMWEAR] : []), ...(theme.pets ? [PETS] : []), ...(theme.life ? LIFE : []), ...(FolkActs.has(theme) ? [ACTS] : []), ...(FolkTally.rulesOf(theme).length ? [{ ...TALLY, label: FolkTally.label(theme) || TALLY.label }] : []), ...(theme.handover ? [EFFECTS[1]] : []), ...(own.length ? [EFFECTS[2], ...own.map(([id, e]) => ({ key: effectKey(theme, id), label: nameOf(id, e), part: 'effects' }))] : [])];
   }
 
   // ---------- drawing the sidebar ----------

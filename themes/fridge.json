@@ -673,6 +673,7 @@
       "about": "Building and installing: the freezer. New things are cut out of the ice here.",
       "room": {
         "at": [50, 5],
+        "wear": { "shades": ["#16324a", "#5a9cc8", "#e6f6ff"] },
         "palette": { "1": "#d8f0fa", "2": "#aed6ea", "3": "#ffffff", "4": "#7fb4d0" },
         "floor": "food-frost",
         "plan": [

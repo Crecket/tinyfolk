@@ -209,7 +209,7 @@
         w: plan ? Math.max(...plan.map((row) => row.length)) : w + grow, h: plan ? plan.length : h + grow, ox: Math.floor((aw - w) / 2), oy: Math.floor((ah - h) / 2), grow, level,
         label: s.label || id, emoji: s.emoji || '',
         floor: str(r.floor, cfg.floor), wall: str(r.wall, cfg.wall), wallTop: str(r.wallTop, cfg.wallTop || str(r.wall, cfg.wall)),
-        areas: r.areas, walls: r.walls, open: r.open === true, rise: Math.min(3, Math.max(0, +r.rise || 0)), square: r.corners === 'square', edge: edgeOf(theme, r),
+        areas: r.areas, walls: r.walls, wear: r.wear && typeof r.wear === 'object' && !Array.isArray(r.wear) ? r.wear : null, open: r.open === true, rise: Math.min(3, Math.max(0, +r.rise || 0)), square: r.corners === 'square', edge: edgeOf(theme, r),
         furniture: [r.furniture, ...groups.map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((f) => f && typeof f.id === 'string'),
         spots: [r.spots, ...groups.map((g) => g.spots)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((p) => p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) };
       if (rooms[id].place) return; // stands where the theme says, outside the grid
@@ -1369,6 +1369,13 @@
       }
     }
 
+    // What the room they are in makes of their clothes, and on top of that what they wear in bed or at the table there.
+    function inRoomWear(w, resting) {
+      const room = FolkShow.on('roomwear') ? map.rooms[map.at(Math.floor(w.x / T), Math.floor(w.y / T))?.room]?.wear : null;
+      if (!room || !resting) return room || resting || null;
+      return { ...room, ...resting, off: [...(room.off || []), ...(resting.off || [])], on: [...(room.on || []), ...(resting.on || [])], colors: { ...room.colors, ...resting.colors } };
+    }
+
     // What a person does right now, for both ways of drawing: its animation, role and how visible it is.
     function poseOf(m, w, now) {
       const still = frozen(m.id, w, now);
@@ -1401,7 +1408,7 @@
       const dip = by === 'jump' ? (going < 0.25 ? -0.12 * Math.sin(going * 4 * Math.PI) : ((going - 0.25) / 0.75) ** 2 * 5) : by === 'rise' ? going ** 2 * 3 : by && by !== 'fade' ? Math.sin(Math.min(1, going * 2.5) * Math.PI) * 0.3 : 0;
       if (w.goneAt) alpha *= Math.max(0, 1 - (now - w.goneAt) / GATE_FADE_MS);
       const tool = state === 'work' ? globalThis.FolkEffects.tool(theme, prop, m.activity) : null, hop = w.hop = tool?.move === 'jump' && !still ? globalThis.FolkEffects.jump(m.id, tool, now) : null;
-      return { walking, state, prop, carry, tool, hop, ride, grown: by === 'shrink' || by === 'spin' ? Math.max(0.05, 1 - Math.max(0, going - 0.25) ** 2 * 1.8) : coming && w.arrive.move === 'grow' ? 0.25 + 0.75 * soft : 1, lift: going ? dip : coming && w.arrive.move === 'drop' ? (1 - soft) * 3 : L().hop(step, m.id, now) + globalThis.FolkLife.joy(w, now), haste: state === 'work' ? 1 : L().haste(step || { haste: tired?.pace }), droop: tired ? Math.min(1, Math.max(0, +tired.droop || 0)) : 0, glance: now < (w.glance?.until || 0) ? w.glance.to : null, wear: out ? own || cfg.travel.wear : posed ? w.wear : null, float, fly, act, alpha, role: L().role(theme, m) };
+      return { walking, state, prop, carry, tool, hop, ride, grown: by === 'shrink' || by === 'spin' ? Math.max(0.05, 1 - Math.max(0, going - 0.25) ** 2 * 1.8) : coming && w.arrive.move === 'grow' ? 0.25 + 0.75 * soft : 1, lift: going ? dip : coming && w.arrive.move === 'drop' ? (1 - soft) * 3 : L().hop(step, m.id, now) + globalThis.FolkLife.joy(w, now), haste: state === 'work' ? 1 : L().haste(step || { haste: tired?.pace }), droop: tired ? Math.min(1, Math.max(0, +tired.droop || 0)) : 0, glance: now < (w.glance?.until || 0) ? w.glance.to : null, wear: out ? own || cfg.travel.wear : inRoomWear(w, posed && w.wear), float, fly, act, alpha, role: L().role(theme, m) };
     }
 
     function drawPerson(ctx, m, w, now) {
@@ -1486,7 +1493,7 @@
     // wear: a change of clothes from the theme, such as for in bed.
     function lookOf(m, wear) {
       const spec = L().dressed(L().sprite(theme, m), wear);
-      const key = JSON.stringify([spec.parts, spec.colors, spec.hair, spec.body, spec.height, spec.build]);
+      const key = JSON.stringify([spec.parts, spec.colors, spec.shades, spec.hair, spec.body, spec.height, spec.build]);
       let l = looks.get(m.id);
       if (!l || l.key !== key) { 
         const look = S().compose(m.id, spec);

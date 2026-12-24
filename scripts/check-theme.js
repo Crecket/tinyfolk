@@ -239,6 +239,13 @@ function checkTheme(id) {
   wear(theme.world?.travel?.wear);
   const rooms = Object.entries(stations).map(([s, v]) => [s, v?.room]);
   if (isObject(theme.world?.gate)) rooms.push(['gate', theme.world.gate.room]);
+  const shades = (where, w) => { if (w?.shades !== undefined && !(list(w.shades).length > 1 && list(w.shades).every((c) => /^#[0-9a-f]{6}$/i.test(c)))) say.problem(`${where}: "shades" is a list of two or more colours such as "#1a1a1a", from dark to light`); };
+  shades('world.travel.wear', theme.world?.travel?.wear);
+  for (const c of Object.values(theme.classes || {}).flat()) { shades(`class ${c?.title}`, c?.sprite); shades(`class ${c?.title}: travel`, c?.sprite?.travel); }
+  for (const [name, room] of rooms) {
+    wear(room?.wear);
+    for (const w of [room?.wear, ...list(room?.spots).map((s) => s?.wear)]) shades(`room ${name}: wear`, w);
+  }
   for (const [, room] of rooms) for (const s of list(room?.spots)) { wear(s.wear); if (s.prop) props.add(s.prop); }
   const solid = list(theme.modes).includes('3d');
   for (const p of worn) if (!exists('parts', p) && !(solid && models.characters[p])) say.problem(`no part "${p}"`);

@@ -1,0 +1,1120 @@
+{
+  "format": 1,
+  "name": "The Museum",
+  "about": "A museum after closing time. Statues and portraits come alive and step into the paintings, each in an art style of its own.",
+  "renderer": "sprites",
+  "motion": true,
+  "modes": ["2d", "3d"],
+  "names": [
+    "Vincent",
+    "Mona",
+    "Frida",
+    "Pablo",
+    "Claude",
+    "Artemis",
+    "Rembert",
+    "Judith",
+    "Leo",
+    "Berthe",
+    "Henri",
+    "Gala",
+    "Egon",
+    "Sofonisba",
+    "Paul",
+    "Hilma",
+    "Marc",
+    "Clara",
+    "Otto",
+    "Venus",
+    "Apollo",
+    "Nike",
+    "Ramses",
+    "Isis",
+    "Andy",
+    "Bruno",
+    "Tarsila",
+    "Hoku"
+  ],
+  "body": "body/base",
+  "hair": ["hair/short", "hair/bun", "hair/curls", "hair/long", "hair/ponytail", "hair/bob", "hair/swept", "hair/wavy"],
+  "classes": {
+    "main": [
+      {
+        "title": "Marble statue",
+        "icon": "🏛",
+        "sprite": {
+          "parts": ["body/robe", "head/museum-laurel"],
+          "hair": ["hair/curls", "hair/short", "hair/bun", "hair/wavy"],
+          "colors": { "C": "#f0f0f0", "c": "#c0c0c0", "A": "#b0b0b0", "a": "#909090", "S": "#f4f4f4", "s": "#d0d0d0", "H": "#c4c4c4", "h": "#a0a0a0" },
+          "shades": ["#4a4644", "#a8a29c", "#ffffff"],
+          "variety": { "parts": [{ "chance": 0.4, "of": ["face/beard-short", "face/moustache"] }], "colors": {} }
+        }
+      },
+      {
+        "title": "Bronze statue",
+        "icon": "🗿",
+        "sprite": {
+          "parts": ["body/plate", "back/cape"],
+          "hair": ["hair/curls", "hair/short", "hair/bun", "hair/wavy"],
+          "colors": { "C": "#f0f0f0", "c": "#c0c0c0", "A": "#b0b0b0", "a": "#909090", "S": "#f4f4f4", "s": "#d0d0d0", "H": "#c4c4c4", "h": "#a0a0a0" },
+          "shades": ["#2a1c14", "#96622f", "#f0c484"],
+          "variety": { "parts": [{ "chance": 0.4, "of": ["face/beard-short", "face/moustache"] }], "colors": {} }
+        }
+      },
+      {
+        "title": "Terracotta warrior",
+        "icon": "🏺",
+        "sprite": {
+          "parts": ["body/chain", "head/plume"],
+          "hair": ["hair/curls", "hair/short", "hair/bun", "hair/wavy"],
+          "colors": { "C": "#f0f0f0", "c": "#c0c0c0", "A": "#b0b0b0", "a": "#909090", "S": "#f4f4f4", "s": "#d0d0d0", "H": "#c4c4c4", "h": "#a0a0a0" },
+          "shades": ["#40180e", "#b05a38", "#f6bc98"],
+          "variety": { "parts": [{ "chance": 0.4, "of": ["face/beard-short", "face/moustache"] }], "colors": {} }
+        }
+      },
+      {
+        "title": "Jade statue",
+        "icon": "💚",
+        "sprite": {
+          "parts": ["body/robe", "head/circlet"],
+          "hair": ["hair/curls", "hair/short", "hair/bun", "hair/wavy"],
+          "colors": { "C": "#f0f0f0", "c": "#c0c0c0", "A": "#b0b0b0", "a": "#909090", "S": "#f4f4f4", "s": "#d0d0d0", "H": "#c4c4c4", "h": "#a0a0a0" },
+          "shades": ["#103428", "#4c9878", "#d8f4dc"],
+          "variety": { "parts": [{ "chance": 0.4, "of": ["face/beard-short", "face/moustache"] }], "colors": {} }
+        }
+      }
+    ],
+    "Explore": [
+      {
+        "title": "Portrait of a sailor",
+        "icon": "🖼",
+        "sprite": { "parts": ["head/museum-frame", "body/uniform"], "colors": { "C": "#3a5a8c", "A": "#e0ab48", "a": "#a8762a" } }
+      }
+    ],
+    "Plan": [
+      {
+        "title": "Portrait of a scholar",
+        "icon": "🖼",
+        "sprite": { "parts": ["head/museum-frame", "body/robe", "face/glasses"], "colors": { "C": "#4a3a5c", "A": "#e0ab48", "a": "#a8762a" } }
+      }
+    ],
+    "general-purpose": [
+      {
+        "title": "Portrait of a lady",
+        "icon": "🖼",
+        "sprite": { "parts": ["head/museum-frame", "body/dress"], "colors": { "C": "#b8485c", "A": "#e0ab48", "a": "#a8762a" }, "hair": ["hair/long", "hair/bun", "hair/wavy"] }
+      },
+      {
+        "title": "Portrait of a nobleman",
+        "icon": "🖼",
+        "sprite": { "parts": ["head/museum-frame", "body/coat", "face/moustache"], "colors": { "C": "#4a6a4a", "A": "#e0ab48", "a": "#a8762a" } }
+      },
+      {
+        "title": "Portrait of a dancer",
+        "icon": "🖼",
+        "sprite": { "parts": ["head/museum-frame", "body/dress", "face/earrings"], "colors": { "C": "#d88a9c", "A": "#e0ab48", "a": "#a8762a" }, "hair": ["hair/bun", "hair/braids"] }
+      },
+      {
+        "title": "Self-portrait of a painter",
+        "icon": "🎨",
+        "sprite": { "parts": ["head/museum-frame", "body/apron", "face/beard-short"], "colors": { "C": "#5a7a9c", "A": "#e0ab48", "a": "#a8762a" } }
+      },
+      { "title": "Painter", "icon": "🎨", "sprite": { "parts": ["head/museum-beret", "body/apron"], "colors": { "C": "#c23a30", "A": "#e8d8b4" } } }
+    ],
+    "default": [
+      {
+        "title": "Portrait of a stranger",
+        "icon": "🖼",
+        "sprite": { "parts": ["head/museum-frame", "body/cloak"], "colors": { "C": "#6a5a4a", "A": "#e0ab48", "a": "#a8762a" } }
+      }
+    ]
+  },
+  "roles": { "session": { "size": 1.4, "banner": true } },
+  "states": { "sleepy": "💤", "alert": "🔔", "done": "🖼" },
+  "rest": "lounge",
+  "crowd": { "overflow": "shrink", "compact": 10 },
+  "activities": {
+    "default": { "verb": "working", "emoji": "🎨", "station": "engine" },
+    "thinking": { "verb": "studying the pieces", "emoji": "🤔", "station": "bridge" },
+    "reading": { "verb": "reading the scroll", "emoji": "📜", "station": "library", "prop": "scroll" },
+    "searching": { "verb": "looking among the stars for", "emoji": "🔭", "station": "lookout", "prop": "spyglass" },
+    "writing": { "verb": "painting", "emoji": "🖌", "station": "studio", "prop": "desk-pencil" },
+    "editing": { "verb": "repainting", "emoji": "🎨", "station": "studio", "prop": "desk-pencil" },
+    "running": { "verb": "setting it in motion", "emoji": "🔴", "station": "engine", "prop": "wrench" },
+    "testing": { "verb": "taking aim at", "emoji": "💥", "station": "pop", "prop": "hammer" },
+    "building": { "verb": "drawing it to scale", "emoji": "📐", "station": "workshop", "prop": "stylus" },
+    "installing": { "verb": "fitting the parts", "emoji": "🔩", "station": "workshop", "prop": "wrench" },
+    "git": { "verb": "putting away for eternity", "emoji": "⚱", "station": "tomb" },
+    "web": { "verb": "asking the machine", "emoji": "👾", "station": "pixel" },
+    "delegating": { "verb": "calling the portraits", "emoji": "📣", "station": "bridge" },
+    "planning": { "verb": "laying out the mosaic", "emoji": "🧩", "station": "bridge" },
+    "asking": { "verb": "calling the guard", "emoji": "🔔", "station": "bridge" },
+    "reporting": { "verb": "unveiling", "emoji": "🎁", "station": "tomb" },
+    "compacting": { "verb": "clearing the depot", "emoji": "📦", "station": "bridge" },
+    "tool": { "verb": "using a tool", "emoji": "🔧", "station": "engine", "prop": "wrench" }
+  },
+  "kinds": { "code": "📜", "test": "💥", "docs": "📖", "config": "🗝", "style": "🎨", "markup": "🧾", "data": "🏺", "image": "🖼", "default": "📄" },
+  "colors": { "bg": "#221619", "card": "#38262a", "station": "#4a3236", "text": "#fbf3e6", "muted": "#c4aca0", "accent": "#f0b440" },
+  "ui": { "font": "serif", "headings": "serif", "corners": 3, "closeUp": "#4a3236" },
+  "labels": { "signBg": "rgba(34,22,25,.9)", "signText": "#f4dca8" },
+  "effects": {
+    "pieces": {
+      "label": "Pieces that find their place",
+      "every": [1.5, 2.6],
+      "seconds": 1.8,
+      "particles": {
+        "colors": ["#c8603a", "#2f7f8c", "#d9a441", "#e8d8b4"],
+        "count": 10,
+        "speed": [0.4, 0.9],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": -0.15,
+        "size": 0.1,
+        "area": 0.2,
+        "swirl": 3
+      }
+    },
+    "lay": {
+      "label": "A mosaic being laid",
+      "every": [1.6, 2.8],
+      "seconds": 1.5,
+      "ring": { "color": "#d9a441", "size": 1.8, "grow": true, "width": 0.12, "up": 0.6 },
+      "particles": { "colors": ["#2f7f8c", "#c8603a"], "count": 8, "speed": [0.4, 0.9], "spread": 50, "life": [0.7, 1.4], "gravity": 2.5, "size": 0.1, "area": 0.2 }
+    },
+    "call": {
+      "label": "Calling the portraits",
+      "every": [2, 3.4],
+      "seconds": 1.6,
+      "ring": { "color": "#f4d080", "size": 2.4, "grow": true, "width": 0.07, "up": 0.05 },
+      "beam": { "color": "#ffe9b0", "width": 0.5, "height": 2.4, "opacity": 0.25 }
+    },
+    "depot": {
+      "label": "Clearing the depot",
+      "every": [1, 1.8],
+      "seconds": 1.2,
+      "show": { "piece": "museum-crate", "to": [1.2, -0.4, 0.3], "arc": 0.7, "size": 0.5, "fade": true },
+      "particles": { "colors": ["#d8c8b0", "#b8844a"], "count": 12, "speed": [0.4, 0.9], "spread": 100, "life": [0.7, 1.4], "gravity": 0.3, "size": 0.07, "area": 0.2, "opacity": 0.6 }
+    },
+    "guard": {
+      "label": "Calling the guard",
+      "every": [1.3, 2],
+      "seconds": 1.4,
+      "ring": { "color": "#f0b440", "size": 2.2, "grow": true, "width": 0.08, "up": 0.05 },
+      "light": { "color": "#ff6a4a", "reach": 2.6 }
+    },
+    "inkdrops": {
+      "label": "Ink that spreads",
+      "every": [1.4, 2.6],
+      "seconds": 2.2,
+      "particles": {
+        "colors": ["#1f1d1b", "#5a5650", "#a8a298"],
+        "count": 14,
+        "speed": [0.1, 0.45],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": -0.1,
+        "size": 0.12,
+        "area": 0.2,
+        "swirl": 2,
+        "opacity": 0.6,
+        "over": 0.4
+      }
+    },
+    "stars": {
+      "label": "Stars",
+      "every": [1, 2],
+      "seconds": 1.8,
+      "particles": {
+        "colors": ["#f7dc7a", "#ffffff", "#7fb4e0"],
+        "count": 11,
+        "speed": [0.4, 1],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": -0.2,
+        "size": 0.07,
+        "area": 0.2,
+        "glow": true,
+        "swirl": 3
+      },
+      "light": { "color": "#f7dc7a", "reach": 2 }
+    },
+    "paint": {
+      "label": "Shards of paint",
+      "every": [0.9, 1.8],
+      "seconds": 1.2,
+      "particles": { "colors": ["#c86a3c", "#4a7a8c", "#d8b070", "#7f9a7a"], "count": 12, "speed": [0.7, 1.5], "spread": 50, "life": [0.7, 1.4], "gravity": 2, "size": 0.11, "area": 0.2 }
+    },
+    "redo": {
+      "label": "Another side of it",
+      "every": [1.1, 2.1],
+      "seconds": 1.3,
+      "show": { "piece": "museum-cube-blocks", "to": [0, 0.2, 0.8], "spin": 270, "size": 0.45, "fade": true },
+      "particles": { "colors": ["#4a7a8c", "#e8dcc0"], "count": 6, "speed": [0.4, 0.9], "spread": 50, "life": [0.7, 1.4], "gravity": 0.3, "size": 0.07, "area": 0.2 }
+    },
+    "turnred": {
+      "label": "Everything turns",
+      "every": [0.9, 1.6],
+      "seconds": 1.2,
+      "ring": { "color": "#d8322a", "size": 2.2, "grow": true, "width": 0.14, "up": 0.05 },
+      "shake": { "amount": 0.05, "speed": 26 }
+    },
+    "bars": {
+      "label": "Bars that shoot off",
+      "every": [0.9, 1.7],
+      "seconds": 1,
+      "particles": { "shape": "streak", "colors": ["#d8322a", "#1c1a1a", "#e8a02c"], "count": 9, "speed": [1.5, 3], "spread": 80, "life": [0.3, 0.6], "gravity": 0 }
+    },
+    "lines": {
+      "label": "Lines on the drawing",
+      "every": [0.9, 1.7],
+      "seconds": 1.2,
+      "particles": { "shape": "streak", "colors": ["#ffffff", "#a8d0ff"], "count": 12, "speed": [1, 2.2], "spread": 85, "life": [0.3, 0.7], "gravity": 0, "glow": true }
+    },
+    "measured": {
+      "label": "A circle drawn to scale",
+      "every": [1.4, 2.4],
+      "seconds": 1.6,
+      "ring": { "color": "#ffffff", "size": 2, "grow": true, "width": 0.04, "up": 0.08 },
+      "particles": { "colors": ["#ffffff"], "count": 5, "speed": [0.4, 0.9], "spread": 50, "life": [0.7, 1.4], "gravity": 0, "size": 0.05, "area": 0.2 }
+    },
+    "parts": { "label": "Parts that pile up", "pile": { "piece": "museum-plan-gear", "max": 4, "grow": 9, "keep": 25, "high": 0.12, "size": 0.4 } },
+    "aim": {
+      "label": "Dots",
+      "every": [1, 1.9],
+      "seconds": 1,
+      "particles": { "colors": ["#e8342c", "#ffffff", "#2f6ae0"], "count": 12, "speed": [0.8, 1.6], "spread": 50, "life": [0.7, 1.4], "gravity": 0, "size": 0.1, "area": 0.2 }
+    },
+    "wham": {
+      "label": "A test that works",
+      "seconds": 1.5,
+      "shake": { "amount": 0.1, "speed": 24 },
+      "ring": { "color": "#ffd92e", "size": 3, "grow": true, "width": 0.2, "up": 0.05 },
+      "particles": { "colors": ["#ffd92e", "#e8342c", "#ffffff"], "count": 30, "speed": [1.4, 3], "spread": 80, "life": [0.7, 1.4], "gravity": 0.3, "size": 0.12, "area": 0.2 }
+    },
+    "oops": {
+      "label": "BAM turns into OOPS",
+      "seconds": 4,
+      "turns": { "museum-bam": "museum-oops" },
+      "particles": { "colors": ["#2f6ae0", "#e8342c", "#1c1a1a"], "count": 26, "speed": [0.8, 2], "spread": 85, "life": [0.7, 1.4], "gravity": 3, "size": 0.12, "area": 0.2 }
+    },
+    "offer": {
+      "label": "Gifts for the pharaoh",
+      "every": [1.2, 2.2],
+      "seconds": 1,
+      "show": { "piece": "museum-gold-scarab", "from": "worker", "to": "target", "arc": 0.8 },
+      "particles": { "colors": ["#e0b040", "#fff0b8"], "count": 9, "speed": [0.4, 0.9], "spread": 50, "life": [0.3, 0.7], "gravity": 0.3, "size": 0.07, "area": 0.2, "glow": true }
+    },
+    "hoard": { "label": "Gold that piles up", "pile": { "piece": "museum-gold-scarab", "max": 7, "grow": 7, "keep": 25, "high": 0.12 } },
+    "unveil": {
+      "label": "The unveiling",
+      "every": [1.8, 3],
+      "seconds": 1.8,
+      "beam": { "color": "#ffe9b0", "width": 0.7, "height": 3, "opacity": 0.35 },
+      "particles": {
+        "colors": ["#e0b040", "#b8482c", "#2f8f8a"],
+        "count": 16,
+        "speed": [0.4, 0.9],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": 1.4,
+        "size": 0.07,
+        "area": 0.2,
+        "over": 0.9
+      }
+    },
+    "bits": {
+      "label": "Bits",
+      "every": [0.8, 1.5],
+      "seconds": 1.2,
+      "particles": { "colors": ["#d8ec8c", "#8fb83c", "#1a2a1c"], "count": 14, "speed": [0.8, 1.7], "spread": 35, "life": [0.7, 1.4], "gravity": -0.3, "size": 0.12, "area": 0.2 },
+      "light": { "color": "#d8ec8c", "reach": 1.8 }
+    },
+    "applause": {
+      "label": "A task that is done",
+      "seconds": 2.4,
+      "ring": { "color": "#f4d080", "size": 3, "grow": true, "width": 0.1, "up": 0.05 },
+      "particles": {
+        "colors": ["#e8342c", "#ffd92e", "#2f6ae0", "#6fa884", "#f8c8dc", "#ffffff"],
+        "count": 48,
+        "speed": [1.2, 2.8],
+        "spread": 45,
+        "life": [1, 2.2],
+        "gravity": 1.5,
+        "size": 0.1,
+        "area": 0.2
+      }
+    },
+    "torn": {
+      "label": "A task that failed",
+      "seconds": 2.2,
+      "particles": { "colors": ["#efe6d0", "#8c2a24", "#3a2620"], "count": 34, "speed": [0.8, 2], "spread": 90, "life": [0.7, 1.4], "gravity": 2, "size": 0.13, "area": 0.2 }
+    },
+    "alarm": { "switch": false, "seconds": 1.8, "beam": { "color": "#ff8a5a", "width": 0.5, "height": 5, "opacity": 0.5 }, "light": { "color": "#ff5a3a", "reach": 4 } },
+    "step": {
+      "switch": false,
+      "seconds": 1.5,
+      "ring": { "color": "#d9a441", "size": 2.2, "grow": true, "width": 0.16, "up": 0.05 },
+      "particles": { "colors": ["#f4d080", "#ffffff"], "count": 22, "speed": [0.7, 1.7], "spread": 70, "life": [0.7, 1.4], "gravity": 0.3, "size": 0.07, "area": 0.2, "glow": true }
+    },
+    "lit": {
+      "switch": false,
+      "seconds": 1.2,
+      "particles": {
+        "colors": ["#fff2c0", "#ffffff"],
+        "count": 14,
+        "speed": [0.4, 0.9],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": 0.3,
+        "size": 0.07,
+        "area": 0.2,
+        "glow": true,
+        "over": 0.6
+      }
+    }
+  },
+  "reacts": [{ "when": "asking", "effect": "guard" }],
+  "moods": {
+    "done": { "say": "A masterpiece", "icon": "check", "color": "#3a7a4a", "bg": "#f2f8e4", "effect": "applause" },
+    "failed": { "say": "Send in the restorer", "icon": "cross", "color": "#b0342a", "bg": "#fdeae0", "effect": "torn" },
+    "stopped": { "say": "Back on the wall", "icon": "pause", "color": "#6a5a5a", "bg": "#f4efe8" },
+    "waiting": {
+      "bg": "#fdf0cc",
+      "urgent": [
+        { "after": 30, "hop": 0.2, "haste": 1.3 },
+        { "after": 120, "hop": 0.4, "haste": 1.7, "pulse": true, "effect": "alarm", "every": [5, 8] },
+        { "after": 600, "hop": 0.6, "haste": 2.2, "pulse": true, "effect": "alarm", "every": [2.5, 4] }
+      ]
+    }
+  },
+  "bubble": { "bg": "#fdf8ec", "text": "#2a1c1a", "border": "#a8762a" },
+  "life": {
+    "meet": { "show": ["👋", "🎩", "🎨", "🧐"], "chance": 0.7, "again": 90, "stop": 0.8 },
+    "chat": { "show": ["🖼", "🍷", "🏛", "😂", "🎭", "🎻"], "reply": ["😂", "👏", "😮", "🧐", "🙄"], "every": [6, 16] },
+    "faces": { "waiting": "worried", "resting": "content", "done": "smile", "asking": "worried" },
+    "feelings": [
+      { "when": "works", "face": "joy", "hold": 5, "activity": ["testing", "building"], "show": ["👏", "😄", "💥"], "hop": 0.25 },
+      { "when": "fails", "face": "cry", "hold": 6, "show": ["😱", "🫣", "💥"], "chance": 0.7 },
+      { "when": "done", "face": "joy", "hold": 8, "show": ["🎉", "🏆", "👏"], "hop": 0.5, "seconds": 2.4 },
+      { "when": "failed", "face": "cry", "hold": 10, "show": ["😱", "😭"], "seconds": 2.4 },
+      { "when": "stopped", "face": "puzzled", "hold": 4, "show": ["🤷", "👌"] },
+      { "when": "working", "face": "puzzled", "hold": 4, "activity": "thinking", "show": ["💡", "🧐", "❓"], "every": [15, 40] },
+      { "when": "working", "face": "surprised", "hold": 4, "activity": ["reading", "searching"], "show": ["🤓", "👀", "✨"], "every": [30, 80] },
+      { "when": "resting", "pose": "lie", "show": ["💭", "🌙", "🪷"], "every": [20, 60] },
+      { "when": "refreshed", "face": "joy", "hold": 4, "show": ["✨", "🎨"], "hop": 0.4, "seconds": 2.4 }
+    ],
+    "tired": [
+      { "at": 0.7, "face": "sleepy", "show": ["🥱"], "every": [25, 50], "pace": 0.85, "droop": 0.35 },
+      { "at": 0.88, "face": "sleepy", "show": ["🥱", "😵‍💫"], "every": [10, 20], "pace": 0.65, "droop": 0.9 }
+    ]
+  },
+  "variety": { "height": [0.95, 1.05], "build": [0.95, 1.05] },
+  "tools": {
+    "hammer": { "move": "swing", "rate": 1.3 },
+    "desk-pencil": { "move": "write" },
+    "stylus": { "move": "write" },
+    "spyglass": { "move": "look" },
+    "scroll": { "move": "hold" },
+    "wrench": { "move": "swing", "rate": 0.9 }
+  },
+  "handover": { "prop": "scroll", "seconds": 1.8, "keep": 2.5, "effect": "lit" },
+  "arrive": { "seconds": 1.4, "move": "grow", "helpers": "parent", "session": { "effect": "step" }, "helper": { "effect": "step", "seconds": 1.1 } },
+  "depart": { "seconds": 1.1, "move": "spin", "effect": "step" },
+  "swap": { "gradient": ["#f4d080", "#8a2a34", "#221619"] },
+  "day": { "minutes": 10, "first": "night", "night": "#9a96cc", "dusk": "#e8a070" },
+  "weather": {
+    "kinds": {
+      "clear": { "chance": 5, "minutes": [8, 25] },
+      "dust": {
+        "label": "Dust in the light",
+        "chance": 4,
+        "minutes": [6, 18],
+        "fade": 15,
+        "particles": { "shape": "dot", "color": "#ffe9b0", "opacity": 0.7, "amount": 0.25, "fall": 0.08, "drift": [0.12, 0.05], "life": 5, "sway": 0.3, "size": 0.05 }
+      },
+      "rain": {
+        "label": "A leak in the roof",
+        "chance": 2,
+        "minutes": [4, 9],
+        "fade": 12,
+        "dim": 0.12,
+        "particles": { "shape": "streak", "color": "#b8d0e8", "opacity": 0.45, "amount": 0.35, "fall": 9, "drift": [0.2, 0], "length": 0.4, "size": 0.02 }
+      },
+      "lightsout": { "label": "Lights out", "chance": 2, "minutes": [3, 8], "fade": 3, "dim": 0.4, "color": "#120e20" }
+    }
+  },
+  "pets": {
+    "count": [2, 3],
+    "kinds": {
+      "cat": {
+        "piece": "museum-cat",
+        "asleep": "museum-cat-asleep",
+        "max": 2,
+        "speed": 1.1,
+        "roams": 0.3,
+        "visits": 0.35,
+        "naps": 0.35,
+        "pleases": { "face": "smile", "hold": 5, "show": ["🐈", "❤️"] }
+      },
+      "mouse": {
+        "piece": "museum-mouse",
+        "asleep": "museum-mouse-asleep",
+        "max": 1,
+        "speed": 2.2,
+        "roams": 0.5,
+        "visits": 0.2,
+        "naps": 0.1,
+        "pause": [0.4, 2],
+        "pleases": { "face": "surprised", "hold": 4, "show": ["🐁", "😲"] }
+      }
+    }
+  },
+  "tally": { "label": "Spotlights for finished work", "when": "done", "turns": { "museum-spot": "museum-spot-lit" }, "minutes": 60, "effect": "lit" },
+  "stations": {
+    "library": {
+      "label": "Ink on paper",
+      "emoji": "🖌",
+      "about": "Reading files: an ink wash of misty hills, in black, grey and one red seal.",
+      "room": {
+        "corners": "square",
+        "at": [3, 7],
+        "palette": { "1": "#3a322c", "2": "#241e1a", "3": "#5a4e44", "4": "#181412" },
+        "wear": { "shades": ["#1a1816", "#77716a", "#f6f1e4"] },
+        "floor": "museum-ink",
+        "plan": [
+          "#################",
+          "#...............#",
+          "#...............#",
+          "#...............#",
+          "#...............D",
+          "#...............#",
+          "#...............#",
+          "#...............#",
+          "########D########"
+        ],
+        "furniture": [
+          { "id": "museum-ink-hills", "x": 3, "y": -3, "layer": "wall" },
+          { "id": "museum-bamboo", "x": 0, "y": 0, "base": 1 },
+          { "id": "museum-bamboo", "x": 1, "y": 0, "base": 1 },
+          { "id": "museum-bamboo", "x": 13, "y": 0, "base": 1 },
+          { "id": "museum-bamboo", "x": 14, "y": 1, "base": 1 },
+          { "id": "museum-ink-table", "x": 2, "y": 3, "base": 1 },
+          { "id": "museum-ink-table", "x": 7, "y": 1, "base": 1 },
+          { "id": "museum-ink-table", "x": 11, "y": 3, "base": 1 }
+        ],
+        "spots": [
+          { "x": 2, "y": 5 },
+          { "x": 3, "y": 5, "face": "left" },
+          { "x": 7, "y": 3 },
+          { "x": 8, "y": 3, "face": "left" },
+          { "x": 11, "y": 5 },
+          { "x": 12, "y": 5, "face": "left" },
+          { "x": 5, "y": 2 },
+          { "x": 10, "y": 1, "face": "left" },
+          { "x": 6, "y": 5 }
+        ]
+      },
+      "x": 1,
+      "y": 1,
+      "reacts": [{ "when": "reading", "effect": "inkdrops" }]
+    },
+    "lookout": {
+      "label": "A starry night",
+      "emoji": "🌌",
+      "about": "Searching: looking for a word or a file under a sky full of swirls.",
+      "room": {
+        "corners": "square",
+        "at": [28, 7],
+        "palette": { "1": "#d9a441", "2": "#a8762a", "3": "#f4d080", "4": "#7a5220" },
+        "wear": { "shades": ["#14265c", "#3f74c0", "#f7e08a"] },
+        "floor": "museum-night",
+        "plan": [
+          "#################",
+          "#...............#",
+          "#...............#",
+          "#...............#",
+          "D...............D",
+          "#...............#",
+          "#...............#",
+          "#...............#",
+          "########D########"
+        ],
+        "furniture": [
+          { "id": "museum-moon", "x": 11, "y": -3, "layer": "wall" },
+          { "id": "museum-swirl", "x": 0, "y": 1, "layer": "floor" },
+          { "id": "museum-swirl", "x": 9, "y": 2, "layer": "floor" },
+          { "id": "museum-cypress", "x": 0, "y": 0, "base": 1 },
+          { "id": "museum-cypress", "x": 14, "y": 0, "base": 1 },
+          { "id": "museum-star-glass", "x": 4, "y": 2, "base": 1 },
+          { "id": "museum-star-glass", "x": 8, "y": 2, "base": 1 },
+          { "id": "museum-star-glass", "x": 12, "y": 2, "base": 1 }
+        ],
+        "spots": [
+          { "x": 4, "y": 4 },
+          { "x": 8, "y": 4 },
+          { "x": 12, "y": 4 },
+          { "x": 3, "y": 5, "face": "left" },
+          { "x": 6, "y": 1 },
+          { "x": 10, "y": 1, "face": "left" },
+          { "x": 6, "y": 5 },
+          { "x": 11, "y": 5, "face": "left" }
+        ]
+      },
+      "x": 2,
+      "y": 1,
+      "reacts": [{ "when": "searching", "on": "museum-star-glass", "offset": [0, 0, 1], "effect": "stars" }]
+    },
+    "studio": {
+      "label": "All sides at once",
+      "emoji": "🎸",
+      "about": "Writing new files and changing ones that exist, in a cubist studio.",
+      "room": {
+        "corners": "square",
+        "at": [54, 6],
+        "palette": { "1": "#9a6438", "2": "#744826", "3": "#c08850", "4": "#55331a" },
+        "wear": { "shades": ["#33261f", "#a5603c", "#5f8a94", "#ecdcb8"] },
+        "floor": "museum-cube",
+        "plan": [
+          "##################",
+          "#................#",
+          "#................#",
+          "#................#",
+          "#................#",
+          "D................#",
+          "#................#",
+          "#................#",
+          "#................#",
+          "#########D########"
+        ],
+        "furniture": [
+          { "id": "museum-cube-guitar", "x": 5, "y": -3, "layer": "wall" },
+          { "id": "museum-cube-easel", "x": 1, "y": 1, "base": 1 },
+          { "id": "museum-cube-easel", "x": 5, "y": 1, "base": 1 },
+          { "id": "museum-cube-easel", "x": 10, "y": 1, "base": 1 },
+          { "id": "museum-cube-easel", "x": 3, "y": 4, "base": 1 },
+          { "id": "museum-cube-easel", "x": 12, "y": 4, "base": 1 },
+          { "id": "museum-cube-blocks", "x": 14, "y": 0, "base": 1 },
+          { "id": "museum-cube-blocks", "x": 8, "y": 4, "base": 1 }
+        ],
+        "spots": [
+          { "x": 1, "y": 3 },
+          { "x": 2, "y": 3, "face": "left" },
+          { "x": 5, "y": 3 },
+          { "x": 6, "y": 3, "face": "left" },
+          { "x": 10, "y": 3 },
+          { "x": 11, "y": 3, "face": "left" },
+          { "x": 3, "y": 6 },
+          { "x": 4, "y": 6, "face": "left" },
+          { "x": 12, "y": 6 },
+          { "x": 13, "y": 6, "face": "left" }
+        ]
+      },
+      "x": 3,
+      "y": 1,
+      "reacts": [
+        { "when": "writing", "on": "museum-cube-easel", "offset": [0, 0.2, 0.9], "effect": "paint" },
+        { "when": "editing", "on": "museum-cube-easel", "offset": [0, 0.2, 1], "effect": "redo" }
+      ]
+    },
+    "workshop": {
+      "label": "The blueprint",
+      "emoji": "📐",
+      "about": "Building and installing: a technical drawing, white lines on blue.",
+      "room": {
+        "corners": "square",
+        "at": [3, 23],
+        "palette": { "1": "#eeeae0", "2": "#cfc9bc", "3": "#ffffff", "4": "#a8a294" },
+        "wear": { "shades": ["#123a7c", "#5f9ae0", "#f4faff"] },
+        "floor": "museum-plan",
+        "plan": [
+          "########D#######",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "#..............D",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "########D#######"
+        ],
+        "furniture": [
+          { "id": "museum-plan-crane", "x": 9, "y": -3, "layer": "wall" },
+          { "id": "museum-plan-bench", "x": 1, "y": 1, "base": 1 },
+          { "id": "museum-plan-bench", "x": 5, "y": 1, "base": 1 },
+          { "id": "museum-plan-bench", "x": 10, "y": 2, "base": 1 },
+          { "id": "museum-plan-house", "x": 2, "y": 4, "base": 1 },
+          { "id": "museum-plan-gear", "x": 6, "y": 5, "layer": "floor" },
+          { "id": "museum-plan-gear", "x": 11, "y": 6, "layer": "floor" },
+          { "id": "museum-plan-house", "x": 11, "y": 4, "base": 1 }
+        ],
+        "spots": [
+          { "x": 1, "y": 3 },
+          { "x": 2, "y": 3, "face": "left" },
+          { "x": 5, "y": 3 },
+          { "x": 6, "y": 3, "face": "left" },
+          { "x": 10, "y": 4, "face": "left" },
+          { "x": 4, "y": 5, "face": "left" },
+          { "x": 2, "y": 6 },
+          { "x": 13, "y": 5, "face": "left" },
+          { "x": 8, "y": 3 },
+          { "x": 7, "y": 7 }
+        ]
+      },
+      "x": 1,
+      "y": 2,
+      "reacts": [
+        { "when": "building", "on": "museum-plan-bench", "offset": [0, 0.2, 0.7], "effect": "lines" },
+        { "when": "installing", "effect": "measured" },
+        { "when": "installing", "offset": [0.8, 0.2, 0], "effect": "parts" }
+      ]
+    },
+    "bridge": {
+      "label": "The mosaic",
+      "emoji": "🏺",
+      "about": "Thinking between steps, making a plan, handing out work to helpers, asking you questions and tidying up a full memory.",
+      "room": {
+        "corners": "square",
+        "at": [29, 22],
+        "palette": { "1": "#d9a441", "2": "#a8762a", "3": "#f4d080", "4": "#7a5220" },
+        "wear": { "shades": ["#3a2a2c", "#b8583c", "#d8b478", "#f6ecd4"] },
+        "floor": "museum-tess",
+        "plan": [
+          "#######DD#######",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "D..............D",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "#######DD#######"
+        ],
+        "furniture": [
+          { "id": "museum-mosaic", "x": 4, "y": 3, "layer": "floor" },
+          { "id": "museum-roman-column", "x": 0, "y": 0, "base": 1 },
+          { "id": "museum-roman-column", "x": 13, "y": 0, "base": 1 },
+          { "id": "museum-roman-column", "x": 0, "y": 7, "base": 1 },
+          { "id": "museum-roman-column", "x": 13, "y": 7, "base": 1 },
+          { "id": "museum-mosaic-table", "x": 6, "y": 1, "base": 1 },
+          { "id": "museum-urn", "x": 2, "y": 0, "base": 1 },
+          { "id": "museum-urn", "x": 11, "y": 0, "base": 1 }
+        ],
+        "spots": [
+          { "x": 5, "y": 2, "for": ["planning", "delegating"] },
+          { "x": 8, "y": 2, "face": "left", "for": ["planning", "delegating"] },
+          { "x": 4, "y": 5 },
+          { "x": 9, "y": 5, "face": "left" },
+          { "x": 6, "y": 7 },
+          { "x": 7, "y": 8, "face": "left" },
+          { "x": 2, "y": 4 },
+          { "x": 11, "y": 4, "face": "left" },
+          { "x": 3, "y": 7 },
+          { "x": 10, "y": 7, "face": "left" },
+          { "x": 6, "y": 3 }
+        ]
+      },
+      "x": 2,
+      "y": 2,
+      "reacts": [
+        { "when": "thinking", "effect": "pieces" },
+        { "when": "planning", "on": "museum-mosaic-table", "offset": [0, 0, 0.6], "effect": "lay" },
+        { "when": "delegating", "effect": "call" },
+        { "when": "compacting", "effect": "depot" }
+      ]
+    },
+    "engine": {
+      "label": "The poster",
+      "emoji": "🔴",
+      "about": "Running commands and other tools: circles, bars and diagonals that all move.",
+      "room": {
+        "corners": "square",
+        "at": [54, 23],
+        "palette": { "1": "#c23a30", "2": "#8c241e", "3": "#e86a5a", "4": "#661712" },
+        "wear": { "shades": ["#1c1a1a", "#d8322a", "#f4ead4"] },
+        "floor": "museum-poster",
+        "plan": [
+          "########D########",
+          "#...............#",
+          "#...............#",
+          "#...............#",
+          "#...............#",
+          "D...............D",
+          "#...............#",
+          "#...............#",
+          "#...............#",
+          "########D########"
+        ],
+        "furniture": [
+          { "id": "museum-poster-sun", "x": 0, "y": -3, "layer": "wall" },
+          { "id": "museum-poster-engine", "x": 2, "y": 1, "base": 1 },
+          { "id": "museum-poster-engine", "x": 10, "y": 1, "base": 1 },
+          { "id": "museum-poster-lever", "x": 5, "y": 1, "base": 1 },
+          { "id": "museum-poster-lever", "x": 13, "y": 1, "base": 1 },
+          { "id": "museum-poster-engine", "x": 6, "y": 4, "base": 1 },
+          { "id": "museum-poster-bars", "x": 1, "y": 5, "layer": "floor" },
+          { "id": "museum-poster-bars", "x": 11, "y": 5, "layer": "floor" },
+          { "id": "museum-poster-lever", "x": 9, "y": 4, "base": 1 }
+        ],
+        "spots": [
+          { "x": 2, "y": 3 },
+          { "x": 3, "y": 3, "face": "left" },
+          { "x": 10, "y": 3 },
+          { "x": 11, "y": 3, "face": "left" },
+          { "x": 5, "y": 3 },
+          { "x": 13, "y": 3, "face": "left" },
+          { "x": 6, "y": 6 },
+          { "x": 7, "y": 6, "face": "left" },
+          { "x": 9, "y": 6 },
+          { "x": 4, "y": 4 }
+        ]
+      },
+      "x": 3,
+      "y": 2,
+      "reacts": [
+        { "when": "running", "on": "museum-poster-engine", "effect": "turnred" },
+        { "when": "tool", "effect": "bars" },
+        { "when": ["running", "tool"], "result": "failed", "effect": "torn" }
+      ]
+    },
+    "pop": {
+      "label": "Pop art",
+      "emoji": "💥",
+      "about": "Testing: BAM when it works out, OOPS when a test fails.",
+      "room": {
+        "corners": "square",
+        "at": [3, 41],
+        "palette": { "1": "#eeeae0", "2": "#cfc9bc", "3": "#ffffff", "4": "#a8a294" },
+        "wear": { "shades": ["#1c1a1a", "#e8342c", "#ffb0a0", "#ffffff"] },
+        "floor": "museum-pop",
+        "plan": [
+          "########D########",
+          "#...............#",
+          "#...............#",
+          "#...............#",
+          "#...............D",
+          "#...............#",
+          "#...............#",
+          "#...............#",
+          "#################"
+        ],
+        "furniture": [
+          { "id": "museum-bam", "x": 0, "y": -4, "layer": "wall" },
+          { "id": "museum-pop-target", "x": 1, "y": 1, "base": 1 },
+          { "id": "museum-pop-target", "x": 6, "y": 1, "base": 1 },
+          { "id": "museum-pop-target", "x": 11, "y": 1, "base": 1 },
+          { "id": "museum-pop-can", "x": 4, "y": 0, "base": 1 },
+          { "id": "museum-pop-can", "x": 9, "y": 0, "base": 1 },
+          { "id": "museum-pop-can", "x": 14, "y": 0, "base": 1 },
+          { "id": "museum-pop-can", "x": 0, "y": 4, "base": 1 },
+          { "id": "museum-pop-banana", "x": 12, "y": 5 },
+          { "id": "museum-pop-banana", "x": 5, "y": 5 }
+        ],
+        "spots": [
+          { "x": 1, "y": 3 },
+          { "x": 2, "y": 3, "face": "left" },
+          { "x": 6, "y": 3 },
+          { "x": 7, "y": 3, "face": "left" },
+          { "x": 11, "y": 3 },
+          { "x": 12, "y": 3, "face": "left" },
+          { "x": 4, "y": 3 },
+          { "x": 9, "y": 3, "face": "left" },
+          { "x": 8, "y": 5 }
+        ]
+      },
+      "x": 1,
+      "y": 3,
+      "reacts": [
+        { "when": "testing", "on": "museum-pop-target", "offset": [0, 0.2, 0.9], "effect": "aim" },
+        { "when": "testing", "result": "ok", "effect": "wham" },
+        { "when": "testing", "result": "failed", "effect": "oops" }
+      ]
+    },
+    "lounge": {
+      "label": "Water lilies",
+      "emoji": "🪷",
+      "about": "Resting: whoever has nothing to do sleeps on a lily pad, or has tea on one, until you give them something.",
+      "crowd": { "overflow": "stack", "capacity": 6 },
+      "room": {
+        "corners": "square",
+        "at": [28, 40],
+        "palette": { "1": "#d9a441", "2": "#a8762a", "3": "#f4d080", "4": "#7a5220" },
+        "wear": { "shades": ["#4a4a78", "#8f9ec8", "#c8b8dc", "#fbeef2"] },
+        "floor": "museum-lilies",
+        "plan": [
+          "#########D##########",
+          "#..................#",
+          "#..................#",
+          "#..................#",
+          "#..................#",
+          "D..................D",
+          "#..................#",
+          "#..................#",
+          "#..................#",
+          "#..................#",
+          "####################"
+        ],
+        "furniture": [
+          { "id": "museum-lily-bridge", "x": 10, "y": -3, "layer": "wall" },
+          { "id": "museum-lily-bed", "x": 0, "y": 0 },
+          { "id": "museum-lily-bed", "x": 2, "y": 0 },
+          { "id": "museum-lily-bed", "x": 4, "y": 0 },
+          { "id": "museum-lily-bed", "x": 13, "y": 0 },
+          { "id": "museum-lily-bed", "x": 15, "y": 0 },
+          { "id": "museum-lily-bed", "x": 17, "y": 0 },
+          { "id": "museum-lily-table", "x": 2, "y": 4, "base": 2 },
+          { "id": "museum-lily-table", "x": 7, "y": 4, "base": 2 },
+          { "id": "museum-lily-table", "x": 13, "y": 4, "base": 2 },
+          { "id": "museum-lily-seat", "x": 1, "y": 4 },
+          { "id": "museum-lily-seat", "x": 4, "y": 4 },
+          { "id": "museum-lily-seat", "x": 1, "y": 5 },
+          { "id": "museum-lily-seat", "x": 4, "y": 5 },
+          { "id": "museum-lily-seat", "x": 6, "y": 4 },
+          { "id": "museum-lily-seat", "x": 9, "y": 4 },
+          { "id": "museum-lily-seat", "x": 6, "y": 5 },
+          { "id": "museum-lily-seat", "x": 9, "y": 5 },
+          { "id": "museum-lily-seat", "x": 12, "y": 4 },
+          { "id": "museum-lily-seat", "x": 15, "y": 4 },
+          { "id": "museum-lily", "x": 8, "y": 1 },
+          { "id": "museum-lily", "x": 11, "y": 2 },
+          { "id": "museum-lily", "x": 1, "y": 7 },
+          { "id": "museum-lily", "x": 5, "y": 8 },
+          { "id": "museum-lily", "x": 10, "y": 7 },
+          { "id": "museum-lily", "x": 16, "y": 7 },
+          { "id": "museum-lily", "x": 13, "y": 8 }
+        ],
+        "spots": [
+          { "x": 0, "y": 0, "pose": "lie", "wear": { "off": ["head"] } },
+          { "x": 2, "y": 0, "pose": "lie", "wear": { "off": ["head"] } },
+          { "x": 4, "y": 0, "pose": "lie", "wear": { "off": ["head"] } },
+          { "x": 13, "y": 0, "pose": "lie", "wear": { "off": ["head"] } },
+          { "x": 15, "y": 0, "pose": "lie", "wear": { "off": ["head"] } },
+          { "x": 17, "y": 0, "pose": "lie", "wear": { "off": ["head"] } },
+          { "x": 1, "y": 4, "pose": "eat", "prop": "mug" },
+          { "x": 4, "y": 4, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 1, "y": 5, "pose": "eat", "prop": "mug" },
+          { "x": 4, "y": 5, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 6, "y": 4, "pose": "eat", "prop": "mug" },
+          { "x": 9, "y": 4, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 6, "y": 5, "pose": "eat", "prop": "mug" },
+          { "x": 9, "y": 5, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 12, "y": 4, "pose": "eat", "prop": "mug" },
+          { "x": 15, "y": 4, "face": "left", "pose": "eat", "prop": "mug" }
+        ]
+      },
+      "x": 2,
+      "y": 3
+    },
+    "tomb": {
+      "label": "Tomb of the pharaoh",
+      "emoji": "👁",
+      "about": "Git and reporting back: what is finished is put away for eternity.",
+      "room": {
+        "corners": "square",
+        "at": [52, 41],
+        "palette": { "1": "#9a6438", "2": "#744826", "3": "#c08850", "4": "#55331a" },
+        "wear": { "shades": ["#2a1c18", "#b8683c", "#e0b458", "#f8e8c4"] },
+        "floor": "museum-tomb",
+        "plan": ["##############", "#............#", "#............#", "#............#", "D............D", "#............#", "#............#", "#............#", "#######D######"],
+        "furniture": [
+          { "id": "museum-eye", "x": 3, "y": -3, "layer": "wall" },
+          { "id": "museum-palm", "x": 0, "y": 0, "base": 1 },
+          { "id": "museum-palm", "x": 10, "y": 0, "base": 1 },
+          { "id": "museum-casket", "x": 3, "y": 1, "base": 1 },
+          { "id": "museum-casket", "x": 6, "y": 1, "base": 1 },
+          { "id": "museum-casket", "x": 9, "y": 1, "base": 1 },
+          { "id": "museum-canopic", "x": 0, "y": 5, "base": 1 },
+          { "id": "museum-canopic", "x": 11, "y": 5, "base": 1 },
+          { "id": "museum-gold-scarab", "x": 2, "y": 5 },
+          { "id": "museum-gold-scarab", "x": 8, "y": 6 }
+        ],
+        "spots": [
+          { "x": 3, "y": 4 },
+          { "x": 6, "y": 4 },
+          { "x": 9, "y": 4 },
+          { "x": 4, "y": 3, "face": "left" },
+          { "x": 7, "y": 3, "face": "left" },
+          { "x": 5, "y": 5 },
+          { "x": 2, "y": 3 },
+          { "x": 10, "y": 3, "face": "left" }
+        ]
+      },
+      "x": 3,
+      "y": 3,
+      "reacts": [
+        { "when": "git", "on": "museum-casket", "offset": [0, 0.2, 0.5], "effect": "offer" },
+        { "when": "git", "offset": [0.7, 0.2, 0], "effect": "hoard" },
+        { "when": "reporting", "effect": "unveil" }
+      ]
+    },
+    "pixel": {
+      "label": "Eight bits",
+      "emoji": "👾",
+      "about": "Looking things up on the web, in the oldest computer picture of the collection.",
+      "room": {
+        "corners": "square",
+        "at": [69, 41],
+        "palette": { "1": "#3a322c", "2": "#241e1a", "3": "#5a4e44", "4": "#181412" },
+        "wear": { "shades": ["#1a2a1c", "#4a7a34", "#8fb83c", "#e4f4a4"] },
+        "floor": "museum-pixel",
+        "plan": ["######D######", "#...........#", "#...........#", "#...........#", "D...........#", "#...........#", "#...........#", "#...........#", "#############"],
+        "furniture": [
+          { "id": "museum-px-cloud", "x": 0, "y": -3, "layer": "wall" },
+          { "id": "museum-px-screen", "x": 1, "y": 1, "base": 1 },
+          { "id": "museum-px-screen", "x": 5, "y": 1, "base": 1 },
+          { "id": "museum-px-tree", "x": 9, "y": 0, "base": 1 },
+          { "id": "museum-px-tree", "x": 0, "y": 5, "base": 1 },
+          { "id": "museum-px-block", "x": 8, "y": 4, "base": 1 },
+          { "id": "museum-px-block", "x": 9, "y": 4, "base": 1 }
+        ],
+        "spots": [
+          { "x": 1, "y": 3 },
+          { "x": 2, "y": 3, "face": "left" },
+          { "x": 5, "y": 3 },
+          { "x": 6, "y": 3, "face": "left" },
+          { "x": 4, "y": 5 },
+          { "x": 8, "y": 3, "face": "left" },
+          { "x": 6, "y": 5, "face": "left" }
+        ]
+      },
+      "x": 1,
+      "y": 4,
+      "reacts": [{ "when": "web", "on": "museum-px-screen", "offset": [0, 0.3, 0.9], "effect": "bits" }]
+    }
+  },
+  "world": {
+    "size": [88, 54],
+    "endless": true,
+    "outside": "museum-parquet",
+    "wall": "museum-frame",
+    "wallTop": "museum-frame-top",
+    "door": "museum-step",
+    "floor": "museum-marble",
+    "travel": { "free": true, "speed": 1.2 },
+    "furniture": [
+      { "id": "museum-spot", "x": 22, "y": 8, "layer": "stand" },
+      { "id": "museum-spot", "x": 25, "y": 15, "layer": "stand" },
+      { "id": "museum-spot", "x": 47, "y": 8, "layer": "stand" },
+      { "id": "museum-spot", "x": 50, "y": 16, "layer": "stand" },
+      { "id": "museum-spot", "x": 22, "y": 24, "layer": "stand" },
+      { "id": "museum-spot", "x": 24, "y": 32, "layer": "stand" },
+      { "id": "museum-spot", "x": 48, "y": 24, "layer": "stand" },
+      { "id": "museum-spot", "x": 50, "y": 33, "layer": "stand" },
+      { "id": "museum-spot", "x": 73, "y": 18, "layer": "stand" },
+      { "id": "museum-spot", "x": 24, "y": 41, "layer": "stand" },
+      { "id": "museum-spot", "x": 25, "y": 48, "layer": "stand" },
+      { "id": "museum-spot", "x": 50, "y": 38, "layer": "stand" },
+      { "id": "museum-spot", "x": 66, "y": 52, "layer": "stand" },
+      { "id": "museum-spot", "x": 1, "y": 18, "layer": "stand" },
+      { "id": "museum-spot", "x": 1, "y": 36, "layer": "stand" },
+      { "id": "museum-spot", "x": 38, "y": 18, "layer": "stand" },
+      { "id": "museum-spot", "x": 38, "y": 36, "layer": "stand" },
+      { "id": "museum-spot", "x": 66, "y": 37, "layer": "stand" },
+      { "id": "museum-spot-lit", "x": 22, "y": 12, "layer": "stand" },
+      { "id": "museum-spot-lit", "x": 47, "y": 12, "layer": "stand" },
+      { "id": "museum-spot-lit", "x": 22, "y": 29, "layer": "stand" },
+      { "id": "museum-spot-lit", "x": 52, "y": 20, "layer": "stand" },
+      { "id": "museum-spot-lit", "x": 24, "y": 45, "layer": "stand" },
+      { "id": "museum-spot-lit", "x": 50, "y": 43, "layer": "stand" },
+      { "id": "museum-spot-lit", "x": 72, "y": 31, "layer": "stand" },
+      { "id": "museum-bench", "x": 20, "y": 19 },
+      { "id": "museum-bench", "x": 45, "y": 19 },
+      { "id": "museum-bench", "x": 70, "y": 20 },
+      { "id": "museum-bench", "x": 20, "y": 36 },
+      { "id": "museum-bench", "x": 46, "y": 36 },
+      { "id": "museum-rope", "x": 8, "y": 17, "layer": "stand" },
+      { "id": "museum-rope", "x": 34, "y": 17, "layer": "stand" },
+      { "id": "museum-rope", "x": 60, "y": 17, "layer": "stand" },
+      { "id": "museum-rope", "x": 9, "y": 34, "layer": "stand" },
+      { "id": "museum-rope", "x": 60, "y": 34, "layer": "stand" },
+      { "id": "museum-plinth", "x": 24, "y": 20, "layer": "stand" },
+      { "id": "museum-plinth", "x": 49, "y": 20, "layer": "stand" },
+      { "id": "museum-plinth", "x": 24, "y": 37, "layer": "stand" },
+      { "id": "museum-plinth", "x": 74, "y": 35, "layer": "stand" },
+      { "id": "museum-plinth", "x": 50, "y": 28, "layer": "stand" },
+      { "id": "museum-crate", "x": -4, "y": 10, "layer": "stand" },
+      { "id": "museum-crate", "x": -5, "y": 12, "layer": "stand" },
+      { "id": "museum-crate", "x": -3, "y": 30, "layer": "stand" },
+      { "id": "museum-crate", "x": 90, "y": 12, "layer": "stand" },
+      { "id": "museum-crate", "x": 91, "y": 30, "layer": "stand" },
+      { "id": "museum-plinth", "x": -4, "y": 45, "layer": "stand" },
+      { "id": "museum-plinth", "x": 90, "y": 45, "layer": "stand" },
+      { "id": "museum-crate", "x": 78, "y": 8, "layer": "stand" },
+      { "id": "museum-crate", "x": 80, "y": 9, "layer": "stand" },
+      { "id": "museum-crate", "x": 79, "y": 11, "layer": "stand" },
+      { "id": "museum-bench", "x": 78, "y": 16 }
+    ],
+    "gate": {
+      "x": 9,
+      "y": 9,
+      "label": "Entrance",
+      "emoji": "🎟",
+      "arrive": "middle",
+      "room": {
+        "corners": "square",
+        "at": [75, 24],
+        "palette": { "1": "#eeeae0", "2": "#cfc9bc", "3": "#ffffff", "4": "#a8a294" },
+        "floor": "museum-marble",
+        "plan": ["##########", "#........#", "#........#", "#........#", "D........#", "#........#", "#........#", "#........#", "#####D####"],
+        "furniture": [
+          { "id": "museum-desk", "x": 3, "y": 0, "base": 1 },
+          { "id": "museum-carpet", "x": 1, "y": 3, "layer": "floor" },
+          { "id": "museum-plinth", "x": 0, "y": 0, "base": 1 },
+          { "id": "museum-plinth", "x": 7, "y": 0, "base": 1 },
+          { "id": "museum-spot", "x": 1, "y": 0, "base": 1 },
+          { "id": "museum-spot-lit", "x": 7, "y": 5, "base": 1 }
+        ]
+      }
+    },
+    "palette": {
+      "u": "#a97b4d",
+      "w": "#7d5836",
+      "v": "#573a24",
+      "x": "#3a2618",
+      "m": "#c8d2dc",
+      "k": "#3a4450",
+      "s": "#cfc9bc",
+      "q": "#eeeae0",
+      "t": "#a8a294",
+      "c": "#f0e2c4",
+      "W": "#ffffff",
+      "O": "#1c1a1a"
+    }
+  },
+  "world3d": {
+    "sky": "#2a1a20",
+    "wall": 0.55,
+    "sun": { "color": "#ffeed0", "strength": 1.7, "from": [-0.3, 1, 0.35] },
+    "ambient": { "sky": "#fff0dc", "ground": "#5a4038", "strength": 0.85, "reflect": 0.4 },
+    "hull": { "keel": 0.05, "slope": 0.01 },
+    "tiles": {
+      "museum-parquet": [2, 2, "boards"],
+      "museum-ink": [0, 0, "plain"],
+      "museum-night": [8, 8, "plain", "inlay"],
+      "museum-cube": [8, 8, "plain", "inlay"],
+      "museum-tess": [4, 4, "stone"],
+      "museum-plan": [8, 8, "plain", "inlay"],
+      "museum-poster": [8, 8, "plain", "inlay"],
+      "museum-pop": [8, 8, "plain", "inlay"],
+      "museum-tomb": [0, 0, "stone"],
+      "museum-lilies": [8, 8, "plain", "inlay"],
+      "museum-pixel": [4, 4, "plain", "inlay"],
+      "museum-marble": [1, 1, "stone"],
+      "museum-frame": [2, 1, "panel"],
+      "museum-frame-top": [2, 1, "panel"],
+      "museum-step": [0, 0, "panel"]
+    },
+    "grain": { "wood": "uwvx", "stone": "qst" },
+    "night": { "sky": "#0c0a18", "sun": { "color": "#a8b8ff", "strength": 0.7 }, "ambient": { "sky": "#6a70a8", "ground": "#2a2030", "strength": 0.9 }, "lamps": 2.6 },
+    "dusk": { "sky": "#4a2a30", "sun": "#ffb070" },
+    "around": [
+      { "model": "museum-hall-back", "at": [44, -9], "side": "top" },
+      { "model": "museum-hall-side", "at": [-15, 27], "turn": 90, "side": "left" },
+      { "model": "museum-hall-side", "at": [103, 27], "turn": -90, "side": "right" },
+      { "model": "museum-hall-front", "at": [44, 64], "turn": 180, "side": "bottom" }
+    ]
+  }
+}
