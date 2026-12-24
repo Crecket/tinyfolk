@@ -1,7 +1,7 @@
 // The labels over a world: room signs, name tags, bubbles and the arrows to workers that need you.
 // Plain script that sets globalThis.FolkLabels. Every label goes through one placing step, in order of importance, so none covers another.
 // A label that does not fit moves a little, then takes a smaller form (a name becomes a dot, a sign its emoji), then waits until there is room.
-// Theme fields: `labels` in .claude/skills/new-theme/SKILL.md.
+// Theme fields: `labels` in .claude/skills/new-theme/fields.md.
 (function () {
   'use strict';
 

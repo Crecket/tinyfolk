@@ -3,7 +3,7 @@
 // One world draws into one container for any list of workers, so a page can show several (one per project).
 // Signs, name tags, bubbles and arrows are in client/labels.js.
 // It draws flat by itself; a theme's 3D mode puts the painter of client/world3d.js under the same labels, bubbles and cards.
-// Theme fields: .claude/skills/new-theme/SKILL.md. Tile and furniture format: .claude/skills/pixel-art/SKILL.md.
+// Theme fields: .claude/skills/new-theme/fields.md. Tile and furniture format: .claude/skills/pixel-art/SKILL.md.
 (function () {
   'use strict';
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Plays a theme with made-up workers and takes pictures, so you can see all of it without a real session: the world by day and
 // by night, every class in every pose, every action with what it sets off, helpers that hand over, arrivals and every kind of weather.
-// Usage: node scripts/try-theme.js <theme id> [--mode 2d|3d] [--only world,rooms,cast,actions,turns,events,weather] [--actions reading,web] [--classes knight] [--rooms library] [--light day|night] [--size 1600x900] [--out folder]
+// Usage: node scripts/try-theme.js <theme id> [--mode 2d|3d] [--only world,sides,rooms,cast,actions,turns,events,weather] [--actions reading,web] [--classes knight] [--rooms library] [--light day|night] [--size 1600x900] [--out folder]
 // It starts a server and a browser of its own and stops both. Your sessions and settings are not touched.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -13,12 +13,12 @@ import { findBrowser, openBrowser } from './headless.js';
 import { ownFolder } from './own-folder.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PARTS = ['world', 'rooms', 'cast', 'actions', 'turns', 'events', 'weather'];
+const PARTS = ['world', 'sides', 'rooms', 'cast', 'actions', 'turns', 'events', 'weather'];
 const stop = (text) => { console.error(text); process.exit(1); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const args = process.argv.slice(2);
 const option = (name, or) => { const at = args.indexOf(`--${name}`); return at < 0 ? or : args.splice(at, 2)[1] || or; };
-const mode = option('mode', '2d'), only = option('only', PARTS.join()).split(','), out = path.resolve(option('out', path.join(os.tmpdir(), 'tinyfolk-pictures')));
+const mode = option('mode', '2d'), only = option('only', PARTS.filter((p) => p !== 'sides' || mode === '2d').join()).split(','), out = path.resolve(option('out', path.join(os.tmpdir(), 'tinyfolk-pictures')));
 const known = JSON.parse(fs.readFileSync(path.join(ROOT, 'server/meta.json'), 'utf8')).activities, actions = option('actions', known.filter((a) => a !== 'default').join()).split(',');
 const classes = option('classes', '').split(',').filter(Boolean).map((c) => c.toLowerCase());
 const roomsAsked = option('rooms', '').split(',').filter(Boolean), light = option('light', ''), [wide, high] = option('size', '900x600').split('x').map(Number);
@@ -63,7 +63,7 @@ const goOn = () => { if (window.realNow) Date.now = window.realNow; };
 // ---------- the pictures ----------
 
 const middle = { x: (VIEW.width - CELL.width) / 2, y: (VIEW.height - CELL.height) / 2 + 20, ...CELL };
-const cells = { world: [], rooms: [], cast: [], actions: [], turns: [], events: [], weather: [] }, report = [];
+const cells = { sides: [], world: [], rooms: [], cast: [], actions: [], turns: [], events: [], weather: [] }, report = [];
 let port, browser, server;
 
 async function openPage(query = '', size = VIEW) {
@@ -165,6 +165,22 @@ async function takeWorld(theme) {
   }));
 }
 
+// What is around the world: in 3D from the front, the right, the back and the left, low and as far away as people can go, in 2D zoomed all the way out.
+const CELL_SIDE = { width: 800, height: 500 };
+async function takeSides() {
+  const page = await openPage(`&demo&daylight=${light || 'day'}`, solid ? CELL_SIDE : { width: 1600, height: 1000 });
+  if (!solid) {
+    await page.run(() => { for (let i = 0; i < 12; i++) document.getElementById('z-out').click(); });
+    await sleep(3000);
+    cells.sides.push({ name: 'zoomed out', png: await page.picture() });
+  } else for (const [i, name] of ['front', 'right', 'back', 'left'].entries()) {
+    await page.run((angle) => { const v = world.painter().inside.view; Object.assign(v, { angle, tilt: 1.15 }); v.far ||= v.dist * 1.15; v.dist = v.far; }, i * Math.PI / 2);
+    await sleep(i ? 2500 : 5000);
+    cells.sides.push({ name: `from the ${name}`, png: await page.picture() });
+  }
+  await page.leave();
+}
+
 // Every room up close, with a few people at each of its activities, or resting there. In 2D they are cut from one big picture.
 const CELL_ROOM = { width: 800, height: 560 };
 async function takeRooms(theme) {
@@ -238,7 +254,7 @@ async function takeCast(theme) {
 
 // All pictures of one part on one sheet, with their names.
 async function sheet(part) {
-  const list = cells[part], size = { weather: CELL_WIDE, cast: solid ? ROW_3D : ROW_2D, rooms: CELL_ROOM }[part] || CELL, across = { weather: 3, rooms: 2, cast: solid ? 1 : 2 }[part] || 5;
+  const list = cells[part], size = { weather: CELL_WIDE, sides: solid ? CELL_SIDE : { width: 1600, height: 1000 }, cast: solid ? ROW_3D : ROW_2D, rooms: CELL_ROOM }[part] || CELL, across = { weather: 3, rooms: 2, sides: solid ? 2 : 1, cast: solid ? 1 : 2 }[part] || 5;
   if (!list.length) return;
   const width = Math.min(across, list.length) * (size.width + 8) + 8, height = Math.ceil(list.length / across) * (size.height + 30) + 8;
   const page = await browser.page({ width, height });
@@ -270,7 +286,7 @@ async function main() {
   if (solid && !(theme.modes || []).includes('3d')) throw new Error(`${id} has no 3D mode: "modes" in the theme does not name it.`);
   if (!theme.world) throw new Error(`${id} has no "world", so there is nothing to walk around in.`);
   await first.leave();
-  const jobs = { world: takeWorld, rooms: takeRooms, cast: takeCast, actions: takeActions, turns: takeTurns, events: takeEvents, weather: takeWeather };
+  const jobs = { world: takeWorld, sides: takeSides, rooms: takeRooms, cast: takeCast, actions: takeActions, turns: takeTurns, events: takeEvents, weather: takeWeather };
   // In 3D the parts go one after another: this browser draws without a graphics card.
   if (solid) for (const p of only) await jobs[p](theme); else await Promise.all(only.map((p) => jobs[p](theme)));
   for (const p of only) await sheet(p);
