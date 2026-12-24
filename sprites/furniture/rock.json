@@ -1,0 +1,17 @@
+{
+  "size": [16, 8],
+  "frames": {
+    "default": [
+      [
+        "......OOOO......",
+        "....OOqqqqO.....",
+        "...OqqqqqssO....",
+        "..OqqqqsssstOOO.",
+        "..OqqsssssstOqqO",
+        ".Oqqssssssttqsst",
+        ".Osssssstttttsst",
+        "..OttttttttOtttO"
+      ]
+    ]
+  }
+}

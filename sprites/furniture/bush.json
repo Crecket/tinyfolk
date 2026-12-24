@@ -1,0 +1,23 @@
+{
+  "size": [20, 14], "colors": {"F": "#1f4234"},
+  "frames": {
+    "default": [
+      [
+        "....................",
+        "........OOOOO.......",
+        ".......OlllggOO.....",
+        "....OOOllggggghOO...",
+        "...OllllggggrggggO..",
+        "..OlglrgggghhhhhghO.",
+        ".OggggggghhhhhhhhhhO",
+        ".OgggggghhhhhhhFhhhO",
+        ".OggghhhhhhFhFFrhhFF",
+        "OgghghhhhrhFFFFhhFFF",
+        ".OhhhhhhhFFFFFFFFFFO",
+        "..OhhhhhhhhhhFFFFFFO",
+        "...OOFFFFFOhhFFFOOO.",
+        ".....OOOOO.OOOOO...."
+      ]
+    ]
+  }
+}

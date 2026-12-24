@@ -1,23 +1,23 @@
 {
-  "size": [16, 16],
+  "size": [16, 16], "colors": {"F": "#1f4234"},
   "frames": {
     "default": [
       [
         "................",
-        "..hhhhlghhhghh..",
-        ".hhhhhghhhhhhlg.",
-        ".hhlghhhhlghhgh.",
-        ".hhghhhhhghhhhh.",
-        ".hlghrhhhhhhlgh.",
-        ".hghhhlghhhhghh.",
-        ".hhhhhghhhhhhhh.",
-        ".hhlghhhhlghhlg.",
-        ".hhghhhhhghhhgh.",
-        ".hhhhhhhhhhrhhh.",
-        ".hhhhlghhhhhhlg.",
-        ".hhhhghhhhlghgh.",
-        ".hlghhhhhhghhhh.",
-        "..ghhhhhhhhhhh..",
+        "..OOOOOOOOOOOO..",
+        ".OllllllggggggO.",
+        ".OllgllglgggggO.",
+        ".OllllggggrghhO.",
+        ".OllglgghggghgO.",
+        ".OgggrgggghhghO.",
+        ".OgggghhgghhhhO.",
+        ".OggghhhghhhhhO.",
+        ".OgggghhhhhhhFO.",
+        ".OggghghhrhFFFO.",
+        ".OghhghhhhhhFhO.",
+        ".OghhhhhhFhhFFO.",
+        ".OhhhhhFhhFFFFO.",
+        "..OOOOOOOOOOOO..",
         "................"
       ]
     ]

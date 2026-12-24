@@ -1,25 +1,24 @@
 {
   "size": [16, 16],
-  "colors": {"S": "#dcc48e"},
   "frames": {
     "default": [
       [
         "gggggggggggggggg",
-        "ggggggggglgggScg",
-        "gScSlggghgglgggg",
-        "ggghgggggghgplgg",
+        "gglggggggggggggg",
+        "gghglgggggglgggg",
+        "ggghggggggghglgg",
         "gggggggggggghggg",
-        "gggggggggScScggg",
-        "ggggglgggggggggg",
-        "gggghlgggggggggg",
-        "gggghggggggggggg",
-        "ggggScSggggglggg",
-        "gggghgggggghgggg",
-        "gglgyggggghggggg",
-        "ghgggggggggScSgg",
-        "gggggggggggggggg",
-        "ggScgggggggggggg",
-        "gggggggggggggggg"
+        "ggggggglgggggggg",
+        "gggggglhgggggggg",
+        "lggggghggggggggl",
+        "hglggggggggggggh",
+        "ghgggggggglggggg",
+        "ggggglgggglhgggg",
+        "gggglhgggghggggg",
+        "ggggghgggggggggg",
+        "gglggggggggggglg",
+        "ggghgggglggggghg",
+        "ggggggghgggggggg"
       ]
     ]
   }

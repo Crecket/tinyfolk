@@ -1,0 +1,33 @@
+{
+  "size": [48, 24], "layer": "floor",
+  "frames": {
+    "default": [
+      [
+        "................................................",
+        ".....................d.d.d.....d................",
+        "..........d.d.d.......d.d.....d.d.d.d...........",
+        ".........d...d...d.d.d...e.d.d.d.d.d.d..........",
+        "......d.d.e.d.d.d.e.d...d.d...d...d.d.d.........",
+        ".......d.e.d.ddddd.e.dddeddddddddd.d.d.d........",
+        "........e.d.ddddedddddddddddddddddd...d.d.......",
+        ".........d..deddddeddddddededddddddd.d.d.e......",
+        "....d.d.d.ddeddddddddddddddddddeddd...d.d.d.....",
+        "...d.d.e.d.ddddddddddddddddddddddddddd...d.d.d..",
+        "....d...d.ddeeddddddddddddddddddddddddd.d.d...d.",
+        ".....d.d.ddddddedddddddddddddddddddddddd.d.e....",
+        "....d.d.d.ddddddddddedddddddddededddddddd.d...d.",
+        ".....d...dddddddeddddddddddddddddddddddd.d.d.d..",
+        "........edddededddddddddeddddddddddeddd.d.d.d...",
+        "...d.d.d.dddddddddddddddddddddddddddde.d.e.d....",
+        "..d...d...dddeddddddddddddddedddddd.d...d...e...",
+        "...d.d.e.d.d.d.ddedddddddddddddd.e.d.e.d.d.d....",
+        "....d.d...d.d.d.d.dddddddeddddd.d.e.d.d.d.......",
+        ".............d.d.....d.ddddddd.......e..........",
+        "............d.d.d.d.d.d.d.d.d.d.d...............",
+        "...............d.d.d.d.d.d.d.d.d................",
+        "..................d...d.d.d.d.d.d...............",
+        "................................................"
+      ]
+    ]
+  }
+}
