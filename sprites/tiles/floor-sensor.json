@@ -1,25 +1,25 @@
 {
   "size": [16, 16],
-  "colors": {"J": "#22464c", "K": "#20242f", "j": "#2f5f66"},
+  "colors": {"J": "#22464c", "i": "#1d4652", "j": "#2f5f66"},
   "frames": {
     "default": [
       [
-        "KjjjjjjjKjjjjjjj",
-        "KJJJJJJJKJJJJJJJ",
-        "KjjjjjjjKjjjjjjj",
-        "KJJJJJJJKJJJJJJJ",
-        "KjjjjjjjKjjjjjjj",
-        "KJJJJJJJKJJJJJJJ",
-        "KjjjjjjjKjjjjjjj",
-        "KJJJJJJJKJJJJJJJ",
-        "KjjjjjjjKjjjjjjj",
-        "KJJJJJJJKJJJJJJJ",
-        "KjjjjjjjKjjjjjjj",
-        "KJJJJJJJKJJJJJJJ",
-        "KjjjjjjjKjjjjjjj",
-        "KJJJJJJJKJJJJJJJ",
-        "KjjjjjjjKjjjjjjj",
-        "KJJJJJJJKJJJJJJJ"
+        "ijjjjjjjijjjjjjj",
+        "ijjjjjjjijjjjjjj",
+        "ijjjjjjjijjjjjjj",
+        "iJJJJJJJiJJJJJJJ",
+        "ijjjjjjjijjjjjjj",
+        "ijjjjjjjijjjjjjj",
+        "ijjjjjjjijjjjjjj",
+        "iJJJJJJJiJJJJJJJ",
+        "ijjjjjjjijjjjjjj",
+        "ijjjjjjjijjjjjjj",
+        "ijjjjjjjijjjjjjj",
+        "iJJJJJJJiJJJJJJJ",
+        "ijjjjjjjijjjjjjj",
+        "ijjjjjjjijjjjjjj",
+        "ijjjjjjjijjjjjjj",
+        "iJJJJJJJiJJJJJJJ"
       ]
     ]
   }
