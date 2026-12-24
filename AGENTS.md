@@ -15,7 +15,7 @@ The rules and the themes are plain data, and changes to them apply live. In `met
 - `hooks/`: how events leave Claude Code, for people with the plugin and without it.
 - `server/`: keeps the state of every worker and pushes it to the pages. It also counts tokens and has Haiku write the Notes.
 - `client/`: the page, with the 2D and the 3D world. Movement, timing and rules are shared by both.
-- `themes/`, `sprites/`, `models/`: the themes, their pixel art and their 3D shapes. How they are made is in the `new-theme` and `pixel-art` skills.
+- `themes/`, `sprites/`, `models/`: the themes, their pixel art and their 3D shapes. How they are made is in the `new-theme` skill (`SKILL.md` for the way of working, `fields.md` for every field, `3d.md` for 3D) and the `pixel-art` skill.
 - `extension/`: the browser extension, always 2D. Browsers load it straight from this folder, and the page uses its code for looks and sprites too.
 - `scripts/`: setup, and the tools to make, check and test things.
 - `test/`: the unit tests, run against a real server with an empty data folder.
@@ -88,7 +88,7 @@ When nobody shows up: an agent has to be active, with **Only when needed** one h
 ## Git and issues
 
 - Commits have no attribution lines for AI tools.
-- Commit and push to `origin master` after each finished change. Never force-push. Each push raises the version once with `node scripts/bump-version.js`; subagents and branches leave it alone. When GitHub raised it first, `git pull --rebase` before you go on.
+- Commit and push to `origin master` after each finished change. Never force-push. Raise the version as CONTRIBUTING.md says; subagents and branches leave it alone. When GitHub raised it first, `git pull --rebase` before you go on.
 - A finished issue that no commit closes is closed with `gh issue close N -c "<one line>"`.
 - New work the owner agrees to becomes an issue: a plain title, a short description, and a "Done when" line for anything bigger than a small fix.
 - Issues labelled `on hold` wait until the owner picks them up.

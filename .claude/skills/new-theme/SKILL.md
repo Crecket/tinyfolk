@@ -9,6 +9,12 @@ A theme is one JSON file, with art of its own next to it if it has any. It decid
 
 Never add code for a theme. If a theme needs something the format cannot express, that is a format change for everyone: describe it in an issue.
 
+## The three files
+
+- **This one:** the questions, what it costs, the order of work, what makes a theme good and what went wrong before.
+- **[fields.md](fields.md):** what every field does. Print only the part you need, except for a whole new theme.
+- **[3d.md](3d.md):** light, ground, surroundings and models for 3D. Read it only when you make that mode.
+
 ## Ask first: the flow for a new theme
 
 Go through these five steps in this order, one at a time, and wait for the answer before the next. Make no file before step 5. **Do not open with "what should it be about?"**: people first need to know what they get and what it costs. For a change to a theme that exists, skip the flow and ask only what is unclear.
@@ -114,12 +120,6 @@ data/my-themes/pirates/
 
 **A theme that ships with Tinyfolk**, only when you work on Tinyfolk itself: `themes/<id>.json`, with its art in `sprites/` and `models/`.
 
-## The three files
-
-- **This one:** the questions, what it costs, the order of work, what makes a theme good and what went wrong before.
-- **[fields.md](fields.md):** what every field does. Print only the part you need, except for a whole new theme.
-- **[3d.md](3d.md):** light, ground, surroundings and models for 3D. Read it only when you make that mode.
-
 ## What it costs: tell the user first
 
 For a new theme this is step 1 of "Ask first", and again step 5 for what they chose. Before you add a 3D mode to a theme that exists, say in one sentence what that costs. For a small change to a theme, leave this out.
@@ -137,14 +137,20 @@ For a new theme this is step 1 of "Ask first", and again step 5 for what they ch
 - This table is the only place with these numbers. Other files point here, so change them only here.
 - Count about 13,000 new tokens for each new hat, hair style, outfit or face piece that is drawn in both 2D and 3D. Classes that combine parts we have cost next to nothing, so mix first and draw second.
 - Faces come for free: every theme has them. A pet in both modes, awake and asleep, is an estimated 10,000 to 15,000.
-- The amount of new art and the 3D mode decide the cost, not the setting: the 3D models of Fantasy and Space are about the same size.
+- The amount of new art and the 3D mode decide the cost, not the setting.
 - A real place around the rooms, on all sides and in both modes, is an estimated 30,000 to 60,000 on top of a theme that has little around it. Not measured.
-- Tools, effects, hand-overs and entrances are mostly a few lines of data. They fit in the ranges above; each new piece or tool drawn for them adds a little. This part is an estimate, not measured.
+- Tools, effects, hand-overs and entrances are mostly a few lines of data and fit in the ranges above. This is an estimate too.
 - Many rounds of changes, or a long conversation that was about other things first, make it cost more. A new session for a theme is cheaper.
-- Measured with this guide, start to finish in one session: Islands, a Rich theme in 2D and 3D with its own art and four kinds of pets, 399,000 new tokens and $8.54, with Opus 5.5. The other numbers in that row and the two above it are scaled from it.
-- Measured with this guide, at the highest detail and each including new abilities for every theme, with Opus 5.6: The Desk, 996,000 new tokens and $13.48. Haunted Manor, 1,313,000 and $15.63. Both builds were interrupted and picked up again, which adds to the count.
-- Measured, for one round of improvements to a theme that was already Rich, in 2D and 3D: about 320,000 to 370,000 tokens each, for each of our five themes. This is what Claude Code reported for the agent that did it, which may count differently from Tinyfolk.
-- Measured before, each including work on Tinyfolk itself: Space fleet in 2D with mostly existing art, 120,000 new tokens and $2.40. Space in 3D, 374,000 and $4.85. The detailed Fantasy in 3D, 405,000 and $7.91, with other features in the same stretch. 31 new parts in 2D and 3D and 15 classes, for Fantasy and Space together, 390,000 and about $5.
+
+What was really measured, in new tokens. The last three rows of the table above are scaled from Islands:
+
+| What | Tokens | At API prices |
+|---|---|---|
+| Islands, Rich, 2D and 3D, own art and four kinds of pets, in one session (Opus 5.5) | 399,000 | $8.54 |
+| The Desk, the highest detail, with new abilities for every theme, interrupted and picked up again | 996,000 | $13.48 |
+| Haunted Manor, the same | 1,313,000 | $15.63 |
+| One round of improvements to a Rich theme, as Claude Code counts it, which may differ from Tinyfolk | 320,000 to 370,000 | not measured |
+| 31 new parts in 2D and 3D and 15 classes | 390,000 | about $5 |
 
 When the theme is done, say what it really used if you can see it, next to the estimate.
 
@@ -205,7 +211,7 @@ The rooms are half of a theme. The other half is the place they are in: with it,
 
 1. **Where is it really?** One level up from the rooms: a desk is in an office, an aquarium in a living room, a camp in a valley, a train in a landscape, a space station above a planet.
 2. **Who was just here?** Signs of use tell more than decoration: a cardigan over the chair, balls of paper next to the bin, slippers under the table, wet footprints, a half-eaten apple.
-3. **How big are the people?** Next to something everybody knows, such as a mug, a shoe or a cat, it shows at once. Tiny people need giant ordinary things around them, all to one scale.
+3. **How big are the people?** Next to something everybody knows, such as a mug, a shoe or a cat, it shows at once. Take one such thing as the ruler and size the rest by it: one big mug says more than three small cups.
 4. **What is outside the window, or behind the hills?** Something further away makes a place part of a world: a skyline, mountains, other ships, lights in the distance.
 
 **Then fill it in rings, from near to far.** Give each ring a few large things, and fewer details the further away it is:
@@ -235,11 +241,11 @@ The rooms are half of a theme. The other half is the place they are in: with it,
 - **People can turn all the way round in 3D**, and zoom out to 1.2 times the whole map. So every side needs something. A wall with a `side` goes away when the camera looks from there.
 - **Keep what stands in front low.** The camera starts high at the front, so up to about a quarter of the map's height nothing is in the way.
 - **In 2D only the first few tiles around the map show**, at the sides on a wide screen and on all sides when someone zooms out. Put the best things within 10 tiles of the edge, and set `endless` and `beyond`.
-- **In 2D, things outside the map need `"layer": "stand"`.** Flat pieces out there are not drawn. Standing pieces are drawn in the order of their bottom row, so a window on a wall needs its bottom on the same row as the wall, with see-through rows if it hangs higher, and it comes after the wall in the list.
+- **In 2D, things outside the map need `"layer": "stand"`.** Flat pieces out there are not drawn, and on the map they lie under people's feet. Standing pieces are drawn in the order of their bottom row, so a window on a wall needs its bottom on the same row as the wall, with see-through rows if it hangs higher, and it comes after the wall in the list.
 - **What only one mode can show** gets an empty model (`"shapes": []`) for 2D only, or goes in `world3d.around` for 3D only.
 - **Quieter than the rooms.** Paler and larger shapes, hardly any detail, nothing that moves. Bright colours are for two or three things close by.
 - **Day and night both count.** Windows with many lights on made the office look like night by day. A few lit ones suit both.
-- **Write it with a script** that makes the models and the drawings together, so changing one number moves things in both modes. The whole office is about 40 lines of shapes and boxes for the most part, and The Desk stayed at about 0.4 to 0.7 million triangles in a frame at 4K.
+- **Write it with a script** that makes the models and the drawings together, so changing one number moves things in both modes. It is mostly boxes, and The Desk stayed at about 0.4 to 0.7 million triangles in a frame at 4K.
 
 Check it with `node scripts/try-theme.js <id> --mode 3d --only sides`, and the same in 2D: does each picture say where this is, with the rooms covered up?
 
@@ -252,24 +258,22 @@ Our own themes were each improved by looking at pictures as a critic, writing do
 3. **Look at what repeats most.** A bright coin at every door was the loudest thing on The Desk; one new colour calmed the whole world.
 4. **One place, not a row of coloured boxes.** Let rooms share a wall and roof material, tell them apart by their floor, and move them a tile or two off the grid. Paths from door to door (`world.shore.paths`) turned the loose rooms of Haunted Manor into an estate.
 5. **Zones and one focal point per room.** Split a large empty floor with two or three flat floor pieces or `areas` before adding furniture, and give each room one thing that draws the eye.
-6. **Pick one real thing as the ruler** and size the rest by it. One big mug says more than three small cups.
-7. **Light the night in pools.** Look at the night picture for places without light and give each one lamp. When all of it is too dark, make the `day.night` colour lighter. Something pale behind dark land, such as mist, gives a night its silhouette.
-8. **Take things away.** Loose clutter and random colours cost calm, and in 3D also speed.
+6. **Light the night in pools.** Look at the night picture for places without light and give each one lamp. When all of it is too dark, make the `day.night` colour lighter. Something pale behind dark land, such as mist, gives a night its silhouette.
+7. **Take things away.** Loose clutter and random colours cost calm, and in 3D also speed.
+
+Mistakes in the drawing itself are in the `pixel-art` skill, and those in models in [3d.md](3d.md).
 
 Judge it from the world by day, the world by night and every room up close, before you design and again after. Broken shapes and hidden shelves do not show in the picture of the world.
 
 ## What went wrong before
 
-- **Outside pieces under people's feet.** What stands in `world.furniture` lies flat under people, unless it says `"layer": "stand"`.
 - **A robe or coat in place of the body.** `body/robe` as a class's `body` left people with only hair and a hem. The code now adds the body by itself, but clothing belongs in `parts`.
 - **Something in front of a door.** `check-theme.js` calls it fine as long as people can get around it. Look at the tiles just inside every door yourself.
 - **A sign over the best piece.** A room's name hangs at the top middle of its back wall, so keep that place free.
 - **Outside things that sit elsewhere in 3D.** What lies below the floor, such as a planet, moves towards the front of the picture there and can end up behind a room. Check both modes.
 - **Furniture between people and their spot.** A piece blocks all its tiles, so a spot behind it can be cut off. `check-theme.js` finds it.
-- **Pieces with a direction.** An engine or a dish has a left and a right version. Look at each one in the picture: flames on the wrong side are easy to miss in the file.
 - **Things outside that overlap** an engine flame, a sign or a neighbouring room. Keep two free tiles around rooms.
-- **The world ends too soon.** If the outside should go on, set `endless`. If something big is outside, set `size` so it is not cut off.
-- **Tools over the face.** Hold tools away from the head and tilt long ones. Check them while working, not only standing.
+- **Something big outside that is cut off.** Set `size`, so the world is large enough for it.
 - **Too much wall, too little floor.** At normal zoom a person is 16 pixels, so a room needs space for signs, names and bubbles above the heads.
 - **A crowd in one room.** The room people rest in fills up most. Give it the most spots.
 - **Names from one theme in shared places.** Text and rules in the code must fit every theme.
@@ -284,5 +288,5 @@ Judge it from the world by day, the world by night and every room up close, befo
 
 - A person who has never seen the theme can guess what a worker is doing from its station and verb.
 - Verbs are short (one to three words) and fit the setting without being cryptic.
-- It looks like its own place at first sight, also as a small picture: other shapes, other ground, other people.
+- It looks like its own place at first sight, also as a small picture.
 - No emoji outside the theme file: emoji are theme data.

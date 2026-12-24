@@ -105,15 +105,14 @@ The world view (`client/world.js`) draws rooms from tiles and furniture in the s
 ## Tips from earlier themes
 
 - **Look at one similar file first**, not at all of them, and copy its size and anchors. A new hat starts from a hat that fits.
-- **Tiles decide the mood.** They cover most of the screen, so keep them calm: two or three close colours, few loose pixels. A busy floor hides the people on it.
+- **Tiles decide the mood.** They cover most of the screen, so keep them calm: two or three close colours, few loose pixels, and boards 8 pixels wide with a joint close to their own colour. A busy floor hides the people on it; let scattered pieces give the detail.
 - **Tell rooms apart by floor and wall colour**, so a room is recognised before its sign is read.
 - **People stand out from the floor.** Compare the class colours with the floors they stand on most.
 - **Tools stay clear of the eyes.** Put the grip near one end, tilt long tools about 45 degrees and check `work`, both frames, facing left as well.
-- **Pieces with a direction need two files**, such as `thruster` and `thruster-right`. Furniture is never mirrored in 2D.
+- **Pieces with a direction need two files**, such as `thruster` and `thruster-right`. Furniture is never mirrored in 2D. Look at both in the picture: flames on the wrong side are easy to miss.
 - **Reuse colour letters** before you add one. One colour change then recolours the whole world, and the 3D models use the same letters.
 - **Long pictures of repeated rows go wrong by one character.** Write wide pieces with a small script in the scratch folder, or run `node sprites/check.js` after each file.
 - **Draw large natural shapes with a script too**: overlapping ovals and polygons, light from the top left, about four shades, a little noise and an outline. Trees, bushes and a cat of 256x240 came out well in one go. Look at them enlarged before you place them.
-- **Keep the ground nearly plain** and let scattered pieces give the detail. Boards 8 pixels wide with a joint close to their own colour are calmer than 4 pixel planks with dark joints.
 - **Something people sit in**, such as a bath, needs a back and a front part. Check it with people in it: a high rim hides them.
 - **Think of 3D while drawing.** The footprint in tiles is the same there, so a piece that is one tile deep here cannot be a big round table there.
 
@@ -121,6 +120,6 @@ The world view (`client/world.js`) draws rooms from tiles and furniture in the s
 
 1. Open `sprites/preview.html` through a throwaway server on a spare port (browsers will not load the part files from `file://`), or look at it in a theme with `node scripts/try-theme.js <theme>`. Look at 1x and zoomed. `?seed=word` fixes the workers, `&per=1&only=wizard&scale=8` zooms in on one class.
 2. Look at several random workers per class and every state.
-3. Run the format check if there is one (`node sprites/check.js`): equal row lengths, known slot characters, required states present.
+3. Run the format check (`node sprites/check.js`): equal row lengths, known slot characters, required states present.
 4. Run `node scripts/check-theme.js <theme>`: it finds parts, props and furniture a theme names but nobody drew.
 5. Say in your report which states you looked at and at which size.

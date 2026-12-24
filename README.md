@@ -12,7 +12,7 @@ Little live characters for your Claude Code agents. Every session and every help
 - **On other websites too.** With the browser extension they can walk along the bottom of the pages you choose.
 
 <img src="site/world-space.jpg" width="49%" alt="The Space world: a small fleet of ships with crew at work"> <img src="site/world-islands.jpg" width="49%" alt="The Islands world: small tropical islands with characters at work">
-<img src="site/world-desk.jpg" width="49%" alt="The Desk: tiny people at work on a giant desk with a keyboard, an open book and a pencil case"> <img src="site/world-manor.jpg" width="49%" alt="Haunted Manor by night: a haunted house with a crypt, a potion kitchen and a graveyard">
+<img src="site/world-desk.jpg" width="49%" alt="The Desk: tiny people at work on a giant desk in an office, with a keyboard, an open book and a pencil case"> <img src="site/world-manor.jpg" width="49%" alt="Haunted Manor by night: a haunted house with a crypt, a potion kitchen and a graveyard">
 
 It runs on your own computer, and it never slows Claude down.
 
@@ -98,6 +98,7 @@ Then take me through it one step at a time, in plain words. Ask me before you in
 
 - **Move:** drag, scroll to zoom, or use WASD. In 3D you can turn the view too.
 - **Follow someone:** click a character, and a box shows it up close with what it is doing. Esc lets go.
+- **Only the world:** the U key hides everything around it, and brings it back.
 - **Settings:** the button at the top left, or the `,` key. Pick a theme, choose how your projects are shown, and turn any effect on or off.
 - **Try it without agents:** the **Demo** switch in the settings fills the world with made-up ones.
 
