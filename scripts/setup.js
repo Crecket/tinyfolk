@@ -222,7 +222,7 @@ bringOldFiles();
 const list = themes();
 const saved = readSettings();
 const current = saved?.theme || (() => { try { return fs.readFileSync(path.join(DATA_FOLDER, '.theme'), 'utf8').trim(); } catch { return null; } })();
-let chosen = list.find((t) => t.id === current) || list[0];
+let chosen = list.find((t) => t.id === current) || list.find((t) => t.id === 'fantasy') || list[0];
 if (list.length > 1) {
   console.log('\n2. Theme:');
   list.forEach((t, i) => console.log(`   ${i + 1}. ${t.name}${t.id === current ? ' (current)' : ''}`));

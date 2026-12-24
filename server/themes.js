@@ -107,7 +107,9 @@ export function createThemes({ dir, own, log = console.error }) {
       return (done[id] = clean(withPrivateNames(whole, id, extra.get(id))));
     };
     for (const id of ids) finish(id);
-    return { ...ours, ...done }; // someone's own theme wins, also when we add one of that name later
+    const all = Object.entries({ ...ours, ...done }); // someone's own theme wins, also when we add one of that name later
+    const nameOf = ([id, t]) => String(t.name || id);
+    return Object.fromEntries(all.sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'en', { sensitivity: 'base', numeric: true }))); // every list shows them in this order
   }
 
   // Where a file under /sprites/ is: { root, rel }, for a private name in its theme's folder, or ours when only its model is their own.

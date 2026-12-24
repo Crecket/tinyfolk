@@ -31,3 +31,8 @@ test("someone's own theme uses the picture in its own folder, and may have none"
 test('nothing else can be read that way', async () => {
   for (const id of ['nobody', '..%2F..%2Fpackage', '%2e%2e/fantasy']) assert.equal((await ask(id)).status, 404);
 });
+
+test('themes are listed by name', async () => {
+  const names = (await server.get('/themes')).themes.map((t) => t.name);
+  assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true })));
+});
