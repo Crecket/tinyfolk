@@ -395,6 +395,52 @@ Each time the page opens, `count` pets are picked by chance from the kinds, at m
 - `speed` in tiles a second, `size`, `hop` (how high its steps go) and `floats` (how high it hangs in the air, for a drone or a ghost).
 - `pleases`: what someone it visits does, with the same fields as a feeling in "Life".
 
+## Traffic and a moving landscape
+
+Large things that go around by themselves. Nobody rides in them and nobody bumps into them: they are part of the view.
+
+### Traffic
+
+`traffic` holds things that follow a route: a plane that lands, a whale, a tram, suitcases on a belt.
+
+```json
+"traffic": {
+  "whale": { "label": "A whale", "piece": "sea-whale", "route": [[-34, 20, 5], [50, 24, 8], [106, 34, 5]], "speed": 2.6, "every": [60, 150], "bob": 0.4 },
+  "plane": { "piece": "plane", "speed": 9, "every": [40, 90], "route": [[-40, 50, 12], { "at": [0, 50, 0], "speed": 7 }, { "at": [30, 50], "wait": 12 }, { "at": [34, 58], "speed": 2 }, [110, 58, 14]] },
+  "belt": { "piece": ["case-red", "case-blue"], "loop": true, "count": 8, "speed": 0.8, "route": [[4, 4], [12, 4], [12, 7], [4, 7]] }
+}
+```
+
+- `piece` is furniture art; with a list, everyone takes the next one. `route` is a list of places in tiles from the top left of the world: `[x, y]`, `[x, y, height]`, or `{ "at": [x, y, height], "wait": seconds, "speed": tiles a second }`. Between two places with another speed it speeds up or slows down evenly, and it brakes for a `wait`. Start and end outside the view: it comes into being there.
+- `speed` (4) is in tiles a second. `every` (`[20, 60]`) is how many seconds pass between two of them, `first` how many before the first one, and `count` (1) how many can be on their way at once. With `"loop": true` the route closes, and `count` of them go round forever, evenly spread.
+- `behind` makes a train: `[{ "piece": "wagon", "by": 4 }]`, each `by` tiles behind the front, along the same route.
+- `size`, `bob` (how far it floats up and down) and `beat` (milliseconds a frame, when the art has more than one).
+- **The art drives to the right in 2D**, and is mirrored to the left. `views: { "up": "...", "down": "..." }` gives it other art for going up and down. In 3D the model turns by itself: make it with its front towards +z. `node scripts/draw-models.js plane=8x4@90` draws the 2D art from the side of such a model. `low` moves large 2D art down, in tiles, when its middle should be on the route instead of its foot.
+- In 2D it gets a shadow on the ground when it is in the air. Its lamps give no light around them, but what glows in the model glows.
+
+### A landscape that slides past
+
+`world.passing` moves the land instead of the rooms, so a train, a ship or a caravan travels while everyone in it can work.
+
+```json
+"passing": {
+  "speed": 6, "toward": "left", "ground": true, "scenes": ["woods", "village"], "stretch": 400,
+  "lines": [
+    { "pieces": ["sleeper"], "at": 12, "gap": 1, "loose": 0, "layer": "floor" },
+    { "pieces": ["pine", "oak"], "at": [-14, -4], "gap": 3, "scene": "woods", "size": [0.8, 1.3] },
+    { "pieces": ["hill"], "at": [-34, -26], "gap": 18, "pace": 0.4 }
+  ]
+}
+```
+
+- `speed` (5) in tiles a second, and `toward` `left`, `right`, `up` or `down`: the way the land goes, so the other way from where they travel. `"ground": true` moves the outside tiles too, and needs `"endless": true`. Pieces in `world.furniture` and `world.scatter` stand still, so keep those for what travels along.
+- A line is an endless row of things: `pieces` to pick from, `at` how far across the way (a row, or a column with `up` and `down`; `[from, to]` spreads them), one every `gap` tiles, `loose` (0.8) from 0 for exactly even to 1 for messy, and `chance` that a place is taken.
+- `pace` (1) is slower for what is far away: 0.4 for hills, 0.1 for mountains. `size` and `up` (height) can be `[from, to]`, and `"turns": true` turns each one its own way. `"layer": "floor"` lies under the rooms, such as rails.
+- `scenes` lets the land change: each scene lasts `stretch` (300) tiles, and a line with `scene` only shows in that one. Lines without it are always there.
+- `reach` (40) is how many tiles past the map things come into being. At most 400 things are shown at once, so give small ones a wider `gap`.
+
+Both have a switch in the settings, and stand still or stay away for people who asked their computer for less movement.
+
 ## Day, night and weather
 
 These work the same in 2D and 3D. A theme without them has plain days and no weather.

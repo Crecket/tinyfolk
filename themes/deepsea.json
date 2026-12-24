@@ -579,6 +579,9 @@
       }
     }
   },
+  "traffic": {
+    "whale": { "label": "A whale", "piece": "sea-whale", "route": [[-34, 20, 5], [20, 27, 8], [50, 24, 8], [106, 34, 5]], "speed": 2.6, "every": [60, 150], "first": [5, 40], "bob": 0.4, "beat": 900 }
+  },
   "pets": {
     "count": [4, 6],
     "kinds": {

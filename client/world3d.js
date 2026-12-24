@@ -17,6 +17,7 @@ const ZOOM_OUT = 1.2; // how much further away than "the whole map fits" the cam
 const MAX_LIGHTS = 10; // every lamp makes every pixel dearer. There are always this many, some of them dark: another number needs other shaders
 const BEYOND = 14; // how many tiles the land goes on around the map
 const BUILD_WAIT_MS = 120; // art arrives file by file; wait for a pause before building again
+const GROUND_LOOP = 480; // tiles the ground slides before it starts over, well within its edges
 const EFFECT_LIGHTS = 3; // lamps kept ready for effects; adding one later would stop the picture for a moment
 const SHADER_WAIT_MS = 15000; // then the world opens anyway, even if it has to wait for one while it draws
 const SHADOW_MS = 1000 / 30; // from far away the shadows of people who move are drawn again this often
@@ -449,7 +450,7 @@ function create(container, before, art) {
     if (!queue) {
       const scattered = scatterList().map((s) => s.id), level = levelFor(pixels() / view.dist, -1, FolkShow.detail());
       const wanted = new Map([...map.furniture.map((f) => f.id), ...map.edges.map(edgeModel), ...scattered, theme.world3d?.door, theme.world3d?.ground, ...aroundList().map((a) => a.model)].map((id) => [id, level]));
-      queue = [...wanted, ...[...FolkEffects.pieces(theme), ...FolkPets.pieces(theme), ...FolkTally.pieces(theme)].map((id) => [id, MIDDLE])].filter(([id, l]) => models.furniture[id] && !shapes.has(id, l));
+      queue = [...wanted, ...[...FolkEffects.pieces(theme), ...FolkPets.pieces(theme), ...FolkTraffic.pieces(theme), ...FolkTally.pieces(theme)].map((id) => [id, MIDDLE])].filter(([id, l]) => models.furniture[id] && !shapes.has(id, l));
       queued = queue.length;
     }
     const until = performance.now() + 10;
@@ -570,6 +571,8 @@ function create(container, before, art) {
     });
     lamps.forEach((l, i) => { const o = fx.lights[i]; l.intensity = o ? o.strength * 5 : 0; if (o) { l.color.set(o.color); l.distance = o.reach * 1.6; l.position.set(o.x, o.up + 0.3, o.y); } });
     drawShown(fx.pieces);
+    drawPassing(fx.passing || []);
+    if (fx.slid?.ground && built?.ground) { const { home } = built.ground.userData, by = fx.slid.by % GROUND_LOOP; built.ground.position.set(home.x + fx.slid.way[0] * by, home.y, home.z + fx.slid.way[1] * by); }
     shake(fx.shakes);
   }
   // As many objects as there are things to show; the rest waits out of sight.
@@ -615,7 +618,26 @@ function create(container, before, art) {
       g.position.set(p.x, p.up, p.y); g.rotation.set(rad(p.spin), p.turn, 0); g.scale.setScalar(p.size * Math.max(0.01, p.alpha));
     }
   }
-  function clearShown() { for (const g of shown.values()) scene.remove(g); shown.clear(); } // their geometry belongs to `shapes`
+  // The landscape that slides past: many of the same, so each kind goes to the graphics card at once.
+  const passers = new Map(), facingUp = new THREE.Vector3(0, 1, 0);
+  function drawPassing(list) {
+    const kinds = new Map();
+    for (const p of list) if (kinds.has(p.id)) kinds.get(p.id).push(p); else kinds.set(p.id, [p]);
+    for (const [id, meshes] of passers) if (!kinds.has(id)) for (const m of meshes) m.visible = false;
+    for (const [id, all] of kinds) {
+      let meshes = passers.get(id);
+      if (!meshes || meshes[0]?.userData.room < all.length) {
+        const made = shapes.get(id, MIDDLE)?.shapes, room = Math.ceil(all.length * 1.5) + 4;
+        if (!made) continue;
+        for (const m of meshes || []) { scene.remove(m); m.dispose(); }
+        meshes = meshesOf(made, materials).map((one) => { const m = new THREE.InstancedMesh(one.geometry, one.material, room); m.castShadow = one.castShadow && models.furniture[id].shadow !== false; m.receiveShadow = one.receiveShadow; m.layers.mask = one.layers.mask; m.frustumCulled = false; m.userData.room = room; m.name = `passing/${id}`; scene.add(m); return m; });
+        passers.set(id, meshes);
+      }
+      all.forEach((p, i) => { spot.compose(place.set(p.x, p.up, p.y), turned.setFromAxisAngle(facingUp, p.turn), sized.setScalar(p.size * Math.max(0.01, p.alpha))); for (const m of meshes) m.setMatrixAt(i, spot); });
+      for (const m of meshes) { m.visible = true; m.count = all.length; m.instanceMatrix.needsUpdate = true; }
+    }
+  }
+  function clearShown() { for (const g of shown.values()) scene.remove(g); shown.clear(); for (const m of [...passers.values()].flat()) { scene.remove(m); m.dispose(); } passers.clear(); } // their geometry belongs to `shapes`
   function shake(list) {
     for (const [f, s] of shaken) {
       const by = list.get(f) || 0;
@@ -1045,6 +1067,7 @@ function create(container, before, art) {
     const ground = new THREE.Mesh(plane, materials.solid);
     ground.position.set(map.W / 2, map.shore ? -0.25 - map.shore.drop : -0.06, map.H / 2); // well below a coast, or the two flicker from far away
     ground.receiveShadow = true; ground.name = 'ground';
+    ground.userData.home = ground.position.clone(); built.ground = ground;
     built.add(ground);
   }
 

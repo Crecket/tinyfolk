@@ -3,6 +3,7 @@
 // It writes sprites/furniture/<piece>.json in the game's view: from the front and above, light from the top left, a dark outline.
 // Usage: node scripts/draw-models.js [--folder <the folder of your own theme>] [--theme <id>] [--preview <file.png>] <piece>=<width>x<height> ...
 // The size is in tiles. As in 3D the model's zero is the middle of that size, so a tall piece has its foot low in the picture and in the model.
+// For something that drives, `plane=8x4@90` draws the model from its side, driving to the right.
 // More frames: lamp=1x1+lamp-dim takes the second one from another model. Letters in a model get their colour from the theme's palette.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,10 +38,11 @@ const step = (v) => Math.min(255, Math.round(v / 6) * 6); // close colours becom
 const hex = (rgb) => '#' + rgb.map((v) => step(byte(v)).toString(16).padStart(2, '0')).join('');
 
 // One picture: rows of colours, null where nothing is.
-function draw(id, wide, high) {
+function draw(id, wide, high, turn = 0) {
   const W = wide * TILE * FINE, H = high * TILE * FINE, scale = TILE * FINE, model = modelOf(id);
   const near = new Float32Array(W * H).fill(-Infinity), color = Array.from({ length: W * H }).fill(null);
   const made = join(model.shapes, paint, { detail: CLOSE, flip: model.flip === true }), a = new THREE.Vector3(), rgb = new THREE.Color();
+  if (turn) for (const g of Object.values(made)) g?.rotateY((turn * Math.PI) / 180);
   // A piece that would lose its top moves down as far as there is room for its foot and its outline.
   let top = Infinity, foot = -Infinity;
   for (const g of Object.values(made)) for (let i = 0; i < (g?.attributes.position.count || 0); i++) { const y = H / 2 + (g.attributes.position.getZ(i) * DEPTH - g.attributes.position.getY(i) * RISE) * scale; top = Math.min(top, y); foot = Math.max(foot, y); }
@@ -117,9 +119,9 @@ function savePreview(file, pictures) {
 
 const pictures = [];
 for (const arg of args) {
-  const [, id, w, h, more] = /^([\w-]+)=(\d+)x(\d+)((?:\+[\w-]+)*)$/.exec(arg) || [];
+  const [, id, w, h, turn, more] = /^([\w-]+)=(\d+)x(\d+)(?:@(-?\d+))?((?:\+[\w-]+)*)$/.exec(arg) || [];
   if (!id) { console.error(`"${arg}" should look like anvil=1x1`); process.exitCode = 1; continue; }
-  try { const frames = [id, ...more.split('+').filter(Boolean)].map((m) => draw(m, +w, +h)); save(id, frames); pictures.push(...frames); } catch (err) { console.error(`${id}: ${err.message}`); process.exitCode = 1; }
+  try { const frames = [id, ...more.split('+').filter(Boolean)].map((m) => draw(m, +w, +h, +turn || 0)); save(id, frames); pictures.push(...frames); } catch (err) { console.error(`${id}: ${err.message}`); process.exitCode = 1; }
 }
 if (preview && pictures.length) savePreview(path.resolve(preview), pictures);
 console.log(`${pictures.length} picture(s) drawn${preview ? `, to look at in ${preview}` : ''}.`);

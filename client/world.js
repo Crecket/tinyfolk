@@ -63,7 +63,7 @@
   function askArt(theme, cfg, ask) {
     for (const id of [...cfg.outsides, cfg.beyond, theme.world.shore?.tile, theme.world.shore?.paths?.tile]) if (typeof id === 'string' && id) ask('tiles', id);
     for (const f of [...cfg.scenery, ...cfg.scatter]) if (typeof f?.id === 'string') ask('furniture', f.id);
-    for (const id of [...globalThis.FolkEffects.pieces(theme), ...globalThis.FolkTally.pieces(theme), ...globalThis.FolkPets.pieces(theme), ...edgePieces(theme)]) ask('furniture', id);
+    for (const id of [...globalThis.FolkEffects.pieces(theme), ...globalThis.FolkTally.pieces(theme), ...globalThis.FolkPets.pieces(theme), ...globalThis.FolkTraffic.pieces(theme), ...edgePieces(theme)]) ask('furniture', id);
     for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop', 'gate']) if (cfg[kind]) ask('tiles', cfg[kind]);
     for (const [, s] of roomDefs(theme)) {
       const r = (s && s.room) || {}, edge = edgeOf(theme, r);
@@ -503,11 +503,17 @@
     const effects = globalThis.FolkEffects.create(groundAt);
     const life = globalThis.FolkLife.create({ effects });
     const pets = globalThis.FolkPets.create({ findPath, life });
+    const traffic = globalThis.FolkTraffic.create();
     const tally = globalThis.FolkTally.create({ effects });
     const changes = (id) => globalThis.FolkTally.changes(theme, id) || globalThis.FolkEffects.changes(theme, id);
     const artNow = (f) => effects.looks(f) || tally.looks(f); // the art this piece has now
-    // Everything loose in the world: what the work sets off, and the pets.
-    function shapesNow(now) { const fx = effects.shapes(now); fx.pieces.push(...pets.shapes(now).map((p) => ({ ...p, up: p.up + groundAt(p.x, p.y) }))); return fx; }
+    // Everything loose in the world: what the work sets off, the pets, and what comes or slides past.
+    function shapesNow(now) {
+      const fx = effects.shapes(now);
+      fx.pieces.push(...pets.shapes(now).map((p) => ({ ...p, up: p.up + groundAt(p.x, p.y) })), ...traffic.shapes(theme, now));
+      fx.passing = globalThis.FolkTraffic.passing(theme, map, now); fx.slid = globalThis.FolkTraffic.slid(theme, now);
+      return fx;
+    }
     const levels = {}; // room id -> { level, lowSince }: how far past its spots a crowded room has gone
     let zoom = opts.zoom === 'fit' || !Number.isFinite(+opts.zoom) ? 'fit' : +opts.zoom;
     let scale = 1, panX = 0, panY = 0;
@@ -695,6 +701,7 @@
       return a ? picture(a, 0, cfg.palette, 'f/' + id) : null;
     }
 
+    const slides = () => cfg.endless && !!globalThis.FolkTraffic.passingOf(theme)?.ground; // the ground moves, so it is drawn under the map every time
     function drawBackground(mp) {
       const c = document.createElement('canvas');
       c.width = mp.W * T; c.height = mp.H * T;
@@ -702,7 +709,7 @@
       if (sea) { drawSea(ctx, mp); ctx.drawImage(sea.still, -sea.far, -sea.far); }
       for (let y = 0; y < mp.H; y++) for (let x = 0; x < mp.W; x++) {
         const t = mp.tiles[y][x];
-        if (sea && t.type === 'outside') continue;
+        if ((sea || slides()) && t.type === 'outside') continue;
         const id = tileArt(t), a = art.tiles[id];
         const r = t.room && mp.rooms[t.room];
         if (r?.plan && t.type === 'wall' && !t.edge) { drawHull(ctx, mp, r, t, x, y, a, id); continue; }
@@ -1120,6 +1127,7 @@
       const allLeft = wereLeaving && !anyLeaving();
       life.update(theme, drawn, now);
       pets.update(theme, map, drawn, now, dt);
+      traffic.update(theme, now);
       tally.update(theme, map, drawn, now);
       if (following) followStep(dt);
       pointAt(now);
@@ -1190,7 +1198,7 @@
 
     // The outside tiles going on past the edge of the map.
     const beyond = { key: '', canvas: null };
-    function drawBeyond(ctx) {
+    function drawBeyond(ctx, slid) {
       if (!cfg.endless) return;
       if (beyond.key !== mapKey) {
         const N = globalThis.FolkSky.clouds(theme, true, 80 * T / 2)?.tiles || 24; // as many as it takes for the clouds to go on
@@ -1199,13 +1207,17 @@
         if (N > 24) addClouds(g, 0, 0, N);
         beyond.key = mapKey;
       }
-      const v = inView();
-      ctx.fillStyle = ctx.createPattern(beyond.canvas, 'repeat'); ctx.fillRect(v.x, v.y, v.w, v.h);
+      const v = inView(), size = beyond.canvas.width, by = slid?.ground ? slid.by * T % size : 0, x = by * (slid?.way[0] || 0), y = by * (slid?.way[1] || 0);
+      ctx.save(); ctx.translate(x, y);
+      ctx.fillStyle = ctx.createPattern(beyond.canvas, 'repeat'); ctx.fillRect(v.x - x, v.y - y, v.w, v.h);
+      ctx.restore();
     }
 
     function drawFlat(ctx, drawn, now) {
       const fx = shapesNow(now);
-      drawBeyond(ctx);
+      drawBeyond(ctx, fx.slid);
+      const v = inView(), past = fx.passing.filter((p) => { const w = 12 * T * p.size; return p.x * T > v.x - w && p.x * T < v.x + v.w + w && p.y * T > v.y - w && p.y * T < v.y + v.h + w * 2; });
+      for (const p of past) if (p.layer === 'floor') drawShown(ctx, p); // rails lie under the rooms
       ctx.drawImage(bg, 0, 0);
       drawCoast(ctx, now);
       drawScatter(ctx);
@@ -1215,7 +1227,8 @@
       // a few pixels above its bottom edge, so a person on a stool (feet 3 px above the tile's bottom) sits on top.
       const depth = drawn.map((d) => ({ y: d.w.y + (d.w.pose === 'lie' && !d.w.path?.length ? T * 2 : 0), person: d })); // whoever lies in bed is on top of it
       for (const f of map.furniture) if (f.layer === 'stand') depth.push({ y: f.y * T + f.h - 4, piece: f });
-      for (const p of fx.pieces) depth.push({ y: p.still ? p.y * T + 6 : 1e6, show: p }); // what flies is in front of all
+      for (const p of fx.pieces) depth.push({ y: p.still ? (p.y + (p.low || 0)) * T + 6 : 1e6, show: p }); // what flies is in front of all
+      for (const p of past) if (p.layer !== 'floor') depth.push({ y: p.up > 3 ? 1e6 : (p.y + p.low) * T + 6, show: p });
       for (const r of fx.rings) if (r.upright) depth.push({ y: r.y * T, ring: r }); // behind the one that steps out of it
       depth.sort((a, b) => a.y - b.y);
       for (const d of depth) {
@@ -1249,11 +1262,12 @@
       ctx.globalAlpha = 1; ctx.lineWidth = 1;
     }
     function drawShown(ctx, p) {
-      const a = art.furniture[p.id];
+      const id = p.flat || p.id, a = art.furniture[id];
       if (!a) return;
-      const pic = picture(a, p.frame || 0, cfg.palette, 'f/' + p.id), w = pic.width * p.size, h = pic.height * p.size;
+      const pic = picture(a, p.frame || 0, cfg.palette, 'f/' + id), w = pic.width * p.size, h = pic.height * p.size, low = (p.low || 0) * T;
       ctx.save();
-      ctx.globalAlpha = p.alpha; ctx.translate(p.x * T, flatY(p) - h / 2);
+      if (p.shade) { ctx.globalAlpha = p.alpha * Math.max(0.08, 0.3 - p.up * 0.015); ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.ellipse(p.x * T, (p.y + 5 / T) * T, w * 0.38, Math.max(3, h * 0.16), 0, 0, Math.PI * 2); ctx.fill(); } // where it is above the ground
+      ctx.globalAlpha = p.alpha; ctx.translate(p.x * T, flatY(p) + low - h / 2);
       if (p.spin) ctx.rotate((p.spin * Math.PI) / 180);
       if (p.flip) ctx.scale(-1, 1);
       ctx.drawImage(pic, -w / 2, -h / 2, w, h);
@@ -1712,6 +1726,7 @@
       progress: () => (painter ? painter.progress() : 1),
       painter: () => painter,
       pets: () => pets.all(), // for tests: may be changed
+      traffic: () => traffic.all(), // the same
       anyLeaving,
       destroy() { alive = false; if (painter) painter.destroy(); removeEventListener('mouseup', onUp); removeEventListener('keydown', onEscape); box.remove(); canvas.remove(); card.remove(); info.remove(); },
       // For tests: the hovered worker id, and every worker's position in container pixels.

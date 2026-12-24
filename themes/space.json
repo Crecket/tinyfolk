@@ -47,6 +47,7 @@
     "wall": "ship-plate",
     "door": "ship-airlock",
     "floor": "ship-deck",
+    "passing": { "speed": 0.5, "toward": "left", "reach": 30, "lines": [{ "pieces": ["asteroid", "asteroid-small", "asteroid-small"], "at": [-16, -4], "gap": 9, "size": [0.6, 1.3], "turns": true }, { "pieces": ["asteroid-small", "asteroid"], "at": [46, 60], "gap": 8, "pace": 1.6, "size": [0.6, 1.4], "turns": true }] },
     "travel": {"free": true, "move": "float", "speed": 1.5, "wear": {"off": ["head", "back", "face"], "on": ["head/space-helmet", "back/jetpack"], "colors": {"C": "#e8edf4", "A": "#e8883a"}}, "trail": {"color": "#8fe8ff", "length": 1.1}},
     "furniture": [{"id": "moon", "x": 42, "y": 1}, {"id": "asteroid", "x": 17, "y": 27}, {"id": "asteroid-small", "x": 19, "y": 29}, {"id": "asteroid", "x": 43, "y": 35}, {"id": "asteroid-small", "x": 41, "y": 37}, {"id": "asteroid-small", "x": 44, "y": 16}, {"id": "asteroid", "x": 22, "y": 0}, {"id": "asteroid-small", "x": 21, "y": 5}, {"id": "planet-ringed", "x": 58, "y": 15}],
     "gate": {"x": 1, "y": 1, "label": "Jump gate", "emoji": "🌀", "about": "New crew arrive through here, and finished ones leave.", "arrive": "middle", "room": {"at": [5, 16], "plan": ["  ##D##", " ##...##", "##.....##", "#.......#", "#.......D", "#.......#", "##.....##", " ##...##", "  ##D##"], "palette": {"q": "#bca6f2", "s": "#6a54ab", "t": "#3b2e70", "h": "#59468f"}, "wall": "ship-plate", "floor": "ship-deck", "furniture": [{"id": "portal", "x": 1, "y": 1}]}},

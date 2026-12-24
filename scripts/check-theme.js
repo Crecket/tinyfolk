@@ -124,6 +124,31 @@ function checkEffects(theme, stations, say) {
     for (const room of many(kind.rooms)) if (!theme.stations?.[room]) say.problem(`pets.${id}.rooms: there is no room "${room}"`);
     for (const f of many(kind.pleases?.face)) wearsMore.push([`pets.${id}.pleases`, f]);
   }
+  const drawn = (piece, where) => {
+    if (typeof piece !== 'string') return;
+    if (!exists('furniture', piece)) say.problem(`${where}: no furniture file "${piece}"`);
+    else if (list(theme.modes).includes('3d') && !models.furniture[piece]) say.hint(`${where}: "${piece}" has no model, so 3D shows nothing`);
+  };
+  const isPoint = (p) => { const at = Array.isArray(p) ? p : p?.at; return Array.isArray(at) && at.length > 1 && at.every(Number.isFinite); };
+  for (const [id, k] of Object.entries(isObject(theme.traffic) ? theme.traffic : {})) {
+    const where = `traffic.${id}`;
+    if (!isObject(k) || !many(k.piece).length) { say.problem(`${where}: needs a "piece", the furniture art to draw`); continue; }
+    if (list(k.route).length < 2 || !k.route.every(isPoint)) say.problem(`${where}: "route" is a list of two or more places such as [10, 4], [10, 4, 2] with a height, or { "at": [10, 4], "wait": 5 }`);
+    for (const part of [k, ...list(k.behind)]) { for (const p of many(part?.piece)) drawn(p, where); for (const p of Object.values(isObject(part?.views) ? part.views : {})) if (typeof p !== 'string' || !exists('furniture', p)) say.problem(`${where}: no furniture file "${p}"`); }
+    for (const [i, b] of list(k.behind).entries()) if (!many(b?.piece).length || !Number.isFinite(b.by)) say.problem(`${where}.behind ${i + 1}: needs a "piece", and "by": how many tiles it is behind`);
+  }
+  const passing = theme.world?.passing;
+  if (passing !== undefined) {
+    if (!isObject(passing)) say.problem('world.passing: is an object with "speed", "toward" and "lines"');
+    if (passing?.toward !== undefined && !['left', 'right', 'up', 'down'].includes(passing.toward)) say.problem('world.passing: "toward" is left, right, up or down');
+    if (passing?.ground && theme.world.endless !== true) say.problem('world.passing: "ground" needs "endless": true in the world');
+    for (const [i, l] of list(passing?.lines).entries()) {
+      const where = `world.passing line ${i + 1}`;
+      if (!many(l?.pieces).length) say.problem(`${where}: needs "pieces"`);
+      for (const p of many(l?.pieces)) drawn(p, where);
+      for (const c of many(l?.scene)) if (!list(passing.scenes).includes(c)) say.problem(`${where}: "${c}" is not in "scenes"`);
+    }
+  }
   const faces = { ...JSON.parse(fs.readFileSync(path.join(ROOT, 'sprites/faces.json'), 'utf8')), ...(isObject(theme.faces) ? theme.faces : {}) };
   const own = Object.values(theme.classes || {}).flat().flatMap((c) => list(c?.feelings).map((f, i) => [`class ${c.title}: feelings ${i + 1}`, f])), feelings = [...list(life.feelings).map((f, i) => [`life.feelings ${i + 1}`, f]), ...own];
   if (own.length && !isObject(theme.life)) say.problem('classes have "feelings", but without "life" in the theme nobody shows any');
