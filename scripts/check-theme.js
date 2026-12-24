@@ -223,7 +223,7 @@ function checkTheme(id) {
   if (!isObject(theme.world)) return { problems, hints };
   const tiles = new Set([theme.world.outside, theme.world.beyond, theme.world.corridor, theme.world.wall, theme.world.wallTop, theme.world.door, theme.world.floor, theme.world.gate?.tile, ...Object.values(isObject(theme.world.edges) ? theme.world.edges : {}).flatMap((e) => [e?.ground, e?.door])].flat().filter((t) => typeof t === 'string'));
   checkEffects(theme, stations, say);
-  const pieces = new Set(list(theme.world.furniture).map((f) => f?.id).filter(Boolean));
+  const pieces = new Set([...list(theme.world.furniture), ...list(theme.world.scatter)].map((f) => f?.id).filter(Boolean));
   for (const f of pieces) if (!exists('furniture', f)) say.problem(`outside: no furniture file "${f}"`);
   for (const e of Object.values(isObject(theme.effects) ? theme.effects : {})) for (const p of [...many(e?.show?.piece), ...many(e?.pile?.piece)]) { if (!exists('furniture', p)) say.problem(`an effect shows "${p}", and there is no such furniture file`); pieces.add(p); }
   for (const [r, room] of rooms) {

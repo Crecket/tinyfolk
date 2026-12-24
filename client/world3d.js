@@ -431,7 +431,7 @@ function create(container, before, art) {
       shapes = createShapes((id, level) => join(models.furniture[id].shapes, paint, { detail: level, flip: models.furniture[id].flip === true }));
     }
     if (!queue) {
-      const scattered = Array.isArray(theme.world3d?.scatter) ? theme.world3d.scatter.map((s) => s.model) : [], level = levelFor(pixels() / view.dist, -1, FolkShow.detail());
+      const scattered = scatterList().map((s) => s.id), level = levelFor(pixels() / view.dist, -1, FolkShow.detail());
       const wanted = new Map([...map.furniture.map((f) => f.id), ...map.edges.map(edgeModel), ...scattered, theme.world3d?.door, theme.world3d?.ground].map((id) => [id, level]));
       queue = [...wanted, ...[...FolkEffects.pieces(theme), ...FolkPets.pieces(theme), ...FolkTally.pieces(theme)].map((id) => [id, MIDDLE])].filter(([id, l]) => models.furniture[id] && !shapes.has(id, l));
       queued = queue.length;
@@ -942,24 +942,17 @@ function create(container, before, art) {
     built.lamps.push({ lamp, strength: lamp.intensity, phase: f.x * 1.7 + f.y });
   }
 
+  // `world.scatter` shows in 2D too, `world3d.scatter` only here.
+  const scatterList = () => [theme.world?.scatter, theme.world3d?.scatter].flatMap((l) => (Array.isArray(l) ? l : [])).map((s) => ({ ...s, id: s?.id || s?.model }));
+
   // The land around the rooms, with what the theme scatters over it. With `ground: false` there is only the sky.
   function addLand() {
     const land = typeof look.ground === 'string' && models.furniture[look.ground]; // a model in the middle of the map: a table top, a raft
     if (land) addModel(look.ground, [new THREE.Matrix4().setPosition(map.W / 2, 0, map.H / 2)], 'land'); else if (look.ground !== false) addGround();
-    const spots = new Map();
-    for (let y = -BEYOND; y < map.H + BEYOND; y++) for (let x = -BEYOND; x < map.W + BEYOND; x++) {
-      if ((map.at(x, y)?.type || 'outside') !== 'outside') continue;
-      const out = Math.max(-x, x - map.W + 1, -y, y - map.H + 1, 0); // tiles past the edge of the map
-      for (const s of Array.isArray(look.scatter) ? look.scatter : []) {
-        const key = `${s.model}${x},${y}`;
-        if (out < (s.beyond || 0) || (land && (out || map.at(x, y).blocked)) || chance(key) >= s.chance) continue;
-        const size = 0.75 + chance(key + 's') * 0.5;
-        const m = new THREE.Matrix4().makeRotationY(chance(key + 'r') * Math.PI * 2).scale(new THREE.Vector3(size, size, size));
-        m.setPosition(x + 0.2 + chance(key + 'x') * 0.6, land ? 0 : -0.06, y + 0.2 + chance(key + 'y') * 0.6);
-        if (!spots.has(s.model)) spots.set(s.model, []);
-        spots.get(s.model).push(m);
-        break;
-      }
+    const spots = new Map(), up = new THREE.Vector3(0, 1, 0);
+    for (const { id, x, y, size, turn } of globalThis.FolkWorld.scatterOf(map, scatterList(), BEYOND, (i, j, out) => !land || (!out && !map.at(i, j).blocked))) {
+      if (!spots.has(id)) spots.set(id, []);
+      spots.get(id).push(new THREE.Matrix4().compose(new THREE.Vector3(x, land ? 0 : -0.06, y), new THREE.Quaternion().setFromAxisAngle(up, turn), new THREE.Vector3(size, size, size)));
     }
     for (const [name, list] of spots) if (models.furniture[name]) addModel(name, list, 'scatter');
   }

@@ -62,7 +62,7 @@
   // Calls ask(kind, id) for every tile and piece of furniture a theme's world is drawn with.
   function askArt(theme, cfg, ask) {
     for (const id of [...cfg.outsides, cfg.beyond]) if (id) ask('tiles', id);
-    for (const f of cfg.scenery) if (typeof f?.id === 'string') ask('furniture', f.id);
+    for (const f of [...cfg.scenery, ...cfg.scatter]) if (typeof f?.id === 'string') ask('furniture', f.id);
     for (const id of [...globalThis.FolkEffects.pieces(theme), ...globalThis.FolkTally.pieces(theme), ...globalThis.FolkPets.pieces(theme), ...edgePieces(theme)]) ask('furniture', id);
     for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop', 'gate']) if (cfg[kind]) ask('tiles', cfg[kind]);
     for (const [, s] of roomDefs(theme)) {
@@ -73,6 +73,24 @@
       const pieces = [r.furniture, ...extrasOf(r).map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : []));
       for (const f of pieces) if (f && typeof f.id === 'string') ask('furniture', f.id);
     }
+  }
+
+  // Where scattered things stand: [{ id, x, y, size, turn }] in tiles, always the same for the same map, so 2D and 3D agree.
+  // list: [{ id, chance, beyond }]. far: how many tiles past the edge of the map it goes on. free(x, y, out): whether a tile may have one.
+  const SCATTER_BEYOND = 14;
+  function scatterOf(map, list, far = SCATTER_BEYOND, free = () => true) {
+    const found = [], chance = (key) => (hash(key) % 10000) / 10000;
+    for (let y = -far; y < map.H + far; y++) for (let x = -far; x < map.W + far; x++) {
+      if ((map.at(x, y)?.type || 'outside') !== 'outside') continue;
+      const out = Math.max(-x, x - map.W + 1, -y, y - map.H + 1, 0); // tiles past the edge of the map
+      for (const s of list) {
+        const key = `${s.id}${x},${y}`;
+        if (out < (s.beyond || 0) || !free(x, y, out) || chance(key) >= s.chance) continue;
+        found.push({ id: s.id, x: x + 0.2 + chance(key + 'x') * 0.6, y: y + 0.2 + chance(key + 'y') * 0.6, size: 0.75 + chance(key + 's') * 0.5, turn: chance(key + 'r') * Math.PI * 2 });
+        break;
+      }
+    }
+    return found;
   }
 
   // Fetches another theme's art ahead, while this one still shows. It only waits in `early`, so nothing on the screen is built again.
@@ -128,7 +146,7 @@
     return {
       cell: [int(cell[0], WORLD.cell[0], 5, 40), int(cell[1], WORLD.cell[1], 5, 40)],
       outside: str([w.outside].flat()[0], WORLD.outside), outsides: [w.outside].flat().filter((id) => typeof id === 'string'),
-      size: Array.isArray(w.size) ? w.size : [], endless: w.endless === true, beyond: str(w.beyond, ''), scenery: Array.isArray(w.furniture) ? w.furniture : [], travel: w.travel && typeof w.travel === 'object' ? w.travel : null, handover: theme.handover && typeof theme.handover === 'object' ? theme.handover : null, corridor: str(w.corridor, WORLD.corridor), wall: str(w.wall, WORLD.wall),
+      size: Array.isArray(w.size) ? w.size : [], endless: w.endless === true, beyond: str(w.beyond, ''), scenery: Array.isArray(w.furniture) ? w.furniture : [], scatter: Array.isArray(w.scatter) ? w.scatter.filter((f) => typeof f?.id === 'string') : [], travel: w.travel && typeof w.travel === 'object' ? w.travel : null, handover: theme.handover && typeof theme.handover === 'object' ? theme.handover : null, corridor: str(w.corridor, WORLD.corridor), wall: str(w.wall, WORLD.wall),
       door: str(w.door, WORLD.door), floor: str(w.floor, WORLD.floor), wallTop: str(w.wallTop, ''), palette,
       gate: str(w.gate && w.gate.tile, str(w.door, WORLD.door)),
       colWidths: sizes(w.colWidths), rowHeights: sizes(w.rowHeights),
@@ -1100,6 +1118,25 @@
       ctx.fillStyle = color; ctx.beginPath(); ctx.rect(v.x, v.y, v.w, v.h); ctx.rect(...mapEdge()); ctx.fill('evenodd');
     }
 
+    // Trees, stones and flowers that the theme scatters outside (`world.scatter`), as one picture that goes on past the edge of the map.
+    // Nobody walks behind them, so they are drawn once.
+    const scattered = { key: '', canvas: null };
+    function drawScatter(ctx) {
+      if (!cfg.scatter.length) return;
+      const far = cfg.endless ? SCATTER_BEYOND : 0;
+      if (scattered.key !== mapKey) {
+        const c = scattered.canvas = document.createElement('canvas'), g = c.getContext('2d'); c.width = (map.W + far * 2) * T; c.height = (map.H + far * 2) * T;
+        for (const s of scatterOf(map, cfg.scatter, far).sort((a, b) => a.y - b.y)) {
+          const a = art.furniture[s.id];
+          if (!a?.frames) continue;
+          const pic = picture(a, 0, cfg.palette, 'f/' + s.id);
+          g.drawImage(pic, Math.round((s.x + far) * T - pic.width / 2), Math.round((s.y + far) * T - pic.height) + 2);
+        }
+        scattered.key = mapKey;
+      }
+      ctx.drawImage(scattered.canvas, -far * T, -far * T);
+    }
+
     // The outside tiles going on past the edge of the map.
     const beyond = { key: '', canvas: null };
     function drawBeyond(ctx) {
@@ -1118,6 +1155,7 @@
       const fx = shapesNow(now);
       drawBeyond(ctx);
       ctx.drawImage(bg, 0, 0);
+      drawScatter(ctx);
       for (const f of map.furniture) if (f.layer !== 'stand' && (f.animated || globalThis.FolkTally.changes(theme, f.id))) drawPiece(ctx, f, now);
       for (const r of fx.rings) if (!r.upright) drawRing(ctx, r);
       // Back to front by where things touch the floor, so a table hides the legs of a person behind it. A piece sorts
@@ -1627,5 +1665,5 @@
     };
   }
 
-  globalThis.FolkWorld = { preload, create, settings, T };
+  globalThis.FolkWorld = { preload, create, settings, scatterOf, T };
 })();
