@@ -203,6 +203,15 @@
     if (started && open !== before) dispatchEvent(new Event('resize')); // the page beside it got another width
   }
 
+  // Bare: only the world, without the header, the settings and the zoom buttons. A reload brings them back.
+  const isBare = () => document.body.classList.contains('bare');
+  function toggleBare() {
+    const bare = document.body.classList.toggle('bare');
+    if (bare) $('settings').hidden = $('notes').hidden = true;
+    $('bare-hint').hidden = !bare;
+    dispatchEvent(new Event('resize'));
+  }
+
   // onChange redraws the page.
   function setup(onChange) {
     changed = onChange;
@@ -237,7 +246,9 @@
     document.addEventListener('keydown', (e) => {
       const panelOpen = !$('settings').hidden || !$('notes').hidden; // Esc closes that one first
       if (e.key === 'Escape' && !panelOpen && side.contains(document.activeElement)) toggle(false);
-      if (e.key === ',' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input:not([type=checkbox], [type=radio]), textarea, select')) toggle();
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input:not([type=checkbox], [type=radio]), textarea, select, dialog')) return;
+      if (e.key.toLowerCase() === 'u') toggleBare();
+      if (e.key === ',') { if (isBare()) { toggleBare(); toggle(true); } else toggle(); }
     }, true);
     draw();
     apply();

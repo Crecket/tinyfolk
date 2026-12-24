@@ -29,6 +29,29 @@ async function opens(id, mode) {
   await page.leave();
 }
 
+// The U key leaves only the world, and U or the settings key brings the rest back.
+async function hidesTheRest() {
+  const server = await startServer();
+  servers.push(server);
+  const page = await open(server, 'demo&mode=2d&settings', () => folk.size > 3 && !!document.querySelector('.world-canvas') && !document.getElementById('loading'), 'the world');
+  await page.size(1400, 800);
+  const look = () => page.run(() => {
+    const shown = (id) => !!document.querySelector(id).getClientRects().length, { x, y, width, height } = document.getElementById('world').getBoundingClientRect();
+    return { world: [x, y, width, height], header: shown('header'), side: shown('#side'), zoom: shown('#zoom') };
+  });
+  const usual = { world: [300, 48, 1100, 752], header: true, side: true, zoom: true };
+  assert.deepEqual(await look(), usual);
+  await page.press('u');
+  assert.deepEqual(await look(), { world: [0, 0, 1400, 800], header: false, side: false, zoom: false });
+  await page.press('u');
+  assert.deepEqual(await look(), usual);
+  await page.press('u');
+  await page.press(',');
+  assert.deepEqual(await look(), usual);
+  assert.deepEqual(page.errors, []);
+  await page.leave();
+}
+
 async function runsNoCode() {
   const server = await startServer(), attack = '<img src=x onerror="window.hacked=1">';
   servers.push(server);
@@ -53,7 +76,7 @@ async function main() {
   assert(file, 'No browser found. Install Chrome, Edge or Chromium, or set TINYFOLK_BROWSER to the path of one.');
   browser = await openBrowser(file);
   const themes = fs.readdirSync(path.join(ROOT, 'themes')).map((f) => path.basename(f, '.json'));
-  const tests = [['a hostile theme or file name runs no code', runsNoCode], ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, () => opens(id, mode)]))];
+  const tests = [['a hostile theme or file name runs no code', runsNoCode], ['the U key hides everything but the world', hidesTheRest], ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, () => opens(id, mode)]))];
   await Promise.all(tests.map(([name, run]) => run().then(() => console.log(`ok  ${name}`), (e) => { console.error(`FAILED  ${name}: ${e.message}`); process.exitCode = 1; })));
 }
 main().catch((e) => { console.error(e.message); process.exitCode = 1; }).finally(async () => { await browser?.close(); await Promise.all(servers.map((s) => s.stop())); });

@@ -35,6 +35,7 @@ if (lastTheme) FolkLook.paint(document.documentElement, lastTheme);
 <div id="world" hidden></div>
 <div id="split" hidden></div>
 <div id="zoom" role="group" aria-label="Zoom"><button id="z-fit" class="icon" title="Show everything" aria-label="Show everything" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button><button id="z-out" class="icon" title="Zoom out (or scroll)" aria-label="Zoom out"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10"/></svg></button><button id="z-in" class="icon" title="Zoom in (or scroll)" aria-label="Zoom in"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button></div>
+<div id="bare-hint" role="status" hidden>Press U to bring the menu back</div>
 <div id="settings" class="sheet" role="dialog" aria-label="Projects" hidden></div>
 <div id="notes" class="sheet" role="dialog" aria-label="Notes" hidden></div>
 <dialog id="own-themes" class="sheet" aria-label="Your own themes"></dialog>
@@ -54,7 +55,7 @@ if (lastTheme) FolkLook.paint(document.documentElement, lastTheme);
     <details id="d-effects"><summary>Effects<small></small></summary><div id="side-effects"></div></details>
     <details id="d-light"><summary>Light and weather<small></small></summary><div id="side-light"></div></details>
     <details id="d-quality"><summary>Quality and speed<small></small></summary><div id="side-quality"></div></details>
-    <details id="d-keys"><summary>Keys</summary><dl class="keys"><dt>W A S D</dt><dd>move the view</dd><dt>Scroll</dt><dd>zoom</dd><dt>Click</dt><dd>follow a character, or read about a room</dd><dt>Esc</dt><dd>stop following</dd><dt>,</dt><dd>open or close settings</dd><dt>/</dt><dd>show how fast it runs</dd></dl></details>
+    <details id="d-keys"><summary>Keys</summary><dl class="keys"><dt>W A S D</dt><dd>move the view</dd><dt>Scroll</dt><dd>zoom</dd><dt>Click</dt><dd>follow a character, or read about a room</dd><dt>Esc</dt><dd>stop following</dd><dt>,</dt><dd>open or close settings</dd><dt>U</dt><dd>hide or show everything around the world</dd><dt>/</dt><dd>show how fast it runs</dd></dl></details>
     <button id="side-reset" class="link" hidden>Show everything again</button>
   </div>
 </aside>

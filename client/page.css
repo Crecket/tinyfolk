@@ -93,6 +93,11 @@ header .spacer { flex: 1; }
 #side.slides { transition: transform .2s ease-out, visibility .2s; }
 .side-open #side { transform: none; visibility: visible; box-shadow: var(--shadow); }
 @media (min-width: 1300px) { .side-open { --side: var(--side-width); } .side-open #side { box-shadow: none; } }
+/* The U key: only the world, with a hint that fades. */
+.bare { --bar: 0px; --side: 0px; }
+.bare > header, .bare > #side, .bare > #zoom { display: none; }
+#bare-hint { position: fixed; z-index: 7; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 8px 14px; border-radius: var(--round); background: var(--card); box-shadow: var(--shadow); pointer-events: none; animation: bare-hint 3s forwards; }
+@keyframes bare-hint { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 #side > .top { display: flex; align-items: center; justify-content: space-between; height: var(--bar); box-sizing: border-box; padding: 0 10px 0 18px; }
 #side h2 { margin: 0; font-size: 17px; }
 #side .scroll { overflow-y: auto; flex: 1; padding: 4px 18px 20px; }
