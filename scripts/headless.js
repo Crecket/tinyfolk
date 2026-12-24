@@ -22,7 +22,7 @@ export function findBrowser() {
   return found.find(has) || '';
 }
 
-// Returns { page({ width, height, before }), close() }. before: code that runs before the page's own. card: draw with the graphics card.
+// Returns { page({ width, height, before, phone }), close() }. before: code that runs before the page's own. phone: a small screen with touch. card: draw with the graphics card.
 export async function openBrowser(file, { card = false } = {}) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'tinyfolk-browser-'));
   const args = ['--remote-debugging-pipe', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--mute-audio', '--hide-scrollbars', ...(card ? ['--disable-frame-rate-limit', '--disable-gpu-vsync'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'];
@@ -49,13 +49,14 @@ export async function openBrowser(file, { card = false } = {}) {
     out.write(`${JSON.stringify({ id: last, method, params, ...(sessionId && { sessionId }) })}\0`);
   });
 
-  async function page({ width, height, before = '' }) {
+  async function page({ width, height, before = '', phone = false }) {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank', newWindow: true });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     const errors = [], ask = (method, params) => send(method, params, sessionId);
     listeners.set(sessionId, (method, p) => { if (method === 'Runtime.exceptionThrown') errors.push(p.exceptionDetails.exception?.description || p.exceptionDetails.text); });
-    const size = (w, h) => ask('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+    const size = (w, h) => ask('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: phone });
     await ask('Page.enable'); await ask('Runtime.enable'); await size(width, height);
+    if (phone) await ask('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     if (before) await ask('Page.addScriptToEvaluateOnNewDocument', { source: before });
     // Runs a function in the page and returns its answer, also when that takes a while.
     const run = async (fn, ...given) => {
@@ -72,8 +73,15 @@ export async function openBrowser(file, { card = false } = {}) {
     // Real input: a click at a place in the page, and a key by its name, such as 'Tab' or 'ArrowDown'.
     const click = async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await ask('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); };
     const press = async (key) => { const code = { Tab: 9, Enter: 13, Escape: 27, ' ': 32, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[key] || key.toUpperCase().charCodeAt(0); for (const type of ['keyDown', 'keyUp']) await ask('Input.dispatchKeyEvent', { type, key, code: key === ' ' ? 'Space' : key, windowsVirtualKeyCode: code, ...(type === 'keyDown' && (key.length === 1 || key === 'Enter') && { text: key === 'Enter' ? '\r' : key }) }); };
+    // Fingers that go from one place to another together: [[[x, y], [x, y]], ...]. One that stays is a tap.
+    const touch = async (moves, steps = 12) => {
+      const at = (k) => moves.map(([a, b], id) => ({ x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, id })), still = moves.every(([a, b]) => a.join() === b.join());
+      await ask('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+      if (!still) for (let i = 1; i <= steps; i++) await ask('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / steps) });
+      await ask('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
     const leave = () => { listeners.delete(sessionId); return send('Target.closeTarget', { targetId }).catch(() => {}); };
-    return { leave, go: (url) => ask('Page.navigate', { url }), run, until, picture, click, press, size, errors };
+    return { leave, go: (url) => ask('Page.navigate', { url }), run, until, picture, click, touch, press, size, errors };
   }
 
   async function close() {

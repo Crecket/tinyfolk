@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // A quick test in a real browser: every theme opens in 2D and 3D without errors, and a hostile theme or file name cannot run code.
-// It takes no pictures. Usage: node scripts/test-app.js
+// It takes no pictures. Usage: node scripts/test-app.js [a part of the names of the tests to run]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,8 +10,8 @@ import { findBrowser, openBrowser } from './headless.js';
 const servers = [];
 let browser;
 
-async function open(server, query, ready, what) {
-  const page = await browser.page({ width: 480, height: 320 });
+async function open(server, query, ready, what, screen = { width: 480, height: 320 }) {
+  const page = await browser.page(screen);
   await page.go(`${server.at}/?${query}`);
   await page.until(ready, 90, what);
   return page;
@@ -52,6 +52,47 @@ async function hidesTheRest() {
   await page.leave();
 }
 
+// On a phone fingers move, zoom, turn and tilt the world, and the page itself stays as it is.
+async function takesFingers(mode) {
+  const server = await startServer();
+  servers.push(server);
+  const page = await open(server, `demo&mode=${mode}&loading=off`, () => folk.size > 3 && world.ready() && world.debug().rooms?.length > 1, 'the world', { width: 390, height: 760, phone: true });
+  if (mode === '3d') await page.until(() => !!world.painter(), 60, 'the 3D world');
+  await sleep(1500);
+  // Two rooms far apart say how the view lies: where the first one is, and how far and in which direction the last one is from it.
+  const look = async () => { await sleep(400); return page.run(() => { const { rooms, following } = world.debug(), a = rooms[0].at, b = rooms.at(-1).at; return { x: a[0], y: a[1], far: Math.hypot(b[0] - a[0], b[1] - a[1]), angle: Math.atan2(b[1] - a[1], b[0] - a[0]), tilt: world.painter()?.inside.view.tilt, following, page: visualViewport.scale, wide: innerWidth }; }); };
+  const start = await look();
+  await page.touch([[[200, 400], [260, 450]]]);
+  const moved = await look();
+  assert(moved.x > start.x + 25 && moved.y > start.y + 15, 'one finger moves the view along');
+  await page.touch([[[150, 400], [90, 400]], [[250, 400], [310, 400]]]);
+  const near = await look();
+  assert(near.far > moved.far * 1.6, `two fingers apart zoom in: ${moved.far} to ${near.far}`);
+  await page.touch([[[90, 400], [150, 400]], [[310, 400], [250, 400]]]);
+  const back = await look();
+  assert(back.far < near.far * 0.7, 'two fingers together zoom out');
+  if (mode === '3d') {
+    await page.touch([[[120, 400], [150, 330]], [[270, 400], [240, 470]]]);
+    const turned = await look(), by = Math.atan2(Math.sin(turned.angle - back.angle), Math.cos(turned.angle - back.angle));
+    assert(by > 0.2, `it turns along with two fingers: ${by}`);
+    await page.touch([[[150, 350], [150, 450]], [[250, 350], [250, 450]]]);
+    assert(Math.abs((await look()).tilt - turned.tilt) > 0.2, 'two fingers down tilt the view');
+  }
+  // A tap on someone who stands still follows them, and they stay followed.
+  await page.run(() => world.setZoom('fit')); await sleep(600);
+  let followed = null;
+  for (let i = 0; i < 12 && !followed; i++) {
+    const spot = await page.run(() => { const { positions } = world.debug(), w = innerWidth, top = document.querySelector('.world-canvas').getBoundingClientRect().top; const p = positions.find((q) => !q.walking && q.at && q.at[0] > 20 && q.at[0] < w - 20 && q.at[1] > 90 && q.at[1] < 560); return p && [p.at[0], p.at[1] + top]; });
+    if (spot) await page.touch([[spot, spot]]);
+    followed = (await look()).following;
+  }
+  assert(followed, 'a tap follows someone');
+  const { page: scale, wide } = await look();
+  assert.equal(scale, 1); assert.equal(wide, 390);
+  assert.deepEqual(page.errors, []);
+  await page.leave();
+}
+
 async function runsNoCode() {
   const server = await startServer(), attack = '<img src=x onerror="window.hacked=1">';
   servers.push(server);
@@ -76,7 +117,7 @@ async function main() {
   assert(file, 'No browser found. Install Chrome, Edge or Chromium, or set TINYFOLK_BROWSER to the path of one.');
   browser = await openBrowser(file);
   const themes = fs.readdirSync(path.join(ROOT, 'themes')).filter((f) => f.endsWith('.json')).map((f) => path.basename(f, '.json'));
-  const tests = [['a hostile theme or file name runs no code', runsNoCode], ['the U key hides everything but the world', hidesTheRest], ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, () => opens(id, mode)]))];
+  const only = process.argv[2] || '', tests = [['a hostile theme or file name runs no code', runsNoCode], ['the U key hides everything but the world', hidesTheRest], ...['2d', '3d'].map((mode) => [`fingers move the world in ${mode.toUpperCase()}`, () => takesFingers(mode)]), ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, () => opens(id, mode)]))].filter(([name]) => name.includes(only));
   await Promise.all(tests.map(([name, run]) => run().then(() => console.log(`ok  ${name}`), (e) => { console.error(`FAILED  ${name}: ${e.message}`); process.exitCode = 1; })));
 }
 main().catch((e) => { console.error(e.message); process.exitCode = 1; }).finally(async () => { await browser?.close(); await Promise.all(servers.map((s) => s.stop())); });

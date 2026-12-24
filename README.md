@@ -97,7 +97,7 @@ Then take me through it one step at a time, in plain words. Ask me before you in
 
 ## Looking around
 
-- **Move:** drag, scroll to zoom, or use WASD. In 3D you can turn the view too.
+- **Move:** drag, scroll to zoom, or use WASD. In 3D you can turn the view too. On a touch screen one finger moves the view and two zoom.
 - **Follow someone:** click a character, and a box shows it up close with what it is doing. Esc lets go.
 - **Only the world:** the U key hides everything around it, and brings it back.
 - **Settings:** the button at the top left, or the `,` key. Pick a theme, choose how your projects are shown, and turn any effect on or off.

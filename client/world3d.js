@@ -1155,6 +1155,8 @@ function create(container, before, art) {
     view.tilt = clamp(view.tilt - dy * 0.005, TILT.min, TILT.max);
     aim();
   }
+  // Turns around the ground under a place on the screen, by an angle: for two fingers that twist.
+  function twist(by, sx, sy) { const from = groundAt(sx, sy); view.angle = (view.angle + by) % (Math.PI * 2); aim(); keepGround(from, sx, sy); }
   const toWorld = (x, y, up) => new THREE.Vector3(x / T, up / T + heightAt(x / T, y / T - FEET), y / T - FEET);
   function project(x, y, up) {
     const p = toWorld(x, y, up).project(camera);
@@ -1340,7 +1342,7 @@ function create(container, before, art) {
   }
 
   // tall: how high a person's head is compared with its flat picture. wall: wall height in tiles, for the room signs.
-  return { build, draw, closeUp, fit, zoomTo, slide, walk, turn, look: lookTo, progress, gl: renderer.getContext(), memory: () => ({ ...renderer.info.memory, programs: renderer.info.programs?.length || 0 }), ready: () => state === 'ready', upToDate: () => state === 'ready' && !wanted, camera, heightAt, inside: { scene, sun, renderer, view, studio }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
+  return { build, draw, closeUp, fit, zoomTo, slide, walk, turn, twist, look: lookTo, progress, gl: renderer.getContext(), memory: () => ({ ...renderer.info.memory, programs: renderer.info.programs?.length || 0 }), ready: () => state === 'ready', upToDate: () => state === 'ready' && !wanted, camera, heightAt, inside: { scene, sun, renderer, view, studio }, scale, project, destroy, cost: () => ({ ...renderer.info.render }), tall: 1.4, get wall() { return look.wall + 0.3; } };
 }
 
 globalThis.FolkWorld3D = { create };

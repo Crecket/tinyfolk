@@ -23,10 +23,14 @@ body {
   --tint: color-mix(in srgb, var(--accent) 17%, transparent);
   --on-accent: var(--bg);
   --shadow: 0 10px 32px rgba(0, 0, 0, .42), 0 0 0 1px var(--line);
-  margin: 0; padding-left: var(--side); min-height: 100vh; box-sizing: border-box;
+  margin: 0; padding-left: var(--side); min-height: 100vh; min-height: 100dvh; box-sizing: border-box;
   background: var(--bg); color: var(--text); font: 14px/1.45 var(--font);
 }
 [hidden] { display: none !important; }
+/* Two fingers zoom the world, never the page: a page zoomed in over the world would be hard to get out of. */
+html { touch-action: pan-x pan-y; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+.world-canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (pointer: coarse) { select, input:not([type=checkbox], [type=radio], [type=color]) { font-size: 16px !important; } } /* or an iPhone zooms in on it */
 button, select, input { font: inherit; color: inherit; }
 button, select { cursor: pointer; }
 h2, h3, h4 { font-family: var(--headings); text-wrap: balance; }
@@ -86,6 +90,7 @@ header .spacer { flex: 1; }
 /* Zooming is on the mouse wheel; these are for who has none. */
 #zoom { position: fixed; right: 14px; bottom: 14px; z-index: 5; display: flex; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(6px); border-radius: var(--round); opacity: .55; transition: opacity .15s; }
 #zoom:hover, #zoom:focus-within { opacity: 1; }
+@media (pointer: coarse) { #zoom { opacity: .85; } #zoom button { width: 44px; height: 44px; } }
 
 /* ---------- settings: beside the page in a wide window, over it in a narrow one ---------- */
 
@@ -206,7 +211,7 @@ header .spacer { flex: 1; }
 
 /* ---------- the world ---------- */
 
-#world, #split { position: relative; height: calc(100vh - var(--bar)); min-height: 240px; overflow: hidden; }
+#world, #split { position: relative; height: calc(100vh - var(--bar)); height: calc(100dvh - var(--bar)); min-height: 240px; overflow: hidden; }
 #world { background: var(--station); }
 .world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
 .world-card, .world-info { position: absolute; z-index: 2; max-width: 310px; padding: 12px 15px; font-size: 13px; line-height: 1.4; pointer-events: none; }
