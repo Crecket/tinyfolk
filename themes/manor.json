@@ -985,8 +985,6 @@
       {"id": "manor-bush", "x": 61, "y": 41, "layer": "stand"},
       {"id": "manor-bush", "x": 73, "y": 41, "layer": "stand"},
       {"id": "manor-bush", "x": 73, "y": 20, "layer": "stand"},
-      {"id": "manor-grave", "x": 20, "y": 1},
-      {"id": "manor-grave-crooked", "x": 18, "y": 2},
       {"id": "manor-cart", "x": 19, "y": 20, "layer": "stand"},
       {"id": "manor-pumpkin-patch", "x": 30, "y": 21},
       {"id": "manor-pumpkin-patch", "x": 37, "y": 37},
@@ -1101,7 +1099,7 @@
     "tiles": {
       "manor-grass-1": [0, 0, "leaf"], "manor-mist-1": [0, 0, "plain"],
       "manor-earth": [0, 0, "stone"],
-      "manor-gravel": [0, 0, "plain"],
+      "manor-gravel": [0, 0, "stone"],
       "manor-floor-boards": [0, 0, "boards"],
       "manor-floor-parquet": [0, 0, "boards"],
       "manor-floor-checker": [2, 2, "stone", "inlay"],
