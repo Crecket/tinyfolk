@@ -213,6 +213,8 @@ The rooms are half of a theme. The other half is the place they are in: with it,
 
 **Answer these before you draw**, in a line each:
 
+**Cover the signs and look at the picture: can you still tell what place it is?** If not, the rooms may be fine but the place around them says nothing. List the five things everyone would draw for it and put those between the rooms, large. The Museum first had ten beautiful rooms on a dark wooden floor and nobody saw a museum; pale marble, walls full of framed paintings, two dinosaurs, statues, glass cases and a red carpet fixed it.
+
 1. **Where is it really?** One level up from the rooms: a desk is in an office, an aquarium in a living room, a camp in a valley, a train in a landscape, a space station above a planet.
 2. **Who was just here?** Signs of use tell more than decoration: a cardigan over the chair, balls of paper next to the bin, slippers under the table, wet footprints, a half-eaten apple.
 3. **How big are the people?** Next to something everybody knows, such as a mug, a shoe or a cat, it shows at once. Take one such thing as the ruler and size the rest by it: one big mug says more than three small cups.
