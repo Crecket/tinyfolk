@@ -638,7 +638,7 @@
     // ---------- the next world, made while this one goes on ----------
 
     // It is made by the same functions as always, which then work on another theme and map for a moment: `own` holds those.
-    const SLICE_MS = 7; // work at a time, so every frame of the world on the screen is in time
+    const SLICE_MS = 7, SLOW_SLICE_MS = 100; // work at a time, so every frame of the world on the screen is in time. Where frames take long anyway it gets as much time as they do.
     let next = null; // { theme, text, solid, own, painter, made, part, off }
     const isFor = (job, t, solid) => !!t && job.solid === (!!solid && !painterFailed) && (t === job.theme || (t.id === job.theme.id && JSON.stringify(t) === job.text));
     const mine = () => ({ theme, cfg, map, mapKey, bg, looks, coasts, scattered, beyond, levels });
@@ -660,12 +660,14 @@
     async function work(job) {
       await preload(job.theme, base);
       job.steps = steps(job);
+      let rested = performance.now();
       while (!job.off) {
-        const until = performance.now() + SLICE_MS;
+        const now = performance.now(), until = now + Math.min(SLOW_SLICE_MS, Math.max(SLICE_MS, now - rested));
         let step;
         do { step = inside(job, () => job.steps.next()); } while (!step.done && performance.now() < until);
         if (step.done) { job.part = 1; job.made = step.value; return true; }
         job.part = Math.max(job.part, step.value || 0);
+        rested = performance.now();
         await new Promise((r) => setTimeout(r, 0));
       }
       return false;

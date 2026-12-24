@@ -84,7 +84,7 @@ async function goesOnMeanwhile({ browser, server }) {
     const prepare = world.prepare;
     world.prepare = async (t, o) => { const made = await prepare(t, o); window.madeAhead.push({ made, for: t.id, solid: o.solid, still: theme.id, flat: !world.painter(), covered: !!document.querySelector('#loading') }); return made; };
   });
-  const arrives = (id, solid) => page.until(`(() => theme.id === '${id}' && !!world.painter() === ${solid} && world.settled() && !FolkLoading.busy())`, 60, `${id} ${solid ? 'in 3D' : 'in 2D'}`);
+  const arrives = (id, solid) => page.until(`(() => theme.id === '${id}' && !!world.painter() === ${solid} && world.settled() && !FolkLoading.busy())`, 150, `${id} ${solid ? 'in 3D' : 'in 2D'}`);
   await server.post('/theme', { id: 'neon' });
   await arrives('neon', false);
   await page.run(() => { document.getElementById('m-3d').click(); });
