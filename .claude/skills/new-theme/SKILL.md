@@ -60,7 +60,7 @@ Ask only the rows of their level and the levels before it: four or five question
 | Rich | How much do people of one kind differ? | Everyone can get small differences that stay with them: glasses, a beard, freckles, earrings, other clothes and colours, a little taller or broader. Or everybody of one kind looks the same, such as robots or soldiers. |
 | Base | Which rooms, and is there one they really want? | Suggest a list from their idea that covers every activity, and let them change it. |
 | Rich | Are the places rooms, or big things people walk on? | Rooms with walls, or objects such as an open book, a keyboard or a raft, seen by people who are very small. |
-| Lively | Do the places stand on land of their own? | Islands with a beach and foam, a clearing in the snow, mud around the houses. Or straight on the ground. |
+| Lively | Do the places stand on land of their own? | Islands with a beach and foam, a hill or a plateau above water or mist, a clearing in the snow, mud around the houses, with or without paths between them. Or straight on the ground. |
 | Lively | Light: day and night? | A day and night with colours of their own, or always the same light. Lamps, fires and screens that glow at night. |
 | Lively | Weather? | Any kind that falls or drifts (rain, snow, ash, leaves, bubbles), fog, darker skies and lightning. For each: how often, how long and in which months. Or none. |
 | Base | How do they rest? | At a table with food or a drink, in beds, on the floor, or a mix. |
@@ -363,6 +363,9 @@ Rooms do not have to be rectangles in a grid. Space uses this for its ships.
 - `wet` is a darker rim along the coast. `water` is up to four bands from the coast outwards, each `to` so many tiles, over the `outside` with `strength` (1). Leave `water` out for land that simply stops.
 - `foam` runs up the coast and back in `seconds` (6). `ripples` move over the water, only in 3D: in 2D draw them in the outside tiles. The switch **Moving water** stops both.
 - `land` is a list of small islands without a room, `r` tiles from their middle. Put a palm or a rock on one with `world.furniture`.
+- `drop` lifts the land that many tiles above the water (0, at most 4), with a cliff around it in the colour `cliff`: a hill in the mist, a plateau, high islands. `water` and `foam` then start at its foot, what `scatter` puts out there stands that much lower, and people cross at the height of the land.
+- `billows` lets the bands of `water` wander in and out by so many tiles and drift slowly, so they look like mist or clouds in place of water (0, try 1.5). Take pale colours near the land and dark ones further out, leave out `ripples`, and set `"shine": 0`, so it does not glitter like water (1).
+- `paths` draws winding paths on the land, in place of loose stones: `"paths": { "tile": "manor-gravel", "width": 1.5, "lines": [[[8, 20], [9.5, 22], [35, 22.4]], { "points": [[47, 25.4]], "width": 8.6 }] }`. A line is a list of places in tiles from the top left of the world, and one with a single place is a round open spot. Let them end in front of the doors. Nothing from `scatter` lands on them, and they add no draw call. Haunted Manor has all three.
 - A room's own `"shore": 0.5` sets its width, `0` gives it only water around it, such as a jetty, and `false` leaves it out. An outdoor room blends in when its `edge` has the same tile as `ground` and `door`.
 - In `scatter`, `"shore": [-1.5, -0.4]` keeps a piece to places that far from the coast in tiles, below 0 on land and above 0 in the water: plants on the beach, coral in the shallows.
 

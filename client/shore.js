@@ -7,6 +7,7 @@
   const FAR = 14; // tiles past the edge of the map that a coast may reach
   const BLEND = 1.2; // tiles from which two rooms start to share an island
   const FOAM_FRAMES = 4, MAX_WATER = 4;
+  const LEAN = 0.45; // how far a cliff leans outwards, per tile it is high
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
   const num = (v, or, lo, hi) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or);
@@ -21,6 +22,23 @@
     return top * (1 - v) + low * v;
   }
 
+  // Paths over the land: { tile, lines: [{ points: [[x, y], ...], half }] }, or null. A line of one point is a round place.
+  function pathsOf(own) {
+    if (!isObject(own) || typeof own.tile !== 'string') return null;
+    const lines = (Array.isArray(own.lines) ? own.lines : []).map((l) => (Array.isArray(l) ? { points: l } : l)).filter((l) => isObject(l) && Array.isArray(l.points));
+    const good = lines.map((l) => ({ points: l.points.filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])), half: num(l.width, num(own.width, 1.6, 0.4, 12), 0.4, 12) / 2 })).filter((l) => l.points.length);
+    return good.length ? { tile: own.tile, lines: good } : null;
+  }
+  // How far a place is from the edge of the nearest path, below 0 on it.
+  function fromPath(lines, x, y) {
+    let least = 99;
+    for (const { points, half } of lines) for (let i = 0; i < Math.max(1, points.length - 1); i++) {
+      const [ax, ay] = points[i], [bx, by] = points[i + 1] || points[i], long = (bx - ax) ** 2 + (by - ay) ** 2, k = long ? Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / long)) : 0;
+      const dx = x - ax - (bx - ax) * k, dy = y - ay - (by - ay) * k; least = Math.min(least, Math.sqrt(dx * dx + dy * dy) - half);
+    }
+    return least + (noise(x * 0.8, y * 0.8, 31) - 0.5) * 0.5;
+  }
+
   // The theme's shore with every number in its range, or null.
   function settings(theme) {
     const own = theme.world?.shore;
@@ -29,7 +47,7 @@
     const water = (Array.isArray(own.water) ? own.water : []).filter((w) => isColor(w?.color)).slice(0, MAX_WATER).map((w) => ({ color: w.color, to: (last = Math.max(last + 0.05, num(w.to, last + 1, 0, 12))), strength: num(w.strength, 1, 0, 1) }));
     return {
       tile: own.tile, width: num(own.width, SHORE.width, 0, 6), wobble: num(own.wobble, SHORE.wobble, 0, 4), size: num(own.size, SHORE.size, 1, 30), seed: num(own.seed, SHORE.seed, 0, 9999),
-      wet: isColor(own.wet) ? own.wet : null, water, foam: isColor(own.foam?.color) ? { color: own.foam.color, seconds: num(own.foam.seconds, 6, 1, 60) } : null,
+      wet: isColor(own.wet) ? own.wet : null, water, drop: num(own.drop, 0, 0, 4), billows: num(own.billows, 0, 0, 4), paths: pathsOf(own.paths), cliff: isColor(own.cliff) ? own.cliff : isColor(own.wet) ? own.wet : null, shine: num(own.shine, 1, 0, 1), foam: isColor(own.foam?.color) ? { color: own.foam.color, seconds: num(own.foam.seconds, 6, 1, 60) } : null,
       ripples: isColor(own.ripples?.color) ? { color: own.ripples.color, strength: num(own.ripples.strength, 0.5, 0, 1) } : null,
       land: (Array.isArray(own.land) ? own.land : []).filter((l) => isObject(l) && Number.isFinite(l.x) && Number.isFinite(l.y)), reach: last,
     };
@@ -61,7 +79,7 @@
     if (kept.key === key) return kept.field;
     const shapes = rooms.filter((r) => own(r) !== false).map((r) => ({ rows: rowsOf(map, r), box: [r.x0, r.x1 + 1, r.y0, r.y1 + 1], width: num(own(r), s.width, 0, 6) }));
     for (const l of s.land) shapes.push({ x: l.x, y: l.y, width: num(l.r, 1, 0.3, 10) });
-    const w = (map.W + FAR * 2) * PER + 1, h = (map.H + FAR * 2) * PER + 1, out = new Float32Array(w * h);
+    const w = (map.W + FAR * 2) * PER + 1, h = (map.H + FAR * 2) * PER + 1, out = new Float32Array(w * h), ways = s.paths && new Float32Array(w * h).fill(99);
     for (let j = 0, o = 0; j < h; j++) for (let i = 0; i < w; i++, o++) {
       const x = i / PER - FAR, y = j / PER - FAR;
       const slack = s.wobble / 2 + BLEND, near = shapes.filter(({ box, width }) => !box || Math.max(box[0] - x, x - box[1], box[2] - y, y - box[3]) < width + slack + s.reach + 1);
@@ -74,38 +92,55 @@
         sea = Math.min(sea, d) - k * k * BLEND * 0.25;
       }
       out[o] = sea;
+      if (ways && sea < 0) ways[o] = fromPath(s.paths.lines, x, y);
     }
-    const at = (x, y) => {
+    const read = (from) => (x, y) => {
       const u = Math.min(w - 1.001, Math.max(0, (x + FAR) * PER)), v = Math.min(h - 1.001, Math.max(0, (y + FAR) * PER)), i = Math.floor(u), j = Math.floor(v), o = j * w + i, a = u - i, b = v - j;
-      return (out[o] * (1 - a) + out[o + 1] * a) * (1 - b) + (out[o + w] * (1 - a) + out[o + w + 1] * a) * b;
+      return (from[o] * (1 - a) + from[o + 1] * a) * (1 - b) + (from[o + w] * (1 - a) + from[o + w + 1] * a) * b;
     };
-    kept = { key, field: { ...s, at, far: FAR } };
+    // With a cliff, 2D shows its face below the land, so there the water starts where that ends: `foot` is how far it is from there.
+    const low = Math.round(s.drop * PER), feet = low ? out.slice() : out;
+    for (let o = w; low && o < feet.length; o++) for (let k = 1; k <= low && o - k * w >= 0; k++) feet[o] = Math.min(feet[o], out[o - k * w]);
+    const at = read(out), lean = s.drop * LEAN;
+    // How high the ground is in 3D that far from the coast: 0 on land, down a cliff to the water.
+    const height = (sea) => { const k = lean ? Math.min(1, Math.max(0, sea / lean)) : 0; return k * -s.drop; };
+    kept = { key, field: { ...s, at, foot: read(feet), path: ways ? read(ways) : null, height, lean, far: FAR } };
     return kept.field;
   }
 
   // Where the foam is at a part of its coming and going (0 to 1): how far out, and how wide it is there. It breaks up in places.
   const foamAt = (x, y, k) => { const n = noise(x * 0.9, y * 0.9, 5); return { out: 0.1 + 0.3 * (0.5 - 0.5 * Math.cos((k + n * 0.4) * Math.PI * 2)), wide: 0.15 * noise(x * 1.7, y * 1.7, 8) - 0.01 }; };
 
+  // How light the face of a cliff is at a place: a lit edge, blocks with cracks between them, and darker towards its foot.
+  function rock(shore, x, y, dither) {
+    let deep = 0;
+    while (deep < shore.drop && shore.at(x, y - deep) >= 0) deep += 0.0625;
+    const row = Math.floor(deep / 0.55 + noise(x * 0.7, 1, 3)), crack = Math.abs(((x * 1.3 + noise(x, row, 4) + row * 0.37) % 1) - 0.5) > 0.44;
+    return deep < 0.1 ? 1.35 : (crack ? 0.62 : 0.92 + (chance(Math.floor(x * 1.3 + row * 0.37), row, 6) - 0.5) * 0.24) * (1 - 0.45 * Math.min(1, deep / shore.drop + dither * 0.3));
+  }
+
   // The coast as pixel art of `t` pixels a tile, `far` tiles larger than the map on every side: { still, foam: [canvas, ...] }.
-  // ground: the tile of the land as a canvas.
-  function pictures(shore, map, t, ground) {
+  // ground, way: the tiles of the land and of its paths as a canvas.
+  function pictures(shore, map, t, ground, way) {
     const w = (map.W + FAR * 2) * t, h = (map.H + FAR * 2) * t, rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
     const make = () => { const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h; const ctx = canvas.getContext('2d'); return { canvas, ctx, image: ctx.createImageData(w, h) }; };
-    const still = make(), foam = shore.foam ? Array.from({ length: FOAM_FRAMES }, make) : [], tile = ground?.getContext('2d').getImageData(0, 0, ground.width, ground.height);
+    const still = make(), foam = shore.foam ? Array.from({ length: FOAM_FRAMES }, make) : [], dots = (c) => c?.getContext('2d').getImageData(0, 0, c.width, c.height), tile = dots(ground), gravel = shore.path && dots(way);
     const put = (image, o, [r, g, b], alpha = 255) => { image.data[o] = r; image.data[o + 1] = g; image.data[o + 2] = b; image.data[o + 3] = alpha; };
-    const water = shore.water.map((b) => ({ ...b, rgb: rgb(b.color) })), wet = shore.wet && rgb(shore.wet), white = shore.foam && rgb(shore.foam.color);
+    const water = shore.water.map((b) => ({ ...b, rgb: rgb(b.color) })), wet = shore.wet && rgb(shore.wet), cliff = shore.drop && shore.cliff && rgb(shore.cliff), white = shore.foam && rgb(shore.foam.color);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const o = (y * w + x) * 4, u = (x + 0.5) / t - FAR, v = (y + 0.5) / t - FAR, s = shore.at(u, v);
+      const o = (y * w + x) * 4, u = (x + 0.5) / t - FAR, v = (y + 0.5) / t - FAR, land = shore.at(u, v), s = land < 0 ? land : shore.drop ? shore.foot(u, v) : land;
       if (s > shore.reach + 0.5) { x += 3; continue; } // far out at sea: nothing to draw
       const dither = ((BAYER[(y % 4) * 4 + (x % 4)] + 0.5) / 16 - 0.5) * 0.5;
-      if (s < 0) {
+      if (land >= 0 && s < 0) {
+        if (cliff) put(still.image, o, cliff.map((c) => c * rock(shore, u, v, dither)));
+      } else if (s < 0) {
         if (wet && s > -0.28 + dither * 0.3) put(still.image, o, wet);
-        else if (tile) { const from = ((y % tile.height) * tile.width + (x % tile.width)) * 4; put(still.image, o, tile.data.subarray(from, from + 3)); }
+        else { const from = gravel && shore.path(u, v) < dither * 0.5 ? gravel : tile; if (from) { const i = ((y % from.height) * from.width + (x % from.width)) * 4; put(still.image, o, from.data.subarray(i, i + 3)); } }
       } else {
-        const band = water.find((b) => s < b.to + dither);
+        const drift = shore.billows ? (noise(u * 0.16, v * 0.3, 41) * 0.7 + noise(u * 0.5, v * 0.9, 42) * 0.3 - 0.5) * 2 * shore.billows : 0, band = water.find((b) => s + drift < b.to + dither);
         if (band) put(still.image, o, band.rgb, Math.round(band.strength * 255));
       }
-      if (s > -0.2 && s < 0.7) foam.forEach(({ image }, i) => { const f = foamAt(u, v, i / (FOAM_FRAMES * 2 - 2)); if (Math.abs(s - f.out) < f.wide) put(image, o, white, 235); });
+      if (s > -0.2 && s < 0.7 && (land >= 0 || !shore.drop)) foam.forEach(({ image }, i) => { const f = foamAt(u, v, i / (FOAM_FRAMES * 2 - 2)); if (Math.abs(s - f.out) < f.wide) put(image, o, white, 235); });
     }
     for (const { ctx, image } of [still, ...foam]) ctx.putImageData(image, 0, 0);
     return { still: still.canvas, foam: foam.map((f) => f.canvas) };

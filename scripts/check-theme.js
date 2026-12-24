@@ -192,6 +192,13 @@ function checkShore(theme, say) {
   for (const [i, w] of list(s.water).entries()) if (!color(w?.color) || !Number.isFinite(w.to)) say.problem(`world.shore: water ${i + 1} is { "color": "#rrggbb", "to": tiles from the coast }`);
   if (list(s.water).length > 4) say.hint('world.shore: only the first 4 bands of water show');
   for (const key of ['foam', 'ripples']) if (s[key] !== undefined && !color(s[key]?.color)) say.problem(`world.shore: ${key} needs a "color" such as "#ffffff"`);
+  if (s.cliff !== undefined && !color(s.cliff)) say.problem('world.shore: "cliff" is a colour such as "#6a6470"');
+  if (s.cliff !== undefined && !s.drop) say.hint('world.shore: "cliff" only shows with "drop", how high the land is above the water');
+  if (s.paths !== undefined) {
+    if (!isObject(s.paths) || typeof s.paths.tile !== 'string' || !exists('tiles', s.paths.tile)) say.problem('world.shore: "paths" needs a "tile" that exists, and "lines"');
+    const bad = list(s.paths?.lines).filter((l) => !list(l?.points || l).length || list(l?.points || l).some((p) => !Array.isArray(p) || !Number.isFinite(p[0]) || !Number.isFinite(p[1])));
+    if (bad.length) say.problem('world.shore: a line of "paths" is a list of places, [[x, y], [x, y]], or { "points": [...], "width": 2 }');
+  }
   if (s.wet !== undefined && !color(s.wet)) say.problem('world.shore: "wet" is a colour such as "#c2a26a"');
 }
 

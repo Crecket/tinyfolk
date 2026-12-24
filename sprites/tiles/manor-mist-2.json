@@ -1,0 +1,22 @@
+{
+  "size": [16, 16],
+  "colors": {"H": "#2f345e", "I": "#444b7a", "M": "#343a66"},
+  "frames": { "default": [[
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMIIIIIIIIIMMMMM",
+      "MMMMHHHHHHHHMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM",
+      "MMMMMMMMMMMMMMMM"
+    ]] }
+}

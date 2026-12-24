@@ -21,7 +21,7 @@
     { key: 'lamps', label: 'Lamplight', about: 'Light around fires, torches and lamps' },
     { key: 'stars', label: 'Stars', only: '3d' },
     { key: 'clouds', label: 'Clouds of colour', about: 'In the dark behind the rooms' }, // only in a theme with `world.clouds`
-    { key: 'surf', label: 'Moving water', about: 'Foam and ripples around the islands' }, // only in a theme with `world.shore`
+    { key: 'surf', label: 'Moving water', about: 'Foam, ripples and mist around the land' }, // only in a theme with `world.shore`
     { key: 'trails', label: 'Trails', about: 'Behind characters that fly' },
   ];
   const PETS = { key: 'pets', label: 'Pets', about: 'Small animals or robots that wander about and visit people' }; // only in a theme with `pets`
@@ -143,7 +143,7 @@
   const choice = (name, list = CHOICES[name].list) => `<label class="row" title="${escape(CHOICES[name].about)}"><span>${CHOICES[name].label}</span><select name="${name}">${list.map(([v, label]) => `<option value="${v}"${v === chosen[name] ? ' selected' : ''}>${label}</option>`).join('')}</select></label>`;
   const dayRow = () => `<div class="row"><span id="day-label">${CHOICES.daylight.label}</span><div class="icons" role="radiogroup" aria-labelledby="day-label">${CHOICES.daylight.list.map(([v, label]) => `<label title="${label}"><input type="radio" name="daylight" value="${v}" aria-label="${label}"${v === daylight() ? ' checked' : ''}><span>${DAY_ICONS[v]}</span></label>`).join('')}</div></div>`;
 
-  const lights = () => LIGHT.filter((i) => (i.key !== 'trails' || theme.world?.travel?.trail) && (i.key !== 'clouds' || theme.world?.clouds) && (i.key !== 'surf' || theme.world?.shore?.foam || theme.world?.shore?.ripples));
+  const lights = () => LIGHT.filter((i) => (i.key !== 'trails' || theme.world?.travel?.trail) && (i.key !== 'clouds' || theme.world?.clouds) && (i.key !== 'surf' || theme.world?.shore?.foam || theme.world?.shore?.ripples || theme.world?.shore?.billows));
   // Boxes and lists have no light, no weather and nothing to draw faster.
   function draw() {
     const world = !!theme.world;

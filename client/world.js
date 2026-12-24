@@ -61,7 +61,7 @@
 
   // Calls ask(kind, id) for every tile and piece of furniture a theme's world is drawn with.
   function askArt(theme, cfg, ask) {
-    for (const id of [...cfg.outsides, cfg.beyond, theme.world.shore?.tile]) if (typeof id === 'string' && id) ask('tiles', id);
+    for (const id of [...cfg.outsides, cfg.beyond, theme.world.shore?.tile, theme.world.shore?.paths?.tile]) if (typeof id === 'string' && id) ask('tiles', id);
     for (const f of [...cfg.scenery, ...cfg.scatter]) if (typeof f?.id === 'string') ask('furniture', f.id);
     for (const id of [...globalThis.FolkEffects.pieces(theme), ...globalThis.FolkTally.pieces(theme), ...globalThis.FolkPets.pieces(theme), ...edgePieces(theme)]) ask('furniture', id);
     for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop', 'gate']) if (cfg[kind]) ask('tiles', cfg[kind]);
@@ -82,7 +82,7 @@
     const found = [], chance = (key) => (hash(key) % 10000) / 10000, taken = new Set(); // not on top of bridges and other things outside
     for (const f of map.furniture) for (let j = 0; j < f.h / T; j++) for (let i = 0; i < f.w / T; i++) taken.add(`${f.x + i},${f.y + j}`);
     for (let y = -far; y < map.H + far; y++) for (let x = -far; x < map.W + far; x++) {
-      if ((map.at(x, y)?.type || 'outside') !== 'outside' || taken.has(`${x},${y}`)) continue;
+      if ((map.at(x, y)?.type || 'outside') !== 'outside' || taken.has(`${x},${y}`) || map.shore?.path?.(x + 0.5, y + 0.5) < 0.6) continue;
       const out = Math.max(-x, x - map.W + 1, -y, y - map.H + 1, 0); // tiles past the edge of the map
       for (const s of list) {
         const key = `${s.id}${x},${y}`, sea = Array.isArray(s.shore) && map.shore ? map.shore.at(x + 0.5, y + 0.5) : null;
@@ -675,11 +675,13 @@
     }
 
     // The colours a tile's art is made of, most used first, so 3D tiles match the flat ones. Outlines are left out.
-    function tileColors(id, type, palette = cfg.palette) {
+    // The colours of a tile, most of it first. part: [column, row, columns, rows], to look at one piece of it only.
+    function tileColors(id, type, palette = cfg.palette, part = null) {
       const a = art.tiles[id];
       if (!a) return [PLAIN[type] || PLAIN.floor];
       const count = {};
-      for (const ch of a.frames.default[0].join('')) if (ch !== 'O' && palette[ch]) count[ch] = (count[ch] || 0) + 1;
+      const rows = a.frames.default[0], [i, j, nx, ny] = part || [0, 0, 1, 1], cut = (list, k, n) => list.slice(Math.floor((k * list.length) / n), Math.max(Math.floor(((k + 1) * list.length) / n), Math.floor((k * list.length) / n) + 1));
+      for (const ch of cut(rows, j, ny).map((row) => cut(row, i, nx)).join('')) if (ch !== 'O' && palette[ch]) count[ch] = (count[ch] || 0) + 1;
       const list = Object.keys(count).sort((p, q) => count[q] - count[p]).slice(0, 3).map((ch) => palette[ch]);
       return list.length ? list : [PLAIN[type] || PLAIN.floor];
     }
@@ -723,9 +725,9 @@
     const coasts = { from: null, ground: null, made: null };
     function coast(mp) {
       if (!mp.shore) return null;
-      const ground = art.tiles[mp.shore.tile];
-      if (coasts.from !== mp.shore || coasts.ground !== ground) {
-        coasts.from = mp.shore; coasts.ground = ground; coasts.made = { ...globalThis.FolkShore.pictures(mp.shore, mp, T, ground && picture(ground, 0, cfg.palette, 't/' + mp.shore.tile)), far: mp.shore.far * T };
+      const ground = art.tiles[mp.shore.tile], path = art.tiles[mp.shore.paths?.tile];
+      if (coasts.from !== mp.shore || coasts.ground !== ground || coasts.path !== path) {
+        coasts.from = mp.shore; coasts.ground = ground; coasts.path = path; coasts.made = { ...globalThis.FolkShore.pictures(mp.shore, mp, T, ground && picture(ground, 0, cfg.palette, 't/' + mp.shore.tile), path && picture(path, 0, cfg.palette, 't/' + mp.shore.paths.tile)), far: mp.shore.far * T };
       }
       return coasts.made;
     }
@@ -745,7 +747,7 @@
       }
       if (!sea.foam.length) return;
       ctx.drawImage(sea.foam[globalThis.FolkShore.foamFrame(map.shore, now)], -sea.far, -sea.far);
-      for (const f of map.furniture) if (f.layer === 'floor' && !f.animated && (map.at(f.x, f.y)?.type || 'outside') === 'outside') drawPiece(ctx, f, now); // bridges go over it
+      for (const f of map.furniture) if (f.layer !== 'stand' && !f.animated && (map.at(f.x, f.y)?.type || 'outside') === 'outside') drawPiece(ctx, f, now); // bridges and roofs go over it
     }
 
     // The theme's clouds of colour over `n` by `n` outside tiles, counted from the top left of the world.
@@ -1174,7 +1176,8 @@
           const a = art.furniture[s.id];
           if (!a?.frames) continue;
           const pic = picture(a, 0, cfg.palette, 'f/' + s.id);
-          g.drawImage(pic, Math.round((s.x + far) * T - pic.width / 2), Math.round((s.y + far) * T - pic.height) + 2);
+          const sunk = Math.min(pic.height - 4, Math.round(-(map.shore?.height(map.shore.at(s.x, s.y)) || 0) * T * 0.7)), h = pic.height - sunk; // below a cliff they stand in the water or the mist
+          g.drawImage(pic, 0, 0, pic.width, h, Math.round((s.x + far) * T - pic.width / 2), Math.round((s.y + far) * T - h) + 2, pic.width, h);
         }
         scattered.key = mapKey;
       }
