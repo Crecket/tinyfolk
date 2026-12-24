@@ -2,7 +2,7 @@
 // Counts what the 3D world draws: triangles and draw calls in a frame, split into the picture, the shadows and the close-up, and
 // into what they are for. With --time it also times whole frames.
 // Usage: node scripts/measure-3d.js <theme id> [--size 3840x2160] [--people 20] [--views far,middle,near] [--quality all|high,medium,low,...]
-//        [--time] [--card] [--pictures folder] [--parts 8] [--port 5940]
+//        [--time] [--card] [--pictures folder] [--parts 8] [--port <a free one>]
 // Counting draws nothing, so it is quick at any size. --time and --pictures do draw, without the graphics card: such times are only
 // good to compare with each other. --card uses the real graphics card, with the browser that TINYFOLK_BROWSER names.
 // It starts a server and a browser of its own and stops both.
@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findBrowser, openBrowser } from './headless.js';
 import { ownFolder } from './own-folder.js';
+import { freePort } from '../test/server.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VIEWS = ['far', 'middle', 'near'];
@@ -34,11 +35,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const args = process.argv.slice(2);
 const option = (name, or) => { const at = args.indexOf(`--${name}`); return at < 0 ? or : args.splice(at, 2)[1] || or; };
 const flag = (name) => { const at = args.indexOf(`--${name}`); if (at >= 0) args.splice(at, 1); return at >= 0; };
-const [width, height] = option('size', '3840x2160').split('x').map(Number), people = Number(option('people', 20)), port = Number(option('port', 5940)), parts = Number(option('parts', 8));
+const [width, height] = option('size', '3840x2160').split('x').map(Number), people = Number(option('people', 20)), port = Number(option('port', 0)) || await freePort(), parts = Number(option('parts', 8));
 const views = option('views', VIEWS.join()).split(','), pictures = option('pictures', ''), quality = option('quality', 'high'), timed = flag('time'), card = flag('card');
 const tried = quality === 'all' ? Object.keys(SETTINGS) : quality.split(',');
 const [id] = args;
-if (!id || args.length > 1 || !width || !height || views.some((v) => !VIEWS.includes(v)) || tried.some((q) => !SETTINGS[q])) stop(`Usage: node scripts/measure-3d.js <theme id> [--size 3840x2160] [--people 20] [--views ${VIEWS.join()}] [--quality all or some of: ${Object.keys(SETTINGS).join(', ')}] [--time] [--card] [--pictures folder] [--parts 8] [--port 5940]`);
+if (!id || args.length > 1 || !width || !height || views.some((v) => !VIEWS.includes(v)) || tried.some((q) => !SETTINGS[q])) stop(`Usage: node scripts/measure-3d.js <theme id> [--size 3840x2160] [--people 20] [--views ${VIEWS.join()}] [--quality all or some of: ${Object.keys(SETTINGS).join(', ')}] [--time] [--card] [--pictures folder] [--parts 8] [--port <a free one>]`);
 
 // ---------- in the page ----------
 
