@@ -1071,8 +1071,8 @@
       "stretch": 420,
       "scenes": ["woods", "village", "snow"],
       "lines": [
-        { "pieces": ["train-track"], "at": 10, "gap": 4, "loose": 0, "layer": "floor", "low": 6.7 },
-        { "pieces": ["train-track"], "at": 25, "gap": 4, "loose": 0, "layer": "floor", "low": 6.7 },
+        { "pieces": ["train-track"], "at": 10, "gap": 4, "loose": 0, "layer": "floor", "low": 6.75 },
+        { "pieces": ["train-track"], "at": 25, "gap": 4, "loose": 0, "layer": "floor", "low": 6.75 },
         { "pieces": ["train-track-small"], "at": -7, "gap": 4, "loose": 0, "layer": "floor", "low": 2.2 },
         { "pieces": ["train-pole"], "at": 0.5, "gap": 15, "loose": 0 },
         { "pieces": ["train-pole"], "at": 33.5, "gap": 15, "loose": 0 },
