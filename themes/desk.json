@@ -1093,6 +1093,16 @@
             "y": 4
           },
           {
+            "id": "desk-sandpaper",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "id": "desk-plate",
+            "x": 10,
+            "y": 1
+          },
+          {
             "id": "desk-sharpener",
             "x": 3,
             "y": 1
@@ -1104,47 +1114,6 @@
             "phase": 300
           },
           {
-            "id": "desk-bench",
-            "x": 3,
-            "y": 6
-          },
-          {
-            "id": "desk-tower",
-            "x": 11,
-            "y": 2
-          },
-          {
-            "id": "desk-bench",
-            "x": 12,
-            "y": 6,
-            "phase": 200
-          },
-          {
-            "id": "desk-logs",
-            "x": 16,
-            "y": 6
-          },
-          {
-            "id": "desk-spool",
-            "x": 15,
-            "y": 1
-          },
-          {
-            "id": "desk-tape",
-            "x": 17,
-            "y": 1
-          },
-          {
-            "id": "desk-box",
-            "x": 19,
-            "y": 3
-          },
-          {
-            "id": "desk-box",
-            "x": 19,
-            "y": 4
-          },
-          {
             "id": "desk-shaving",
             "x": 5,
             "y": 3
@@ -1152,17 +1121,63 @@
           {
             "id": "desk-shaving",
             "x": 2,
-            "y": 4
-          },
-          {
-            "id": "desk-shaving",
-            "x": 9,
             "y": 3
           },
           {
-            "id": "desk-pushpin",
-            "x": 1,
-            "y": 7
+            "id": "desk-shaving",
+            "x": 8,
+            "y": 3
+          },
+          {
+            "id": "desk-castle",
+            "x": 12,
+            "y": 1
+          },
+          {
+            "id": "desk-tower",
+            "x": 14,
+            "y": 5
+          },
+          {
+            "id": "desk-bench",
+            "x": 3,
+            "y": 6
+          },
+          {
+            "id": "desk-bench",
+            "x": 7,
+            "y": 6,
+            "phase": 200
+          },
+          {
+            "id": "desk-logs",
+            "x": 17,
+            "y": 6
+          },
+          {
+            "id": "desk-spool",
+            "x": 17,
+            "y": 0
+          },
+          {
+            "id": "desk-tape",
+            "x": 18,
+            "y": 0
+          },
+          {
+            "id": "desk-box",
+            "x": 20,
+            "y": 3
+          },
+          {
+            "id": "desk-box",
+            "x": 20,
+            "y": 4
+          },
+          {
+            "id": "desk-box",
+            "x": 20,
+            "y": 5
           }
         ],
         "spots": [
@@ -1197,44 +1212,52 @@
             ]
           },
           {
-            "x": 10,
-            "y": 3,
+            "x": 11,
+            "y": 4,
             "for": [
               "building"
             ]
           },
           {
-            "x": 13,
-            "y": 3,
+            "x": 16,
+            "y": 4,
             "face": "left",
             "for": [
               "building"
             ]
           },
           {
-            "x": 12,
-            "y": 5,
+            "x": 13,
+            "y": 6,
             "for": [
               "building"
             ]
           },
           {
-            "x": 18,
+            "x": 16,
+            "y": 6,
+            "face": "left",
+            "for": [
+              "building"
+            ]
+          },
+          {
+            "x": 19,
             "y": 4,
             "for": [
               "installing"
             ]
           },
           {
-            "x": 18,
+            "x": 19,
             "y": 3,
             "for": [
               "installing"
             ]
           },
           {
-            "x": 17,
-            "y": 4,
+            "x": 19,
+            "y": 5,
             "for": [
               "installing"
             ]
@@ -1249,24 +1272,20 @@
             "face": "left"
           },
           {
-            "x": 11,
+            "x": 6,
             "y": 6
           },
           {
-            "x": 14,
+            "x": 9,
             "y": 6,
             "face": "left"
           },
           {
-            "x": 4,
-            "y": 4
-          },
-          {
-            "x": 8,
+            "x": 12,
             "y": 5
           },
           {
-            "x": 16,
+            "x": 4,
             "y": 4
           }
         ]
@@ -1285,6 +1304,7 @@
         {
           "when": "building",
           "on": [
+            "desk-castle",
             "desk-tower",
             "desk-bench"
           ],
@@ -1392,44 +1412,39 @@
             "y": -1
           },
           {
-            "id": "desk-domino",
+            "id": "desk-domino-run",
             "x": 1,
             "y": 1
           },
           {
-            "id": "desk-domino-2",
-            "x": 3,
+            "id": "desk-domino-run",
+            "x": 4,
             "y": 1
           },
           {
             "id": "desk-domino",
-            "x": 5,
-            "y": 1
-          },
-          {
-            "id": "desk-domino-2",
             "x": 7,
             "y": 1
           },
           {
             "id": "desk-domino-2",
-            "x": 1,
-            "y": 4
+            "x": 8,
+            "y": 2
           },
           {
             "id": "desk-domino",
-            "x": 3,
-            "y": 4
-          },
-          {
-            "id": "desk-domino-2",
-            "x": 5,
-            "y": 4
-          },
-          {
-            "id": "desk-domino-down",
             "x": 7,
-            "y": 5
+            "y": 3
+          },
+          {
+            "id": "desk-domino-run",
+            "x": 4,
+            "y": 4
+          },
+          {
+            "id": "desk-domino-fall",
+            "x": 1,
+            "y": 4
           },
           {
             "id": "desk-knife",
@@ -1444,47 +1459,48 @@
         ],
         "spots": [
           {
-            "x": 2,
-            "y": 2
-          },
-          {
-            "x": 8,
-            "y": 2,
-            "face": "left"
-          },
-          {
-            "x": 2,
-            "y": 5
-          },
-          {
-            "x": 6,
-            "y": 5,
-            "face": "left"
-          },
-          {
-            "x": 4,
-            "y": 2
-          },
-          {
-            "x": 6,
-            "y": 2,
-            "face": "left"
-          },
-          {
-            "x": 0,
-            "y": 5
-          },
-          {
-            "x": 4,
-            "y": 5
-          },
-          {
             "x": 3,
+            "y": 3
+          },
+          {
+            "x": 6,
+            "y": 3
+          },
+          {
+            "x": 2,
             "y": 6
           },
           {
             "x": 5,
-            "y": 7
+            "y": 6
+          },
+          {
+            "x": 0,
+            "y": 2
+          },
+          {
+            "x": 9,
+            "y": 2,
+            "face": "left"
+          },
+          {
+            "x": 1,
+            "y": 3
+          },
+          {
+            "x": 8,
+            "y": 4,
+            "face": "left"
+          },
+          {
+            "x": 4,
+            "y": 3,
+            "face": "left"
+          },
+          {
+            "x": 6,
+            "y": 6,
+            "face": "left"
           }
         ]
       },
@@ -1493,7 +1509,9 @@
           "when": "testing",
           "on": [
             "desk-domino",
-            "desk-domino-2"
+            "desk-domino-2",
+            "desk-domino-run",
+            "desk-domino-fall"
           ],
           "offset": [
             0,
@@ -1507,7 +1525,9 @@
           "result": "ok",
           "on": [
             "desk-domino",
-            "desk-domino-2"
+            "desk-domino-2",
+            "desk-domino-run",
+            "desk-domino-fall"
           ],
           "effect": "allfall"
         },
@@ -2126,24 +2146,14 @@
             "y": -1
           },
           {
-            "id": "desk-mug",
-            "x": 1,
-            "y": 1
+            "id": "desk-mug-big",
+            "x": 0,
+            "y": 0
           },
           {
-            "id": "desk-mug-front",
-            "x": 1,
-            "y": 2
-          },
-          {
-            "id": "desk-teacup",
-            "x": 6,
-            "y": 1
-          },
-          {
-            "id": "desk-teacup-front",
-            "x": 6,
-            "y": 2
+            "id": "desk-mug-big-front",
+            "x": 0,
+            "y": 3
           },
           {
             "id": "desk-matchbox",
@@ -2163,78 +2173,67 @@
           {
             "id": "desk-matchbox",
             "x": 11,
-            "y": 9
+            "y": 4
           },
           {
             "id": "desk-matchbox",
             "x": 13,
-            "y": 9
+            "y": 4
           },
           {
             "id": "desk-matchbox",
             "x": 15,
-            "y": 9
+            "y": 4
           },
           {
-            "id": "desk-biscuit",
-            "x": 3,
+            "id": "desk-tealight",
+            "x": 9,
+            "y": 3
+          },
+          {
+            "id": "desk-biscuits",
+            "x": 4,
+            "y": 8
+          },
+          {
+            "id": "desk-jar",
+            "x": 12,
             "y": 7
           },
           {
             "id": "desk-sugar",
-            "x": 2,
-            "y": 8
-          },
-          {
-            "id": "desk-sugar",
-            "x": 5,
-            "y": 8
-          },
-          {
-            "id": "desk-sugar",
             "x": 3,
-            "y": 9
-          },
-          {
-            "id": "desk-biscuit",
-            "x": 8,
             "y": 8
-          },
-          {
-            "id": "desk-sugar",
-            "x": 7,
-            "y": 9
-          },
-          {
-            "id": "desk-sugar",
-            "x": 10,
-            "y": 9
           },
           {
             "id": "desk-sugar",
             "x": 9,
+            "y": 9
+          },
+          {
+            "id": "desk-sugar",
+            "x": 3,
             "y": 10
           },
           {
-            "id": "desk-tealight",
-            "x": 6,
-            "y": 6
-          },
-          {
-            "id": "desk-tealight",
-            "x": 12,
-            "y": 6,
-            "phase": 130
-          },
-          {
-            "id": "desk-spoon",
-            "x": 1,
+            "id": "desk-sugar",
+            "x": 9,
             "y": 11
           },
           {
-            "id": "desk-crumbs",
+            "id": "desk-sugar",
             "x": 5,
-            "y": 10
+            "y": 12
+          },
+          {
+            "id": "desk-sugar",
+            "x": 7,
+            "y": 12
+          },
+          {
+            "id": "desk-spoon",
+            "x": 10,
+            "y": 11
           },
           {
             "id": "desk-crumbs",
@@ -2244,13 +2243,13 @@
           {
             "id": "desk-crumbs",
             "x": 2,
-            "y": 6
+            "y": 7
           }
         ],
         "spots": [
           {
             "x": 2,
-            "y": 2,
+            "y": 3,
             "pose": "eat",
             "prop": "desk-chalkcup",
             "wear": {
@@ -2267,32 +2266,7 @@
             }
           },
           {
-            "x": 5,
-            "y": 8,
-            "face": "left",
-            "pose": "eat",
-            "prop": "desk-crumb"
-          },
-          {
-            "x": 7,
-            "y": 2,
-            "pose": "eat",
-            "prop": "desk-chalkcup",
-            "wear": {
-              "off": [
-                "head",
-                "back",
-                "face"
-              ],
-              "body": "body/desk-swim",
-              "colors": {
-                "C": "#5fc4d8",
-                "A": "#dc4a3b"
-              }
-            }
-          },
-          {
-            "x": 2,
+            "x": 3,
             "y": 8,
             "pose": "eat",
             "prop": "desk-crumb"
@@ -2313,35 +2287,33 @@
             }
           },
           {
-            "x": 10,
-            "y": 9,
+            "x": 4,
+            "y": 3,
             "face": "left",
             "pose": "eat",
-            "prop": "desk-crumb"
-          },
-          {
-            "x": 7,
-            "y": 9,
-            "pose": "eat",
-            "prop": "desk-crumb"
-          },
-          {
-            "x": 13,
-            "y": 1,
-            "pose": "lie",
+            "prop": "desk-chalkcup",
             "wear": {
               "off": [
                 "head",
                 "back",
                 "face"
               ],
-              "on": [
-                "rest/desk-cover"
-              ]
+              "body": "body/desk-swim",
+              "colors": {
+                "C": "#5fc4d8",
+                "A": "#dc4a3b"
+              }
             }
           },
           {
-            "x": 15,
+            "x": 9,
+            "y": 9,
+            "face": "left",
+            "pose": "eat",
+            "prop": "desk-crumb"
+          },
+          {
+            "x": 13,
             "y": 1,
             "pose": "lie",
             "wear": {
@@ -2357,13 +2329,31 @@
           },
           {
             "x": 3,
-            "y": 9,
+            "y": 3,
+            "pose": "eat",
+            "prop": "desk-chalkcup",
+            "wear": {
+              "off": [
+                "head",
+                "back",
+                "face"
+              ],
+              "body": "body/desk-swim",
+              "colors": {
+                "C": "#5fc4d8",
+                "A": "#dc4a3b"
+              }
+            }
+          },
+          {
+            "x": 3,
+            "y": 10,
             "pose": "eat",
             "prop": "desk-crumb"
           },
           {
-            "x": 11,
-            "y": 9,
+            "x": 15,
+            "y": 1,
             "pose": "lie",
             "wear": {
               "off": [
@@ -2378,13 +2368,14 @@
           },
           {
             "x": 9,
-            "y": 10,
+            "y": 11,
+            "face": "left",
             "pose": "eat",
             "prop": "desk-crumb"
           },
           {
-            "x": 13,
-            "y": 9,
+            "x": 11,
+            "y": 4,
             "pose": "lie",
             "wear": {
               "off": [
@@ -2398,8 +2389,36 @@
             }
           },
           {
+            "x": 5,
+            "y": 12,
+            "pose": "eat",
+            "prop": "desk-crumb"
+          },
+          {
+            "x": 13,
+            "y": 4,
+            "pose": "lie",
+            "wear": {
+              "off": [
+                "head",
+                "back",
+                "face"
+              ],
+              "on": [
+                "rest/desk-cover"
+              ]
+            }
+          },
+          {
+            "x": 7,
+            "y": 12,
+            "face": "left",
+            "pose": "eat",
+            "prop": "desk-crumb"
+          },
+          {
             "x": 15,
-            "y": 9,
+            "y": 4,
             "pose": "lie",
             "wear": {
               "off": [
@@ -4216,44 +4235,14 @@
         "y": 25
       },
       {
-        "id": "desk-paperball",
-        "x": 63,
-        "y": 14
-      },
-      {
-        "id": "desk-coin",
-        "x": 18,
-        "y": 21
-      },
-      {
-        "id": "desk-coin",
-        "x": 19,
-        "y": 34
-      },
-      {
-        "id": "desk-coin",
-        "x": 41,
-        "y": 11
-      },
-      {
         "id": "desk-clip",
         "x": 38,
         "y": 34
       },
       {
         "id": "desk-clip",
-        "x": 56,
-        "y": 26
-      },
-      {
-        "id": "desk-clip",
         "x": 14,
         "y": 9
-      },
-      {
-        "id": "desk-band",
-        "x": 63,
-        "y": 28
       },
       {
         "id": "desk-stain",
@@ -4287,23 +4276,8 @@
       },
       {
         "id": "desk-crumbs",
-        "x": 19,
-        "y": 24
-      },
-      {
-        "id": "desk-crumbs",
-        "x": 18,
-        "y": 30
-      },
-      {
-        "id": "desk-crumbs",
         "x": 3,
         "y": 38
-      },
-      {
-        "id": "desk-crumbs",
-        "x": 39,
-        "y": 28
       },
       {
         "id": "desk-pushpin",
@@ -4639,6 +4613,24 @@
         "id": "desk-front",
         "x": 65,
         "y": 41
+      },
+      {
+        "id": "desk-moon",
+        "x": 63,
+        "y": 27,
+        "layer": "stand"
+      },
+      {
+        "id": "desk-cat",
+        "x": 67,
+        "y": 3,
+        "layer": "stand"
+      },
+      {
+        "id": "desk-slippers",
+        "x": -7,
+        "y": 22,
+        "layer": "stand"
       }
     ],
     "gate": {
@@ -4722,10 +4714,10 @@
       "2": "#bd8552",
       "3": "#cf9a68",
       "4": "#f8ece4",
-      "5": "#eec4ba",
-      "6": "#dd9488",
-      "7": "#7d8594",
-      "8": "#6f7787",
+      "5": "#f0d3ca",
+      "6": "#e4aca0",
+      "7": "#6d8f94",
+      "8": "#668689",
       "9": "#ffffff",
       "O": "#2a2430",
       "v": "#94653d",
@@ -4778,7 +4770,7 @@
     }
   },
   "world3d": {
-    "sky": "#c3d3e2",
+    "sky": "#c5d6d8",
     "wall": 1,
     "ground": "desk-top",
     "sun": {
@@ -4819,6 +4811,16 @@
     "dusk": {
       "sky": "#f0b48c",
       "sun": "#ff9a5a"
-    }
+    },
+    "around": [
+      {
+        "model": "desk-wall",
+        "at": [
+          33,
+          -4
+        ],
+        "side": "top"
+      }
+    ]
   }
 }
