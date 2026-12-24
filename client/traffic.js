@@ -161,7 +161,7 @@
         if (own.length && scenes.length && !own.includes(scenes[Math.floor(k * gap / pace / stretch) % scenes.length])) continue;
         if (chance(`${key}?`) > num(l.chance, 1, 0, 1)) continue;
         const s = within(side, chance(`${key}s`)), q = ahead(line);
-        out.push({ id: all[Math.floor(chance(`${key}p`) * all.length)], x: across ? q : s, y: across ? s : q, up: within(up, chance(`${key}u`)), size: within(size, chance(`${key}z`)), turn: l.turns === true ? chance(`${key}t`) * Math.PI * 2 : 0, flip: l.turns === true && chance(`${key}t`) > 0.5, alpha: Math.min(1, (line - start) / FADE, (end - line) / FADE), low: num(l.low, 0, 0, 6), layer: l.layer === 'floor' ? 'floor' : 'stand' });
+        out.push({ id: all[Math.floor(chance(`${key}p`) * all.length)], x: across ? q : s, y: across ? s : q, up: within(up, chance(`${key}u`)), size: within(size, chance(`${key}z`)), turn: l.turns === true ? chance(`${key}t`) * Math.PI * 2 : 0, flip: l.turns === true && chance(`${key}t`) > 0.5, alpha: Math.min(1, (line - start) / FADE, (end - line) / FADE), low: num(l.low, 0, 0, 12), layer: l.layer === 'floor' ? 'floor' : 'stand' });
       }
     });
     return out;
