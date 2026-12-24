@@ -620,17 +620,20 @@ function create(container, before, art) {
   }
   // The landscape that slides past: many of the same, so each kind goes to the graphics card at once.
   const passers = new Map(), facingUp = new THREE.Vector3(0, 1, 0);
+  let passLevel = -1;
   function drawPassing(list) {
-    const kinds = new Map();
+    const kinds = new Map(), wanted = Math.min(MIDDLE, levelFor(pixels() / view.dist, passLevel, FolkShow.detail()));
+    passLevel = wanted;
     for (const p of list) if (kinds.has(p.id)) kinds.get(p.id).push(p); else kinds.set(p.id, [p]);
     for (const [id, meshes] of passers) if (!kinds.has(id)) for (const m of meshes) m.visible = false;
     for (const [id, all] of kinds) {
       let meshes = passers.get(id);
-      if (!meshes || meshes[0]?.userData.room < all.length) {
-        const made = shapes.get(id, MIDDLE)?.shapes, room = Math.ceil(all.length * 1.5) + 4;
+      if (!meshes || meshes[0]?.userData.room < all.length || meshes[0]?.userData.level !== wanted) {
+        if (shapes.has(id, MIDDLE)) shapes.make(id, wanted);
+        const made = shapes.get(id, wanted)?.shapes, room = Math.ceil(all.length * 1.5) + 4;
         if (!made) continue;
         for (const m of meshes || []) { scene.remove(m); m.dispose(); }
-        meshes = meshesOf(made, materials).map((one) => { const m = new THREE.InstancedMesh(one.geometry, one.material, room); m.castShadow = one.castShadow && models.furniture[id].shadow !== false; m.receiveShadow = one.receiveShadow; m.layers.mask = one.layers.mask; m.frustumCulled = false; m.userData.room = room; m.name = `passing/${id}`; scene.add(m); return m; });
+        meshes = meshesOf(made, materials).map((one) => { const m = new THREE.InstancedMesh(one.geometry, one.material, room); m.castShadow = one.castShadow && models.furniture[id].shadow !== false; m.receiveShadow = one.receiveShadow; m.layers.mask = one.layers.mask; m.frustumCulled = false; m.userData.room = room; m.userData.level = wanted; m.name = `passing/${id}`; scene.add(m); return m; });
         passers.set(id, meshes);
       }
       all.forEach((p, i) => { spot.compose(place.set(p.x, p.up - dropOf(), p.y), turned.setFromAxisAngle(facingUp, p.turn), sized.setScalar(p.size * Math.max(0.01, p.alpha))); for (const m of meshes) m.setMatrixAt(i, spot); });
@@ -806,7 +809,9 @@ function create(container, before, art) {
       if (split?.[3] === 'inlay' && t.type !== 'wall') { // a flat floor of coloured pieces, each as in the 2D tile
         const [nx, nz] = split;
         if (up || !hasHull(map.rooms[t.room])) base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, h: 0.19 + up, w: 1, d: 1, grain, color: new THREE.Color(colors[0]) });
-        for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) open.push({ x: x + i / nx, y: y + j / nz, w: 1 / nx, d: 1 / nz, up, grain, color: pieceColor(art.tileColors(id, t.type, map.rooms[t.room]?.palette, [i, j, nx, nz]), `${x},${y},${i},${j}`, 0.12) });
+        const pieces = Array.from({ length: nx }, (_, i) => Array.from({ length: nz }, (_, j) => art.tileColors(id, t.type, map.rooms[t.room]?.palette, [i, j, nx, nz])));
+        open.push({ x, y, up: up - 0.01, grain, color: new THREE.Color(colors[0]) }); // behind the seams
+        for (const { i, j, w, d } of sameTogether(pieces)) open.push({ x: x + i / nx, y: y + j / nz, w: w / nx, d: d / nz, up, grain, color: pieceColor(pieces[i][j], `${x},${y},${i},${j}`, 0.12) });
         continue;
       }
       if (t.type !== 'wall' || t.edge) {
@@ -834,6 +839,20 @@ function create(container, before, art) {
     for (const s of upper.values()) for (const mesh of addBlocks(s.blocks, 'walls', false)) built.sides.push({ x: s.x, z: s.z, mesh });
   }
 
+  // Pieces of an inlaid tile that lie next to each other in the same colours, as one: { i, j, w, d } in pieces.
+  function sameTogether(pieces) {
+    const keys = pieces.map((row) => row.map(String)), list = [];
+    for (let i = 0; i < keys.length; i++) for (let j = 0; j < keys[i].length; j++) {
+      const key = keys[i][j];
+      if (key === null) continue;
+      let d = 1, w = 1;
+      while (keys[i][j + d] === key) d++;
+      while (keys[i + w]?.slice(j, j + d).every((k) => k === key)) w++;
+      for (let a = i; a < i + w; a++) keys[a].fill(null, j, j + d);
+      list.push({ i, j, w, d });
+    }
+    return list;
+  }
   // Grass, sand and other ground that goes on from tile to tile, in one sheet.
   function addOpenGround(tiles) {
     if (!tiles.length) return;
@@ -1294,7 +1313,7 @@ function create(container, before, art) {
     return true;
   }
 
-  const placePieces = () => pieces.update({ camera, pixels: pixels(), inSun, sunKey: aimed.key, detail: FolkShow.detail(), shadows: FolkShow.shadowSize() > 0, making: !wanted });
+  const placePieces = () => pieces.update({ camera, pixels: pixels(), inSun, toSun: light.from, sunKey: aimed.key, detail: FolkShow.detail(), shadows: FolkShow.shadowSize() > 0, making: !wanted });
 
   function draw(list, now, dt, fx, looks) {
     if (!map) return;

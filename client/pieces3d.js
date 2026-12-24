@@ -51,19 +51,22 @@ export function createPieces(parent, shapes, materials) {
   function move(kind, i, to) { const p = kind.pieces[i]; p.matrix = to.clone(); p.at.setFromMatrixPosition(to); p.grown = scale.setFromMatrixScale(to).x; kind.changed = stale = true; }
 
   // Decides for every piece what to draw. pixels: how many a tile has at one tile from the camera. inSun(at, radius): may its shadow
-  // fall in view. making: whether missing levels may be made now. Returns true when anything changed.
-  function update({ camera, pixels, inSun, sunKey, detail, shadows, making }) {
+  // fall in the box shadows are drawn for, toSun the way to the light. making: whether missing levels may be made now. Returns true when anything changed.
+  function update({ camera, pixels, inSun, toSun, sunKey, detail, shadows, making }) {
     const from = [...camera.matrixWorld.elements, ...camera.projectionMatrix.elements, pixels, sunKey, detail, shadows].join();
     if (!stale && from === seenFrom) return false;
     seenFrom = from; stale = false;
     frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     let changed = false, missing = null;
+    const slant = Math.hypot(toSun.x, toSun.z) / Math.max(0.05, toSun.y); // how far a shadow reaches for each tile of height
     for (const kind of kinds) {
       const radius = shapes.get(kind.id, FAR)?.radius || 1, size = Math.min(1.5, Math.max(0.5, radius));
       for (const p of kind.pieces) {
         const round = radius * p.grown + EDGE, away = Math.max(0.1, p.at.distanceTo(camera.position));
         ball.center.copy(p.at); ball.radius = round;
-        const seen = kind.visible && frustum.intersectsSphere(ball), lit = shadows && kind.visible && kind.casts && inSun(p.at, round);
+        const seen = kind.visible && frustum.intersectsSphere(ball);
+        ball.radius += slant * (round * 2 + Math.max(0, p.at.y)); // everywhere its shadow can lie
+        const lit = shadows && kind.visible && kind.casts && inSun(p.at, round) && (seen || frustum.intersectsSphere(ball));
         const wanted = levelFor((pixels / away) * size, p.level, detail), level = seen ? wanted : Math.min(wanted, MIDDLE); // out of view only its shadow shows
         if (p.level !== level || p.seen !== seen || p.lit !== lit) { p.level = level; p.seen = seen; p.lit = lit; kind.changed = true; }
         for (const need of [seen && level, lit && casterLevel(level)]) if (need !== false && !shapes.has(kind.id, need) && (!missing || away < missing.away)) missing = { id: kind.id, level: need, away };
