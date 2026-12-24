@@ -34,6 +34,7 @@ Everything is optional; every lookup falls back to a default.
 | `classes` | Keyed by `main`, a subagent type, or `default`. Each has `title` (may use `{type}`), `icon`, and optionally `sprite`: `{ "parts": ["head/helmet", "back/cape"], "colors": { "C": "#6f7f99" }, "prop": "sword" }` (parts and colours: see the `pixel-art` skill; `prop` is held while working). A key may hold a list of classes instead of one; the worker id picks one, so a worker keeps its look (Fantasy does this for `general-purpose` and `default`). |
 | `body` | The base body every class in the theme stands on, such as `"body/suit"` (default `body/base`). A class may set its own `sprite.body`. |
 | `hair` | The hair styles workers of this theme get, such as `["hair/buzz", "hair/curls"]`; a class may set its own `sprite.hair`. Leave it out and workers pick from every hair part, including other themes' styles, so a theme with sprites should always list its own. |
+| `creatures` | Heads of animals, robots and things in place of a person's, such as `["creature/fox", "creature/owl", "person"]`. Everyone gets one of the list and keeps it; a class may set its own `sprite.creatures`. See "Creatures". |
 | `variety` | Small differences between people of the same class: extra parts by chance, colours, height and build. See "Variety". |
 | `states` | Emoji for `sleepy`, `alert`, `done`. |
 | `layout` | Grid size for the scene: `{ "cols": 4, "rows": 2 }`. |
@@ -480,14 +481,30 @@ With `"renderer": "sprites"` each card shows the worker's pixel character in pla
 
 ## The cast belongs to the theme
 
-A theme is its characters as much as its rooms. Every part a worker wears comes from the theme: the class `parts`, the role `parts`, the theme's `body` and its `hair` list. Draw a new theme its own parts (see the `pixel-art` skill) and do not list another theme's parts unless you mean to share them. Fantasy stands on `body/base` and Space on `body/suit`, each with its own headgear, coats and props. They share most hair styles and face pieces on purpose.
+A theme is its characters as much as its rooms. Every part a worker wears comes from the theme: the class `parts`, the role `parts`, the theme's `body` its `hair` list and its `creatures`. Draw a new theme its own parts (see the `pixel-art` skill) and do not list another theme's parts unless you mean to share them. Fantasy stands on `body/base` and Space on `body/suit`, each with its own headgear, coats and props. They share most hair styles and face pieces on purpose.
 
 Parts that are there for any theme that wants them:
 
 - `hair/`: `short`, `long`, `spiky`, `bun`, `buzz`, `ponytail`, `curls`, `braids`, `bob`, `mohawk`, `afro`, `swept`, `wavy`, `pigtails`, `undercut`, `bald`. `"hair": []` in a class gives it no hair at all.
-- `body/` as a whole outfit, for a class's `sprite.body`: `tunic`, `dress`, `plate`, `chain`, `apron`, `cloak`, `vest`, `uniform`, `padded` (a thick spacesuit), and `base` and `suit`. `robe` and `coat` go over a body instead, in `parts`.
+- `body/` as a whole outfit, for a class's `sprite.body`: `tunic`, `dress`, `plate`, `chain`, `apron`, `cloak`, `vest`, `uniform`, `padded` (a thick spacesuit), and `base` and `suit`. `robe` and `coat` go over a body instead, in `parts`. For fun and for the weather: `hawaii`, `stripes`, `sailor`, `raincoat`, `poncho`, `kimono`, `armour`, `party`.
 - `face/`: `glasses`, `moustache`, `beard-short`, `freckles`, `scar`, `eye-patch`, `earrings`, `robot`, and the older `beard-long`, `beard-braid`, `scarf`, `goggles`, `visor`.
-- `head/`: `circlet`, `crown`, `straw-hat`, `beanie` and `headphones` go with most settings.
+- `head/`: `circlet`, `crown`, `straw-hat`, `beanie` and `headphones` go with most settings, and so do `chef`, `party`, `sombrero`, `propeller`, `ushanka` and `fez`.
+
+### Creatures
+
+People are the default, not the rule. A creature is a head that takes the place of a person's and goes with every outfit, hat and pair of glasses, so ten heads and ten classes make a hundred characters. Its fur colour is also the colour of the hands, and each head has a few coats of its own.
+
+```json
+"creatures": ["creature/penguin", "creature/duck", "creature/owl", "person"],
+"classes": { "main": [{ "title": "Captain", "sprite": { "parts": ["body/uniform", "head/peaked-cap"], "creatures": ["creature/penguin"] } }] }
+```
+
+- The list works as `hair` does: one is picked by the worker's id, the class's own list wins over the theme's, and `[]` or `"person"` gives a person. Name one twice to see it more often.
+- There are woodland animals (`fox`, `badger`, `rabbit`, `mouse`, `cat`, `bear`, `hedgehog`, `frog`), birds (`penguin`, `duck`, `pelican`, `flamingo`, `owl`, `parrot`, `chicken`, `toucan`, `raven`), beasts (`wolf`, `goat`, `boar`, `minotaur`, `lizard`, `goblin`, `drowner`, `skull`), aliens (`grey`, `cyclops`, `squid`, `snail`, `bug`), machines (`tv`, `lens`, `neko`), museum pieces (`trex`, `jackal`, `mummy`, `vase`) and toys (`mannequin`, `dice`, `windup`, `sock`).
+- **Give a world one kind**, not all of them: birds at an airport, woodland animals on a train. That is what people remember of it.
+- A creature gets no hair, and no part that only suits a person's face, such as a beard or freckles (`"person": true` in the part's file).
+- Colours a class sets for `S` or `H` win over the coat: that and `shades` make a bronze cat or a marble owl.
+- A creature that is not built like a person, such as a jellyfish or an egg, is a `body` of its own. Classes with one need no `creatures`.
 
 ### Variety
 

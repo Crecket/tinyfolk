@@ -24,9 +24,10 @@
 
   "names": ["Aldric", "Bryn", "Cedric", "Elara", "Fenwick", "Gwyn", "Haldor", "Isolde", "Jareth", "Kael", "Lyra", "Merek", "Nyx", "Orrin", "Perrin", "Quinn", "Rowan", "Sable", "Thorne", "Ulric", "Vesper", "Wren", "Ysolde", "Zephyr"],
 
+  "creatures": ["person", "person", "creature/goblin", "creature/lizard", "creature/minotaur", "creature/skull", "creature/cat", "creature/frog", "creature/fox", "creature/owl", "creature/rabbit", "creature/bear"],
   "classes": {
     "main": [
-      { "title": "knight", "icon": "🛡️", "sprite": { "body": "body/base", "parts": ["head/helmet", "back/cape"], "colors": { "C": "#6f7f99" }, "prop": "sword" } },
+      {"title": "knight", "icon": "🛡️", "sprite": {"body": "body/base", "parts": ["head/helmet", "back/cape"], "colors": {"C": "#6f7f99"}, "prop": "sword", "creatures": ["person", "creature/lizard", "creature/skull"]}},
       {"title": "ruler", "icon": "👑", "sprite": {"body": "body/dress", "parts": ["head/crown", "back/cape"], "colors": {"C": "#8a2f3f", "A": "#e0b040"}, "prop": "sword"}},
       {"title": "paladin", "icon": "⚜️", "sprite": {"body": "body/plate", "parts": ["head/circlet", "back/cape"], "colors": {"C": "#5f86b8", "A": "#e8d080"}, "prop": "sword"}},
       {"title": "archmage", "icon": "🌟", "sprite": {"parts": ["head/wizard-hat", "body/robe", "face/beard-long", "back/cape"], "colors": {"C": "#4a4a9a", "A": "#e0c050"}, "prop": "staff-crystal"}},
@@ -34,50 +35,52 @@
       {"title": "chieftain", "icon": "🪓", "sprite": {"body": "body/tunic", "parts": ["head/dwarf-helm", "face/beard-braid", "back/cape"], "colors": {"C": "#6a5a3a", "A": "#c9853a"}, "prop": "sword"}}
     ],
     "Explore": [
-      { "title": "ranger", "icon": "🏹", "sprite": { "parts": ["head/hood", "back/bow"], "colors": { "C": "#5a8a46" }, "prop": "spyglass" } },
+      {"title": "ranger", "icon": "🏹", "sprite": {"parts": ["head/hood", "back/bow"], "colors": {"C": "#5a8a46"}, "prop": "spyglass", "creatures": ["person", "creature/fox", "creature/wolf"]}},
       {"title": "scout", "icon": "🧭", "sprite": {"body": "body/base", "parts": ["head/feather-cap", "back/bow"], "colors": {"C": "#7a6a3a", "A": "#c94a3a"}, "prop": "spyglass"}},
-      {"title": "pathfinder", "icon": "🗺️", "sprite": {"body": "body/base", "parts": ["head/hood", "back/backpack"], "colors": {"C": "#3f6f6a", "A": "#d9a040"}, "prop": "spyglass"}}
+      {"title": "pathfinder", "icon": "🗺️", "sprite": {"body": "body/base", "parts": ["head/hood", "back/backpack"], "colors": {"C": "#3f6f6a", "A": "#d9a040"}, "prop": "spyglass", "creatures": ["person", "creature/fox", "creature/mouse"]}}
     ],
     "Plan": [
-      { "title": "wizard", "icon": "🧙", "sprite": { "parts": ["head/wizard-hat"], "colors": { "C": "#5b4a9e" }, "prop": "book" } },
+      {"title": "wizard", "icon": "🧙", "sprite": {"parts": ["head/wizard-hat"], "colors": {"C": "#5b4a9e"}, "prop": "book", "creatures": ["person", "creature/owl", "creature/cat", "creature/frog"]}},
       {"title": "oracle", "icon": "🔮", "sprite": {"parts": ["head/circlet", "body/robe"], "colors": {"C": "#7a4a8a", "A": "#e0c050"}, "prop": "staff-crystal"}},
       {"title": "strategist", "icon": "📜", "sprite": {"parts": ["head/wizard-bent", "body/robe", "face/glasses"], "colors": {"C": "#3f5f7a", "A": "#d9b060"}, "prop": "staff-crystal"}}
     ],
     "general-purpose": [
+      {"title": "castle cook", "icon": "🍗", "sprite": {"parts": ["body/apron", "head/chef"], "colors": {"C": "#efe6d4", "A": "#b04038"}, "prop": "flask"}},
+      {"title": "jester", "icon": "🃏", "sprite": {"parts": ["body/party", "head/party"], "colors": {"C": "#8c3a8a", "A": "#f0c040"}, "creatures": ["person", "creature/goblin", "creature/frog", "creature/fox"], "prop": "lute"}},
       { "title": "squire", "icon": "🗡️", "sprite": { "parts": ["head/cap", "back/shield"], "prop": "hammer" } },
-      { "title": "sage", "icon": "🪄", "sprite": { "parts": ["head/wizard-bent", "body/robe", "face/beard-long"], "colors": { "H": "#ddd8cc" }, "prop": "staff-orb", "tools": { "handover": "book" } } },
+      {"title": "sage", "icon": "🪄", "sprite": {"parts": ["head/wizard-bent", "body/robe", "face/beard-long"], "colors": {"H": "#ddd8cc"}, "prop": "staff-orb", "tools": {"handover": "book"}, "creatures": ["person", "creature/goat", "creature/owl"]}},
       { "title": "sorcerer", "icon": "🔮", "sprite": { "parts": ["head/wizard-wide", "body/robe"], "prop": "staff-crystal" } },
-      { "title": "druid", "icon": "🌿", "sprite": { "parts": ["head/antler-band", "body/robe"], "colors": { "C": "#5f7a3c", "A": "#b48a5a" }, "prop": "staff-crook" } },
+      {"title": "druid", "icon": "🌿", "sprite": {"parts": ["head/antler-band", "body/robe"], "colors": {"C": "#5f7a3c", "A": "#b48a5a"}, "prop": "staff-crook", "creatures": ["person", "creature/owl", "creature/rabbit", "creature/bear", "creature/hedgehog"]}},
       { "title": "cleric", "icon": "✨", "sprite": { "parts": ["head/mitre", "body/robe"], "colors": { "C": "#e6dfcc", "A": "#d9b24a" }, "prop": "mace", "tools": { "handover": "flask" } } },
-      { "title": "bard", "icon": "🎶", "sprite": { "parts": ["head/feather-cap", "back/lute"], "prop": "lute" } },
-      { "title": "rogue", "icon": "🥷", "sprite": { "body": "body/base", "parts": ["head/bandana", "face/scarf", "back/cape"], "colors": { "C": "#4a4658", "A": "#7a3442" }, "prop": "dagger" } },
-      { "title": "dwarf", "icon": "🪓", "sprite": { "body": "body/base", "parts": ["head/dwarf-helm", "face/beard-braid", "back/shield"], "prop": "axe", "tools": { "handover": "mug" } } },
-      { "title": "blacksmith", "icon": "⚒️", "sprite": { "body": "body/apron", "parts": ["face/beard-short"], "hair": ["hair/bald", "hair/undercut", "hair/bun"], "colors": { "C": "#8c5146", "A": "#7a5636" }, "prop": "hammer" } },
-      { "title": "shepherd", "icon": "🐑", "sprite": { "body": "body/tunic", "parts": ["head/straw-hat"], "colors": { "A": "#d8b25e" }, "prop": "staff-crook" } },
-      { "title": "royal", "icon": "👑", "sprite": { "body": "body/dress", "parts": ["head/crown"], "hair": ["hair/wavy", "hair/long", "hair/braids", "hair/bob"], "colors": { "C": "#8a2f55", "A": "#e0b84a" }, "prop": "scroll" } },
+      {"title": "bard", "icon": "🎶", "sprite": {"parts": ["head/feather-cap", "back/lute"], "prop": "lute", "creatures": ["person", "creature/frog", "creature/fox", "creature/parrot"]}},
+      {"title": "rogue", "icon": "🥷", "sprite": {"body": "body/base", "parts": ["head/bandana", "face/scarf", "back/cape"], "colors": {"C": "#4a4658", "A": "#7a3442"}, "prop": "dagger", "creatures": ["person", "creature/goblin", "creature/fox", "creature/cat", "creature/mouse", "creature/skull"]}},
+      {"title": "dwarf", "icon": "🪓", "sprite": {"body": "body/base", "parts": ["head/dwarf-helm", "face/beard-braid", "back/shield"], "prop": "axe", "tools": {"handover": "mug"}, "creatures": ["person", "creature/badger"]}},
+      {"title": "blacksmith", "icon": "⚒️", "sprite": {"body": "body/apron", "parts": ["face/beard-short"], "hair": ["hair/bald", "hair/undercut", "hair/bun"], "colors": {"C": "#8c5146", "A": "#7a5636"}, "prop": "hammer", "creatures": ["person", "creature/minotaur", "creature/boar", "creature/bear"]}},
+      {"title": "shepherd", "icon": "🐑", "sprite": {"body": "body/tunic", "parts": ["head/straw-hat"], "colors": {"A": "#d8b25e"}, "prop": "staff-crook", "creatures": ["person", "creature/goat", "creature/rabbit"]}},
+      {"title": "royal", "icon": "👑", "sprite": {"body": "body/dress", "parts": ["head/crown"], "hair": ["hair/wavy", "hair/long", "hair/braids", "hair/bob"], "colors": {"C": "#8a2f55", "A": "#e0b84a"}, "prop": "scroll", "creatures": ["person", "creature/frog", "creature/cat", "creature/rabbit"]}},
       { "title": "paladin", "icon": "⚜️", "sprite": { "body": "body/plate", "parts": ["head/circlet", "back/shield"], "colors": { "C": "#3f6fa8", "A": "#d9b24a" }, "prop": "mace" } },
       { "title": "mercenary", "icon": "⚔️", "sprite": { "body": "body/chain", "parts": ["face/eye-patch", "back/cape"], "colors": { "C": "#8a3a34", "A": "#4a4658" }, "prop": "sword" } },
       { "title": "alchemist", "icon": "⚗️", "sprite": { "body": "body/apron", "parts": ["face/glasses"], "colors": { "C": "#4f6a8c", "A": "#e6dfcc" }, "prop": "flask" } },
-      { "title": "monk", "icon": "📿", "sprite": { "parts": ["body/robe"], "hair": ["hair/bald"], "colors": { "C": "#8f6238", "A": "#e0c88a" }, "prop": "book" } },
-      { "title": "wanderer", "icon": "🧭", "sprite": { "body": "body/cloak", "parts": ["head/hood"], "prop": "spyglass" } }
+      {"title": "monk", "icon": "📿", "sprite": {"parts": ["body/robe"], "hair": ["hair/bald"], "colors": {"C": "#8f6238", "A": "#e0c88a"}, "prop": "book", "creatures": ["person", "creature/bear", "creature/frog"]}},
+      {"title": "wanderer", "icon": "🧭", "sprite": {"body": "body/cloak", "parts": ["head/hood"], "prop": "spyglass", "creatures": ["person", "creature/skull", "creature/raven"]}}
     ],
     "default": [
       { "title": "adventurer", "icon": "🎒", "sprite": { "parts": ["back/backpack"], "prop": "quill" } },
-      { "title": "sage", "icon": "🪄", "sprite": { "parts": ["head/wizard-bent", "body/robe", "face/beard-long"], "colors": { "H": "#ddd8cc" }, "prop": "staff-orb", "tools": { "handover": "book" } } },
+      {"title": "sage", "icon": "🪄", "sprite": {"parts": ["head/wizard-bent", "body/robe", "face/beard-long"], "colors": {"H": "#ddd8cc"}, "prop": "staff-orb", "tools": {"handover": "book"}, "creatures": ["person", "creature/goat", "creature/owl"]}},
       { "title": "sorcerer", "icon": "🔮", "sprite": { "parts": ["head/wizard-wide", "body/robe"], "prop": "staff-crystal" } },
-      { "title": "druid", "icon": "🌿", "sprite": { "parts": ["head/antler-band", "body/robe"], "colors": { "C": "#5f7a3c", "A": "#b48a5a" }, "prop": "staff-crook" } },
+      {"title": "druid", "icon": "🌿", "sprite": {"parts": ["head/antler-band", "body/robe"], "colors": {"C": "#5f7a3c", "A": "#b48a5a"}, "prop": "staff-crook", "creatures": ["person", "creature/owl", "creature/rabbit", "creature/bear", "creature/hedgehog"]}},
       { "title": "cleric", "icon": "✨", "sprite": { "parts": ["head/mitre", "body/robe"], "colors": { "C": "#e6dfcc", "A": "#d9b24a" }, "prop": "mace", "tools": { "handover": "flask" } } },
-      { "title": "bard", "icon": "🎶", "sprite": { "parts": ["head/feather-cap", "back/lute"], "prop": "lute" } },
-      { "title": "rogue", "icon": "🥷", "sprite": { "body": "body/base", "parts": ["head/bandana", "face/scarf", "back/cape"], "colors": { "C": "#4a4658", "A": "#7a3442" }, "prop": "dagger" } },
-      { "title": "dwarf", "icon": "🪓", "sprite": { "body": "body/base", "parts": ["head/dwarf-helm", "face/beard-braid", "back/shield"], "prop": "axe", "tools": { "handover": "mug" } } },
-      { "title": "blacksmith", "icon": "⚒️", "sprite": { "body": "body/apron", "parts": ["face/beard-short"], "hair": ["hair/bald", "hair/undercut", "hair/bun"], "colors": { "C": "#8c5146", "A": "#7a5636" }, "prop": "hammer" } },
-      { "title": "shepherd", "icon": "🐑", "sprite": { "body": "body/tunic", "parts": ["head/straw-hat"], "colors": { "A": "#d8b25e" }, "prop": "staff-crook" } },
-      { "title": "royal", "icon": "👑", "sprite": { "body": "body/dress", "parts": ["head/crown"], "hair": ["hair/wavy", "hair/long", "hair/braids", "hair/bob"], "colors": { "C": "#8a2f55", "A": "#e0b84a" }, "prop": "scroll" } },
+      {"title": "bard", "icon": "🎶", "sprite": {"parts": ["head/feather-cap", "back/lute"], "prop": "lute", "creatures": ["person", "creature/frog", "creature/fox", "creature/parrot"]}},
+      {"title": "rogue", "icon": "🥷", "sprite": {"body": "body/base", "parts": ["head/bandana", "face/scarf", "back/cape"], "colors": {"C": "#4a4658", "A": "#7a3442"}, "prop": "dagger", "creatures": ["person", "creature/goblin", "creature/fox", "creature/cat", "creature/mouse", "creature/skull"]}},
+      {"title": "dwarf", "icon": "🪓", "sprite": {"body": "body/base", "parts": ["head/dwarf-helm", "face/beard-braid", "back/shield"], "prop": "axe", "tools": {"handover": "mug"}, "creatures": ["person", "creature/badger"]}},
+      {"title": "blacksmith", "icon": "⚒️", "sprite": {"body": "body/apron", "parts": ["face/beard-short"], "hair": ["hair/bald", "hair/undercut", "hair/bun"], "colors": {"C": "#8c5146", "A": "#7a5636"}, "prop": "hammer", "creatures": ["person", "creature/minotaur", "creature/boar", "creature/bear"]}},
+      {"title": "shepherd", "icon": "🐑", "sprite": {"body": "body/tunic", "parts": ["head/straw-hat"], "colors": {"A": "#d8b25e"}, "prop": "staff-crook", "creatures": ["person", "creature/goat", "creature/rabbit"]}},
+      {"title": "royal", "icon": "👑", "sprite": {"body": "body/dress", "parts": ["head/crown"], "hair": ["hair/wavy", "hair/long", "hair/braids", "hair/bob"], "colors": {"C": "#8a2f55", "A": "#e0b84a"}, "prop": "scroll", "creatures": ["person", "creature/frog", "creature/cat", "creature/rabbit"]}},
       { "title": "paladin", "icon": "⚜️", "sprite": { "body": "body/plate", "parts": ["head/circlet", "back/shield"], "colors": { "C": "#3f6fa8", "A": "#d9b24a" }, "prop": "mace" } },
       { "title": "mercenary", "icon": "⚔️", "sprite": { "body": "body/chain", "parts": ["face/eye-patch", "back/cape"], "colors": { "C": "#8a3a34", "A": "#4a4658" }, "prop": "sword" } },
       { "title": "alchemist", "icon": "⚗️", "sprite": { "body": "body/apron", "parts": ["face/glasses"], "colors": { "C": "#4f6a8c", "A": "#e6dfcc" }, "prop": "flask" } },
-      { "title": "monk", "icon": "📿", "sprite": { "parts": ["body/robe"], "hair": ["hair/bald"], "colors": { "C": "#8f6238", "A": "#e0c88a" }, "prop": "book" } },
-      { "title": "wanderer", "icon": "🧭", "sprite": { "body": "body/cloak", "parts": ["head/hood"], "prop": "spyglass" } }
+      {"title": "monk", "icon": "📿", "sprite": {"parts": ["body/robe"], "hair": ["hair/bald"], "colors": {"C": "#8f6238", "A": "#e0c88a"}, "prop": "book", "creatures": ["person", "creature/bear", "creature/frog"]}},
+      {"title": "wanderer", "icon": "🧭", "sprite": {"body": "body/cloak", "parts": ["head/hood"], "prop": "spyglass", "creatures": ["person", "creature/skull", "creature/raven"]}}
     ]
   },
 

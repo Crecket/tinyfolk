@@ -37,6 +37,7 @@
   ],
   "body": "body/base",
   "hair": ["hair/short", "hair/bun", "hair/curls", "hair/ponytail", "hair/bob", "hair/swept", "hair/wavy", "hair/afro"],
+  "creatures": ["creature/penguin", "creature/duck", "creature/pelican", "creature/flamingo", "creature/owl", "creature/parrot", "creature/chicken", "creature/toucan", "creature/raven"],
   "classes": {
     "main": [
       {
@@ -103,6 +104,9 @@
       }
     ],
     "general-purpose": [
+      {"title": "Flight cook", "icon": "🍳", "sprite": {"parts": ["body/apron", "head/chef"], "colors": {"C": "#e8e4dc", "A": "#d8433a"}, "travel": {"move": "ride", "seat": 0.16, "speed": 2, "on": ["body/air-cart"], "colors": {"A": "#e8e4dc", "a": "#a8a49c", "c": "#a8a49c"}}}},
+      {"title": "Rain runner", "icon": "☔", "sprite": {"parts": ["body/raincoat", "head/hood"], "colors": {"C": "#f0c030", "A": "#c08a18"}, "travel": {"move": "ride", "seat": 0.16, "speed": 2, "on": ["body/air-cart"], "colors": {"A": "#3a86c8", "a": "#1f5a94", "c": "#1f5a94"}}}},
+      {"title": "Holidaymaker", "icon": "🌴", "sprite": {"parts": ["body/hawaii", "head/sombrero"], "colors": {"C": "#2fa0a8", "A": "#ffd85a"}, "travel": {"move": "ride", "seat": 0.16, "speed": 2, "on": ["body/air-cart"], "colors": {"A": "#e84a6a", "a": "#a02c4c", "c": "#a02c4c"}}}},
       {
         "title": "Baggage handler",
         "icon": "🧳",
@@ -131,15 +135,7 @@
           "travel": { "move": "ride", "seat": 0.16, "speed": 1.7, "on": ["body/air-case"], "colors": { "A": "#3aa66a", "a": "#1f6a40", "c": "#1f6a40" } }
         }
       },
-      {
-        "title": "Tourist",
-        "icon": "📸",
-        "sprite": {
-          "parts": ["body/sarong", "head/straw-hat", "face/goggles"],
-          "colors": { "C": "#e8743c", "A": "#ffe08a" },
-          "travel": { "move": "ride", "seat": 0.16, "speed": 1.7, "on": ["body/air-case"], "colors": { "A": "#8a5ac0", "a": "#5c3a8a", "c": "#5c3a8a" } }
-        }
-      },
+      {"title": "Tourist", "icon": "📸", "sprite": {"parts": ["body/hawaii", "head/straw-hat", "face/goggles"], "colors": {"C": "#e8743c", "A": "#ffe08a"}, "travel": {"move": "ride", "seat": 0.16, "speed": 1.7, "on": ["body/air-case"], "colors": {"A": "#8a5ac0", "a": "#5c3a8a", "c": "#5c3a8a"}}}},
       {
         "title": "Business traveller",
         "icon": "💼",

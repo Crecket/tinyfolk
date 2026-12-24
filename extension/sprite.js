@@ -6,7 +6,8 @@
 
   const SIZE = 16;
   const PAD = 4; // room around the body for props and overlays that stick out
-  const LAYERS = ['back', 'body', 'hair', 'head', 'face'];
+  const LAYERS = ['back', 'body', 'creature', 'hair', 'head', 'face'];
+  const NECK = 10; // the row of a body below its head
   const RAMP_SLOTS = { S: ['skin', 0], s: ['skin', 1], H: ['hair', 0], h: ['hair', 1], C: ['cloth', 0], c: ['cloth', 1], A: ['accent', 0], a: ['accent', 1] };
   const TIMING = { idle: 500, walk: 150, work: 250, sleep: 800, alert: 200, done: 300, default: 400 };
   const FACE_COLORS = { t: '#8fd0ff', r: '#d9606a' }; // tears, and an open mouth
@@ -71,24 +72,36 @@
   // A robe or a coat is only what goes over a body: nothing is drawn where the head is. Named as the whole body, it gets one under it.
   const isClothing = (part) => !!part && part.frames.default[0].slice(2, 10).every(row => /^\.*$/.test(row));
 
+  // A body with a head, so nothing shows of one under it. The ears of a horse someone rides are not a head.
+  const isWhole = (part) => !!part && part.frames.default[0].slice(2, 10).join('').replace(/\./g, '').length > 30;
+
+  // The head of an animal, a robot or a thing in place of a person's, picked per worker from the theme's list. Null for a person.
+  function creatureOf(id, spec, listed) {
+    const own = listed.find(p => p.startsWith('creature/') && store.parts[p]);
+    const chosen = own || pick((Array.isArray(spec.creatures) ? spec.creatures : []).filter(p => p === 'person' || (typeof p === 'string' && p.startsWith('creature/') && store.parts[p])), id, 'creature');
+    return chosen === 'person' ? null : chosen;
+  }
+
   // spec: { parts: ["head/helmet", "back/cape"], colors: { C: "#7a8aa0" }, body: "body/base", hair: ["hair/short"] }.
   // Hair is picked per worker unless spec.parts names one or a head part hides it: from spec.hair, the theme's own
   // styles, or from every hair part when it has none. Slots without a colour get a ramp picked by id.
   function compose(id, spec = {}) {
     id = String(id);
-    const listed = (spec.parts || []).filter(p => typeof p === 'string');
+    const named = (spec.parts || []).filter(p => typeof p === 'string'), creature = creatureOf(id, spec, named);
+    const listed = creature ? [creature, ...named.filter(p => !/^(creature|hair)\//.test(p) && !store.parts[p]?.person)] : named; // no beard or freckles on an animal
     const body = store.parts[spec.body] ? spec.body : 'body/base';
     const chosen = [...(isClothing(store.parts[body]) ? ['body/base'] : []), body, ...listed];
     const hidden = new Set(listed.flatMap(p => (store.parts[p] && store.parts[p].hides) || []));
-    if (!listed.some(p => p.startsWith('hair/')) && !hidden.has('hair')) {
+    if (!creature && !listed.some(p => p.startsWith('hair/')) && !hidden.has('hair')) {
       const pool = Array.isArray(spec.hair) ? spec.hair.filter(p => store.parts[p] && p.startsWith('hair/')) : partsIn('hair');
       const hair = pick(pool, id, 'hair style');
       if (hair) chosen.push(hair);
     }
-    const layers = chosen
-      .filter(p => store.parts[p] && !hidden.has(p.split('/')[0]))
+    const whole = chosen.findLast(p => p.startsWith('body/') && isWhole(store.parts[p])), under = new Set(chosen.slice(0, chosen.lastIndexOf(whole)).filter(p => p.startsWith('body/'))); // a suit is a body of its own: nothing shows of the one under it
+    const layers = [...new Set(chosen)]
+      .filter(p => store.parts[p] && !under.has(p) && !hidden.has(p.split('/')[0]))
       .sort((a, b) => LAYERS.indexOf(a.split('/')[0]) - LAYERS.indexOf(b.split('/')[0]));
-    const shades = shadesOf(spec.shades), own = slotColors(id, spec.colors || {});
+    const shades = shadesOf(spec.shades), own = slotColors(id, { ...(creature && pick(store.parts[creature].coats || [], id, 'coat')), ...spec.colors });
     const colors = shades ? Object.fromEntries(Object.entries(own).map(([slot, c]) => [slot, inShades(c, shades)])) : own;
     const { height = 1, build = 1 } = spec; // how tall and how broad, 1 is normal
     return { id, layers, colors, shades, height, build, longer: pixelsTaller(height, layers), key: [id, layers.join(','), JSON.stringify(colors), shades, height, build].join('|') };
@@ -217,7 +230,8 @@
     const ctx = canvas.getContext('2d');
     const img = ctx.createImageData(full, full);
     const anchor = anchorFor(worker, state, frame), brim = brimOf(worker);
-    const skin = worker.layers.filter(p => p.startsWith('body/')).pop(); // the face goes on the body, under hair and hats
+    const creature = worker.layers.find(p => p.startsWith('creature/'));
+    const skin = creature || worker.layers.filter(p => p.startsWith('body/')).pop(); // the face goes on the body, under hair and hats
     for (const id of worker.layers) {
       const part = store.parts[id];
       const frames = framesOf(part, state);
@@ -225,8 +239,8 @@
       const layer = id.split('/')[0];
       const [ox, oy] = layer === 'back' ? anchor.body : layer === 'body' ? [0, 0] : anchor.head;
       const [gx, gy] = part.origin || [0, 0];
-      paint(img, frames[frame % frames.length], PAD + ox + gx, PAD + oy + gy, worker.colors, layer === 'hair' && brim ? brim - gy : 0);
-      if (mien && id === skin && part.face !== false) paint(img, mien.rows, PAD + anchor.head[0] + mien.at[0], PAD + anchor.head[1] + mien.at[1], { ...FACE_COLORS, ...worker.colors, d: worker.colors[part.face?.mouth] || darken(worker.colors.s || '#8a5a40', 0.5), t: FACE_COLORS.t, r: FACE_COLORS.r });
+      paint(img, frames[frame % frames.length], PAD + ox + gx, PAD + oy + gy, worker.colors, layer === 'hair' && brim ? brim - gy : layer === 'body' && creature ? NECK + anchor.head[1] : 0);
+      if (mien && id === skin && part.face !== false) paint(img, mien.rows, PAD + anchor.head[0] + mien.at[0], PAD + anchor.head[1] + mien.at[1], { ...FACE_COLORS, ...worker.colors, S: worker.colors[part.face?.skin] || worker.colors.S, d: part.face?.mouth === false ? null : worker.colors[part.face?.mouth] || darken(worker.colors.s || '#8a5a40', 0.5), t: FACE_COLORS.t, r: part.face?.mouth === false ? null : FACE_COLORS.r }); // a beak or a snout keeps the mouth that is drawn
     }
     stretch(img, worker.longer);
     const tool = prop && store.parts[prop.includes('/') ? prop : 'prop/' + prop];

@@ -277,6 +277,7 @@
       height: vary.height,
       build: vary.build,
       hair: Array.isArray(s.hair) ? s.hair : Array.isArray(theme.hair) ? theme.hair : null,
+      creatures: Array.isArray(s.creatures) ? s.creatures : Array.isArray(theme.creatures) ? theme.creatures : null,
       body: vary.parts.findLast((p) => p.startsWith('body/')) || body,
       prop: oneName(s.tools?.[m.activity], m.id) || oneName(activity(theme, m).prop, m.id) || oneName(s.prop, m.id),
       ...(s.shades && { shades: s.shades }), // a statue: everything about it in a few tones
@@ -285,12 +286,12 @@
   }
 
   // A change of clothes from the theme: `off` takes off whole layers ("head"), `on` puts parts on, `colors` recolours. `body` is another
-  // body altogether, such as a bat's; the hair does not go with it.
+  // body altogether, such as a bat's; the hair and the head of a creature do not go with it.
   function dressed(spec, wear) {
     if (!wear || typeof wear !== 'object') return spec;
     const list = (v) => (Array.isArray(v) ? v.filter((p) => typeof p === 'string') : []);
     const off = list(wear.off);
-    return { ...spec, parts: [...spec.parts.filter((p) => !off.includes(p.split('/')[0])), ...list(wear.on)], colors: { ...spec.colors, ...wear.colors }, ...(wear.shades && { shades: wear.shades }), ...(typeof wear.body === 'string' && { body: wear.body }), ...(off.includes('hair') && { hair: [] }) };
+    return { ...spec, parts: [...spec.parts.filter((p) => !off.includes(p.split('/')[0])), ...list(wear.on)], colors: { ...spec.colors, ...wear.colors }, ...(wear.shades && { shades: wear.shades }), ...(typeof wear.body === 'string' && { body: wear.body, creatures: [] }), ...(off.includes('creature') && { creatures: [] }), ...(off.includes('hair') && { hair: [] }) };
   }
 
   // Which animation a sprite plays: walking wins, then the worker's state.

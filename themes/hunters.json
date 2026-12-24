@@ -37,51 +37,13 @@
   ],
   "body": "body/base",
   "hair": ["hair/short", "hair/wavy", "hair/ponytail", "hair/swept", "hair/bun", "hair/bob", "hair/curls"],
+  "creatures": ["person", "creature/wolf", "creature/goat", "creature/raven", "creature/boar", "creature/skull", "creature/drowner", "creature/fox", "creature/bear"],
   "classes": {
     "main": [
-      {
-        "title": "Monster hunter",
-        "icon": "🗡",
-        "sprite": {
-          "parts": ["body/cloak", "back/bow", "head/hunt-hat"],
-          "colors": { "C": "#3c2e28", "A": "#a8482c" },
-          "travel": { "move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": { "A": "#3a302a", "a": "#1a1614", "C": "#3c2e28" } },
-          "variety": { "parts": [{ "chance": 0.45, "of": ["face/beard-short", "face/moustache", "face/scar"] }, { "chance": 0.2, "of": ["face/eye-patch"] }] },
-          "tools": { "testing": "sword", "searching": "manor-lantern" }
-        }
-      },
-      {
-        "title": "Sorceress",
-        "icon": "🔮",
-        "sprite": {
-          "parts": ["body/dress", "face/earrings"],
-          "colors": { "C": "#3a2a4c", "A": "#a86aff" },
-          "travel": { "move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": { "A": "#d8d4c8", "a": "#a8a49a", "C": "#3a2a4c" } },
-          "hair": ["hair/wavy", "hair/ponytail", "hair/bun", "hair/bob"],
-          "tools": { "web": "staff-orb", "testing": "staff-orb" }
-        }
-      },
-      {
-        "title": "Old hunter",
-        "icon": "🐺",
-        "sprite": {
-          "parts": ["body/chain", "back/cape", "face/beard-long"],
-          "colors": { "C": "#7c8078", "A": "#8c2f28" },
-          "travel": { "move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": { "A": "#8a8e90", "a": "#4a4e54", "C": "#7c8078" } },
-          "tools": { "testing": "mace" }
-        }
-      },
-      {
-        "title": "Huntress",
-        "icon": "🏹",
-        "sprite": {
-          "parts": ["body/tunic", "back/hunt-quiver", "head/hood"],
-          "colors": { "C": "#4a5a34", "A": "#6a4a30" },
-          "travel": { "move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": { "A": "#a4622c", "a": "#5a3018", "C": "#4a5a34" } },
-          "hair": ["hair/wavy", "hair/ponytail", "hair/bun", "hair/bob"],
-          "tools": { "testing": "hunt-crossbow" }
-        }
-      }
+      {"title": "Monster hunter", "icon": "🗡", "sprite": {"parts": ["body/cloak", "back/bow", "head/hunt-hat"], "colors": {"C": "#3c2e28", "A": "#a8482c"}, "travel": {"move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": {"A": "#3a302a", "a": "#1a1614", "C": "#3c2e28"}}, "variety": {"parts": [{"chance": 0.45, "of": ["face/beard-short", "face/moustache", "face/scar"]}, {"chance": 0.2, "of": ["face/eye-patch"]}]}, "tools": {"testing": "sword", "searching": "manor-lantern"}, "creatures": ["person", "creature/wolf"]}},
+      {"title": "Sorceress", "icon": "🔮", "sprite": {"parts": ["body/dress", "face/earrings"], "colors": {"C": "#3a2a4c", "A": "#a86aff"}, "travel": {"move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": {"A": "#d8d4c8", "a": "#a8a49a", "C": "#3a2a4c"}}, "hair": ["hair/wavy", "hair/ponytail", "hair/bun", "hair/bob"], "tools": {"web": "staff-orb", "testing": "staff-orb"}, "creatures": ["person", "creature/raven", "creature/cat"]}},
+      {"title": "Old hunter", "icon": "🐺", "sprite": {"parts": ["body/chain", "back/cape", "face/beard-long"], "colors": {"C": "#7c8078", "A": "#8c2f28"}, "travel": {"move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": {"A": "#8a8e90", "a": "#4a4e54", "C": "#7c8078"}}, "tools": {"testing": "mace"}, "creatures": ["person", "creature/bear", "creature/goat"]}},
+      {"title": "Huntress", "icon": "🏹", "sprite": {"parts": ["body/tunic", "back/hunt-quiver", "head/hood"], "colors": {"C": "#4a5a34", "A": "#6a4a30"}, "travel": {"move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": {"A": "#a4622c", "a": "#5a3018", "C": "#4a5a34"}}, "hair": ["hair/wavy", "hair/ponytail", "hair/bun", "hair/bob"], "tools": {"testing": "hunt-crossbow"}, "creatures": ["person", "creature/fox"]}}
     ],
     "Explore": [
       {
@@ -107,15 +69,9 @@
       }
     ],
     "general-purpose": [
-      {
-        "title": "Bard",
-        "icon": "🎶",
-        "sprite": {
-          "parts": ["body/vest", "back/lute", "head/feather-cap"],
-          "colors": { "C": "#8c4a5a", "A": "#e0b040" },
-          "travel": { "move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": { "A": "#e0b880", "a": "#c89858", "C": "#8c4a5a" } }
-        }
-      },
+      {"title": "Traveller from the south", "icon": "🧣", "sprite": {"parts": ["body/poncho", "head/headscarf"], "colors": {"C": "#8a4a30", "A": "#e0b060"}, "creatures": ["creature/goat", "creature/fox", "creature/lizard", "person"], "travel": {"move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": {"A": "#c8a070", "a": "#6a4a30", "C": "#8a4a30"}}}},
+      {"title": "Reaper of the fields", "icon": "🌾", "sprite": {"parts": ["body/cloak", "head/straw-hat"], "colors": {"C": "#4a4238", "A": "#c8a860"}, "creatures": ["creature/skull", "creature/raven"], "travel": {"move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": {"A": "#e0dcd0", "a": "#8a867a", "C": "#4a4238"}}}},
+      {"title": "Bard", "icon": "🎶", "sprite": {"parts": ["body/vest", "back/lute", "head/feather-cap"], "colors": {"C": "#8c4a5a", "A": "#e0b040"}, "travel": {"move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": {"A": "#e0b880", "a": "#c89858", "C": "#8c4a5a"}}, "creatures": ["person", "creature/fox", "creature/goat", "creature/frog"]}},
       {
         "title": "Villager",
         "icon": "🌾",
@@ -125,58 +81,11 @@
           "travel": { "move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": { "A": "#a88a60", "a": "#6a5030", "C": "#8a7a50" } }
         }
       },
-      {
-        "title": "Herbalist",
-        "icon": "🌿",
-        "sprite": {
-          "parts": ["body/robe", "head/headscarf"],
-          "colors": { "C": "#5a6a3c", "A": "#8a5a90" },
-          "travel": { "move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": { "A": "#8c6844", "a": "#4c3424", "C": "#5a6a3c" } },
-          "hair": ["hair/wavy", "hair/ponytail", "hair/bun", "hair/bob"]
-        }
-      },
-      {
-        "title": "Blacksmith",
-        "icon": "⚒",
-        "sprite": {
-          "parts": ["body/apron", "head/bandana"],
-          "colors": { "C": "#5a4a40", "A": "#8c2f28" },
-          "travel": { "move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": { "A": "#4a3a30", "a": "#2f2420", "C": "#5a4a40" } },
-          "variety": { "parts": [{ "chance": 0.45, "of": ["face/beard-short", "face/moustache", "face/scar"] }, { "chance": 0.2, "of": ["face/eye-patch"] }] }
-        }
-      },
-      {
-        "title": "Sellsword",
-        "icon": "⚔",
-        "sprite": {
-          "parts": ["body/chain", "head/helmet"],
-          "colors": { "C": "#6a6e70", "A": "#b8742c" },
-          "travel": { "move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": { "A": "#7a5438", "a": "#2f2420", "C": "#6a6e70" } },
-          "variety": { "parts": [{ "chance": 0.45, "of": ["face/beard-short", "face/moustache", "face/scar"] }, { "chance": 0.2, "of": ["face/eye-patch"] }] },
-          "tools": { "testing": "sword" }
-        }
-      },
-      {
-        "title": "Dwarf miner",
-        "icon": "⛏",
-        "sprite": {
-          "parts": ["body/chain", "head/dwarf-helm", "face/beard-braid"],
-          "colors": { "C": "#6a5040", "A": "#c86a2c" },
-          "travel": { "move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": { "A": "#c8b8a0", "a": "#8a7a60", "C": "#6a5040" } },
-          "variety": { "height": [0.94, 0.96] },
-          "tools": { "testing": "axe" }
-        }
-      },
-      {
-        "title": "Hedge witch",
-        "icon": "🧹",
-        "sprite": {
-          "parts": ["body/cloak", "head/hood"],
-          "colors": { "C": "#4a3a4a", "A": "#6a8a3c" },
-          "travel": { "move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": { "A": "#2f2a28", "a": "#141210", "C": "#4a3a4a" } },
-          "hair": ["hair/wavy", "hair/ponytail", "hair/bun", "hair/bob"]
-        }
-      }
+      {"title": "Herbalist", "icon": "🌿", "sprite": {"parts": ["body/robe", "head/headscarf"], "colors": {"C": "#5a6a3c", "A": "#8a5a90"}, "travel": {"move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": {"A": "#8c6844", "a": "#4c3424", "C": "#5a6a3c"}}, "hair": ["hair/wavy", "hair/ponytail", "hair/bun", "hair/bob"], "creatures": ["person", "creature/rabbit", "creature/goat", "creature/hedgehog"]}},
+      {"title": "Blacksmith", "icon": "⚒", "sprite": {"parts": ["body/apron", "head/bandana"], "colors": {"C": "#5a4a40", "A": "#8c2f28"}, "travel": {"move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": {"A": "#4a3a30", "a": "#2f2420", "C": "#5a4a40"}}, "variety": {"parts": [{"chance": 0.45, "of": ["face/beard-short", "face/moustache", "face/scar"]}, {"chance": 0.2, "of": ["face/eye-patch"]}]}, "creatures": ["creature/boar", "creature/bear", "person"]}},
+      {"title": "Sellsword", "icon": "⚔", "sprite": {"parts": ["body/armour", "back/shield"], "colors": {"C": "#6a6e70", "A": "#b8742c"}, "travel": {"move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": {"A": "#7a5438", "a": "#2f2420", "C": "#6a6e70"}}, "variety": {"parts": [{"chance": 0.45, "of": ["face/beard-short", "face/moustache", "face/scar"]}, {"chance": 0.2, "of": ["face/eye-patch"]}]}, "tools": {"testing": "sword"}, "creatures": ["person", "creature/boar", "creature/skull"]}},
+      {"title": "Dwarf miner", "icon": "⛏", "sprite": {"parts": ["body/chain", "head/dwarf-helm", "face/beard-braid"], "colors": {"C": "#6a5040", "A": "#c86a2c"}, "travel": {"move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": {"A": "#c8b8a0", "a": "#8a7a60", "C": "#6a5040"}}, "variety": {"height": [0.94, 0.96]}, "tools": {"testing": "axe"}, "creatures": ["person", "creature/badger"]}},
+      {"title": "Hedge witch", "icon": "🧹", "sprite": {"parts": ["body/cloak", "head/hood"], "colors": {"C": "#4a3a4a", "A": "#6a8a3c"}, "travel": {"move": "ride", "seat": 0.5, "speed": 1.9, "on": ["body/hunt-horse"], "colors": {"A": "#2f2a28", "a": "#141210", "C": "#4a3a4a"}}, "hair": ["hair/wavy", "hair/ponytail", "hair/bun", "hair/bob"], "creatures": ["creature/raven", "creature/goat", "creature/skull"]}}
     ],
     "default": [
       {

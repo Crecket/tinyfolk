@@ -7,6 +7,7 @@
   "names": ["Ada", "Bo", "Cleo", "Dag", "Eno", "Fay", "Gus", "Hal", "Ivy", "Jo", "Kit", "Lou", "Max", "Nia", "Oz", "Pip", "Quin", "Ray", "Sam", "Tess"],
   "body": "body/base",
   "hair": ["hair/short", "hair/long"],
+  "creatures": ["person", "creature/fox", "creature/cat", "creature/owl"],
   "classes": {
     "main": {"title": "Lead", "icon": "🧑", "sprite": {"parts": ["back/cape"], "colors": {"C": "#4a7a9c"}, "prop": "book"}},
     "Explore": {"title": "Scout", "icon": "🔎", "sprite": {"parts": ["head/hood"], "colors": {"C": "#5c8a4a"}, "prop": "spyglass"}},

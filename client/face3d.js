@@ -55,9 +55,9 @@ export class Face {
     this.dispose();
     out = num(this.own.out, 0, -0.1, 0.3);
     this.arc = def.eyes?.shape === 'arc';
-    this.make(mouthShapes(def.mouth, this.own));
+    if (this.own.mouth !== false) this.make(mouthShapes(def.mouth, this.own)); // a beak or a snout has its own
     this.arcs = this.arc ? this.make(arcShapes(this.own)) : null;
-    if (def.blush && !this.own.color) this.make(blushShapes(this.paint));
+    if (def.blush && !this.own.color && this.own.mouth !== false) this.make(blushShapes(this.paint));
     this.tears = def.tears ? [0, 1, 2, 3].map(() => this.make(tearShapes())) : [];
   }
 

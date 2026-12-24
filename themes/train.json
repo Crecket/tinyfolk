@@ -37,6 +37,7 @@
   ],
   "body": "body/base",
   "hair": ["hair/short", "hair/bun", "hair/curls", "hair/ponytail", "hair/bob", "hair/swept", "hair/wavy"],
+  "creatures": ["creature/fox", "creature/badger", "creature/rabbit", "creature/mouse", "creature/cat", "creature/bear", "creature/hedgehog", "creature/frog", "creature/owl"],
   "classes": {
     "main": [
       {
@@ -78,6 +79,10 @@
     ],
     "Plan": [{ "title": "Professor", "icon": "👓", "sprite": { "parts": ["body/suit", "face/glasses"], "colors": { "C": "#5a6a4a", "A": "#c8a860" } } }],
     "general-purpose": [
+      {"title": "Dining car cook", "icon": "🍲", "sprite": {"parts": ["body/apron", "head/chef"], "colors": {"C": "#e8e4dc", "A": "#b8344a"}}},
+      {"title": "Winter guest", "icon": "❄️", "sprite": {"parts": ["body/coat", "head/ushanka"], "colors": {"C": "#7a4a3a", "A": "#d8c0a0"}}},
+      {"title": "Sailor on leave", "icon": "⚓", "sprite": {"parts": ["body/sailor", "head/museum-beret"], "colors": {"C": "#2f4a7c", "A": "#d8433a"}}},
+      {"title": "Magician", "icon": "🎩", "sprite": {"parts": ["body/manor-tailcoat", "head/manor-top-hat"], "colors": {"C": "#2a2436", "A": "#c23a4c"}}},
       { "title": "Traveller", "icon": "🎒", "sprite": { "parts": ["body/vest", "back/backpack", "head/cap"], "colors": { "C": "#4a7a5c", "A": "#d8a048" } } },
       {
         "title": "Lady with a hat",

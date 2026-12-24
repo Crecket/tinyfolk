@@ -1,0 +1,44 @@
+{
+ "size": [16, 16],
+ "origin": [0, -3],
+ "coats": [{"S":"#f6f2e8","s":"#c8c0b0","H":"#dc3c38","h":"#f0b030"},{"S":"#b8683a","s":"#884824","H":"#dc3c38","h":"#f0b030"}],
+ "face": {"mouth":false},
+ "frames": {
+  "default": [[
+   "................",
+   "................",
+   ".....OO.OO......",
+   "....OHHOHHO.....",
+   "....OHHHHHHO....",
+   "...OSSSSSSSOO...",
+   "..OSSSSSSSSSSO..",
+   "..OSSSSSSSSSSO..",
+   "..OSSSSSSESESOO.",
+   "..OSSSSSSESEhhhO",
+   "..OSSSSSSSSHOOO.",
+   "...OsSSSSSOHHO..",
+   "....OOOOOOOOO...",
+   "................",
+   "................",
+   "................"
+  ]],
+  "sleep": [[
+   "................",
+   "................",
+   ".....OO.OO......",
+   "....OHHOHHO.....",
+   "....OHHHHHHO....",
+   "...OSSSSSSSOO...",
+   "..OSSSSSSSSSSO..",
+   "..OSSSSSSSSSSO..",
+   "..OSSSSSSSSSSOO.",
+   "..OSSSSSSESEhhhO",
+   "..OSSSSSSSSHOOO.",
+   "...OsSSSSSOHHO..",
+   "....OOOOOOOOO...",
+   "................",
+   "................",
+   "................"
+  ]]
+ }
+}

@@ -63,7 +63,7 @@ Ask only the rows of their level and the levels before it: four or five question
 | Base | Which places are outdoors? | Any of them: a yard, a garden, a landing pad. They get a fence, hedge, low wall or whatever fits in place of walls, ground in place of a floor, and the weather reaches them. |
 | Base | What real place is it part of? | The room around a table top, the garden around a pond, the city around a roof. Suggest one and name three things that would stand there. See "A real place around it". |
 | Base | What is outside, between the rooms? | Any ground, water, sky or stars, ending at an edge or going on. People can walk or float there, and change clothes on the way: a spacesuit, a rain cloak. |
-| Base | Who lives there? | The kinds of people, their clothes, headgear and tools, and how the main agents differ from their helpers: bigger, a cape, a glow. |
+| Base | Who lives there? | People, or something else: animals in clothes, aliens, robots, toys, living food, statues. Suggest a kind that fits the place and is fun, before people. Then their kinds, their clothes, headgear and tools, and how the main agents differ from their helpers: bigger, a cape, a glow. |
 | Rich | How much do people of one kind differ? | Everyone can get small differences that stay with them: glasses, a beard, freckles, earrings, other clothes and colours, a little taller or broader. Or everybody of one kind looks the same, such as robots or soldiers. |
 | Base | Which rooms, and is there one they really want? | Suggest a list from their idea that covers every activity, and let them change it. |
 | Rich | Are the places rooms, or big things people walk on? | Rooms with walls, or objects such as an open book, a keyboard or a raft, seen by people who are very small. |
@@ -137,7 +137,7 @@ For a new theme this is step 1 of "Ask first", and again step 5 for what they ch
 - These are estimates for Opus 5.6, from December 2026. New tokens are input, output and cache writes together, the number Tinyfolk shows under a character. The dollars also count tokens read again from the cache. On a subscription nobody is billed this, but it counts toward the plan's limits.
 - Each level includes the ones before it. How the cost splits over the levels is an estimate: it was measured only for a whole Rich theme. When you finish a layer, note what it used and correct this table.
 - This table is the only place with these numbers. Other files point here, so change them only here.
-- Count about 13,000 new tokens for each new hat, hair style, outfit or face piece that is drawn in both 2D and 3D. Classes that combine parts we have cost next to nothing, so mix first and draw second.
+- Count about 7,000 new tokens for each new head, hat, outfit or face piece in both 2D and 3D when many are made together with one script, and about 13,000 when they are made in small groups. Classes that combine parts we have cost next to nothing, so mix first and draw second: 41 creature heads go with every outfit.
 - Faces come for free: every theme has them. A pet in both modes, awake and asleep, is an estimated 10,000 to 15,000.
 - The amount of new art and the 3D mode decide the cost, not the setting.
 - A real place around the rooms, on all sides and in both modes, is an estimated 30,000 to 60,000 on top of a theme that has little around it. Not measured.
@@ -153,6 +153,7 @@ What was really measured, in new tokens. The last three rows of the table above 
 | Haunted Manor, the same | 1,313,000 | $15.63 |
 | One round of improvements to a Rich theme, as Claude Code counts it, which may differ from Tinyfolk | 320,000 to 370,000 | not measured |
 | 31 new parts in 2D and 3D and 15 classes | 390,000 | about $5 |
+| 41 creature heads, 8 outfits and 6 hats in 2D and 3D, the code for them and new casts for ten themes (Opus 5.6) | 404,000 | not measured |
 
 When the theme is done, say what it really used if you can see it, next to the estimate.
 
@@ -265,7 +266,8 @@ Our own themes were each improved by looking at pictures as a critic, writing do
 4. **One place, not a row of coloured boxes.** Let rooms share a wall and roof material, tell them apart by their floor, and move them a tile or two off the grid. Paths from door to door (`world.shore.paths`) turned the loose rooms of Haunted Manor into an estate.
 5. **Zones and one focal point per room.** Split a large empty floor with two or three flat floor pieces or `areas` before adding furniture, and give each room one thing that draws the eye.
 6. **Light the night in pools.** Look at the night picture for places without light and give each one lamp. When all of it is too dark, make the `day.night` colour lighter. Something pale behind dark land, such as mist, gives a night its silhouette.
-7. **Take things away.** Loose clutter and random colours cost calm, and in 3D also speed.
+7. **Fewer people.** Eight of our worlds were full of the same round head in other hats. Creature heads on the same outfits changed them more than any furniture, and look different even from far away, because an ear, a beak or a snout changes the outline and a coat does not.
+8. **Take things away.** Loose clutter and random colours cost calm, and in 3D also speed.
 
 Mistakes in the drawing itself are in the `pixel-art` skill, and those in models in [3d.md](3d.md).
 

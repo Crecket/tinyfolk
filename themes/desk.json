@@ -48,6 +48,7 @@
     "hair/desk-pinbun",
     "hair/desk-loops"
   ],
+  "creatures": ["creature/dice", "creature/windup", "creature/sock", "creature/mannequin", "creature/duck", "creature/dice", "creature/windup", "creature/sock", "creature/mannequin", "person"],
   "classes": {
     "main": {
       "title": "Pencil knight",
@@ -283,36 +284,7 @@
           }
         }
       },
-      {
-        "title": "Thread tailor",
-        "icon": "🧵",
-        "sprite": {
-          "body": "body/desk-knit",
-          "parts": [
-            "back/desk-spool",
-            "face/desk-loupe-eye"
-          ],
-          "colors": {
-            "C": "#8f72c6",
-            "A": "#f4a6b8"
-          },
-          "prop": "desk-pin",
-          "tools": {
-            "handover": "desk-folded"
-          },
-          "travel": {
-            "move": "ride",
-            "seat": 0.4,
-            "speed": 1.5,
-            "on": [
-              "body/desk-cotton-reel"
-            ],
-            "colors": {
-              "A": "#dc4a3b"
-            }
-          }
-        }
-      }
+      {"title": "Thread tailor", "icon": "🧵", "sprite": {"body": "body/desk-knit", "parts": ["back/desk-spool", "face/desk-loupe-eye"], "colors": {"C": "#8f72c6", "A": "#f4a6b8"}, "prop": "desk-pin", "tools": {"handover": "desk-folded"}, "travel": {"move": "ride", "seat": 0.4, "speed": 1.5, "on": ["body/desk-cotton-reel"], "colors": {"A": "#dc4a3b"}}, "creatures": ["creature/sock", "person", "creature/mannequin"]}}
     ],
     "default": [
       {
@@ -458,36 +430,7 @@
           }
         }
       },
-      {
-        "title": "Thread tailor",
-        "icon": "🧵",
-        "sprite": {
-          "body": "body/desk-knit",
-          "parts": [
-            "back/desk-spool",
-            "face/desk-loupe-eye"
-          ],
-          "colors": {
-            "C": "#8f72c6",
-            "A": "#f4a6b8"
-          },
-          "prop": "desk-pin",
-          "tools": {
-            "handover": "desk-folded"
-          },
-          "travel": {
-            "move": "ride",
-            "seat": 0.4,
-            "speed": 1.5,
-            "on": [
-              "body/desk-cotton-reel"
-            ],
-            "colors": {
-              "A": "#dc4a3b"
-            }
-          }
-        }
-      }
+      {"title": "Thread tailor", "icon": "🧵", "sprite": {"body": "body/desk-knit", "parts": ["back/desk-spool", "face/desk-loupe-eye"], "colors": {"C": "#8f72c6", "A": "#f4a6b8"}, "prop": "desk-pin", "tools": {"handover": "desk-folded"}, "travel": {"move": "ride", "seat": 0.4, "speed": 1.5, "on": ["body/desk-cotton-reel"], "colors": {"A": "#dc4a3b"}}, "creatures": ["creature/sock", "person", "creature/mannequin"]}}
     ]
   },
   "roles": {

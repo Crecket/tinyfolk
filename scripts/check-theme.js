@@ -261,10 +261,11 @@ function checkTheme(id) {
   if (new Set(list(theme.names)).size < 20) say.hint(`only ${new Set(list(theme.names)).size} different names, 20 or more is better`);
 
   // Everything that can be worn or held.
-  const worn = new Set([theme.body, ...list(theme.hair)].filter(Boolean)), props = new Set([...Object.values(acts).flatMap((v) => many(v?.prop)), ...many(theme.handover?.prop), ...Object.keys(isObject(theme.tools) ? theme.tools : {})]);
+  const heads = (l) => list(l).filter((p) => p !== 'person');
+  const worn = new Set([theme.body, ...list(theme.hair), ...heads(theme.creatures)].filter(Boolean)), props = new Set([...Object.values(acts).flatMap((v) => many(v?.prop)), ...many(theme.handover?.prop), ...Object.keys(isObject(theme.tools) ? theme.tools : {})]);
   const wear = (w) => [w?.body, ...list(w?.on)].filter(Boolean).forEach((p) => worn.add(p));
   for (const c of Object.values(theme.classes || {}).flat()) {
-    for (const p of [c?.sprite?.body, ...list(c?.sprite?.parts), ...list(c?.sprite?.hair)].filter(Boolean)) worn.add(p);
+    for (const p of [c?.sprite?.body, ...list(c?.sprite?.parts), ...list(c?.sprite?.hair), ...heads(c?.sprite?.creatures)].filter(Boolean)) worn.add(p);
     for (const p of [...many(c?.sprite?.prop), ...Object.values(c?.sprite?.tools || {}).flatMap(many)]) props.add(p);
     for (const a of Object.keys(c?.sprite?.tools || {})) if (a !== 'handover' && !activities.includes(a)) say.problem(`class ${c.title}: tools names "${a}", which is no activity`);
     wear(c?.sprite?.travel);

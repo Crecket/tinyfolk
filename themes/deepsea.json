@@ -39,14 +39,11 @@
   "hair": ["hair/short", "hair/bun", "hair/curls", "hair/long", "hair/buzz", "hair/ponytail", "hair/bob", "hair/afro"],
   "classes": {
     "main": [
-      { "title": "Captain", "icon": "⚓", "sprite": { "parts": ["body/captain-coat", "head/captain-hat"], "colors": { "C": "#24406e", "A": "#f2c230" }, "prop": "sea-torch" } },
-      { "title": "Chief diver", "icon": "🤿", "sprite": { "parts": ["body/suit", "head/beanie"], "colors": { "C": "#e8752a", "A": "#d9a441" }, "prop": "sea-wrench" } },
-      { "title": "Marine biologist", "icon": "🔬", "sprite": { "parts": ["body/coat", "face/goggles"], "colors": { "C": "#eef4f2", "A": "#2fa89c" }, "prop": "sea-chart" } },
-      {
-        "title": "Admiral",
-        "icon": "🎖",
-        "sprite": { "parts": ["body/uniform", "head/peaked-cap", "face/beard-short"], "colors": { "C": "#b83a40", "A": "#f2c230" }, "prop": "sea-torch" }
-      }
+      {"title": "Deckhand", "icon": "🪢", "sprite": {"parts": ["body/stripes", "head/museum-beret"], "colors": {"C": "#2f5a9c", "A": "#d8433a"}, "creatures": ["creature/duck", "creature/frog", "creature/penguin", "creature/parrot"]}},
+      {"title": "Captain", "icon": "⚓", "sprite": {"parts": ["body/captain-coat", "head/captain-hat"], "colors": {"C": "#24406e", "A": "#f2c230"}, "prop": "sea-torch", "creatures": ["creature/pelican", "creature/penguin", "person"]}},
+      {"title": "Chief diver", "icon": "🤿", "sprite": {"parts": ["body/suit", "head/beanie"], "colors": {"C": "#e8752a", "A": "#d9a441"}, "prop": "sea-wrench", "creatures": ["creature/frog", "creature/penguin", "person", "creature/duck"]}},
+      {"title": "Marine biologist", "icon": "🔬", "sprite": {"parts": ["body/coat", "face/goggles"], "colors": {"C": "#eef4f2", "A": "#2fa89c"}, "prop": "sea-chart", "creatures": ["creature/squid", "creature/frog", "person"]}},
+      {"title": "Admiral", "icon": "🎖", "sprite": {"parts": ["body/uniform", "head/peaked-cap", "face/beard-short"], "colors": {"C": "#b83a40", "A": "#f2c230"}, "prop": "sea-torch", "creatures": ["creature/pelican", "creature/squid", "person"]}}
     ],
     "Explore": [
       {

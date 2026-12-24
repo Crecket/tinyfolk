@@ -1,4 +1,5 @@
 {
+  "person": true,
   "size": [16,16],
   "frames": {
     "default": [

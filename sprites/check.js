@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const OURS = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = process.argv[2] ? path.resolve(process.argv[2]) : OURS;
 const SLOTS = new Set('.OSsHhCcAaMmEW');
-const LAYERS = ['back', 'body', 'hair', 'head', 'face', 'prop'];
+const LAYERS = ['back', 'body', 'creature', 'hair', 'head', 'face', 'prop'];
 const BODY_STATES = { idle: 2, walk: 4, work: 2, sleep: 2, alert: 2, done: 2 };
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const problems = [];
@@ -57,6 +57,8 @@ function checkPart(layer, id, part) {
   if (part.origin !== undefined && !isPoint(part.origin)) problem(where, 'origin should be [x, y]');
   if (part.brim !== undefined && !(Number.isInteger(part.brim) && part.brim >= 0 && part.brim < size[1])) problem(where, 'brim should be a row number inside the part');
   if (part.hides !== undefined && !(Array.isArray(part.hides) && part.hides.every(l => LAYERS.includes(l)))) problem(where, 'hides should list layer names');
+  if (part.coats !== undefined && !(Array.isArray(part.coats) && part.coats.every(c => c && Object.entries(c).every(([slot, v]) => SLOTS.has(slot) && HEX.test(v))))) problem(where, 'coats should be a list such as [{ "S": "#d8763a", "H": "#f4ead8" }]');
+  if (layer === 'creature' && !part.frames.sleep) problem(where, 'has no sleep frames, so it sleeps with its eyes open');
   if (layer === 'prop') {
     if (!isPoint(part.grip) || part.grip[0] >= size[0] || part.grip[1] >= size[1] || part.grip.some(v => v < 0)) problem(where, 'grip should be [x, y] inside the prop');
   }

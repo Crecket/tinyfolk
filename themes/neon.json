@@ -37,86 +37,24 @@
   ],
   "body": "body/base",
   "hair": ["hair/swept", "hair/undercut", "hair/bob", "hair/mohawk", "hair/spiky", "hair/pigtails", "hair/afro", "hair/buzz"],
+  "creatures": ["creature/tv", "creature/lens", "creature/neko", "creature/mouse", "creature/raven", "creature/cat", "creature/skull", "creature/tv", "creature/neko", "person"],
   "classes": {
     "main": [
-      {
-        "title": "Hacker",
-        "icon": "💻",
-        "sprite": {
-          "parts": ["body/neon-jacket", "head/hood"],
-          "colors": { "C": "#2a3048", "A": "#35e8ff" },
-          "tools": { "running": "datapad", "testing": "datapad" },
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#2f6ad8", "a": "#2a2440", "c": "#35e8ff", "C": "#2a3048" } }
-        }
-      },
-      {
-        "title": "Fixer",
-        "icon": "🕶",
-        "sprite": {
-          "parts": ["body/captain-coat", "face/visor"],
-          "colors": { "C": "#4a2458", "A": "#ffe04a" },
-          "hair": ["hair/swept", "hair/undercut", "hair/bob", "hair/pigtails"],
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#d8a82e", "a": "#2a2440", "c": "#ff3f9a", "C": "#4a2458" } }
-        }
-      },
-      {
-        "title": "Blade for hire",
-        "icon": "⚔",
-        "sprite": {
-          "parts": ["body/neon-jacket", "head/neon-mohawk", "face/scar"],
-          "colors": { "C": "#3a2430", "A": "#ff3f9a" },
-          "hair": ["hair/buzz"],
-          "tools": { "testing": "sword" },
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#c42e78", "a": "#2a2440", "c": "#35e8ff", "C": "#3a2430" } }
-        }
-      },
-      {
-        "title": "Net diver",
-        "icon": "🌐",
-        "sprite": {
-          "parts": ["body/neon-jacket", "face/goggles", "head/headset"],
-          "colors": { "C": "#1f5a6a", "A": "#5aff8a" },
-          "hair": ["hair/swept", "hair/undercut", "hair/bob", "hair/pigtails"],
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#3aa66a", "a": "#2a2440", "c": "#5aff8a", "C": "#1f5a6a" } }
-        }
-      }
+      {"title": "Hacker", "icon": "💻", "sprite": {"parts": ["body/neon-jacket", "head/hood"], "colors": {"C": "#2a3048", "A": "#35e8ff"}, "tools": {"running": "datapad", "testing": "datapad"}, "travel": {"move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": {"A": "#2f6ad8", "a": "#2a2440", "c": "#35e8ff", "C": "#2a3048"}}, "creatures": ["creature/mouse", "creature/cat", "creature/skull", "person"]}},
+      {"title": "Fixer", "icon": "🕶", "sprite": {"parts": ["body/captain-coat", "face/visor"], "colors": {"C": "#4a2458", "A": "#ffe04a"}, "hair": ["hair/swept", "hair/undercut", "hair/bob", "hair/pigtails"], "travel": {"move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": {"A": "#d8a82e", "a": "#2a2440", "c": "#ff3f9a", "C": "#4a2458"}}, "creatures": ["person", "creature/raven", "creature/cat", "creature/mouse"]}},
+      {"title": "Blade for hire", "icon": "⚔", "sprite": {"parts": ["body/neon-jacket", "head/neon-mohawk", "face/scar"], "colors": {"C": "#3a2430", "A": "#ff3f9a"}, "hair": ["hair/buzz"], "tools": {"testing": "sword"}, "travel": {"move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": {"A": "#c42e78", "a": "#2a2440", "c": "#35e8ff", "C": "#3a2430"}}, "creatures": ["person", "creature/skull", "creature/cat", "creature/lizard"]}},
+      {"title": "Net diver", "icon": "🌐", "sprite": {"parts": ["body/neon-jacket", "face/goggles", "head/headset"], "colors": {"C": "#1f5a6a", "A": "#5aff8a"}, "hair": ["hair/swept", "hair/undercut", "hair/bob", "hair/pigtails"], "travel": {"move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": {"A": "#3aa66a", "a": "#2a2440", "c": "#5aff8a", "C": "#1f5a6a"}}, "creatures": ["person", "creature/mouse", "creature/frog", "creature/raven"]}}
     ],
     "Explore": [
-      {
-        "title": "Drone pilot",
-        "icon": "🛰",
-        "sprite": {
-          "parts": ["body/vest", "face/goggles", "head/cap"],
-          "colors": { "C": "#4a5a3a", "A": "#5aff8a" },
-          "tools": { "searching": "scanner" },
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#3aa66a", "a": "#2a2440", "c": "#ffe04a", "C": "#4a5a3a" } }
-        }
-      }
+      {"title": "Drone pilot", "icon": "🛰", "sprite": {"parts": ["body/vest", "face/goggles", "head/cap"], "colors": {"C": "#4a5a3a", "A": "#5aff8a"}, "tools": {"searching": "scanner"}, "travel": {"move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": {"A": "#3aa66a", "a": "#2a2440", "c": "#ffe04a", "C": "#4a5a3a"}}, "creatures": ["creature/mouse", "creature/raven", "creature/cat", "person"]}}
     ],
     "Plan": [
-      {
-        "title": "Strategist",
-        "icon": "🎲",
-        "sprite": {
-          "parts": ["body/suit", "face/glasses"],
-          "colors": { "C": "#3a3a6a", "A": "#a45aff" },
-          "hair": ["hair/swept", "hair/undercut", "hair/bob", "hair/pigtails"],
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#6a3ad8", "a": "#2a2440", "c": "#35e8ff", "C": "#3a3a6a" } }
-        }
-      }
+      {"title": "Strategist", "icon": "🎲", "sprite": {"parts": ["body/suit", "face/glasses"], "colors": {"C": "#3a3a6a", "A": "#a45aff"}, "hair": ["hair/swept", "hair/undercut", "hair/bob", "hair/pigtails"], "travel": {"move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": {"A": "#6a3ad8", "a": "#2a2440", "c": "#35e8ff", "C": "#3a3a6a"}}, "creatures": ["creature/raven", "creature/cat", "creature/owl", "creature/neko", "person"]}}
     ],
     "general-purpose": [
-      {
-        "title": "Android",
-        "icon": "🤖",
-        "sprite": {
-          "parts": ["body/suit", "face/robot"],
-          "colors": { "C": "#5a6684", "A": "#35e8ff", "S": "#b8c4d8", "s": "#8e9ab4" },
-          "hair": [],
-          "variety": { "parts": [] },
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#c8d4e8", "a": "#2a2440", "c": "#35e8ff", "C": "#5a6684" } }
-        }
-      },
+      {"title": "Rain walker", "icon": "☔", "sprite": {"parts": ["body/raincoat", "head/headphones"], "colors": {"C": "#1f3a5a", "A": "#35e8ff"}, "travel": {"move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": {"A": "#1f8ac0", "a": "#2a2440", "c": "#ff3f9a", "C": "#1f3a5a"}}}},
+      {"title": "Lantern keeper", "icon": "🏮", "sprite": {"parts": ["body/kimono"], "colors": {"C": "#7a2448", "A": "#ffb04a"}, "creatures": ["creature/neko", "creature/cat", "creature/fox", "creature/frog"], "travel": {"move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": {"A": "#c42e50", "a": "#2a2440", "c": "#ffb04a", "C": "#7a2448"}}}},
+      {"title": "Android", "icon": "🤖", "sprite": {"parts": ["body/suit", "face/robot"], "colors": {"C": "#5a6684", "A": "#35e8ff", "S": "#b8c4d8", "s": "#8e9ab4"}, "hair": [], "variety": {"parts": []}, "travel": {"move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": {"A": "#c8d4e8", "a": "#2a2440", "c": "#35e8ff", "C": "#5a6684"}}, "creatures": ["person"]}},
       {
         "title": "Courier",
         "icon": "📦",
@@ -136,16 +74,7 @@
           "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#c42e78", "a": "#2a2440", "c": "#ffe04a", "C": "#c42e78" } }
         }
       },
-      {
-        "title": "Implant surgeon",
-        "icon": "🦾",
-        "sprite": {
-          "parts": ["body/coat", "face/visor"],
-          "colors": { "C": "#4a8a8a", "A": "#5aff8a" },
-          "hair": ["hair/swept", "hair/undercut", "hair/bob", "hair/pigtails"],
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#d8e8f0", "a": "#2a2440", "c": "#5aff8a", "C": "#4a8a8a" } }
-        }
-      },
+      {"title": "Implant surgeon", "icon": "🦾", "sprite": {"parts": ["body/coat", "face/visor"], "colors": {"C": "#4a8a8a", "A": "#5aff8a"}, "hair": ["hair/swept", "hair/undercut", "hair/bob", "hair/pigtails"], "travel": {"move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": {"A": "#d8e8f0", "a": "#2a2440", "c": "#5aff8a", "C": "#4a8a8a"}}, "creatures": ["person", "creature/neko", "creature/raven", "creature/mouse"]}},
       {
         "title": "DJ",
         "icon": "🎧",
@@ -156,25 +85,8 @@
           "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#a45aff", "a": "#2a2440", "c": "#ff3f9a", "C": "#5a2a8a" } }
         }
       },
-      {
-        "title": "Noodle cook",
-        "icon": "🍜",
-        "sprite": {
-          "parts": ["body/apron", "head/beanie"],
-          "colors": { "C": "#b8402e", "A": "#ffe0a0" },
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#b8402e", "a": "#2a2440", "c": "#ff8a3a", "C": "#b8402e" } }
-        }
-      },
-      {
-        "title": "Mechanic",
-        "icon": "🔧",
-        "sprite": {
-          "parts": ["body/desk-overall", "head/neon-mohawk"],
-          "colors": { "C": "#3a5a8a", "A": "#ff8a3a" },
-          "hair": ["hair/buzz"],
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#5a6a8a", "a": "#2a2440", "c": "#ff8a3a", "C": "#3a5a8a" } }
-        }
-      }
+      {"title": "Noodle cook", "icon": "🍜", "sprite": {"parts": ["body/apron", "head/chef"], "colors": {"C": "#b8402e", "A": "#ffe0a0"}, "travel": {"move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": {"A": "#b8402e", "a": "#2a2440", "c": "#ff8a3a", "C": "#b8402e"}}}},
+      {"title": "Mechanic", "icon": "🔧", "sprite": {"parts": ["body/desk-overall", "head/neon-mohawk"], "colors": {"C": "#3a5a8a", "A": "#ff8a3a"}, "hair": ["hair/buzz"], "travel": {"move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": {"A": "#5a6a8a", "a": "#2a2440", "c": "#ff8a3a", "C": "#3a5a8a"}}, "creatures": ["creature/mouse", "creature/cat", "creature/raven", "person"]}}
     ],
     "default": [
       {

@@ -119,6 +119,9 @@
       "feelings": [{"when": "fails", "face": "angry", "show": ["💢", "🐸"], "effect": "brew"}]
     },
     "general-purpose": [
+      {"title": "Plague doctor", "icon": "🐦", "sprite": {"parts": ["body/coat", "head/manor-top-hat"], "colors": {"C": "#2a2434", "A": "#8df5b8"}, "creatures": ["creature/raven"]}},
+      {"title": "Horned guest", "icon": "🐐", "sprite": {"parts": ["body/manor-tailcoat", "face/manor-monocle"], "colors": {"C": "#4a1f34", "A": "#e0b84a"}, "creatures": ["creature/goat"]}},
+      {"title": "House cat in service", "icon": "🐈‍⬛", "sprite": {"parts": ["body/manor-maid"], "colors": {"C": "#2a2436", "A": "#e8e0f0"}, "creatures": ["creature/cat"]}},
       {
         "title": "Butler",
         "icon": "💀",

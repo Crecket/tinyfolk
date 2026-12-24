@@ -1509,7 +1509,7 @@
     // wear: a change of clothes from the theme, such as for in bed.
     function lookOf(m, wear) {
       const spec = L().dressed(L().sprite(theme, m), wear);
-      const key = JSON.stringify([spec.parts, spec.colors, spec.shades, spec.hair, spec.body, spec.height, spec.build]);
+      const key = JSON.stringify([spec.parts, spec.colors, spec.shades, spec.hair, spec.creatures, spec.body, spec.height, spec.build]);
       let l = looks.get(m.id);
       if (!l || l.key !== key) { 
         const look = S().compose(m.id, spec);

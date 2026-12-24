@@ -164,6 +164,8 @@ function underHat(list, brim) {
     .map((s) => (s.tube ? { ...s, tube: s.tube.map(([x, y, z]) => [x, Math.min(y, brim), z]) } : s));
 }
 
+const HEAD = new Set(['head', 'eyes', 'brow']);
+
 class Figure {
   constructor(materials) {
     this.materials = materials;
@@ -211,7 +213,9 @@ class Figure {
     const worn = [...look.layers, ...(look.also || [])];
     const brim = Math.min(...worn.map((id) => models.parts[id]?.brim ?? Infinity));
     const layers = worn.map((id) => (id.startsWith('body/') && !models.parts[id] ? 'body/base' : id));
+    const creature = layers.some((id) => id.startsWith('creature/') && models.parts[id]);
     for (const id of layers) for (const [joint, list] of Object.entries(shapesOf(id))) {
+      if (creature && id.startsWith('body/') && HEAD.has(joint)) continue; // it brings a head of its own
       if (Array.isArray(list)) (shapes[joint] ||= []).push(...(id.startsWith('hair/') ? underHat(list, brim) : list));
     }
     const tool = models.parts[`prop/${prop}`];

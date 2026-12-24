@@ -28,7 +28,7 @@ async function themeClasses() {
   const out = {};
   for (const entry of Object.values(theme.classes || {})) {
     for (const c of [].concat(entry)) {
-      if (c && c.sprite && !out[c.title]) out[c.title] = { hair: theme.hair, body: theme.body, ...c.sprite };
+      if (c && c.sprite && !out[c.title]) out[c.title] = { hair: theme.hair, creatures: theme.creatures, body: theme.body, ...c.sprite };
     }
   }
   return out;

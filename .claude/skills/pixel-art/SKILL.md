@@ -13,7 +13,7 @@ Draw everything yourself. Use reference pictures only for proportions and mood, 
 
 For someone's own theme every file goes in that theme's folder, in the same places: `data/my-themes/<id>/sprites/parts/<layer>/`, `sprites/tiles/` and `sprites/furniture/`. There is no `index.json` to keep there, and `node sprites/check.js <that sprites folder>` checks it. Read "Where a theme lives" in the `new-theme` skill first. The paths below are for art that ships with Tinyfolk.
 
-- `sprites/parts/<layer>/<id>.json`: one part. Layers, back to front: `back` (capes, quivers), `body`, `hair`, `head` (helmets, hats, hoods), `face` (glasses, masks), `prop` (held tools).
+- `sprites/parts/<layer>/<id>.json`: one part. Layers, back to front: `back` (capes, quivers), `body`, `creature` (the head of an animal, a robot or a thing), `hair`, `head` (helmets, hats, hoods), `face` (glasses, masks), `prop` (held tools).
 - `sprites/parts/index.json`: lists every part id per layer. Add a new part here too; `node sprites/check.js` tells you when the list and the files differ.
 - `sprites/palettes.json`: colour ramps the renderer picks from per worker (skin, hair, cloth, accent), plus fixed colours (outline, eyes, metal).
 - `extension/sprite.js` (served at `/sprites/sprite.js`): the renderer, shared by the page and the extension. You should not need to change it to add art.
@@ -46,6 +46,17 @@ Parts belong to the themes that list them. A worker only wears the parts its the
 - A second body part listed in a class, such as `body/robe`, is drawn over `body/base` as clothing; `body/base` still gives the anchors. It needs every body state, one frame per base frame.
 - A body with a head of its own kind can say how faces are drawn on it: `"face": { "mouth": "E" }` gives the slot for the mouth (a pumpkin's glows like its eyes), and `"face": false` keeps the one that is drawn.
 - The body's head sits at rows 2 to 9 with the face on the right (eyes at x 9 and 11, rows 5 and 6), torso at rows 10 to 12, legs at 13 to 15. Fit wearables to that. A theme can make people a pixel taller or shorter: row 13 is then doubled or left out, so keep nothing there that only makes sense once.
+
+## Creature heads
+
+A `creature` part takes the place of the person's head, so any outfit, hat or pair of glasses goes with it. It needs only `default` and `sleep`, one frame each: the renderer moves it with the body.
+
+- **Eyes where a person has them**: x 9 and 11, rows 5 and 6. Then glasses, visors and faces fit by themselves. In `sleep` only the lower row stays dark.
+- **`"origin": [0, -3]`** gives three rows for ears and horns. The bottom outline is on row 9 of the body.
+- **`"coats"`** is a list of colours, `[{ "S": "#e07a34", "s": "#b4581f", "H": "#f4ead8", "h": "#4a2c22" }]`; everyone gets one. `S` is the fur and also the hands, `H` the second colour and `h` the third, such as a beak.
+- **`"face"`** as for a body: `false` keeps the drawn face, `{ "mouth": false }` lets only the eyes change, and `"skin": "H"` says which colour is around the eyes.
+- **Let one thing break the outline**: ears, a snout to x 15, a beak, a crest. A head that stays inside the round shape of a person reads as a person with paint on.
+- **Two tones and one mark are enough.** Badgers and foxes read by their pattern, bears by their ears; more detail is noise at this size.
 
 ## Colour slots
 
@@ -118,8 +129,9 @@ The world view (`client/world.js`) draws rooms from tiles and furniture in the s
 
 ## Checking your work
 
-1. Open `sprites/preview.html` through a throwaway server on a spare port (browsers will not load the part files from `file://`), or look at it in a theme with `node scripts/try-theme.js <theme>`. Look at 1x and zoomed. `?seed=word` fixes the workers, `&per=1&only=wizard&scale=8` zooms in on one class.
-2. Look at several random workers per class and every state.
-3. Run the format check (`node sprites/check.js`): equal row lengths, known slot characters, required states present.
-4. Run `node scripts/check-theme.js <theme>`: it finds parts, props and furniture a theme names but nobody drew.
-5. Say in your report which states you looked at and at which size.
+1. For many parts at once, draw all of them on one picture, with an outfit, a hat, asleep and from the left. Mistakes show at once next to each other, and it costs one picture.
+2. Open `sprites/preview.html` through a throwaway server on a spare port (browsers will not load the part files from `file://`), or look at it in a theme with `node scripts/try-theme.js <theme>`. Look at 1x and zoomed. `?seed=word` fixes the workers, `&per=1&only=wizard&scale=8` zooms in on one class.
+3. Look at several random workers per class and every state.
+4. Run the format check (`node sprites/check.js`): equal row lengths, known slot characters, required states present.
+5. Run `node scripts/check-theme.js <theme>`: it finds parts, props and furniture a theme names but nobody drew.
+6. Say in your report which states you looked at and at which size.
