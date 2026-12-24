@@ -169,7 +169,7 @@ function farGeometryOf(s) {
 function geometryOf(s, detail) {
   if (detail === FAR) return farGeometryOf(s);
   const fine = detail === CLOSE;
-  const around = (r) => s.sides || (r < 0.03 ? (fine ? 8 : 5) : r < 0.12 ? (fine ? 16 : 8) : fine ? 32 : 14);
+  const around = (r) => s.sides || (r < 0.03 ? (fine ? 8 : 5) : r < 0.12 ? (fine ? 12 : 8) : fine ? (r < 0.25 ? 22 : 32) : r < 0.25 ? 12 : 14); // a head is some 50 pixels wide when this level starts
   if (s.box) {
     const [w, h, d] = s.box, small = Math.min(w, h, d);
     return { list: [s.round ? softBox(w, h, d, Math.min(small * 0.49, s.round), fine) : cutBox(w, h, d, Math.min(0.018, small * 0.2))], height: h };
@@ -183,11 +183,11 @@ function geometryOf(s, detail) {
   }
   if (s.ball) {
     const [x, y, z] = s.ball, r = Math.max(x, y, z);
-    const g = s.rough ? roughen(new THREE.IcosahedronGeometry(1, fine ? 4 : 2), s.rough) : s.sides ? new THREE.SphereGeometry(1, s.sides, Math.ceil(s.sides * 0.6)) : new THREE.SphereGeometry(1, r < 0.02 ? (fine ? 10 : 6) : r < 0.05 ? (fine ? 16 : 6) : fine ? (r < 0.25 ? 24 : 32) : 12, r < 0.05 ? (fine ? (r < 0.02 ? 6 : 10) : 4) : fine ? (r < 0.25 ? 16 : 22) : 9);
+    const g = s.rough ? roughen(new THREE.IcosahedronGeometry(1, fine ? 4 : 2), s.rough) : s.sides ? new THREE.SphereGeometry(1, s.sides, Math.ceil(s.sides * 0.6)) : new THREE.SphereGeometry(1, r < 0.02 ? (fine ? 8 : 6) : r < 0.05 ? (fine ? 12 : 6) : fine ? (r < 0.25 ? 22 : 32) : 12, r < 0.05 ? (fine ? (r < 0.02 ? 5 : 8) : 4) : fine ? (r < 0.25 ? 14 : 22) : 9);
     return { list: [g.scale(x, y, z)], height: y * 2 };
   }
   if (s.ring) { const [r, thick] = s.ring; return { list: [new THREE.TorusGeometry(r, thick, fine ? 10 : 6, fine ? 32 : 14)], height: (r + thick) * 2 }; }
-  if (s.lathe) return { list: [lathe(s, around(Math.max(...s.lathe.map((p) => p[0]))) + (s.folds ? (fine ? 28 : 10) : 0), fine ? 4 : 3)], height: 0 };
+  if (s.lathe) return { list: [lathe(s, around(Math.max(...s.lathe.map((p) => p[0]))) + (s.folds ? (fine ? 22 : 10) : 0), fine ? 3 : 2)], height: 0 };
   if (s.tube) { const r = Array.isArray(s.r) ? Math.max(...s.r) : s.r || 0.02; return { list: [tube(s.tube, s.r || 0.02, s.sides || (fine ? 9 : 5), fine ? 14 : 6)], height: 0, r }; }
   if (s.plate) return { list: [fine ? plate(s, 5, 2) : plate(s, 3)], height: 0 };
   if (s.sheet) return { list: fine ? sheet(s, 36, 14) : sheet(s, 14, 5), height: 0 };

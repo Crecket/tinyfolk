@@ -154,6 +154,7 @@ What was really measured, in new tokens. The last three rows of the table above 
 | One round of improvements to a Rich theme, as Claude Code counts it, which may differ from Tinyfolk | 320,000 to 370,000 | not measured |
 | 31 new parts in 2D and 3D and 15 classes | 390,000 | about $5 |
 | 41 creature heads, 8 outfits and 6 hats in 2D and 3D, the code for them and new casts for ten themes (Opus 5.6) | 404,000 | not measured |
+| A look at all eleven themes after that: lighter 3D, big things around The Fridge, tests and guides | about 200,000 | not measured |
 
 When the theme is done, say what it really used if you can see it, next to the estimate.
 
@@ -218,7 +219,7 @@ The rooms are half of a theme. The other half is the place they are in: with it,
 
 1. **Where is it really?** One level up from the rooms: a desk is in an office, an aquarium in a living room, a camp in a valley, a train in a landscape, a space station above a planet.
 2. **Who was just here?** Signs of use tell more than decoration: a cardigan over the chair, balls of paper next to the bin, slippers under the table, wet footprints, a half-eaten apple.
-3. **How big are the people?** Next to something everybody knows, such as a mug, a shoe or a cat, it shows at once. Take one such thing as the ruler and size the rest by it: one big mug says more than three small cups.
+3. **How big are the people?** Next to something everybody knows, such as a mug, a shoe or a cat, it shows at once. The Fridge was a row of coloured boxes until a milk carton stood next to them. Take one such thing as the ruler and size the rest by it: one big mug says more than three small cups.
 4. **What is outside the window, or behind the hills?** Something further away makes a place part of a world: a skyline, mountains, other ships, lights in the distance.
 
 **Then fill it in rings, from near to far.** Give each ring a few large things, and fewer details the further away it is:
@@ -235,7 +236,7 @@ The rooms are half of a theme. The other half is the place they are in: with it,
 
 | Theme | Its real place | Close by | Far away |
 |---|---|---|---|
-| Fridge | A kitchen at night, with the door open | Shelf edges, bottles as tall as towers, magnets | The kitchen table and a clock on the oven |
+| Fridge | A kitchen at night, with the door open | A milk carton and a ketchup bottle as tall as towers, cheese, full shelves in the door | The kitchen table and a clock on the oven |
 | Aquarium, deep sea | A living room, or the sea floor | Glass and a filter, or coral, an anchor and a wreck | A sofa and a giant face, or a whale and light from above |
 | Museum | A hall after closing time | Ropes, benches, a guard's torch, crates | More halls, a skylight with the moon |
 | Garden, ants | A back garden | Watering can, boots, a rake, a dropped sandwich | A fence, a house with lit windows |

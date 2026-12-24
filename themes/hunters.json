@@ -1481,12 +1481,12 @@
     },
     "scatter": [
       { "id": "hunt-tuft", "chance": 0.06, "shore": [0.4, 30] },
-      { "id": "hunt-heather", "chance": 0.035, "shore": [0.5, 30] },
+      { "id": "hunt-heather", "chance": 0.028, "shore": [0.5, 30] },
       { "id": "hunt-stone", "chance": 0.012, "shore": [0.8, 30] },
       { "id": "hunt-bush", "chance": 0.014, "shore": [0.9, 30] },
-      { "id": "hunt-birch", "chance": 0.05, "beyond": 3 },
-      { "id": "hunt-birch-red", "chance": 0.03, "beyond": 3 },
-      { "id": "hunt-pine", "chance": 0.08, "beyond": 3 },
+      { "id": "hunt-birch", "chance": 0.042, "beyond": 3 },
+      { "id": "hunt-birch-red", "chance": 0.024, "beyond": 3 },
+      { "id": "hunt-pine", "chance": 0.066, "beyond": 3 },
       { "id": "hunt-dead", "chance": 0.008, "beyond": 3 }
     ],
     "furniture": [
