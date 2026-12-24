@@ -1,0 +1,26 @@
+{
+  "size": [16, 16],
+  "colors": {"w": "#317a55", "v": "#3f8f63", "G": "#2e7a4e"},
+  "frames": {
+    "default": [
+      [
+        "wwwwwwwwwwwwwwww",
+        "wwwwwwvvwwwwwvww",
+        "wGwwwwvwwwwwwvww",
+        "wwwwwvwwwwwwwvww",
+        "wwwwwwwwwwvwwwww",
+        "wwwwwwwwwwvwwwww",
+        "wwwwwwwwwwwwwwwG",
+        "wwGvwGwwwwwwwwww",
+        "wwwwwwwwwwwwwwww",
+        "wwwvvwwwwwwwwwwG",
+        "wwwwvwwwwwwwwwGw",
+        "wwwvwwvwwGwwwwww",
+        "wvwwwwvwwwwwwwww",
+        "wvwwwwwwwwGwwwww",
+        "wwwwwwwwwwwwwwGw",
+        "wwwwwwwwwwwwwwww"
+      ]
+    ]
+  }
+}
