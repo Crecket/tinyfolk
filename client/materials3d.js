@@ -76,39 +76,45 @@ export function createShoreMaterial() {
   const color = () => new THREE.Color(), uniforms = {
     land: { value: color() }, wet: { value: color() }, deep: { value: color() }, foam: { value: color() }, ripple: { value: color() },
     bands: { value: [0, 1, 2, 3].map(color) }, ends: { value: new THREE.Vector4() }, amounts: { value: new THREE.Vector4() }, // foam, ripples, wet
-    clock: { value: new THREE.Vector2() }, // when the foam is where, and how far the ripples went
+    clock: { value: new THREE.Vector4() }, // when the foam is where, how far the ripples went, where the water starts below a cliff, and how much it shines
+    cliff: { value: color() }, path: { value: color() }, billows: { value: 0 },
   };
   const material = addGrain(new THREE.MeshStandardMaterial({ roughness: 0.8 }), false), grain = material.onBeforeCompile;
   material.onBeforeCompile = (shader) => {
     grain(shader);
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n attribute float sea; varying float vSea; varying vec2 vGround;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vSea = sea; vGround = position.xz;');
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n attribute float sea, path; varying float vSea, vPath; varying vec2 vGround;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vSea = sea; vPath = path; vGround = position.xz;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\n uniform vec3 land, wet, deep, foam, ripple, bands[4]; uniform vec4 ends, amounts; uniform vec2 clock; varying float vSea; varying vec2 vGround;')
+      .replace('#include <common>', '#include <common>\n uniform vec3 land, wet, deep, foam, ripple, cliff, path, bands[4]; uniform vec4 ends, amounts, clock; uniform float billows; varying float vSea, vPath; varying vec2 vGround;')
       .replace('#include <roughnessmap_fragment>', `
         float soft = fwidth(vSea) + .015, n1 = noise3(vec3(vGround * .9, 1.)), n2 = noise3(vec3(vGround * 2.3, 7.));
         float s = vSea + (n2 - .5) * .16, dry = 1. - smoothstep(-soft, soft, s);
+        float rock = clock.z > 0. ? (1. - smoothstep(-soft, soft + .12, s - clock.z)) * (1. - dry) : 0.; s = dry > .5 ? s : s - clock.z;
         if (amounts.w > .5 && s > 0.) discard;
+        float drift = billows > 0. ? (noise3(vec3(vGround * vec2(.16, .3) + vec2(clock.y * .12, 0.), clock.y * .1)) * .7 + noise3(vec3(vGround * vec2(.5, .9) + vec2(clock.y * .2, 0.), 5. + clock.y * .16)) * .3 - .5) * 2. * billows : 0.;
         vec3 water = bands[0]; float from = 0.;
-        for (int i = 0; i < 4; i++) { vec3 next = i < 3 ? bands[i + 1] : deep; float mid = ends[i], half_ = (mid - from) * .5; water = mix(water, next, smoothstep(mid - half_ * 1.8, mid, s)); from = mid; }
+        for (int i = 0; i < 4; i++) { vec3 next = i < 3 ? bands[i + 1] : deep; float mid = ends[i], half_ = (mid - from) * .5; water = mix(water, next, smoothstep(mid - half_ * 1.8, mid, s + drift)); from = mid; }
         vec2 r = vGround * vec2(.8, 3.6) + vec2(clock.y, sin(clock.y * .7) * .3); float crest = noise3(vec3(r, clock.y * .35)) - .5, w = fwidth(crest) + .02;
         water = mix(water, ripple, (1. - smoothstep(w * .4, w * 1.6, abs(crest))) * smoothstep(.45, .7, noise3(vec3(vGround * vec2(.35, .8), 3. + clock.y * .2))) * smoothstep(.5, 1.6, s) * amounts.y * (1. - smoothstep(.12, .5, w)) * (1. - smoothstep(ends.w * .75, ends.w, s)));
-        diffuseColor.rgb = mix(water, mix(land, wet, smoothstep(-.34, -.16, s) * amounts.z) * (1. + grained.x), dry);
-        grained.yz *= dry;
+        water = mix(water, cliff * (.72 + .56 * noise3(vec3(vGround * 3.1, vSea * 5.))), rock);
+        diffuseColor.rgb = mix(water, mix(mix(path, land, smoothstep(-.06, .06, vPath + (n2 - .5) * .25)), wet, smoothstep(-.34, -.16, s) * amounts.z) * (1. + grained.x), dry);
+        grained.yz *= max(dry, rock);
         float out_ = .1 + .3 * (.5 - .5 * cos((clock.x + n1 * .4) * 6.2832)), wide = .13 * n2 + .01;
         diffuseColor.rgb = mix(diffuseColor.rgb, foam, (1. - smoothstep(wide - soft, wide + soft, abs(s - out_))) * amounts.x);
         #include <roughnessmap_fragment>
-        roughnessFactor = mix(mix(.42, roughnessFactor, smoothstep(ends.w * .6, ends.w, s)), roughnessFactor, dry);`);
+        roughnessFactor = mix(mix(mix(roughnessFactor, .42, clock.w * (1. - rock)), roughnessFactor, smoothstep(ends.w * .6, ends.w, s)), roughnessFactor, dry);`);
   };
   material.customProgramCacheKey = () => 'shore';
   // shore: what FolkShore worked out. land and deep: the colours of its tile and of the outside.
-  material.paint = (shore, land, deep, sea) => {
+  material.paint = (shore, land, deep, sea, path) => {
     const base = uniforms.deep.value.set(deep), bands = shore.water, last = bands.at(-1);
     uniforms.land.value.set(land); uniforms.wet.value.set(shore.wet || land); uniforms.foam.value.set(shore.foam?.color || land); uniforms.ripple.value.set(shore.ripples?.color || deep);
     for (let i = 0; i < 4; i++) { const b = bands[i]; uniforms.bands.value[i].copy(base); if (b) uniforms.bands.value[i].lerp(new THREE.Color(b.color), b.strength); uniforms.ends.value.setComponent(i, b?.to ?? (last?.to || 1) + 0.01 * i); }
+    uniforms.path.value.set(path || land); uniforms.billows.value = shore.billows;
+    uniforms.cliff.value.set(shore.cliff || land); uniforms.clock.value.z = shore.lean; uniforms.clock.value.w = shore.shine;
     uniforms.amounts.value.set(shore.foam ? 0.92 : 0, shore.ripples?.strength || 0, shore.wet ? 1 : 0, sea ? 0 : 1);
   };
-  material.move = (shore, now, still) => uniforms.clock.value.set(still ? 0.3 : (now / 1000 / (shore.foam?.seconds || 6)) % 1000, still ? 0 : (now / 1000 % 3600) * 0.12);
+  material.move = (shore, now, still) => { uniforms.clock.value.x = still ? 0.3 : (now / 1000 / (shore.foam?.seconds || 6)) % 1000; uniforms.clock.value.y = still ? 0 : (now / 1000 % 3600) * 0.12; };
   return material;
 }
 

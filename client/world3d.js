@@ -981,7 +981,7 @@ function create(container, before, art) {
     const spots = new Map(), up = new THREE.Vector3(0, 1, 0);
     for (const { id, x, y, size, turn } of globalThis.FolkWorld.scatterOf(map, scatterList(), BEYOND, (i, j, out) => !land || (!out && !map.at(i, j).blocked))) {
       if (!spots.has(id)) spots.set(id, []);
-      spots.get(id).push(new THREE.Matrix4().compose(new THREE.Vector3(x, land ? 0 : -0.06, y), new THREE.Quaternion().setFromAxisAngle(up, turn), new THREE.Vector3(size, size, size)));
+      spots.get(id).push(new THREE.Matrix4().compose(new THREE.Vector3(x, land ? 0 : -0.06 + (map.shore?.height(map.shore.at(x, y)) || 0), y), new THREE.Quaternion().setFromAxisAngle(up, turn), new THREE.Vector3(size, size, size)));
     }
     for (const [name, list] of spots) if (models.furniture[name]) addModel(name, list, 'scatter');
   }
@@ -990,25 +990,26 @@ function create(container, before, art) {
   // lower than the floors and slopes down into the water. Without ground, for a world that floats, there is only the land.
   let shoreMaterial = null;
   function addShore(sea) {
-    const { shore } = map, place = [], grain = [], grainAt = [], out = [], index = [], points = new Map(), M = Math.ceil(Math.min(shore.far, shore.reach + 4)), PER = 2;
+    const { shore } = map, place = [], grain = [], grainAt = [], out = [], way = [], index = [], points = new Map(), M = Math.ceil(Math.min(shore.far, shore.reach + shore.lean + 4)), PER = shore.lean ? 3 : 2;
     const kind = GRAINS[look.tiles[shore.tile]?.[2]] ?? GRAINS.stone;
     const point = (x, z) => {
       const key = `${x},${z}`;
-      if (!points.has(key)) { const s = shore.at(x, z); points.set(key, out.length); out.push(s); place.push(x, s < 0 ? Math.max(-0.05, -0.015 - Math.max(0, 0.7 + s) * 0.05) : -0.05, z); grain.push(kind); grainAt.push(x * 0.45, 0, z * 0.45); }
+      if (!points.has(key)) { const s = shore.at(x, z); points.set(key, out.length); out.push(s); way.push(shore.path?.(x, z) ?? 99); place.push(x, s < 0 ? Math.max(-0.05, -0.015 - Math.max(0, 0.7 + s) * 0.05) : -0.05 + shore.height(s), z); grain.push(kind); grainAt.push(x * 0.45, 0, z * 0.45); }
       return points.get(key);
     };
     const quad = (x, z, size) => { const [a, b, c, d] = [point(x, z), point(x, z + size), point(x + size, z + size), point(x + size, z)]; index.push(a, b, c, a, c, d); };
     for (let y = -M; y < map.H + M; y++) for (let x = -M; x < map.W + M; x++) {
       const t = map.at(x, y), s = shore.at(x + 0.5, y + 0.5);
-      if (t?.type === 'floor' || s > (sea ? shore.reach + 0.8 : 0.8)) continue; // under a floor, or out at sea
-      const n = Math.abs(s) < 1.2 ? PER : 1;
+      if (t?.type === 'floor' || s > (sea ? shore.reach + shore.lean + 0.8 : 0.8 + shore.lean)) continue; // under a floor, or out at sea
+      const n = Math.abs(s) < 1.2 + shore.lean ? PER : Math.abs(shore.path?.(x + 0.5, y + 0.5) ?? 9) < 0.8 ? 2 : 1;
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) quad(x + i / n, y + j / n, 1 / n);
     }
     if (!index.length) return;
     const sheet = new THREE.BufferGeometry().setIndex(index);
-    for (const [name, list, n] of [['position', place, 3], ['normal', place.map((_, i) => +(i % 3 === 1)), 3], ['grain', grain, 1], ['grainAt', grainAt, 3], ['sea', out, 1]]) sheet.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
+    for (const [name, list, n] of [['position', place, 3], ['normal', place.map((_, i) => +(i % 3 === 1)), 3], ['grain', grain, 1], ['grainAt', grainAt, 3], ['sea', out, 1], ['path', way, 1]]) sheet.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
+    if (shore.lean) sheet.computeVertexNormals(); // so the light falls on the cliffs
     shoreMaterial ||= createShoreMaterial();
-    shoreMaterial.paint(shore, art.tileColors(shore.tile, 'floor')[0], art.tileColors(art.tileArt({ type: 'outside' }), 'outside')[0], sea && (shore.water.length > 0 || !!shore.foam));
+    shoreMaterial.paint(shore, art.tileColors(shore.tile, 'floor')[0], art.tileColors(art.tileArt({ type: 'outside' }), 'outside')[0], sea && (shore.water.length > 0 || !!shore.foam), shore.paths && art.tileColors(shore.paths.tile, 'floor')[0]);
     const mesh = new THREE.Mesh(sheet, shoreMaterial);
     mesh.receiveShadow = true; mesh.name = 'shore';
     built.add(mesh);
@@ -1032,7 +1033,7 @@ function create(container, before, art) {
     plane.setAttribute('grain', new THREE.Float32BufferAttribute([0, 1, 2, 3].map(() => GRAINS[look.tiles[id]?.[2]] ?? GRAINS.leaf), 1));
     plane.setAttribute('grainAt', new THREE.Float32BufferAttribute([...plane.attributes.position.array].map((v) => v * 0.45), 3));
     const ground = new THREE.Mesh(plane, materials.solid);
-    ground.position.set(map.W / 2, map.shore ? -0.25 : -0.06, map.H / 2); // well below a coast, or the two flicker from far away
+    ground.position.set(map.W / 2, map.shore ? -0.25 - map.shore.drop : -0.06, map.H / 2); // well below a coast, or the two flicker from far away
     ground.receiveShadow = true; ground.name = 'ground';
     built.add(ground);
   }
