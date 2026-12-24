@@ -69,7 +69,7 @@ for (const [what, theme] of [['is a list', []], ['is only text', 'x'], ['has fie
   test(`survives a theme that ${what}`, async () => {
     save('loop', JSON.stringify(theme));
     await sleep(500);
-    assert(await named('Fantasy'), 'the other themes are gone');
+    assert(await named('Castle'), 'the other themes are gone');
     await server.post('/theme', { id: 'loop' });
     assert(await server.alive());
   });

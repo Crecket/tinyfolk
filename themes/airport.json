@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "The Airport",
+  "name": "Airport",
   "about": "A busy airport where planes land and take off. Pilots, travellers and baggage handlers ride luggage carts between the control tower, the check-in and the hangar.",
   "renderer": "sprites",
   "motion": true,

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Beasts and Contracts",
+  "name": "Witcher",
   "about": "A stormy heath after a war, with a tavern, a smithy and a swamp where something lives. Monster hunters, sorceresses and bards ride from place to place and get paid per contract.",
   "renderer": "sprites",
   "motion": true,
@@ -514,7 +514,7 @@
   "handover": { "prop": "scroll", "seconds": 1.8, "keep": 2.5, "effect": "lit" },
   "arrive": { "seconds": 1.4, "move": "grow", "helpers": "parent", "session": { "effect": "puff" }, "helper": { "effect": "puff", "seconds": 1.1 } },
   "depart": { "seconds": 1.1, "move": "jump", "effect": "puff" },
-  "swap": { "gradient": ["#e0a040", "#8c2f28", "#1c1a18"] },
+  "swap": { "gradient": ["#6f7434", "#8c2f28", "#1c1a18"] },
   "day": { "minutes": 12, "night": "#7484b0", "dusk": "#e8a078" },
   "weather": {
     "kinds": {

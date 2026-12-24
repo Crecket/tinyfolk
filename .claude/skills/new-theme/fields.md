@@ -31,7 +31,7 @@ Everything is optional; every lookup falls back to a default.
 | `renderer` | `"sprites"` draws pixel characters; `"boxes"` (the default) shows the class icon emoji. The page falls back to boxes if the sprite files do not load. |
 | `motion` | `true` makes sprites walk to their new station, stroll a little while working and shuffle slowly to `rest` when sleepy. `false` (the default) makes them jump at once. Needs `"renderer": "sprites"`. |
 | `dwell` | Least time in ms a worker stays at a station before it moves on (default 500), so a fast run of tool calls does not make it flicker. With motion it counts from when the walk ends. |
-| `classes` | Keyed by `main`, a subagent type, or `default`. Each has `title` (may use `{type}`), `icon`, and optionally `sprite`: `{ "parts": ["head/helmet", "back/cape"], "colors": { "C": "#6f7f99" }, "prop": "sword" }` (parts and colours: see the `pixel-art` skill; `prop` is held while working). A key may hold a list of classes instead of one; the worker id picks one, so a worker keeps its look (Fantasy does this for `general-purpose` and `default`). |
+| `classes` | Keyed by `main`, a subagent type, or `default`. Each has `title` (may use `{type}`), `icon`, and optionally `sprite`: `{ "parts": ["head/helmet", "back/cape"], "colors": { "C": "#6f7f99" }, "prop": "sword" }` (parts and colours: see the `pixel-art` skill; `prop` is held while working). A key may hold a list of classes instead of one; the worker id picks one, so a worker keeps its look (Castle does this for `general-purpose` and `default`). |
 | `body` | The base body every class in the theme stands on, such as `"body/suit"` (default `body/base`). A class may set its own `sprite.body`. |
 | `hair` | The hair styles workers of this theme get, such as `["hair/buzz", "hair/curls"]`; a class may set its own `sprite.hair`. Leave it out and workers pick from every hair part, including other themes' styles, so a theme with sprites should always list its own. |
 | `creatures` | Heads of animals, robots and things in place of a person's, such as `["creature/fox", "creature/owl", "person"]`. Everyone gets one of the list and keeps it; a class may set its own `sprite.creatures`. See "Creatures". |
@@ -45,7 +45,7 @@ Everything is optional; every lookup falls back to a default.
 | `tools`, `effects`, `reacts`, `handover`, `arrive`, `depart`, `swap` | How tools are used, what the work sets off in a room, what helpers hand over, how someone new comes in, and how the crew and the page change to another theme. See "Tools, effects and entrances" below. |
 | `kinds` | Emoji per file kind, plus `default`. |
 | `colors` | `bg`, `card`, `station`, `text`, `muted`, `accent`. The whole page is made from these six, in 2D, 3D and the list. `accent` fills the few things that ask for a click, with `bg` as the text on it, so those two must differ clearly. A light theme works too. |
-| `ui` | How the page around the world feels: `{ "font": "sans", "headings": "serif", "corners": 7 }`. The fonts are `sans`, `rounded`, `serif`, `narrow` and `mono`; `headings` is for titles and names, and follows `font` when left out. `corners` is 0 (square) to 16 (round) pixels, normally 8. `closeUp` (`"#2b3a4a"`) is the colour behind the close-up of a character someone follows, in 2D and 3D; pick one the characters stand out against. Fantasy has serif titles, Space narrow letters and nearly square corners. |
+| `ui` | How the page around the world feels: `{ "font": "sans", "headings": "serif", "corners": 7 }`. The fonts are `sans`, `rounded`, `serif`, `narrow` and `mono`; `headings` is for titles and names, and follows `font` when left out. `corners` is 0 (square) to 16 (round) pixels, normally 8. `closeUp` (`"#2b3a4a"`) is the colour behind the close-up of a character someone follows, in 2D and 3D; pick one the characters stand out against. Castle has serif titles, Starships narrow letters and nearly square corners. |
 | `showTool` | `true` adds the raw tool name to the activity line. |
 | `crowd` | How stations cope with many workers; see below. A station can have its own `crowd`, which overrides the theme-wide one key by key. |
 | `world` | Draws the scene as a world of rooms the characters walk between, in place of station boxes. Needs `"renderer": "sprites"`. See "The world" below. |
@@ -81,7 +81,7 @@ Test a crowd with the demo script against a throwaway server, for example 50 wor
 
 ## The world
 
-With a `world` block each station becomes a room. Rooms sit on a grid by the station's `x` and `y`; each grid cell is `world.cell` tiles (default `[10, 8]`) and the room is centred in it. `world.colWidths` and `world.rowHeights` give single grid columns or rows another size in tiles, one entry per column or row from the left or top (a missing entry keeps the cell size): Fantasy uses `"rowHeights": [9, 13, 9]` for a lower middle row, so its two-cell rooms are wide rather than square. A room can cover several cells with `room.span` (`[cols, rows]`, one cell by default). The page adds doors and a corridor between each room and its nearest rooms to the right and below whose cells line up with it, so a room that spans two cells can get a door from each room next to it. Workers walk along floors, doors and corridors to a spot in their room.
+With a `world` block each station becomes a room. Rooms sit on a grid by the station's `x` and `y`; each grid cell is `world.cell` tiles (default `[10, 8]`) and the room is centred in it. `world.colWidths` and `world.rowHeights` give single grid columns or rows another size in tiles, one entry per column or row from the left or top (a missing entry keeps the cell size): Castle uses `"rowHeights": [9, 13, 9]` for a lower middle row, so its two-cell rooms are wide rather than square. A room can cover several cells with `room.span` (`[cols, rows]`, one cell by default). The page adds doors and a corridor between each room and its nearest rooms to the right and below whose cells line up with it, so a room that spans two cells can get a door from each room next to it. Workers walk along floors, doors and corridors to a spot in their room.
 
 `world` keys, all optional: `cell`, `outside` (tile around the rooms, `grass`), `corridor` (`path`), `wall` (`wall-stone`), `wallTop` (the back wall along a room's top, the same as `wall` when left out), `door` (`door`), `floor` (`floor-wood`), and `palette`, the colour of each character in tile and furniture files (see the `pixel-art` skill).
 
@@ -96,7 +96,7 @@ Each station may have a `room`:
 }
 ```
 
-- `span` is how many grid cells the room covers, `[2, 1]` for two cells side by side. Busy rooms (the War table and the Tavern in Fantasy) get more cells, so their crowds fit without growing.
+- `span` is how many grid cells the room covers, `[2, 1]` for two cells side by side. Busy rooms (the War table and the Tavern in Castle) get more cells, so their crowds fit without growing.
 - `w` and `h` are the room's size in tiles, walls included (at least 3, at most the cells it spans). Leave the doors free: they sit in the middle of each cell side a neighbour touches.
 - `furniture` and `spots` count from the room's top left floor tile, `(0, 0)`. Furniture ids are files in `sprites/furniture/`.
 - A furniture entry may set `layer` (`stand`, `floor` for rugs, `wall` for pieces hung on a wall, which may use `x` or `y` of -1), `base` (how many tile rows at its bottom block walking), `ms` (animation speed) and `phase` (ms to shift its animation, so two copies do not move in step). All but `phase` fall back to the furniture file, then to the defaults in the `pixel-art` skill.
@@ -114,7 +114,7 @@ Each station may have a `room`:
 
 - `x`, `y` and `room` work as for a station (no `spots` or `extra`: nobody stays there). `about` shows under its sign.
 - `side` is the wall with the opening to the outside (`top`, `bottom`, `left`, `right`; `bottom` by default), in its middle. A path runs from it to the edge of the world; workers fade in at the end of that path and walk to their room, and walk back there to fade out.
-- `tile` is the tile for the opening (`world.door` when left out). Fantasy's `gateway` is drawn for a wall that runs left to right, so it suits `top` and `bottom`.
+- `tile` is the tile for the opening (`world.door` when left out). Castle's `gateway` is drawn for a wall that runs left to right, so it suits `top` and `bottom`.
 
 In the world, a worker that starts something new shows a bubble with its activity line for `bubble.ms`; needs-you keeps its bubble until handled; sleepy workers show the floating z. Labels never cover each other. In order of importance (needs-you, the worker the view follows, room signs, session names, summaries and results, helper names, activity) each takes its place; one that does not fit moves a little, then shrinks (a name to a dot in the project colour, a sign or bubble to its emoji), then waits until there is room. So give every station an `emoji`: from far away it may be all there is of the sign. Zooming in brings everything back in full. Hovering a worker freezes it and shows its card (name, class, session title, parent, project, activity, time at it); it walks on `hover.linger` ms after the mouse leaves. A room's sign carries the info button. The zoom buttons zoom the world and dragging pans it.
 
@@ -214,13 +214,13 @@ The theme says which rooms are outdoors, with `"open": true`. The weather then r
 - `ground` is the tile under them, the outside when left out. `door` is the tile where a path comes in, best the same as the path.
 - Give the place itself ground for a `floor`, not planks or tiles: grass, sand, gravel, snow.
 - With an `edge`, `wall` and `wallTop` are not used. It also works with a `plan`, as long as the outline has no slanted corners.
-- Fantasy has a hedge, a wooden fence and a low stone wall. In 3D each needs one model for `along`; see [3d.md](3d.md).
+- Castle has a hedge, a wooden fence and a low stone wall. In 3D each needs one model for `along`; see [3d.md](3d.md).
 
 A `room` may have `areas` (`[{ "x", "y", "w", "h", "floor" }]`), pieces of floor with their own tile, and `walls` (`[{ "x", "y", "w", "h", "wall" }]`), low walls inside the room. Both count from the room's top left floor tile. Leave a gap in a wall to walk through, and keep the tiles in front of doors free.
 
 ### Rooms with their own outline
 
-Rooms do not have to be rectangles in a grid. Space uses this for its ships.
+Rooms do not have to be rectangles in a grid. Starships uses this for its ships.
 
 ```json
 "room": { "at": [29, 3], "palette": { "q": "#e4e8f2", "s": "#b9a8dc", "t": "#7a649e" }, "floor": "floor-comms", "wall": "ship-hull",
@@ -235,7 +235,7 @@ Rooms do not have to be rectangles in a grid. Space uses this for its ships.
 
 `world` keys that go with it: `size` (`[width, height]` in tiles; as large as needed when left out), `outside` as a list of tiles to mix (name one twice to see it more often), `endless` (the outside goes on past the edge; it only matters in 2D, because in 3D the ground or the stars always go on), `beyond` (with `endless`: another tile past the edge, for land that stops there, such as the floor far below a table top; in 3D see `ground` in [3d.md](3d.md)), `furniture`, things that are outside, counted from the top left of the world, and `scatter`, trees, stones and flowers strewn over the outside by chance. A gate with `"arrive": "middle"` lets workers appear in its middle.
 
-`scatter` is a list such as `[{ "id": "flower", "chance": 0.07 }, { "id": "pine", "chance": 0.07, "beyond": 3 }]`. `id` is a piece in `sprites/furniture/`, with a model under the same id for 3D, and everything stands in the same place in both modes. `chance` is per tile, and the first in the list that comes up wins. `beyond` keeps a piece that many tiles past the edge of the map: 3 or more for trees, so they never stand in front of a room. In 2D a piece stands with the middle of its bottom on its tile, may be any size in pixels, shows its first frame only, and people never walk behind it. What only 3D needs goes in `world3d.scatter`. Fantasy has a forest made of this.
+`scatter` is a list such as `[{ "id": "flower", "chance": 0.07 }, { "id": "pine", "chance": 0.07, "beyond": 3 }]`. `id` is a piece in `sprites/furniture/`, with a model under the same id for 3D, and everything stands in the same place in both modes. `chance` is per tile, and the first in the list that comes up wins. `beyond` keeps a piece that many tiles past the edge of the map: 3 or more for trees, so they never stand in front of a room. In 2D a piece stands with the middle of its bottom on its tile, may be any size in pixels, shows its first frame only, and people never walk behind it. What only 3D needs goes in `world3d.scatter`. Castle has a forest made of this.
 
 `world.clouds` puts soft clouds of colour in the dark behind the rooms, for a place that floats in space, deep water or mist. They are made from these numbers, so nothing has to be drawn:
 
@@ -268,7 +268,7 @@ Rooms do not have to be rectangles in a grid. Space uses this for its ships.
 
 ### A whole object as a place
 
-A place can also be one big thing that people walk on: an open book, a keyboard, a raft. The Desk is made of these.
+A place can also be one big thing that people walk on: an open book, a keyboard, a raft. Toy Desk is made of these.
 
 ```json
 "world": { "edges": { "bare": { "along": "nothing", "ground": "desk-wood", "door": "desk-wood" } } }
@@ -481,7 +481,7 @@ With `"renderer": "sprites"` each card shows the worker's pixel character in pla
 
 ## The cast belongs to the theme
 
-A theme is its characters as much as its rooms. Every part a worker wears comes from the theme: the class `parts`, the role `parts`, the theme's `body` its `hair` list and its `creatures`. Draw a new theme its own parts (see the `pixel-art` skill) and do not list another theme's parts unless you mean to share them. Fantasy stands on `body/base` and Space on `body/suit`, each with its own headgear, coats and props. They share most hair styles and face pieces on purpose.
+A theme is its characters as much as its rooms. Every part a worker wears comes from the theme: the class `parts`, the role `parts`, the theme's `body` its `hair` list and its `creatures`. Draw a new theme its own parts (see the `pixel-art` skill) and do not list another theme's parts unless you mean to share them. Castle stands on `body/base` and Starships on `body/suit`, each with its own headgear, coats and props. They share most hair styles and face pieces on purpose.
 
 Parts that are there for any theme that wants them:
 

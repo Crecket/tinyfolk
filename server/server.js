@@ -10,7 +10,7 @@ import { createContext } from './context.js';
 import { createHaiku } from './haiku.js';
 import { createCache } from './haiku-cache.js';
 import { askSummary, askRecap, askName } from './notes.js';
-import { createThemes, OWN_FOLDER } from './themes.js';
+import { DEFAULT_THEME, createThemes, OWN_FOLDER } from './themes.js';
 import { ROOT, DATA_FOLDER, bringOldFiles, renameOldSettings } from './folders.js';
 import { fromHost } from './from-host.js';
 import { startLog, logFileIn, full } from './log.js';
@@ -99,10 +99,10 @@ function followRetired() {
   settings = { ...settings, theme: followed(theme), projects: { ...projects, ...Object.fromEntries(moved.map(([id, p]) => [id, { ...p, theme: followed(p.theme) }])) } };
 }
 
-// The saved theme if it exists, else TINYFOLK_THEME, else fantasy, else any theme.
+// The saved theme if it exists, else TINYFOLK_THEME, else the default, else any theme.
 function pickTheme() {
   followRetired();
-  themeId = [settings.theme, followed(process.env.TINYFOLK_THEME), 'fantasy'].find(hasTheme) || Object.keys(THEMES)[0];
+  themeId = [settings.theme, followed(process.env.TINYFOLK_THEME), DEFAULT_THEME].find(hasTheme) || Object.keys(THEMES)[0];
   renameAll();
 }
 

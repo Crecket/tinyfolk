@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline/promises';
-import { createThemes, OWN_FOLDER } from '../server/themes.js';
+import { createThemes, DEFAULT_THEME, OWN_FOLDER } from '../server/themes.js';
 import { ROOT, DATA_FOLDER, bringOldFiles } from '../server/folders.js';
 
 // The same events as the plugin sends (hooks/plugin.js), each through send.js with an absolute path: exec form runs node with no shell.
@@ -222,7 +222,7 @@ bringOldFiles();
 const list = themes();
 const saved = readSettings();
 const current = saved?.theme || (() => { try { return fs.readFileSync(path.join(DATA_FOLDER, '.theme'), 'utf8').trim(); } catch { return null; } })();
-let chosen = list.find((t) => t.id === current) || list.find((t) => t.id === 'fantasy') || list[0];
+let chosen = list.find((t) => t.id === current) || list.find((t) => t.id === DEFAULT_THEME) || list[0];
 if (list.length > 1) {
   console.log('\n2. Theme:');
   list.forEach((t, i) => console.log(`   ${i + 1}. ${t.name}${t.id === current ? ' (current)' : ''}`));

@@ -1,5 +1,5 @@
 {
-  "name": "Fantasy",
+  "name": "Castle",
   "about": "Your agents as a party of adventurers. Main agents are knights; subagents get a class from their type; helpers without a fixed type become one of many adventurers. Each activity sends a worker to a station.",
 
   "renderer": "sprites",

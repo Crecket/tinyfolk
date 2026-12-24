@@ -34,7 +34,7 @@ A short message, before any question, in the same turn as step 2. It says:
 
 Two questions, one after the other, because the cost of a level depends on the kind. First the kind, with its cost from Base to Rich in every option:
 
-1. **A new look for a theme that exists**, such as Fantasy, Space or The Desk: other names, colours and small changes. By far the cheapest.
+1. **A new look for a theme that exists**, such as Castle, Starships or Toy Desk: other names, colours and small changes. By far the cheapest.
 2. **2D with art that exists:** a new world and layout, with furniture and people Tinyfolk already has.
 3. **2D with its own art:** it looks like its own place.
 4. **2D and 3D with its own art:** the most work and the most tokens. They can also start with 2D and add 3D later.
@@ -45,13 +45,31 @@ Then the level of detail. Skip this for a new look. Suggest **Lively**, and give
 
 1. **Base:** the whole world works. Rooms, furniture, people with their clothes and tools, names, words and colours, a place to rest and an entrance. No effects, weather, feelings or pets.
 2. **Lively:** the base, then day and night, one kind of weather, an effect for every kind of work, coloured bubbles for done and failed, greetings and simple feelings.
-3. **Rich:** all of that, then many more kinds of people with small differences, pets, more weather, things that pile up or fly off, hand-overs with items of their own, special faces and signs. This is what Fantasy and Space have.
+3. **Rich:** all of that, then many more kinds of people with small differences, pets, more weather, things that pile up or fly off, hand-overs with items of their own, special faces and signs. This is what Castle and Starships have.
 
 A level is a starting point, not a fence: if they want the base with only a cat, they get the base with a cat.
 
 ### Step 3. What should it be about?
 
-Offer a few very different ideas that suit the kind they picked, and let them type their own. For a new look, ask which of our themes to start from and what should change, then go to step 5.
+Offer a few very different ideas that suit the kind they picked, and let them type their own. Make at least one of them a game, film, series or book whose world would work well, and say that they can name a favourite: a world people already know gives you its places, clothes, creatures, colours and weather at once. Our Witcher and Cyberpunk started that way.
+
+**Tell them when their pick may not work well**, before anything is made. What counts is the world, not how good or famous it is. A pick is strong when you can say yes to most of these:
+
+- Can you name six or more different places in it, each suited to a kind of work?
+- Would someone know it from its colours, light and shapes, without a name or a face?
+- Does it have its own clothes, creatures, tools or vehicles?
+- Is there something large or strange to put in the middle or around it?
+
+| | Such as | Why |
+|---|---|---|
+| Strong | The Witcher, Cyberpunk, Zelda, Star Wars, Harry Potter, Dune, Spirited Away | Many places, creatures and clothes that nobody confuses with another world |
+| Weak | A courtroom drama, a romantic comedy, a football game, a puzzle game such as Tetris | Ordinary rooms and ordinary clothes, or no places at all: it ends up as an office with other names |
+
+With a weak pick, say so in a sentence or two and why, and offer a way to save it: the one thing in it that does stand out made large (the ship of Titanic, the hotel of The Shining), its time and city laid on thick, or a stronger world with the same mood. If they still want it, make it, and lean on that one thing. When you do not know the game or film well, say that and ask for three places and three kinds of people from it, instead of guessing.
+
+Take the feel of it, not its material: draw everything yourself, and make kinds of people ("a monster hunter with two swords") instead of copies of its characters, logos or pictures.
+
+For a new look, ask which of our themes to start from and what should change, then go to step 5.
 
 ### Step 4. The details
 
@@ -115,7 +133,7 @@ data/my-themes/pirates/
 - **Never put someone's own theme or art in `themes/`, `sprites/` or `models/`.** An update would clash with it or, with the plugin, leave it behind. Do not edit Tinyfolk's own files for it either.
 - In `theme.json` use the plain names, such as `"id": "anvil"`. A file in the theme's folder comes before ours of the same name, only in this theme. Everything else in Tinyfolk can be used too. There is no list of parts to keep up to date.
 - The two model files look like the ones in `models/`, with only the theme's own pieces: `{ "anchor": { "shapes": [...] } }` for furniture and `{ "parts": { "head/tricorn": { "head": [...] } } }` for people. A piece drawn anew needs its own model as well, or 3D shows its picture.
-- **A small change to a theme we have**, such as other names or colours: add `--extends fantasy`. The file then holds only what is different, and improvements to Fantasy keep coming in. Objects are merged key by key, lists are replaced, and `null` takes something out: `"weather": null`.
+- **A small change to a theme we have**, such as other names or colours: add `--extends fantasy`. The file then holds only what is different, and improvements to Castle keep coming in. Objects are merged key by key, lists are replaced, and `null` takes something out: `"weather": null`.
 - `preview.jpg` is the picture in the window where people choose a theme, 480 by 244 pixels. Make it last, with `node scripts/site-picture.js <id>`: that needs a 3D mode. Without the file the window shows three of the theme's characters in front of its colours.
 - `format` is the version of this format, 1 now. Leave it as the script wrote it.
 - The page reloads by itself when a file changes. Pick the theme in the settings on the page.
@@ -151,12 +169,12 @@ What was really measured, in new tokens. The last three rows of the table above 
 | What | Tokens | At API prices |
 |---|---|---|
 | Islands, Rich, 2D and 3D, own art and four kinds of pets, in one session (Opus 5.5) | 399,000 | $8.54 |
-| The Desk, the highest detail, with new abilities for every theme, interrupted and picked up again | 996,000 | $13.48 |
+| Toy Desk, the highest detail, with new abilities for every theme, interrupted and picked up again | 996,000 | $13.48 |
 | Haunted Manor, the same | 1,313,000 | $15.63 |
 | One round of improvements to a Rich theme, as Claude Code counts it, which may differ from Tinyfolk | 320,000 to 370,000 | not measured |
 | 31 new parts in 2D and 3D and 15 classes | 390,000 | about $5 |
 | 41 creature heads, 8 outfits and 6 hats in 2D and 3D, the code for them and new casts for ten themes (Opus 5.6) | 404,000 | not measured |
-| A look at all eleven themes after that: lighter 3D, big things around The Fridge, tests and guides | about 200,000 | not measured |
+| A look at all eleven themes after that: lighter 3D, big things around Fridge, tests and guides | about 200,000 | not measured |
 
 When the theme is done, say what it really used if you can see it, next to the estimate.
 
@@ -164,7 +182,7 @@ When the theme is done, say what it really used if you can see it, next to the e
 
 Work in this order, in layers. Each step is checked before the next, because a mistake in the plan costs far more once the art is drawn. Steps 1 to 6 are the base: finish it, show it, and only then add the layers they chose. Do not put in effects, feelings or pets "while you are there": a layer on a layout that still changes is paid for twice.
 
-1. **Ask, then decide what makes it different.** Go through the five steps of "Ask first" above. Then write down in a few lines: the place, what its rooms are, how people get from one to the next, what they wear, and what real place it is part of ("A real place around it" below). A theme is not another theme in new colours. Space has no paths, no ground and no square rooms: ships of different shapes, small crew, spacesuits in between.
+1. **Ask, then decide what makes it different.** Go through the five steps of "Ask first" above. Then write down in a few lines: the place, what its rooms are, how people get from one to the next, what they wear, and what real place it is part of ("A real place around it" below). A theme is not another theme in new colours. Starships has no paths, no ground and no square rooms: ships of different shapes, small crew, spacesuits in between.
 2. **Give every activity a room.** Every activity in `server/meta.json` should land somewhere sensible, even if several share a room. Write each station's `about` in plain words: what the agent is really doing when it stands there.
 3. **Start from the starter.** `node scripts/new-theme.js <id> "<Name>"` makes the theme from [starter.json](starter.json), a small complete world with one of everything. Look up single fields in [fields.md](fields.md), and single rooms in `themes/fantasy.json` (grid, paths, walls inside a room) or `themes/space.json` (outlines, no paths, travel outfits).
 4. **Lay out the rooms with art that exists**, then run `node scripts/check-theme.js <id>`. It finds missing files, activities without a room, holes in an outline and spots nobody can reach. Take a picture (`node scripts/try-theme.js <id> --only world`) and get the layout right before you draw anything.
@@ -214,20 +232,20 @@ Make it shorter with `--only world,sides,rooms,cast,actions,turns,events,weather
 
 ## A real place around it
 
-The rooms are half of a theme. The other half is the place they are in: with it, people look into a world; without it, at a game board on a plain colour. The Desk shows the difference. It was a table top in front of one wall. Now it stands in an office, with a chair pushed back, a bin, a backpack, colleagues' desks, a meeting room, lifts, and a city outside the windows.
+The rooms are half of a theme. The other half is the place they are in: with it, people look into a world; without it, at a game board on a plain colour. Toy Desk shows the difference. It was a table top in front of one wall. Now it stands in an office, with a chair pushed back, a bin, a backpack, colleagues' desks, a meeting room, lifts, and a city outside the windows.
 
 **Answer these before you draw**, in a line each:
 
-**Cover the signs and look at the picture: can you still tell what place it is?** If not, the rooms may be fine but the place around them says nothing. List the five things everyone would draw for it and put those between the rooms, large. The Museum first had ten beautiful rooms on a dark wooden floor and nobody saw a museum; pale marble, walls full of framed paintings, two dinosaurs, statues, glass cases and a red carpet fixed it.
+**Cover the signs and look at the picture: can you still tell what place it is?** If not, the rooms may be fine but the place around them says nothing. List the five things everyone would draw for it and put those between the rooms, large. Museum first had ten beautiful rooms on a dark wooden floor and nobody saw a museum; pale marble, walls full of framed paintings, two dinosaurs, statues, glass cases and a red carpet fixed it.
 
 1. **Where is it really?** One level up from the rooms: a desk is in an office, an aquarium in a living room, a camp in a valley, a train in a landscape, a space station above a planet.
 2. **Who was just here?** Signs of use tell more than decoration: a cardigan over the chair, balls of paper next to the bin, slippers under the table, wet footprints, a half-eaten apple.
-3. **How big are the people?** Next to something everybody knows, such as a mug, a shoe or a cat, it shows at once. The Fridge was a row of coloured boxes until a milk carton stood next to them. Take one such thing as the ruler and size the rest by it: one big mug says more than three small cups.
+3. **How big are the people?** Next to something everybody knows, such as a mug, a shoe or a cat, it shows at once. Fridge was a row of coloured boxes until a milk carton stood next to them. Take one such thing as the ruler and size the rest by it: one big mug says more than three small cups.
 4. **What is outside the window, or behind the hills?** Something further away makes a place part of a world: a skyline, mountains, other ships, lights in the distance.
 
 **Then fill it in rings, from near to far.** Give each ring a few large things, and fewer details the further away it is:
 
-| Ring | What goes there | On The Desk | With |
+| Ring | What goes there | On Toy Desk | With |
 |---|---|---|---|
 | On the ground between the rooms | Small, flat, few | Paper clip, coffee ring, scissors | `world.furniture`, `world.scatter`, paths |
 | Right next to the map | The strongest stories, because people see these most | Chair, bin, backpack, cat, slippers | `world.furniture` with places outside the map and `"layer": "stand"` |
@@ -256,7 +274,7 @@ The rooms are half of a theme. The other half is the place they are in: with it,
 - **What only one mode can show** gets an empty model (`"shapes": []`) for 2D only, or goes in `world3d.around` for 3D only.
 - **Quieter than the rooms.** Paler and larger shapes, hardly any detail, nothing that moves. Bright colours are for two or three things close by.
 - **Day and night both count.** Windows with many lights on made the office look like night by day. A few lit ones suit both.
-- **Write it with a script** that makes the models and the drawings together, so changing one number moves things in both modes. It is mostly boxes, and The Desk stayed at about 0.4 to 0.7 million triangles in a frame at 4K.
+- **Write it with a script** that makes the models and the drawings together, so changing one number moves things in both modes. It is mostly boxes, and Toy Desk stayed at about 0.4 to 0.7 million triangles in a frame at 4K.
 
 Check it with `node scripts/try-theme.js <id> --mode 3d --only sides`, and the same in 2D: does each picture say where this is, with the rooms covered up?
 
@@ -266,7 +284,7 @@ Our own themes were each improved by looking at pictures as a critic, writing do
 
 1. **Start with what is around the rooms**, see "A real place around it". It covers much of the screen, and one field did more than all new furniture: `world.scatter` (a forest), `world.clouds` (a nebula), `world.shore` (land with a coast, or a hill above the mist), `world3d.around` (an office).
 2. **Calm the large surfaces.** Few lines, colours close together, joints hardly darker than the boards, no mark in the middle of a tile that repeats everywhere. People then stand out without a change to the people.
-3. **Look at what repeats most.** A bright coin at every door was the loudest thing on The Desk; one new colour calmed the whole world.
+3. **Look at what repeats most.** A bright coin at every door was the loudest thing on Toy Desk; one new colour calmed the whole world.
 4. **One place, not a row of coloured boxes.** Let rooms share a wall and roof material, tell them apart by their floor, and move them a tile or two off the grid. Paths from door to door (`world.shore.paths`) turned the loose rooms of Haunted Manor into an estate.
 5. **Zones and one focal point per room.** Split a large empty floor with two or three flat floor pieces or `areas` before adding furniture, and give each room one thing that draws the eye.
 6. **Light the night in pools.** Look at the night picture for places without light and give each one lamp. When all of it is too dark, make the `day.night` colour lighter. Something pale behind dark land, such as mist, gives a night its silhouette.

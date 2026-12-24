@@ -1,5 +1,5 @@
 {
-  "name": "Space fleet",
+  "name": "Starships",
   "about": "Your agents as the crew of a small fleet. Every kind of work has its own ship. The crew puts on a spacesuit at the airlock and flies over to the next one.",
   "renderer": "sprites",
   "modes": ["2d", "3d"],

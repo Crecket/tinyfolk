@@ -62,7 +62,7 @@ async function picksATheme({ browser, server }) {
   await press('#theme');
   const shown = await page.run(() => ({ themes: document.querySelectorAll('.picker[open] .picker-theme').length, now: document.querySelector('.picker-theme[aria-current]').textContent, first: [...document.querySelectorAll('.picker-theme')].slice(0, 3).map((b) => b.getBoundingClientRect().top), wide: document.documentElement.scrollWidth }));
   assert.equal(shown.themes, (await server.get('/themes')).themes.length);
-  assert.equal(shown.now, 'Fantasy');
+  assert.equal(shown.now, 'Castle');
   assert(shown.first[0] === shown.first[1] && shown.first[2] > shown.first[0], 'two in a row');
   assert.equal(shown.wide, 390);
   await press('.picker-theme');
@@ -102,6 +102,7 @@ async function goesOnMeanwhile({ browser, server }) {
 
 // On a phone fingers move, zoom, turn and tilt the world, and the page itself stays as it is.
 async function takesFingers({ browser, server }, mode) {
+  await server.post('/theme', { id: 'fantasy' });
   const page = await open(browser, server, `mode=${mode}&loading=off`, () => !!pageTheme.id && !!world && world.ready() && world.debug().rooms?.length > 1, 'the world', { width: 390, height: 760, phone: true, ...inQuality('low') });
   if (mode === '3d') await page.until(() => !!world.painter(), 60, 'the 3D world');
   await page.run(() => { // four who stay at their work, so a tap finds them where they were

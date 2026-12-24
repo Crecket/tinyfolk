@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createThemes } from '../server/themes.js';
+import { createThemes, DEFAULT_THEME as FIRST } from '../server/themes.js';
 
 const RELEASED = true; // true once anyone can install Tinyfolk: takes the "not out yet" line off the landing page
 
@@ -33,7 +33,7 @@ function logo(word) {
 
 // ---------- the worlds on the homepage: every theme, made from its own data ----------
 
-const FIRST = 'fantasy'; // what someone sees on their first visit, in the colours of the page itself
+const PAGE = 'fantasy'; // the one whose colours are written in the page itself
 const escaped = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // The first sentences of what a theme says about itself, as many as fit under a picture.
@@ -65,7 +65,7 @@ function withWorlds(html, worlds) {
   const picture = (w, more = '') => `<img${more} src="/files/world-${w.id}.jpg" width="1280" height="650" alt="The world of ${w.name} seen from above, with characters at work">`;
   const parts = {
     '/* WORLDS */[]': JSON.stringify([...new Set([FIRST, ...worlds.map((w) => w.id)])]), // the first one is where a new visitor starts
-    '/* LOOKS */': [...worlds.filter((w) => w.id !== FIRST).map(look), ...worlds.map(({ id }) => `:root:not([data-world="${id}"]) .in-${id}, :root[data-world="${id}"] .not-${id} { display: none; }`)].join('\n'),
+    '/* LOOKS */': [...worlds.filter((w) => w.id !== PAGE).map(look), ...worlds.map(({ id }) => `:root:not([data-world="${id}"]) .in-${id}, :root[data-world="${id}"] .not-${id} { display: none; }`)].join('\n'),
     '<!-- SWITCH -->': worlds.map((w) => `${w.preview ? `<img class="in-${w.id}" src="/previews/${w.id}.jpg" alt="" width="480" height="244"${w.id === FIRST ? '' : ' loading="lazy"'}>` : ''}<span class="in-${w.id}" data-id="${w.id}">${w.name}</span>`).join(''),
     '<!-- PICTURES -->': worlds.filter((w) => w.picture).map((w) => picture(w, ` class="in-${w.id}"${w.id === FIRST ? '' : ' loading="lazy"'}`)).join('\n      '),
     '<!-- CAPTIONS -->': worlds.map((w) => `<span class="in-${w.id}">${w.about}</span>`).join(''),
@@ -86,7 +86,7 @@ function build() {
   for (const dir of ['sprites', 'models']) files[`files/${dir}.json`] = JSON.stringify(bundle(dir));
   for (const f of ['server.js', 'folk.js', 'home.js']) files[`files/${f}`] = read(`site/${f}`);
   for (const f of fs.readdirSync(path.join(ROOT, 'site')).filter((f) => f.endsWith('.jpg'))) files[`files/${f}`] = fs.readFileSync(path.join(ROOT, 'site', f));
-  for (const f of fs.readdirSync(path.join(ROOT, 'themes/previews'))) files[`previews/${f}`] = fs.readFileSync(path.join(ROOT, 'themes/previews', f));
+  for (const f of fs.readdirSync(path.join(ROOT, 'themes/previews')).filter((f) => f.endsWith('.jpg'))) files[`previews/${f}`] = fs.readFileSync(path.join(ROOT, 'themes/previews', f));
   const worlds = worldsOf(themes);
   files['files/walk.js'] = read('extension/walk.js'); // the homepage shows the real extension at work
   files['look.js'] = read('extension/look.js');
@@ -102,7 +102,7 @@ function build() {
   const pages = {
     'index.html': withWorlds(read('site/index.html'), worlds).replace('<!-- LOGO -->', () => logo('tinyfolk'))
       .replace('<!-- NOTE -->', RELEASED ? '' : '<p class="note">Not out yet. These will be the three steps.</p>')
-      .replace('<!-- SHARE -->', `<link rel="canonical" href="${SITE}/">\n<meta property="og:url" content="${SITE}/">\n<meta property="og:image" content="${SITE}/${version}/files/world-${worlds[0].id}.jpg">`),
+      .replace('<!-- SHARE -->', `<link rel="canonical" href="${SITE}/">\n<meta property="og:url" content="${SITE}/">\n<meta property="og:image" content="${SITE}/${version}/files/world-${FIRST}.jpg">`),
     'demo.html': read('client/index.html').replace('<title>Tinyfolk</title>', '<title>Tinyfolk demo: a little world of Claude Code agents</title>\n<meta name="description" content="Watch made-up Claude Code agents work, rest and ask for help in a tiny 2D or 3D world. Nothing to install.">' + `\n<link rel="canonical" href="${SITE}/demo">`)
       .replace('<script src="/sprites/sprite.js">', '<script src="/files/server.js"></script>\n$&'),
   };

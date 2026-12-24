@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
+import { lookOfTheme } from '../scripts/theme-look.js';
 import { ROOT, startServer, until } from './server.js';
 
 let server;
@@ -16,6 +17,12 @@ test('each of our themes has a picture', async () => {
     assert.equal(answer.status, 200, `${file} has none: run node scripts/site-picture.js`);
     assert.equal(answer.headers.get('content-type'), 'image/jpeg');
   }
+});
+
+test('the pictures show our themes as they are now', () => {
+  const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8'), made = JSON.parse(read('themes/previews/made.json'));
+  const old = fs.readdirSync(path.join(ROOT, 'themes')).filter((f) => f.endsWith('.json')).map((f) => path.basename(f, '.json')).filter((id) => made[id]?.look !== lookOfTheme(id, read));
+  assert.deepEqual(old, [], `these look different from their pictures. Take them again, and look at them: ${old.map((id) => `node scripts/site-picture.js ${id}`).join(' && ')}`);
 });
 
 test("someone's own theme uses the picture in its own folder, and may have none", async () => {

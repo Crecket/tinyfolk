@@ -30,7 +30,7 @@
   let page = null; // the page's side of the connection
   async function tell() {
     const { themes, meta } = await bundle('themes');
-    const id = [saved.theme, 'fantasy'].find((t) => Object.hasOwn(themes, t)) || Object.keys(themes)[0];
+    const id = [saved.theme, 'hunters'].find((t) => Object.hasOwn(themes, t)) || Object.keys(themes)[0];
     page.onmessage({ data: JSON.stringify({ type: 'snapshot', theme: themes[id], themes, meta, folk: [], settings: { layout: saved.layout || 'together', projects: {} } }) });
     if (FolkDemo.running()) return;
     FolkDemo.start();

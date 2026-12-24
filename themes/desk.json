@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "The Desk",
+  "name": "Toy Desk",
   "about": "Tiny people live on a giant messy desk. They jump on the keys of the keyboard, read an open book from line to line, look for things in the drawer with a torch, and take a bath in the coffee.",
   "renderer": "sprites",
   "motion": true,

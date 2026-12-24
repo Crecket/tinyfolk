@@ -3,6 +3,7 @@
 // It also makes the small one for the window where people choose a theme: themes/previews/<id>.jpg. For someone's own theme it makes only that one, preview.jpg in its folder.
 // Usage: node scripts/site-picture.js <theme id> [--light day|night] [--closer 0.8] [--down 0] [--out file.jpg]
 // --closer: how far the camera is, compared with the whole world in view. --down: how many tiles it looks further to the front.
+// themes/previews/made.json keeps how each was taken, so without options it is taken the same way again.
 // It starts a server and a browser of its own and stops both. Without the graphics card, so it takes about half a minute.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -10,11 +11,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findBrowser, openBrowser } from './headless.js';
 import { freePort } from '../test/server.js';
+import { lookOfTheme } from './theme-look.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const option = (name, or) => { const at = args.indexOf(`--${name}`); return at < 0 ? or : args.splice(at, 2)[1] || or; };
-const light = option('light', 'day'), closer = Number(option('closer', 0.8)), down = Number(option('down', 0)), out = option('out', ''), id = args[0];
+const MADE = path.join(ROOT, 'themes', 'previews', 'made.json'), read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const readMade = () => { try { return JSON.parse(fs.readFileSync(MADE, 'utf8')); } catch { return {}; } };
+const given = { light: option('light', ''), closer: option('closer', ''), down: option('down', '') }, out = option('out', ''), id = args[0], last = readMade()[id] || {};
+const light = given.light || last.light || 'day', closer = Number(given.closer || last.closer || 0.8), down = Number(given.down || last.down || 0);
 if (!/^[a-z0-9-]+$/.test(id || '')) { console.error('Usage: node scripts/site-picture.js <theme id> [--light day|night] [--closer 0.8] [--down 0] [--out file.jpg]'); process.exit(1); }
 
 const HIDDEN = ['names', 'summaries', 'results', 'activity', 'moods', 'rooms', 'urgent', 'arrows', 'colors', 'feelings', 'greetings'];
@@ -52,6 +57,9 @@ try {
   const own = path.join((await fetch(`${url}/themes`).then((r) => r.json())).folder, id);
   if (out) save(out, picture);
   else if (fs.existsSync(path.join(own, 'theme.json'))) save(path.join(own, 'preview.jpg'), await small());
-  else { save(path.join(ROOT, 'site', `world-${id}.jpg`), picture); save(path.join(ROOT, 'themes', 'previews', `${id}.jpg`), await small()); }
+  else { save(path.join(ROOT, 'site', `world-${id}.jpg`), picture); save(path.join(ROOT, 'themes', 'previews', `${id}.jpg`), await small());
+    const made = { ...readMade(), [id]: { look: lookOfTheme(id, read), light, closer, down } };
+    fs.writeFileSync(MADE, `{\n${Object.keys(made).sort().map((k) => `  "${k}": ${JSON.stringify(made[k])}`).join(',\n')}\n}\n`);
+  }
   if (page.errors.length) { console.error(page.errors.join('\n')); process.exitCode = 1; }
 } finally { await browser?.close(); server.kill(); }

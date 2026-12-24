@@ -449,7 +449,7 @@
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Name banners under folk whose role always shows one (sessions in Fantasy). Returns their boxes for the bubbles.
+    // Name banners under folk whose role always shows one (sessions in Castle). Returns their boxes for the bubbles.
     function drawBanners() {
       const placed = [];
       ctx.font = '600 11px system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';

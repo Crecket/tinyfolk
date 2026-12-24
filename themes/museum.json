@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "The Museum",
+  "name": "Museum",
   "about": "A museum after closing time. Statues and portraits come alive and step into the paintings, each in an art style of its own.",
   "renderer": "sprites",
   "motion": true,

@@ -7,6 +7,7 @@ import path from 'node:path';
 
 export const FORMAT = 1; // goes up when a theme written for the old format needs a change; say what in the theme guide
 export const OWN_FOLDER = 'my-themes';
+export const DEFAULT_THEME = 'hunters'; // for who never chose one: a new install, the homepage and the demo (site/server.js)
 export const THEME_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/i; // no double dash: that splits a private name
 const NAME = /^[\w-]+$/;
 const COLOR = /^(#[0-9a-f]{3,8}|[a-z]+|(rgb|hsl)a?\([\d\s.,%/]+\))$/i; // never url(...): a theme may come from a stranger
