@@ -632,7 +632,7 @@
     function ensureMap(now) {
       if (map) updateLevels(now);
       const lv = Object.fromEntries(Object.entries(levels).map(([id, l]) => [id, l.level]));
-      const key = art.version + '|' + JSON.stringify([theme.world, theme.stations, lv]);
+      const key = art.version + '|' + JSON.stringify([theme.world, theme.stations, lv, FolkShow.on('clouds')]);
       if (key === mapKey && map) return;
       mapKey = key;
       askArt(theme, cfg, (kind, id) => want(kind, id, base));
@@ -697,6 +697,7 @@
         if (r?.plan && t.type === 'wall' && !t.edge) { drawHull(ctx, mp, r, t, x, y, a, id); continue; }
         if (a) ctx.drawImage(picture(a, 0, r ? r.palette : cfg.palette, 't/' + id + (r ? r.paletteKey : '')), x * T, y * T);
         else { ctx.fillStyle = PLAIN[t.type]; ctx.fillRect(x * T, y * T, T, T); }
+        if (t.type === 'outside') addClouds(ctx, x, y, 1);
       }
       for (const e of mp.edges) {
         const a = art.furniture[e.id];
@@ -712,6 +713,16 @@
       return c;
     }
 
+    // The theme's clouds of colour over `n` by `n` outside tiles, counted from the top left of the world.
+    function addClouds(ctx, x, y, n) {
+      const clouds = globalThis.FolkSky.clouds(theme, true, 80 * T / 2);
+      if (!clouds) return;
+      const of = clouds.canvas.width / clouds.tiles, at = (v) => (((v % clouds.tiles) + clouds.tiles) % clouds.tiles) * of;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(clouds.canvas, at(x), at(y), n * of, n * of, x * T, y * T, n * T, n * T);
+      ctx.restore();
+    }
+
     // A wall of a drawn outline: corners towards the outside are cut off slantwise, and the outer edge gets a line.
     function drawHull(ctx, mp, r, t, x, y, a, id) {
       const free = (dx, dy) => { const n = mp.at(x + dx, y + dy); return !n || n.room !== r.id; };
@@ -720,6 +731,7 @@
       const shape = r.square ? null : up && left && !down && !right ? [tr, br, bl] : up && right && !down && !left ? [tl, br, bl] : down && left && !up && !right ? [tl, tr, br] : down && right && !up && !left ? [tl, tr, bl] : null;
       const back = art.tiles[mp.outsideArt?.(x, y) || cfg.outside];
       if (back) ctx.drawImage(picture(back, 0, cfg.palette, 't/' + (mp.outsideArt?.(x, y) || cfg.outside)), px, py);
+      if (shape) addClouds(ctx, x, y, 1);
       ctx.save();
       if (shape) { ctx.beginPath(); shape.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); ctx.clip(); }
       if (a) ctx.drawImage(picture(a, 0, r.palette, 't/' + id + r.paletteKey), px, py); else { ctx.fillStyle = PLAIN.wall; ctx.fillRect(px, py, T, T); }
@@ -1141,10 +1153,11 @@
     const beyond = { key: '', canvas: null };
     function drawBeyond(ctx) {
       if (!cfg.endless) return;
-      const N = 24;
       if (beyond.key !== mapKey) {
+        const N = globalThis.FolkSky.clouds(theme, true, 80 * T / 2)?.tiles || 24; // as many as it takes for the clouds to go on
         const c = beyond.canvas = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = N * T;
         for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const id = cfg.beyond || map.outsideArt(x, y) || cfg.outside, a = art.tiles[id]; if (a) g.drawImage(picture(a, 0, cfg.palette, 't/' + id), x * T, y * T); }
+        if (N > 24) addClouds(g, 0, 0, N);
         beyond.key = mapKey;
       }
       const v = inView();

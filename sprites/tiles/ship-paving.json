@@ -1,0 +1,26 @@
+{
+  "size": [16, 16],
+  "colors": {"h": "#7aa38e"},
+  "frames": {
+    "default": [
+      [
+        "ssssssshssssssss",
+        "ssssssshssssssss",
+        "ssssssshssssssss",
+        "ssssssshssssssss",
+        "ssssssshssssssss",
+        "ssssssshssssssss",
+        "ssssssshssssssss",
+        "hhhhhhhhhhhhhhhh",
+        "sssssssssssssssh",
+        "sssssssssssssssh",
+        "sssssssssssssssh",
+        "sssssssssssssssh",
+        "sssssssssssssssh",
+        "sssssssssssssssh",
+        "sssssssssssssssh",
+        "hhhhhhhhhhhhhhhh"
+      ]
+    ]
+  }
+}

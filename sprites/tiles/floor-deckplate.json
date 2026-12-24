@@ -1,0 +1,26 @@
+{
+  "size": [16, 16],
+  "colors": {"T": "#7a5636", "Y": "#5a3e27"},
+  "frames": {
+    "default": [
+      [
+        "TTTTTTTTTTTTTTTY",
+        "TTTTTTTTTTTTTTTY",
+        "TTYTTTTTTTTTYTTY",
+        "TTTTTTTTTTTTTTTY",
+        "TTTTTTTTTTTTTTTY",
+        "TTTTTTTTTTTTTTTY",
+        "TTTTTTTTTTTTTTTY",
+        "TTTTTYYYYYTTTTTY",
+        "TTTTTTTTTTTTTTTY",
+        "TTTTTTTTTTTTTTTY",
+        "TTTTTTTTTTTTTTTY",
+        "TTTTTTTTTTTTTTTY",
+        "TTYTTTTTTTTTYTTY",
+        "TTTTTTTTTTTTTTTY",
+        "TTTTTTTTTTTTTTTY",
+        "YYYYYYYYYYYYYYYY"
+      ]
+    ]
+  }
+}

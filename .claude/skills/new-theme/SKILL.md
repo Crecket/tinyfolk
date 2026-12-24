@@ -339,6 +339,16 @@ Rooms do not have to be rectangles in a grid. Space uses this for its ships.
 
 `scatter` is a list such as `[{ "id": "flower", "chance": 0.07 }, { "id": "pine", "chance": 0.07, "beyond": 3 }]`. `id` is a piece in `sprites/furniture/`, with a model under the same id for 3D, and everything stands in the same place in both modes. `chance` is per tile, and the first in the list that comes up wins. `beyond` keeps a piece that many tiles past the edge of the map: 3 or more for trees, so they never stand in front of a room. In 2D a piece stands with the middle of its bottom on its tile, may be any size in pixels, shows its first frame only, and people never walk behind it. What only 3D needs goes in `world3d.scatter`. Fantasy has a forest made of this.
 
+`world.clouds` puts soft clouds of colour in the dark behind the rooms, for a place that floats in space, deep water or mist. They are made from these numbers, so nothing has to be drawn:
+
+```json
+"clouds": { "colors": ["#0f7686", "#1d48b4", "#6a2fa6", "#b43a6e"], "size": 30, "amount": 0.58, "strength": 0.62, "seed": 2 }
+```
+
+- `colors` go over into each other in this order, so put colours that mix well next to each other. They are added as light, so choose dark ones over a dark outside. A light outside, such as sand, only gets lighter.
+- `size` is how large a cloud is in tiles (28), `amount` how much of the dark they cover (0 to 1, 0.5) and `strength` how bright they are (0 to 1, 0.5). Another `seed` gives other clouds: try a few until they frame the rooms.
+- In 2D they lie over the `outside` tiles. In 3D they show with `"ground": false`, far behind the stars. The switch **Clouds of colour** turns them off.
+
 ### A whole object as a place
 
 A place can also be one big thing that people walk on: an open book, a keyboard, a raft. The Desk is made of these.
