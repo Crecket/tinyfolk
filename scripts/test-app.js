@@ -9,22 +9,21 @@ import { ROOT, sleep, startServer, until } from '../test/server.js';
 import { findBrowser, openBrowser } from './headless.js';
 
 const AT_ONCE = Math.max(2, Math.min(6, Math.floor(os.availableParallelism() / 2)));
-const servers = [];
-let browser;
 
-async function open(server, query, ready, what, screen = { width: 480, height: 320 }) {
+async function open(browser, server, query, ready, what, screen = { width: 480, height: 320 }) {
   const page = await browser.page(screen);
   await page.go(`${server.at}/?${query}`);
   await page.until(ready, 90, what);
   return page;
 }
 
+// The page starts with this quality. Without a graphics card a frame in high quality can take seconds, and every page waits for it.
+const inQuality = (quality) => ({ before: `localStorage.setItem('tinyfolk-quality', '${quality}')` });
+
 // The world with made-up agents, long enough for them to walk and work.
-async function opens(id, mode) {
-  const server = await startServer();
-  servers.push(server);
+async function opens({ browser, server }, id, mode, quality = 'low') {
   await server.post('/theme', { id });
-  const page = await open(server, `demo&mode=${mode}`, () => folk.size > 3 && !!document.querySelector('.world-canvas') && !document.getElementById('loading'), 'the world');
+  const page = await open(browser, server, `demo&mode=${mode}`, () => folk.size > 3 && !!document.querySelector('.world-canvas') && !document.getElementById('loading'), 'the world', { width: 480, height: 320, ...inQuality(quality) });
   await sleep(3000);
   assert.deepEqual(page.errors, []);
   assert.equal(await page.run(() => pageTheme.id), id);
@@ -32,10 +31,8 @@ async function opens(id, mode) {
 }
 
 // The U key leaves only the world, and U or the settings key brings the rest back.
-async function hidesTheRest() {
-  const server = await startServer();
-  servers.push(server);
-  const page = await open(server, 'demo&mode=2d&settings', () => folk.size > 3 && !!document.querySelector('.world-canvas') && !document.getElementById('loading'), 'the world');
+async function hidesTheRest({ browser, server }) {
+  const page = await open(browser, server, 'demo&mode=2d&settings', () => folk.size > 3 && !!document.querySelector('.world-canvas') && !document.getElementById('loading'), 'the world');
   await page.size(1400, 800);
   const look = () => page.run(() => {
     const shown = (id) => !!document.querySelector(id).getClientRects().length, { x, y, width, height } = document.getElementById('world').getBoundingClientRect();
@@ -55,11 +52,13 @@ async function hidesTheRest() {
 }
 
 // On a phone fingers move, zoom, turn and tilt the world, and the page itself stays as it is.
-async function takesFingers(mode) {
-  const server = await startServer();
-  servers.push(server);
-  const page = await open(server, `demo&mode=${mode}&loading=off`, () => folk.size > 3 && world.ready() && world.debug().rooms?.length > 1, 'the world', { width: 390, height: 760, phone: true, before: `localStorage.setItem('tinyfolk-quality', 'low')` });
+async function takesFingers({ browser, server }, mode) {
+  const page = await open(browser, server, `mode=${mode}&loading=off`, () => !!pageTheme.id && !!world && world.ready() && world.debug().rooms?.length > 1, 'the world', { width: 390, height: 760, phone: true, ...inQuality('low') });
   if (mode === '3d') await page.until(() => !!world.painter(), 60, 'the 3D world');
+  await page.run(() => { // four who stay at their work, so a tap finds them where they were
+    for (const [i, activity] of ['editing', 'reading', 'testing', 'planning'].entries()) folk.set(`p${i}`, { id: `p${i}`, parent: null, role: 'main', type: null, projectId: '/try', project: 'try', color: '#d4a64a', name: `p${i}`, state: 'working', activity, tool: null, target: null, detail: null, born: Date.now(), last: Date.now() });
+    render();
+  });
   await sleep(1500);
   // Two rooms far apart say how the view lies: where the first one is, and how far and in which direction the last one is from it.
   const look = async () => { await sleep(400); return page.run(() => { const { rooms, following } = world.debug(), a = rooms[0].at, b = rooms.at(-1).at; return { x: a[0], y: a[1], far: Math.hypot(b[0] - a[0], b[1] - a[1]), angle: Math.atan2(b[1] - a[1], b[0] - a[0]), tilt: world.painter()?.inside.view.tilt, following, page: visualViewport.scale, wide: innerWidth }; }); };
@@ -80,12 +79,13 @@ async function takesFingers(mode) {
     await page.touch([[[150, 350], [150, 450]], [[250, 350], [250, 450]]]);
     assert(Math.abs((await look()).tilt - turned.tilt) > 0.2, 'two fingers down tilt the view');
   }
-  // A tap on someone who stands still follows them, and they stay followed.
+  // A tap on someone who stands still follows them, and they stay followed. A sign can lie over one of them: then the next one is tried.
   await page.run(() => world.setZoom('fit')); await sleep(600);
   let followed = null;
-  for (let i = 0; i < 12 && !followed; i++) {
-    const spot = await page.run(() => { const { positions } = world.debug(), w = innerWidth, top = document.querySelector('.world-canvas').getBoundingClientRect().top; const p = positions.find((q) => !q.walking && q.at && q.at[0] > 20 && q.at[0] < w - 20 && q.at[1] > 90 && q.at[1] < 560); return p && [p.at[0], p.at[1] + top]; });
-    if (spot) await page.touch([[spot, spot]]);
+  for (let i = 0; i < 40 && !followed; i++) {
+    const spot = await page.run((i) => { const { positions } = world.debug(), w = innerWidth, top = document.querySelector('.world-canvas').getBoundingClientRect().top; const inView = positions.filter((q) => !q.walking && q.at && q.at[0] > 20 && q.at[0] < w - 20 && q.at[1] > 90 && q.at[1] < 560), p = inView[i % inView.length]; return p && [p.at[0], p.at[1] + top]; }, i);
+    if (!spot) { await sleep(1000); continue; }
+    await page.touch([[spot, spot]]);
     followed = (await look()).following;
   }
   assert(followed, 'a tap follows someone');
@@ -95,9 +95,8 @@ async function takesFingers(mode) {
   await page.leave();
 }
 
-async function runsNoCode() {
-  const server = await startServer(), attack = '<img src=x onerror="window.hacked=1">';
-  servers.push(server);
+async function runsNoCode({ browser, server }) {
+  const attack = '<img src=x onerror="window.hacked=1">';
   fs.mkdirSync(path.join(server.themes, 'hostile'));
   fs.writeFileSync(path.join(server.themes, 'hostile', 'theme.json'), JSON.stringify({ name: attack, extends: 'fantasy', names: [attack], colors: { bg: `red;}</style>${attack}` }, activities: { editing: { verb: attack, icon: attack } } }));
   const theme = await until(async () => (await server.get('/themes')).themes.find((t) => t.name === attack));
@@ -106,7 +105,7 @@ async function runsNoCode() {
   await server.event('s', 'UserPromptSubmit', { prompt: attack });
   await server.event('s', 'PreToolUse', { tool_name: 'Edit', tool_input: { file_path: `/work/shop/${attack}.js` } });
   for (const view of ['scene', 'list']) {
-    const page = await open(server, `mode=2d&view=${view}`, () => folk.size > 0, 'the page');
+    const page = await open(browser, server, `mode=2d&view=${view}`, () => folk.size > 0, 'the page');
     await sleep(1500);
     assert.equal(await page.run(() => typeof window.hacked), 'undefined', `code ran in the ${view} view`);
     assert.deepEqual(page.errors, []);
@@ -114,14 +113,23 @@ async function runsNoCode() {
   }
 }
 
+// Every test has a server and a browser of its own: without a graphics card, 3D pages in one browser keep each other from drawing.
+async function alone(file, run) {
+  const server = await startServer(), browser = await openBrowser(file);
+  try { await run({ browser, server }); } finally { await browser.close(); await server.stop(); }
+}
+
 async function main() {
   const file = findBrowser();
   assert(file, 'No browser found. Install Chrome, Edge or Chromium, or set TINYFOLK_BROWSER to the path of one.');
-  browser = await openBrowser(file);
   const themes = fs.readdirSync(path.join(ROOT, 'themes')).filter((f) => f.endsWith('.json')).map((f) => path.basename(f, '.json'));
-  const only = process.argv[2] || '', tests = [['a hostile theme or file name runs no code', runsNoCode], ['the U key hides everything but the world', hidesTheRest], ...['2d', '3d'].map((mode) => [`fingers move the world in ${mode.toUpperCase()}`, () => takesFingers(mode)]), ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, () => opens(id, mode)]))].filter(([name]) => name.includes(only));
-  // A few at a time: 3D without a graphics card is hard work, and all at once they wait for each other until they give up.
-  const one = async () => { for (let next = tests.shift(); next; next = tests.shift()) { const [name, run] = next; await run().then(() => console.log(`ok  ${name}`), (e) => { console.error(`FAILED  ${name}: ${e.message}`); process.exitCode = 1; }); } };
+  const only = process.argv[2] || '', tests = [['a hostile theme or file name runs no code', runsNoCode], ['the U key hides everything but the world', hidesTheRest], ...['2d', '3d'].map((mode) => [`fingers move the world in ${mode.toUpperCase()}`, (on) => takesFingers(on, mode)]), ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, (on) => opens(on, id, mode)])), ['the highest quality opens in 3D', (on) => opens(on, 'fantasy', '3d', 'high')]].filter(([name]) => name.includes(only));
+  const one = async () => {
+    for (let next = tests.shift(); next; next = tests.shift()) {
+      const [name, run] = next;
+      await alone(file, run).then(() => console.log(`ok  ${name}`), (e) => { console.error(`FAILED  ${name}: ${e.message}`); process.exitCode = 1; });
+    }
+  };
   await Promise.all(Array.from({ length: AT_ONCE }, one));
 }
-main().catch((e) => { console.error(e.message); process.exitCode = 1; }).finally(async () => { await browser?.close(); await Promise.all(servers.map((s) => s.stop())); });
+main().catch((e) => { console.error(e.message); process.exitCode = 1; });
