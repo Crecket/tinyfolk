@@ -59,3 +59,20 @@ test('switched off, traffic is gone and the landscape stands still; a broken the
     assert.deepEqual(u.shapes(bad, 2), []); assert.deepEqual(passing(bad, map, 3), []);
   }
 });
+
+test('each journey picks its own way, places, speed and size', () => {
+  const { journeyOf } = globalThis.FolkTraffic, always = (v) => () => v;
+  const k = { piece: ['a', 'b'], mix: true, speed: [2, 6], size: [1, 3], back: 0.5, routes: [[[[0, 10], 0], [20, 0]], { route: [[0, 5], [20, 5]], chance: 3 }] };
+  const low = journeyOf(k, always(0)), high = journeyOf(k, always(0.99));
+  assert.equal(low.way.parts[0].a.x, 20); near(low.way.parts[0].from, 2); near(low.size, 1); assert.equal(low.art, 'a'); // turned round
+  assert.equal(high.way.parts[0].a.y, 5); assert.ok(high.way.parts[0].from > 5.9 && high.size > 2.9); assert.equal(high.art, 'b');
+  assert.equal(journeyOf({ piece: 'a', route: [[0, 0], [9, 0]] }).art, null);
+});
+
+test('a smooth way goes through its places without corners, and still stops where it waits', () => {
+  const k = { speed: 4, smooth: true, route: [[0, 0], { at: [20, 0], wait: 3 }, [20, 20]] }, way = wayOf(k);
+  assert.ok(way.parts.length > 10 && way.parts.some((p) => p.a.wait === 3 && p.a.x === 20 && p.a.y === 0));
+  for (let i = 1; i < way.parts.length; i++) { const [p, q] = [way.parts[i - 1], way.parts[i]], turn = Math.abs(Math.atan2(q.b.y - q.a.y, q.b.x - q.a.x) - Math.atan2(p.b.y - p.a.y, p.b.x - p.a.x)); assert.ok(turn < 0.5, `a corner of ${turn}`); near(p.to, q.from); }
+  const strays = wayOf({ speed: 4, wander: 5, route: [[0, 0], [60, 0]] }, () => 0.9);
+  assert.ok(Math.max(...strays.parts.map((p) => Math.abs(p.a.y))) > 2 && Math.max(...strays.parts.map((p) => Math.abs(p.a.y))) < 6.5);
+});

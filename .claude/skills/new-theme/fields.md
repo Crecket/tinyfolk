@@ -417,8 +417,14 @@ Large things that go around by themselves. Nobody rides in them and nobody bumps
 
 - `piece` is furniture art; with a list, everyone takes the next one. `route` is a list of places in tiles from the top left of the world: `[x, y]`, `[x, y, height]`, or `{ "at": [x, y, height], "wait": seconds, "speed": tiles a second }`. Between two places with another speed it speeds up or slows down evenly, and it brakes for a `wait`. Start and end outside the view: it comes into being there.
 - `speed` (4) is in tiles a second. `every` (`[20, 60]`) is how many seconds pass between two of them, `first` how many before the first one, and `count` (1) how many can be on their way at once. With `"loop": true` the route closes, and `count` of them go round forever, evenly spread.
+- **So that no two are the same**, all of it optional:
+  - Any number of a place can be a range: `[[-34, -30], [4, 50], [5, 8]]` starts somewhere along the left side, at a height between 5 and 8. A `wait` can be a range too.
+  - `routes` instead of `route` is a list to pick from: routes, or `{ "route": [...], "chance": 3, "speed": 9 }` with how likely it is next to the others (1), and any field that is different on that one.
+  - `"smooth": true` makes one flowing line through the places instead of straight parts with corners. `wander` does that too and pulls the line aside along the way, by up to so many tiles.
+  - `back` is the chance, from 0 to 1, that it goes the other way round. `speed` and `size` can be `[from, to]`. With `"mix": true` each one takes any piece of the list, instead of the next.
+  - Everything is decided again for each one that sets off. A loop decides once. Every page picks for itself, so two screens show different ones.
 - `behind` makes a train: `[{ "piece": "wagon", "by": 4 }]`, each `by` tiles behind the front, along the same route.
-- `size`, `bob` (how far it floats up and down) and `beat` (milliseconds a frame, when the art has more than one).
+- `size`, `bob` (how far it floats up and down) and `beat` (milliseconds a frame, when the art has more than one). For wings that flap in 3D too, make a piece for each pose and list them: `"poses": ["goose", "goose-up"]` shows them in turn, one every `beat`.
 - **The art drives to the right in 2D**, and is mirrored to the left. `views: { "up": "...", "down": "..." }` gives it other art for going up and down. In 3D the model turns by itself: make it with its front towards +z. `node scripts/draw-models.js plane=8x4@90` draws the 2D art from the side of such a model. `low` moves large 2D art down, in tiles, when its middle should be on the route instead of its foot.
 - In 2D it gets a shadow on the ground when it is in the air; `"shadow": false` leaves it out, for smoke. Its lamps give no light around them, but what glows in the model glows.
 

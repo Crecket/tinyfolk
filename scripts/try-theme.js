@@ -188,7 +188,7 @@ async function takeMoving(theme) {
   const page = await openPage(`&demo&daylight=${light || 'day'}`, CELL_SIDE);
   await sleep(solid ? 5000 : 2500);
   for (const part of [0.2, 0.4, 0.6, 0.8]) {
-    await page.run((k) => { for (const r of world.traffic()) if (!r.way.loop) { r.runs = [{ slot: 0, at: Date.now() - r.way.time * k * 1000, turns: {} }]; r.next = Infinity; } }, part);
+    await page.run((k) => { for (const r of world.traffic()) if (!r.way.loop) { const own = globalThis.FolkTraffic.journeyOf(r.k); r.runs = [{ slot: 0, at: Date.now() - own.way.time * k * 1000, turns: {}, ...own }]; r.next = Infinity; } }, part);
     await sleep(solid ? 2500 : 600);
     cells.moving.push({ name: `${part * 100}% of the way`, png: await page.picture() });
   }

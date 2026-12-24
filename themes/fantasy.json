@@ -230,5 +230,10 @@
   },
 
   "colors": { "bg": "#1a1f17", "card": "#2a3125", "station": "#232a1f", "text": "#ece4cf", "muted": "#a8a089", "accent": "#d4a64a" },
-  "ui": { "headings": "serif", "corners": 7 }
+  "ui": { "headings": "serif", "corners": 7 },
+  "traffic": {
+    "geese": { "label": "Geese", "piece": "fantasy-geese", "poses": ["fantasy-geese", "fantasy-geese-up"], "beat": 320, "speed": [4, 6], "size": [0.8, 1], "every": [50, 140], "first": [5, 40], "back": 0.5, "wander": 5, "route": [[-40, [-6, 34], [5, 8]], [82, [-6, 34], [5, 8]]] },
+    "dragon": { "label": "A dragon", "piece": "fantasy-dragon", "poses": ["fantasy-dragon", "fantasy-dragon-up"], "beat": 520, "speed": [5, 7.5], "size": [0.8, 1.15], "every": [150, 420], "first": [40, 160], "back": 0.5, "smooth": true,
+      "routes": [{ "route": [[-44, [-8, 36], 9], [[8, 36], [4, 28], 6], [88, [-8, 36], 10]], "chance": 2 }, [[-44, 10, 10], [[24, 34], 0, 7], [40, [16, 24], 6], [[16, 24], 30, 7], [4, 12, 8], [40, -34, 12]]] }
+  }
 }

@@ -580,7 +580,10 @@
     }
   },
   "traffic": {
-    "whale": { "label": "A whale", "piece": "sea-whale", "route": [[-34, 20, 5], [20, 27, 8], [50, 24, 8], [106, 34, 5]], "speed": 2.6, "every": [60, 150], "first": [5, 40], "bob": 0.4, "beat": 900 }
+    "whale": { "label": "A whale", "piece": "sea-whale", "poses": ["sea-whale", "sea-whale-up"], "beat": 900, "speed": [2, 3.2], "size": [0.8, 1.25], "every": [60, 150], "first": [5, 40], "bob": 0.4, "back": 0.5, "wander": 5,
+      "routes": [{ "route": [[-34, [2, 50], [4, 7]], [[20, 50], [8, 44], [6, 9]], [106, [2, 50], [4, 7]]], "chance": 3 }, [[[0, 30], -30, 5], [[20, 50], 26, 8], [[40, 80], 84, 5]]] },
+    "shoal": { "label": "A shoal of fish", "piece": "sea-shoal", "speed": [3, 5], "size": [0.7, 1.1], "every": [25, 70], "first": [2, 20], "count": 2, "bob": 0.3, "back": 0.5, "wander": 9, "route": [[-20, [0, 53], [2, 5]], [[10, 60], [0, 53], [2, 6]], [90, [0, 53], [2, 5]]] },
+    "manta": { "label": "A manta ray", "piece": "sea-manta", "poses": ["sea-manta", "sea-manta-up"], "beat": 1100, "speed": [1.8, 2.8], "size": [0.8, 1.2], "every": [50, 120], "first": [10, 50], "back": 0.5, "wander": 7, "route": [[-24, [4, 50], [3, 6]], [94, [4, 50], [3, 6]]] }
   },
   "pets": {
     "count": [4, 6],

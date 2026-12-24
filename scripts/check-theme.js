@@ -129,12 +129,14 @@ function checkEffects(theme, stations, say) {
     if (!exists('furniture', piece)) say.problem(`${where}: no furniture file "${piece}"`);
     else if (list(theme.modes).includes('3d') && !models.furniture[piece]) say.hint(`${where}: "${piece}" has no model, so 3D shows nothing`);
   };
-  const isPoint = (p) => { const at = Array.isArray(p) ? p : p?.at; return Array.isArray(at) && at.length > 1 && at.every(Number.isFinite); };
+  const isSpan = (v) => Number.isFinite(v) || (Array.isArray(v) && v.length === 2 && v.every(Number.isFinite));
+  const isPoint = (p) => { const at = Array.isArray(p) ? p : p?.at; return Array.isArray(at) && at.length > 1 && at.every(isSpan); };
   for (const [id, k] of Object.entries(isObject(theme.traffic) ? theme.traffic : {})) {
     const where = `traffic.${id}`;
     if (!isObject(k) || !many(k.piece).length) { say.problem(`${where}: needs a "piece", the furniture art to draw`); continue; }
-    if (list(k.route).length < 2 || !k.route.every(isPoint)) say.problem(`${where}: "route" is a list of two or more places such as [10, 4], [10, 4, 2] with a height, or { "at": [10, 4], "wait": 5 }`);
-    for (const part of [k, ...list(k.behind)]) { for (const p of many(part?.piece)) drawn(p, where); for (const p of Object.values(isObject(part?.views) ? part.views : {})) if (typeof p !== 'string' || !exists('furniture', p)) say.problem(`${where}: no furniture file "${p}"`); }
+    for (const [i, r] of (Array.isArray(k.routes) ? k.routes : [k.route]).entries()) { const route = Array.isArray(r) ? r : r?.route; if (list(route).length < 2 || !route.every(isPoint)) say.problem(`${where}${k.routes ? ` route ${i + 1}` : ''}: "route" is a list of two or more places such as [10, 4], [10, 4, 2] with a height, [[0, 20], 4] for anywhere between 0 and 20, or { "at": [10, 4], "wait": 5 }`); }
+    if (k.back !== undefined && !(k.back >= 0 && k.back <= 1)) say.problem(`${where}: "back" is a chance from 0 to 1`);
+    for (const part of [k, ...list(k.behind)]) { for (const p of [...many(part?.piece), ...many(part?.poses)]) drawn(p, where); for (const p of Object.values(isObject(part?.views) ? part.views : {})) if (typeof p !== 'string' || !exists('furniture', p)) say.problem(`${where}: no furniture file "${p}"`); }
     for (const [i, b] of list(k.behind).entries()) if (!many(b?.piece).length || !Number.isFinite(b.by)) say.problem(`${where}.behind ${i + 1}: needs a "piece", and "by": how many tiles it is behind`);
   }
   for (const [i, p] of list(theme.world?.paths).entries()) if (!Number.isFinite(p?.x) || !Number.isFinite(p?.y)) say.problem(`world.paths ${i + 1}: needs "x" and "y", and "w" or "h" for how long it is`);

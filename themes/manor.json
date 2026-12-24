@@ -1728,5 +1728,10 @@
   "handover": {"prop": "manor-letter", "seconds": 1.8, "keep": 2.5, "effect": "gift"},
   "arrive": {"seconds": 2, "helpers": "parent", "session": {"move": "fade", "effect": "mist"}, "helper": {"move": "grow", "effect": "lid"}},
   "depart": {"seconds": 1.3, "move": "jump", "effect": "puffofbats", "session": {"move": "spin", "seconds": 1.6}},
-  "swap": {"gradient": ["#17121f", "#5a2a6a", "#d8652c"]}
+  "swap": {"gradient": ["#17121f", "#5a2a6a", "#d8652c"]},
+  "traffic": {
+    "bats": { "label": "Bats", "piece": "manor-bats", "poses": ["manor-bats", "manor-bats-up"], "beat": 170, "speed": [5, 8], "size": [1.2, 1.7], "every": [25, 80], "first": [3, 25], "back": 0.5, "wander": 9, "route": [[-24, [-4, 44], [3, 7]], [102, [-4, 44], [3, 7]]] },
+    "witch": { "label": "A witch on a broom", "piece": "manor-witch", "speed": [6, 9], "size": [1.6, 2], "every": [120, 330], "first": [20, 120], "bob": 0.35, "back": 0.5, "smooth": true,
+      "routes": [[[-24, [0, 40], 8], [[20, 60], [0, 40], 5], [102, [0, 40], 9]], { "route": [[-24, 20, 9], [30, 34, 6], [56, 21, 5], [39, 6, 6], [22, 21, 5], [102, 30, 9]], "chance": 0.6 }] }
+  }
 }
