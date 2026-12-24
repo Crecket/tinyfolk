@@ -56,6 +56,7 @@ A `creature` part takes the place of the person's head, so any outfit, hat or pa
 - **`"coats"`** is a list of colours, `[{ "S": "#e07a34", "s": "#b4581f", "H": "#f4ead8", "h": "#4a2c22" }]`; everyone gets one. `S` is the fur and also the hands, `H` the second colour and `h` the third, such as a beak.
 - **`"face"`** as for a body: `false` keeps the drawn face, `{ "mouth": false }` lets only the eyes change, and `"skin": "H"` says which colour is around the eyes.
 - **Let one thing break the outline**: ears, a snout to x 15, a beak, a crest. A head that stays inside the round shape of a person reads as a person with paint on.
+- **In a frame or a hood only a pattern survives.** A picture frame cuts off ears, beak and snout, so give it a fox, a badger, a cat or an owl. A white bear or a duck is an empty square there.
 - **Two tones and one mark are enough.** Badgers and foxes read by their pattern, bears by their ears; more detail is noise at this size.
 
 ## Colour slots

@@ -45,25 +45,25 @@
       {"title": "Jade statue", "icon": "💚", "sprite": {"parts": ["body/robe", "head/circlet"], "hair": ["hair/curls", "hair/short", "hair/bun", "hair/wavy"], "colors": {"C": "#f0f0f0", "c": "#c0c0c0", "A": "#b0b0b0", "a": "#909090", "S": "#f4f4f4", "s": "#d0d0d0", "H": "#c4c4c4", "h": "#a0a0a0"}, "shades": ["#103428", "#4c9878", "#d8f4dc"], "variety": {"parts": [{"chance": 0.4, "of": ["face/beard-short", "face/moustache"]}], "colors": {}}, "creatures": ["person", "creature/jackal", "creature/cat", "creature/owl", "creature/goat", "creature/trex", "creature/lizard"]}}
     ],
     "Explore": [
-      {"title": "Portrait of a sailor", "icon": "🖼", "sprite": {"parts": ["head/museum-frame", "body/uniform"], "colors": {"C": "#3a5a8c", "A": "#e0ab48", "a": "#a8762a"}, "creatures": ["creature/penguin", "creature/cat", "creature/duck", "person"]}}
+      {"title": "Portrait of a sailor", "icon": "🖼", "sprite": {"parts": ["head/museum-frame", "body/uniform"], "colors": {"C": "#3a5a8c", "A": "#e0ab48", "a": "#a8762a"}, "creatures": ["creature/cat", "creature/fox", "person"]}}
     ],
     "Plan": [
-      {"title": "Portrait of a scholar", "icon": "🖼", "sprite": {"parts": ["head/museum-frame", "body/robe", "face/glasses"], "colors": {"C": "#4a3a5c", "A": "#e0ab48", "a": "#a8762a"}, "creatures": ["creature/owl", "creature/goat", "creature/badger", "person"]}}
+      {"title": "Portrait of a scholar", "icon": "🖼", "sprite": {"parts": ["head/museum-frame", "body/robe", "face/glasses"], "colors": {"C": "#4a3a5c", "A": "#e0ab48", "a": "#a8762a"}, "creatures": ["creature/owl", "creature/badger", "person"]}}
     ],
     "general-purpose": [
       {"title": "Mummy", "icon": "🧻", "sprite": {"parts": ["body/robe"], "colors": {"C": "#e4dabc", "A": "#c8a24a"}, "creatures": ["creature/mummy"]}},
-      {"title": "Dinosaur skeleton", "icon": "🦖", "sprite": {"body": "body/manor-bones", "parts": [], "colors": {"C": "#b8a67e", "A": "#8a7a5a", "S": "#e8d8b4", "s": "#b8a67e", "E": "#ffd060"}, "creatures": ["creature/trex"]}},
+      {"title": "Dinosaur skeleton", "icon": "🦖", "sprite": {"body": "body/manor-bones", "parts": [], "colors": {"C": "#b8a67e", "A": "#8a7a5a", "S": "#e8d8b4", "s": "#b8a67e"}, "creatures": ["creature/trex"]}},
       {"title": "Painted vase", "icon": "🏺", "sprite": {"parts": ["body/kimono"], "colors": {"C": "#c8682c", "A": "#3a2420"}, "creatures": ["creature/vase"]}},
       {"title": "Temple guard", "icon": "🐺", "sprite": {"parts": ["body/sarong"], "colors": {"C": "#e8b83c", "A": "#2f5aa8"}, "creatures": ["creature/jackal"]}},
       {"title": "Suit of armour", "icon": "🛡️", "sprite": {"parts": ["body/plate", "head/helmet"], "colors": {"C": "#5a6274", "A": "#a02c34"}, "creatures": ["creature/skull"]}},
-      {"title": "Portrait of a lady", "icon": "🖼", "sprite": {"parts": ["head/museum-frame", "body/dress"], "colors": {"C": "#b8485c", "A": "#e0ab48", "a": "#a8762a"}, "hair": ["hair/long", "hair/bun", "hair/wavy"], "creatures": ["creature/cat", "creature/rabbit", "creature/fox", "person"]}},
-      {"title": "Portrait of a nobleman", "icon": "🖼", "sprite": {"parts": ["head/museum-frame", "body/coat", "face/moustache"], "colors": {"C": "#4a6a4a", "A": "#e0ab48", "a": "#a8762a"}, "creatures": ["creature/fox", "creature/bear", "creature/goat", "person"]}},
-      {"title": "Portrait of a dancer", "icon": "🖼", "sprite": {"parts": ["head/museum-frame", "body/dress", "face/earrings"], "colors": {"C": "#d88a9c", "A": "#e0ab48", "a": "#a8762a"}, "hair": ["hair/bun", "hair/braids"], "creatures": ["creature/flamingo", "creature/rabbit", "creature/cat", "person"]}},
-      {"title": "Self-portrait of a painter", "icon": "🎨", "sprite": {"parts": ["head/museum-frame", "body/apron", "face/beard-short"], "colors": {"C": "#5a7a9c", "A": "#e0ab48", "a": "#a8762a"}, "creatures": ["creature/badger", "creature/frog", "creature/cat", "person"]}},
+      {"title": "Portrait of a lady", "icon": "🖼", "sprite": {"parts": ["head/museum-frame", "body/dress"], "colors": {"C": "#b8485c", "A": "#e0ab48", "a": "#a8762a"}, "hair": ["hair/long", "hair/bun", "hair/wavy"], "creatures": ["creature/cat", "creature/fox", "person"]}},
+      {"title": "Portrait of a nobleman", "icon": "🖼", "sprite": {"parts": ["head/museum-frame", "body/coat", "face/moustache"], "colors": {"C": "#4a6a4a", "A": "#e0ab48", "a": "#a8762a"}, "creatures": ["creature/fox", "creature/badger", "person"]}},
+      {"title": "Portrait of a dancer", "icon": "🖼", "sprite": {"parts": ["head/museum-frame", "body/dress", "face/earrings"], "colors": {"C": "#d88a9c", "A": "#e0ab48", "a": "#a8762a"}, "hair": ["hair/bun", "hair/braids"], "creatures": ["creature/cat", "creature/fox", "person"]}},
+      {"title": "Self-portrait of a painter", "icon": "🎨", "sprite": {"parts": ["head/museum-frame", "body/apron", "face/beard-short"], "colors": {"C": "#5a7a9c", "A": "#e0ab48", "a": "#a8762a"}, "creatures": ["creature/badger", "creature/cat", "person"]}},
       {"title": "Painter", "icon": "🎨", "sprite": {"parts": ["head/museum-beret", "body/apron"], "colors": {"C": "#c23a30", "A": "#e8d8b4"}, "creatures": ["person", "creature/fox", "creature/parrot", "creature/mouse"]}}
     ],
     "default": [
-      {"title": "Portrait of a stranger", "icon": "🖼", "sprite": {"parts": ["head/museum-frame", "body/cloak"], "colors": {"C": "#6a5a4a", "A": "#e0ab48", "a": "#a8762a"}, "creatures": ["creature/cat", "creature/fox", "creature/owl", "creature/rabbit", "creature/badger", "creature/goat", "person"]}}
+      {"title": "Portrait of a stranger", "icon": "🖼", "sprite": {"parts": ["head/museum-frame", "body/cloak"], "colors": {"C": "#6a5a4a", "A": "#e0ab48", "a": "#a8762a"}, "creatures": ["creature/cat", "creature/fox", "creature/owl", "creature/badger", "person"]}}
     ]
   },
   "roles": { "session": { "size": 1.4, "banner": true } },
