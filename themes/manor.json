@@ -1519,7 +1519,7 @@
         "glow": true
       }
     },
-    "batswarm": {
+    "batswarm": {"turns": {"manor-ghost-flame": "manor-ghost-flame-red"}, 
       "label": "Tests that fail",
       "seconds": 1.9,
       "shake": {"amount": 0.14, "speed": 30},

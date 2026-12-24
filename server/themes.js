@@ -39,6 +39,7 @@ export function createThemes({ dir, own, log = console.error }) {
   const readIf = (file) => { const v = fs.existsSync(file) ? read(file) : null; return isObject(v) ? v : {}; };
   const spriteIn = (root, rel) => fs.existsSync(path.join(root, 'sprites', `${rel}.json`));
   let extra = new Map(); // own theme id -> what is in its folder
+  let retired = {}; // themes that are no longer in the list, id -> theme; its `replacedBy` is the one that took its place
 
   function artOf(id) {
     const home = path.join(own, id), sprites = path.join(home, 'sprites');
@@ -75,6 +76,10 @@ export function createThemes({ dir, own, log = console.error }) {
     return { ...theme, colors: Object.fromEntries(Object.entries(theme.colors).filter(([, v]) => COLOR.test(v))) };
   }
 
+  const withoutMark = (theme) => { if (!theme) return null; const { replacedBy, ...rest } = theme; return rest; };
+  // The theme to show for someone who once picked `id`: another one when ours of that name was retired.
+  const follow = (id) => (typeof id === 'string' && Object.hasOwn(retired, id) && retired[id].replacedBy) || id;
+
   // All themes by id. last: the themes from before, to keep the good version of one that is broken or half saved now.
   function load(last = {}) {
     const ours = {};
@@ -82,6 +87,8 @@ export function createThemes({ dir, own, log = console.error }) {
       const t = read(path.join(dir, 'themes', `${id}.json`));
       if (isObject(t)) ours[id] = clean(t); else if (last[id]) ours[id] = last[id];
     }
+    retired = {};
+    for (const id of jsonNames(path.join(dir, 'themes', 'retired'))) { const t = read(path.join(dir, 'themes', 'retired', `${id}.json`)); if (isObject(t)) retired[id] = clean(t); }
     let ids = [];
     try { ids = fs.readdirSync(own).filter((id) => THEME_ID.test(id) && fs.existsSync(path.join(own, id, 'theme.json'))); } catch {}
     const raw = new Map(ids.map((id) => [id, read(path.join(own, id, 'theme.json'))]));
@@ -94,7 +101,7 @@ export function createThemes({ dir, own, log = console.error }) {
       if (t.format > FORMAT) log(`theme ${id} is made for a newer Tinyfolk, so parts of it may not work until you update`);
       let whole = t;
       if (typeof t.extends === 'string') {
-        const base = t.extends !== id && raw.has(t.extends) && !busy.includes(t.extends) ? finish(t.extends, [...busy, id]) : ours[t.extends];
+        const base = t.extends !== id && raw.has(t.extends) && !busy.includes(t.extends) ? finish(t.extends, [...busy, id]) : ours[t.extends] || withoutMark(retired[t.extends]);
         if (base) whole = merge({ ...base, name: id }, t); else log(`theme ${id} extends "${t.extends}", which does not exist`);
       }
       return (done[id] = clean(withPrivateNames(whole, id, extra.get(id))));
@@ -133,5 +140,5 @@ export function createThemes({ dir, own, log = console.error }) {
     return out;
   }
 
-  return { load, sprite, partsIndex, models, isOwn: (id) => extra.has(id), hasOwn: () => extra.size > 0 };
+  return { load, follow, sprite, partsIndex, models, isOwn: (id) => extra.has(id), hasOwn: () => extra.size > 0 };
 }

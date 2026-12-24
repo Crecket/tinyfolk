@@ -1,0 +1,22 @@
+{
+ "size": [16, 16],
+ "hides": ["hair"],
+ "frames": { "default": [[
+  "......OOOO......",
+  "....OOAAAAOO....",
+  "...OAWWAAAAAO...",
+  "..OAWAAAAAAAAO..",
+  "..OAAAAOOOOOOO..",
+  ".OaAAAO......OO.",
+  ".OaAAAO.......O.",
+  ".OaAAAO.......O.",
+  "..OaAAO......OO.",
+  "..OaaAAOOOOOOO..",
+  "...OaaaaaaaaO...",
+  "...OAAAAAAAAO...",
+  "................",
+  "................",
+  "................",
+  "................"
+ ]] }
+}

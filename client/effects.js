@@ -23,7 +23,9 @@
   const defOf = (theme, id) => (isObject(id) ? id : isObject(theme.effects?.[id]) ? theme.effects[id] : null);
 
   // Every furniture piece the theme's effects may show, so its picture or model is there in time.
-  const pieces = (theme) => [...new Set(Object.values(isObject(theme.effects) ? theme.effects : {}).flatMap((e) => [...list(e?.show?.piece), ...list(e?.pile?.piece)]).filter((p) => typeof p === 'string'))];
+  const pieces = (theme) => [...new Set([...Object.values(isObject(theme.effects) ? theme.effects : {}).flatMap((e) => [...list(e?.show?.piece), ...list(e?.pile?.piece)]), ...turns(theme).map(([, to]) => to)].filter((p) => typeof p === 'string'))];
+  // [from, to] for the furniture that looks like another piece while an effect lasts: a mouth that shuts, a lamp that goes red.
+  const turns = (theme) => Object.values(isObject(theme.effects) ? theme.effects : {}).flatMap((e) => (isObject(e?.turns) ? Object.entries(e.turns) : [])).filter(([, to]) => typeof to === 'string');
 
   // How a worker uses the tool it holds: { move, rate, effect, every } from the theme's `tools`, or null for what the tool's own art says.
   // An activity can have a `move` of its own, for work that is done the same way with any tool or with none.
@@ -34,11 +36,11 @@
     return { move, rate: num(t.rate, MOVES[move] || 1, 0.1, 6), reach: num(t.reach, 0, 0, 3), effect: t.effect, every: t.every };
   }
   // How many turns of the tool this worker has made, as a number with a fraction. Every worker has its own beat.
-  const turns = (id, rate, now) => ((now / 1000 + (hash(id) % 100)) % 1e5) * rate;
+  const beats = (id, rate, now) => ((now / 1000 + (hash(id) % 100)) % 1e5) * rate;
 
   // Where someone who jumps is, in tiles from its place: { x, y, up }. It lands at STRIKE, each time within `reach` of its place.
   function jump(id, { rate, reach }, now) {
-    const n = turns(id, rate, now), k = n % 1, from = Math.floor(n + 1 - STRIKE) - (k < STRIKE ? 0 : 1), air = Math.min(1, Math.max(0, (k - 0.24) / (STRIKE - 0.24)));
+    const n = beats(id, rate, now), k = n % 1, from = Math.floor(n + 1 - STRIKE) - (k < STRIKE ? 0 : 1), air = Math.min(1, Math.max(0, (k - 0.24) / (STRIKE - 0.24)));
     const place = (i) => [chance(hash(id) % 997 + i, 1), chance(hash(id) % 997 + i, 2)].map((v) => (v - 0.5) * 2 * reach), a = place(from), b = place(from + 1);
     return { x: a[0] + (b[0] - a[0]) * air, y: a[1] + (b[1] - a[1]) * air, up: Math.sin(air * Math.PI) * 0.55, dir: air > 0 && air < 1 && reach ? [b[0] - a[0], b[1] - a[1]] : null };
   }
@@ -52,11 +54,11 @@
     const allowed = (theme, id) => !calm() && FolkShow.on('effects') && (typeof id !== 'string' || FolkShow.effectOn(theme, id));
 
     // from, to: { x, y, up }. piece: the furniture it happens to. what: an id in the theme's `effects`, or an effect itself.
-    function start(theme, what, { from, to = null, piece = null, now = Date.now() }) {
+    function start(theme, what, { from, to = null, piece = null, room = null, now = Date.now() }) {
       const def = defOf(theme, what);
       if (!def || plays.length >= MAX_PLAYS) return;
       const life = isObject(def.particles) ? range(def.particles.life, PARTICLES.life, 0.05, 20)[1] + num(def.particles.over, 0, 0, 20) : 0;
-      plays.push({ def, from, to, piece, base: groundAt(from.x, from.y), at: now, ms: num(def.seconds, Math.max(life, 0.6), 0.05, 30) * 1000, seed: ++count % 9973 });
+      plays.push({ def, from, to, piece, room, base: groundAt(from.x, from.y), at: now, ms: num(def.seconds, Math.max(life, 0.6), 0.05, 30) * 1000, seed: ++count % 9973 });
     }
 
     // ---------- what the work sets off ----------
@@ -78,6 +80,8 @@
       }
       return best;
     }
+    const REACH = 9; // tiles: how far outside its room a piece on a wall may start
+    const inRoom = (f, room) => f.x + f.w / 16 > room.x0 && f.x <= room.x1 && f.y + f.h / 16 > room.y0 - 1 && f.y <= room.y1 + 1 && f.x >= room.x0 - REACH && f.y >= room.y0 - REACH;
     const middle = (f) => [f.x + Math.ceil(f.w / 16) / 2, f.y + Math.ceil(f.h / 16) / 2];
 
     function play(theme, map, w, r, solid, now) {
@@ -87,7 +91,7 @@
       const [right, down, up] = Array.isArray(r.offset) ? r.offset.map((v) => num(v, 0, -20, 20)) : [0, 0, piece ? 0.6 : 0];
       const at = piece ? { x: middle(piece)[0] + (right || 0), y: middle(piece)[1] + (down || 0), up: num(up, 0.6) } : { x: hands.x + hands.ahead[0] * (right || 0) - hands.ahead[1] * (down || 0), y: hands.y + hands.ahead[1] * (right || 0) + Math.abs(hands.ahead[0]) * (down || 0), up: hands.up + (up || 0) }; // ahead of the worker, not to the right
       if (isObject(def.pile)) { grow(def.pile, piece ? `${piece.id}|${piece.x},${piece.y}` : `${w.room}|${w.spot}`, piece ? at : { ...at, up: 0 }, now); if (!def.particles && !def.show && !def.shake) return; }
-      start(theme, r.effect, { from: at, to: hands, piece, now });
+      start(theme, r.effect, { from: at, to: hands, piece, room: map.rooms[w.room], now });
     }
 
     // A reaction that goes on while the work does: each time its moment comes, it plays.
@@ -96,7 +100,7 @@
       if (!def) return;
       if (isObject(def.pile) && every === undefined) { play(theme, map, w, r, solid, now); return; }
       if (every === 'strike') {
-        const n = Math.floor(turns(m.id, held?.rate || MOVES.swing, now) + 1 - STRIKE), last = next.get(key);
+        const n = Math.floor(beats(m.id, held?.rate || MOVES.swing, now) + 1 - STRIKE), last = next.get(key);
         next.set(key, n);
         if (last !== undefined && n !== last && Math.random() < num(r.chance, 1, 0, 1)) play(theme, map, w, r, solid, now);
         return;
@@ -140,6 +144,12 @@
       w.turnAt = t.at;
       const effect = theme.moods?.[t.result]?.effect;
       if (!missed && effect !== undefined && FolkShow.on('moods')) play(theme, map, w, { effect }, solid, now);
+    }
+
+    // The other piece that a piece of furniture looks like now, or nothing: `turns` counts for the whole room its effect plays in.
+    function looks(f, now = Date.now()) {
+      const p = plays.findLast((p) => p.room && isObject(p.def.turns) && Object.hasOwn(p.def.turns, f.id) && now - p.at < p.ms && inRoom(f, p.room));
+      return p ? p.def.turns[f.id] : null;
     }
 
     function forget(id) { for (const key of next.keys()) if (key.startsWith(`${id}|`)) next.delete(key); }
@@ -212,8 +222,8 @@
       out.push({ key: `play${p.seed}`, id, x: at(from.x, to.x), y: at(from.y, to.y), up: at(from.up, to.up) + Math.sin(k * Math.PI) * num(s.arc, 0, -20, 20), turn: dx || dy ? Math.atan2(dx, dy) : 0, flip: dx < 0, spin: num(s.spin, 0, -3600, 3600) * age, size: num(s.size, 1, 0.1, 5), alpha: Math.min(1, k * 12, (1 - k) * (s.fade === false ? 1e3 : 4)), still: false });
     }
 
-    return { start, allowed, work, outcome, turn, forget, shapes, clear() { plays = []; next.clear(); piles.clear(); } };
+    return { looks, start, allowed, work, outcome, turn, forget, shapes, clear() { plays = []; next.clear(); piles.clear(); } };
   }
 
-  globalThis.FolkEffects = { create, tool, turns, jump, pieces, calm, STRIKE, MOVES, MAX_DOTS };
+  globalThis.FolkEffects = { create, tool, beats, turns, changes: (theme, id) => turns(theme).some(([from]) => from === id), jump, pieces, calm, STRIKE, MOVES, MAX_DOTS };
 })();

@@ -246,7 +246,7 @@ Rooms do not have to be rectangles in a grid. Space uses this for its ships.
 - `size` is how large a cloud is in tiles (28), `amount` how much of the dark they cover (0 to 1, 0.5) and `strength` how bright they are (0 to 1, 0.5). Another `seed` gives other clouds: try a few until they frame the rooms.
 - In 2D they lie over the `outside` tiles. In 3D they show with `"ground": false`, far behind the stars. The switch **Clouds of colour** turns them off.
 
-`world.shore` puts every room on an irregular piece of ground with a coast, with water that gets deeper around it: islands, a clearing in the snow, mud around a house. It is made from these numbers, so nothing has to be drawn, and it costs next to nothing to draw. Islands is made of it:
+`world.shore` puts every room on an irregular piece of ground with a coast, with water that gets deeper around it: islands, a clearing in the snow, mud around a house. It is made from these numbers, so nothing has to be drawn, and it costs next to nothing to draw. Deep Sea is made of it:
 
 ```json
 "shore": { "tile": "floor-sand", "width": 1.5, "wobble": 1.7, "size": 3.4, "seed": 4, "wet": "#c2a26a",
@@ -348,6 +348,7 @@ An effect: `label` (its name in the settings; `"switch": false` leaves it out th
 | `light` | `color`, `reach`, `strength`. In 3D at most three burn at once. |
 | `shake` | The furniture in `on` rocks: `amount`, `speed`. |
 | `show` | A piece of furniture that moves, such as a bird or an arrow: `piece` (a list takes turns every `ms`, for wings, or with `"one": true` gives another of them each time, for letters), `to` (`[right, down, up]`), `arc`, `spin`, `size`, `mirror` (also the other way), `fade`. With `"from": "worker", "to": "target"` it goes from the hands to the furniture. |
+| `turns` | Furniture in that room that looks like another piece for as long as the effect lasts: `{ "sea-maw": "sea-maw-shut" }`, for a mouth that snaps shut or a lamp that goes red. Several pieces can change at once. Draw both in the same size and place, and set `seconds`. With `"result": "failed"` in the reaction it shows that a test failed. |
 | `pile` | Things that pile up while the work goes on: `piece`, `max` (up to 12), `grow` (seconds for each), `keep` (seconds before it shrinks), `high` (tiles for each). |
 
 A `piece` needs a file in `sprites/furniture/` and, for 3D, a model that looks to +z. In 2D it is drawn looking right. Effects stay off for people who asked their system for less motion.

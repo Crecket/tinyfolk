@@ -96,7 +96,7 @@ const MOVES = {
   sleep: (t) => ({ ...REST, torso: 0.12 + wave(t, 1.2, 0.02), head: 0.42 + wave(t, 1.2, 0.05), armL: -0.35, armR: -0.35, foreL: -0.7, foreR: -0.7, legL: -1.5, legR: -1.5, shinL: 1.4, shinR: 1.4 }),
 };
 // While working, the move comes from the theme's `tools`, or else from the held tool's `pose`; without a tool the person talks with its
-// hands. A move with a beat gets t in its own turns (see FolkEffects.turns), so effects can fall on the strike.
+// hands. A move with a beat gets t in its own turns (see FolkEffects.beats), so effects can fall on the strike.
 // How one with a body of its own kind goes about, from the `gait` of its body: `glide` hangs above the floor and has no legs to walk
 // with, `stiff` walks with its arms straight ahead. Each changes the moves it names.
 const GAITS = {
@@ -650,12 +650,11 @@ function create(container, before, art) {
   // Pieces that look different for a while: looks(f) says which art a piece has now, and only that model is in its place.
   function swap(looks) {
     for (const s of built.swaps) {
-      const on = looks(s.f) === s.to;
-      if (on === s.on) continue;
-      s.on = on;
-      s.kinds.forEach((kind, k) => pieces.move(kind, s.i, on === (k === 1) ? s.at : NOWHERE));
-      s.pools.forEach((pool, k) => pool?.show?.(on === (k === 1)));
-      const other = shaken.get(s.f); if (other) other.kind = s.kinds[on ? 1 : 0]; // an effect shakes the one that shows
+      const now = s.arts.get(looks(s.f)) || s.arts.get(s.f.id);
+      if (now === s.now) continue;
+      for (const [art, at] of [[s.now, NOWHERE], [now, s.at]]) { pieces.move(art.kind, s.i, at); art.pool?.show?.(art === now); }
+      s.now = now;
+      const other = shaken.get(s.f); if (other) other.kind = now.kind; // an effect shakes the one that shows
     }
   }
 
@@ -897,13 +896,16 @@ function create(container, before, art) {
       const meshes = model ? [addModel(id, at.map(place))] : at.map((f) => addPicture(f, middle(f))).filter(Boolean);
       if (model) at.forEach((f, i) => shaken.set(f, { kind: meshes[0], i, at: middle(f), on: false }));
       if (wall) for (const mesh of meshes) built.sides.push({ x: 0, z: -1, mesh });
-      if (model) for (const to of new Set(FolkTally.rulesOf(theme).map((r) => r.turns[id]).filter((to) => models.furniture[to]))) {
+      const others = model ? new Set([...FolkTally.rulesOf(theme).map((r) => r.turns[id]), ...FolkEffects.turns(theme).map(([from, to]) => from === id && to)].filter((to) => to !== id && models.furniture[to])) : [];
+      const swaps = others.size ? at.map((f, i) => { const now = { kind: meshes[0], pool: own.get(f) }; return { f, i, at: place(f), arts: new Map([[id, now]]), now }; }) : [];
+      built.swaps.push(...swaps);
+      for (const to of others) {
         const other = addModel(to, at.map(() => NOWHERE.clone()));
         if (wall) built.sides.push({ x: 0, z: -1, mesh: other });
         at.forEach((f, i) => {
           const pool = models.furniture[to].pool && { pool: models.furniture[to].pool, at: middle(f), off: true };
           if (pool) pools.push(pool);
-          built.swaps.push({ f, i, to, at: place(f), kinds: [meshes[0], other], pools: [own.get(f), pool], on: false });
+          swaps[i].arts.set(to, { kind: other, pool });
         });
       }
       for (const f of model ? at : []) {

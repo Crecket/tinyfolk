@@ -75,7 +75,7 @@ async function main() {
   const file = findBrowser();
   assert(file, 'No browser found. Install Chrome, Edge or Chromium, or set TINYFOLK_BROWSER to the path of one.');
   browser = await openBrowser(file);
-  const themes = fs.readdirSync(path.join(ROOT, 'themes')).map((f) => path.basename(f, '.json'));
+  const themes = fs.readdirSync(path.join(ROOT, 'themes')).filter((f) => f.endsWith('.json')).map((f) => path.basename(f, '.json'));
   const tests = [['a hostile theme or file name runs no code', runsNoCode], ['the U key hides everything but the world', hidesTheRest], ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, () => opens(id, mode)]))];
   await Promise.all(tests.map(([name, run]) => run().then(() => console.log(`ok  ${name}`), (e) => { console.error(`FAILED  ${name}: ${e.message}`); process.exitCode = 1; })));
 }

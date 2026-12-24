@@ -191,6 +191,7 @@ async function takeRooms(theme) {
   };
   const rooms = Object.keys(theme.stations || {}).filter((s) => !roomsAsked.length || roomsAsked.includes(s));
   if (!solid) { await page.run(put, rooms.flatMap(crowd)); await sleep(12000); }
+  const whole = solid ? null : await page.picture(); // cutting rooms out of one picture is far quicker than a picture of each
   for (const room of rooms) {
     if (solid) {
       await page.run(put, crowd(room)); await page.until(() => !!world.painter(), 20, 'the 3D world');
@@ -198,7 +199,7 @@ async function takeRooms(theme) {
       await sleep(9000);
     }
     const clip = solid ? undefined : await page.run((at) => { const { rooms: all, positions } = world.debug(), r = all.find((x) => x.id === at), [p, q] = [positions[0], positions.find((o) => Math.abs(o.tile[0] - positions[0].tile[0]) > 3)], f = (q.at[0] - p.at[0]) / (q.tile[0] - p.tile[0]), c = document.querySelector('canvas').getBoundingClientRect(); return { x: Math.max(0, c.left + p.at[0] + (r.x0 - 1 - p.tile[0]) * f), y: Math.max(0, c.top + p.at[1] + (r.y0 - 5.5 - p.tile[1]) * f), width: (r.w + 2) * f, height: (r.h + 7) * f }; }, room);
-    cells.rooms.push({ name: room, png: await page.picture(clip) });
+    cells.rooms.push({ name: room, png: whole || await page.picture(), cut: clip });
   }
   await page.leave();
 }
@@ -260,8 +261,8 @@ async function sheet(part) {
   const page = await browser.page({ width, height });
   await page.run((items, w) => {
     document.body.style.cssText = 'margin:8px 0 0 8px;background:#16181d;color:#fff;font:13px sans-serif;display:flex;flex-wrap:wrap;gap:8px';
-    return Promise.all(items.map(({ name, src }) => { const f = document.createElement('div'), img = new Image(); f.style.width = `${w}px`; f.textContent = name; img.src = src; img.style.display = 'block'; f.prepend(img); document.body.append(f); return img.decode(); })).then(() => true);
-  }, list.map((c) => ({ name: c.name, src: `data:image/png;base64,${c.png.toString('base64')}` })), size.width);
+    return Promise.all(items.map(({ name, src, cut }) => { const f = document.createElement('div'), img = new Image(); f.style.width = `${w}px`; f.textContent = name; img.src = src; img.style.display = 'block'; const frame = document.createElement('div'); if (cut) { frame.style.cssText = `width:${cut.width}px;height:${cut.height}px;overflow:hidden`; img.style.margin = `${-cut.y}px 0 0 ${-cut.x}px`; } frame.append(img); f.prepend(frame); document.body.append(f); return img.decode(); })).then(() => true);
+  }, list.map((c) => ({ name: c.name, cut: c.cut, src: `data:image/png;base64,${c.png.toString('base64')}` })), size.width);
   const to = path.join(out, `${id}-${mode}-${part}.png`);
   fs.writeFileSync(to, await page.picture());
   await page.leave();

@@ -1,0 +1,1204 @@
+{
+  "format": 1,
+  "name": "Deep Sea",
+  "about": "A research station on the sea floor. Divers and sea creatures swim from a submarine to a wreck, write in a giant clam and test inside a monster.",
+  "renderer": "sprites",
+  "motion": true,
+  "modes": ["2d", "3d"],
+  "names": [
+    "Marina",
+    "Finn",
+    "Coral",
+    "Moby",
+    "Pearl",
+    "Kai",
+    "Bubbles",
+    "Nemo",
+    "Shelly",
+    "Triton",
+    "Ripple",
+    "Gil",
+    "Sandy",
+    "Drift",
+    "Wade",
+    "Delta",
+    "Reef",
+    "Brine",
+    "Tide",
+    "Skipper",
+    "Dory",
+    "Squirt",
+    "Kelpie",
+    "Anchor",
+    "Lagoon",
+    "Fathom",
+    "Otto",
+    "Mira"
+  ],
+  "body": "body/base",
+  "hair": ["hair/short", "hair/bun", "hair/curls", "hair/long", "hair/buzz", "hair/ponytail", "hair/bob", "hair/afro"],
+  "classes": {
+    "main": [
+      { "title": "Captain", "icon": "⚓", "sprite": { "parts": ["body/captain-coat", "head/captain-hat"], "colors": { "C": "#24406e", "A": "#f2c230" }, "prop": "sea-torch" } },
+      { "title": "Chief diver", "icon": "🤿", "sprite": { "parts": ["body/suit", "head/beanie"], "colors": { "C": "#e8752a", "A": "#d9a441" }, "prop": "sea-wrench" } },
+      { "title": "Marine biologist", "icon": "🔬", "sprite": { "parts": ["body/coat", "face/goggles"], "colors": { "C": "#eef4f2", "A": "#2fa89c" }, "prop": "sea-chart" } },
+      {
+        "title": "Admiral",
+        "icon": "🎖",
+        "sprite": { "parts": ["body/uniform", "head/peaked-cap", "face/beard-short"], "colors": { "C": "#b83a40", "A": "#f2c230" }, "prop": "sea-torch" }
+      }
+    ],
+    "Explore": [
+      {
+        "title": "Anglerfish",
+        "icon": "🔦",
+        "sprite": {
+          "body": "body/sea-angler",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#17222c", "C": "#4a5a9c", "c": "#35437a", "A": "#fff08a", "a": "#e8c84a" },
+          "prop": "sea-torch",
+          "variety": { "parts": [], "colors": {} },
+          "travel": { "off": [], "on": [], "move": "float" }
+        }
+      },
+      {
+        "title": "Lantern fish",
+        "icon": "🐟",
+        "sprite": {
+          "body": "body/sea-angler",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#17222c", "C": "#8a4a6a", "c": "#66344e", "A": "#8affe0", "a": "#4ac8a8" },
+          "prop": "sea-torch",
+          "variety": { "parts": [], "colors": {} },
+          "travel": { "off": [], "on": [], "move": "float" }
+        }
+      }
+    ],
+    "Plan": [
+      {
+        "title": "Octopus",
+        "icon": "🐙",
+        "sprite": {
+          "body": "body/sea-octopus",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#17222c", "C": "#b070d8", "c": "#8450ac", "A": "#f3c6ff", "a": "#c890e0" },
+          "prop": "sea-chart",
+          "variety": { "parts": [], "colors": {} },
+          "travel": { "off": [], "on": [], "move": "float" }
+        }
+      },
+      {
+        "title": "Red octopus",
+        "icon": "🐙",
+        "sprite": {
+          "body": "body/sea-octopus",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#17222c", "C": "#f0705a", "c": "#c04a3c", "A": "#ffd0b8", "a": "#e09a80" },
+          "prop": "sea-chart",
+          "variety": { "parts": [], "colors": {} },
+          "travel": { "off": [], "on": [], "move": "float" }
+        }
+      }
+    ],
+    "general-purpose": [
+      {
+        "title": "Jellyfish",
+        "icon": "🪼",
+        "sprite": {
+          "body": "body/sea-jelly",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#17222c", "C": "#ff9fd0", "c": "#d870a8", "A": "#ffe0f0", "a": "#f0b0d0" },
+          "prop": "sea-shell-phone",
+          "variety": { "parts": [], "colors": {} },
+          "travel": { "off": [], "on": [], "move": "float" }
+        }
+      },
+      {
+        "title": "Crab",
+        "icon": "🦀",
+        "sprite": {
+          "body": "body/sea-crab",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#17222c", "C": "#f0583a", "c": "#b83a24", "A": "#ffb48a", "a": "#e08a60" },
+          "prop": "sea-wrench",
+          "variety": { "parts": [], "colors": {} },
+          "travel": { "off": [], "on": [], "move": "float" }
+        }
+      },
+      {
+        "title": "Pufferfish",
+        "icon": "🐡",
+        "sprite": {
+          "body": "body/sea-puffer",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#17222c", "C": "#f5c53a", "c": "#c8902a", "A": "#fff4d8", "a": "#e0d0a8" },
+          "prop": "sea-chart",
+          "variety": { "parts": [], "colors": {} },
+          "travel": { "off": [], "on": [], "move": "float" }
+        }
+      },
+      {
+        "title": "Shark",
+        "icon": "🦈",
+        "sprite": {
+          "body": "body/sea-shark",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#17222c", "C": "#7f9ab4", "c": "#5c748c", "A": "#f0f6fa", "a": "#c8d4de" },
+          "prop": "sea-trident",
+          "variety": { "parts": [], "colors": {} },
+          "travel": { "off": [], "on": [], "move": "float" }
+        }
+      },
+      {
+        "title": "Turtle",
+        "icon": "🐢",
+        "sprite": {
+          "body": "body/sea-turtle",
+          "hair": [],
+          "colors": { "W": "#f0e0a0", "E": "#17222c", "C": "#7cc47a", "c": "#569a58", "A": "#a8743c", "a": "#7a5028" },
+          "prop": "sea-wrench",
+          "variety": { "parts": [], "colors": {} },
+          "travel": { "off": [], "on": [], "move": "float" }
+        }
+      },
+      {
+        "title": "Axolotl",
+        "icon": "🦎",
+        "sprite": {
+          "body": "body/sea-axolotl",
+          "hair": [],
+          "colors": { "W": "#ffe6ec", "E": "#17222c", "C": "#ffb8c8", "c": "#e08aa0", "A": "#e8507a", "a": "#b83458" },
+          "prop": "sea-chart",
+          "variety": { "parts": [], "colors": {} },
+          "travel": { "off": [], "on": [], "move": "float" }
+        }
+      },
+      {
+        "title": "Blue jellyfish",
+        "icon": "🪼",
+        "sprite": {
+          "body": "body/sea-jelly",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#17222c", "C": "#7fd0ff", "c": "#4a9ad0", "A": "#e0f6ff", "a": "#a8d8f0" },
+          "prop": "sea-shell-phone",
+          "variety": { "parts": [], "colors": {} },
+          "travel": { "off": [], "on": [], "move": "float" }
+        }
+      },
+      {
+        "title": "Hammer crab",
+        "icon": "🦀",
+        "sprite": {
+          "body": "body/sea-crab",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#17222c", "C": "#4a9ad8", "c": "#2f6ea8", "A": "#a8dcf8", "a": "#78b0d8" },
+          "prop": "sea-wrench",
+          "variety": { "parts": [], "colors": {} },
+          "travel": { "off": [], "on": [], "move": "float" }
+        }
+      }
+    ],
+    "default": [
+      {
+        "title": "Axolotl",
+        "icon": "🦎",
+        "sprite": {
+          "body": "body/sea-axolotl",
+          "hair": [],
+          "colors": { "W": "#eee6fc", "E": "#17222c", "C": "#c8b0f0", "c": "#9c84c8", "A": "#7a50c0", "a": "#5a3898" },
+          "prop": "sea-chart",
+          "variety": { "parts": [], "colors": {} },
+          "travel": { "off": [], "on": [], "move": "float" }
+        }
+      }
+    ]
+  },
+  "roles": { "session": { "size": 1.4, "banner": true } },
+  "states": { "sleepy": "💤", "alert": "🆘", "done": "🐚" },
+  "rest": "lounge",
+  "crowd": { "overflow": "shrink", "compact": 10 },
+  "activities": {
+    "default": { "verb": "working", "emoji": "🔧", "station": "vents" },
+    "thinking": { "verb": "thinking it over", "emoji": "🫧", "station": "bridge" },
+    "reading": { "verb": "reading", "emoji": "📖", "station": "library", "prop": "book" },
+    "searching": { "verb": "scanning the deep", "emoji": "🔭", "station": "lookout", "prop": "sea-torch" },
+    "writing": { "verb": "writing in ink", "emoji": "🦑", "station": "studio", "prop": "quill" },
+    "editing": { "verb": "rewriting", "emoji": "🖋", "station": "studio", "prop": "quill" },
+    "running": { "verb": "under pressure", "emoji": "⚙", "station": "vents", "prop": "sea-wrench" },
+    "testing": { "verb": "inside the monster", "emoji": "🦷", "station": "monster", "prop": "sea-trident" },
+    "building": { "verb": "forging", "emoji": "🌋", "station": "vents", "prop": "hammer" },
+    "installing": { "verb": "bolting on", "emoji": "🔩", "station": "vents", "prop": "sea-wrench" },
+    "git": { "verb": "storing treasure", "emoji": "🪙", "station": "vault" },
+    "web": { "verb": "on the cable", "emoji": "📡", "station": "cable", "prop": "sea-shell-phone" },
+    "delegating": { "verb": "sending out the crew", "emoji": "📣", "station": "bridge" },
+    "planning": { "verb": "plotting a course", "emoji": "🗺", "station": "bridge", "prop": "sea-chart" },
+    "asking": { "verb": "calling the surface", "emoji": "🆘", "station": "bridge" },
+    "reporting": { "verb": "bringing it up", "emoji": "🎁", "station": "vault" },
+    "compacting": { "verb": "letting off air", "emoji": "💨", "station": "bridge" },
+    "tool": { "verb": "using a tool", "emoji": "🔧", "station": "vents", "prop": "sea-wrench" }
+  },
+  "kinds": { "code": "📜", "test": "🦷", "docs": "📖", "config": "⚙", "style": "🎨", "markup": "🧾", "data": "🐚", "image": "🖼", "default": "📄" },
+  "colors": { "bg": "#0f3348", "card": "#174a62", "station": "#1d5a74", "text": "#eafaf8", "muted": "#9cc8cc", "accent": "#ff9d5c" },
+  "ui": { "font": "rounded", "headings": "rounded", "corners": 14, "closeUp": "#1d5a74" },
+  "labels": { "signBg": "rgba(10,38,54,.88)", "signText": "#eafaf8" },
+  "effects": {
+    "musing": {
+      "label": "Bubbles of thought",
+      "every": [1.3, 2.2],
+      "seconds": 2,
+      "particles": {
+        "colors": ["#eafcff", "#bff0fa", "#ffffff"],
+        "count": 7,
+        "speed": [0.2, 0.6],
+        "spread": 50,
+        "life": [0.8, 1.6],
+        "gravity": -0.35,
+        "size": 0.08,
+        "area": 0.2,
+        "over": 0.8
+      }
+    },
+    "course": {
+      "label": "A course on the sonar",
+      "every": [1.8, 3],
+      "seconds": 1.5,
+      "ring": { "color": "#7ff5e0", "size": 1.7, "grow": true, "width": 0.05, "up": 0.8 },
+      "light": { "color": "#7ff5e0", "reach": 2 }
+    },
+    "crew": {
+      "label": "The crew sent out",
+      "every": [2, 3.4],
+      "seconds": 1.6,
+      "ring": { "color": "#ffd27a", "size": 2.4, "grow": true, "width": 0.07, "up": 0.05 },
+      "particles": { "colors": ["#eafcff", "#bff0fa", "#ffffff"], "count": 12, "speed": [0.8, 1.6], "spread": 85, "life": [0.5, 1], "gravity": -0.35, "size": 0.06, "area": 0.2 }
+    },
+    "airing": {
+      "label": "Letting off air",
+      "every": [0.9, 1.6],
+      "seconds": 1.5,
+      "particles": { "colors": ["#eafcff", "#bff0fa", "#ffffff"], "count": 22, "speed": [1.2, 2.4], "spread": 22, "life": [0.7, 1.3], "gravity": -0.35, "size": 0.07, "area": 0.2 }
+    },
+    "sos": {
+      "label": "Calling the surface",
+      "every": [1.3, 2],
+      "seconds": 1.4,
+      "ring": { "color": "#ff9d5c", "size": 2.2, "grow": true, "width": 0.08, "up": 0.05 },
+      "beam": { "color": "#ffd0a0", "width": 0.4, "height": 3, "opacity": 0.3 },
+      "light": { "color": "#ff9d5c", "reach": 2.4 }
+    },
+    "sonar": {
+      "label": "Sonar",
+      "every": [1.5, 2.6],
+      "seconds": 1.5,
+      "ring": { "color": "#8fe8ff", "size": 2.6, "grow": true, "width": 0.05, "up": 0.7 },
+      "light": { "color": "#bff4ff", "reach": 2.2 }
+    },
+    "pages": {
+      "label": "Pages that float up",
+      "every": [2, 3.6],
+      "seconds": 1.8,
+      "show": { "piece": "loose-book", "to": [0.3, -0.2, 1.1], "spin": 60, "size": 0.7 },
+      "particles": { "colors": ["#eafcff", "#bff0fa", "#ffffff"], "count": 5, "speed": [0.2, 0.6], "spread": 50, "life": [0.8, 1.6], "gravity": -0.35, "size": 0.06, "area": 0.2 }
+    },
+    "ink": {
+      "label": "Ink in the water",
+      "every": [1.2, 2.2],
+      "seconds": 2.2,
+      "particles": {
+        "colors": ["#4a3a78", "#6a54a8", "#2f2550"],
+        "count": 16,
+        "speed": [0.1, 0.4],
+        "spread": 50,
+        "life": [0.8, 1.6],
+        "gravity": -0.15,
+        "size": 0.1,
+        "area": 0.2,
+        "swirl": 2.4,
+        "opacity": 0.7,
+        "over": 0.5
+      }
+    },
+    "shine": {
+      "label": "Mother of pearl",
+      "every": [1, 2],
+      "seconds": 1.5,
+      "particles": {
+        "colors": ["#ffd0e4", "#fff6fb", "#c8f4ff"],
+        "count": 12,
+        "speed": [0.3, 0.8],
+        "spread": 50,
+        "life": [0.8, 1.6],
+        "gravity": -0.35,
+        "size": 0.05,
+        "area": 0.2,
+        "glow": true,
+        "swirl": 2
+      }
+    },
+    "pressure": {
+      "label": "Steam from the vents",
+      "every": [1, 1.8],
+      "seconds": 1.8,
+      "particles": {
+        "colors": ["#ffffff", "#d8e4e8", "#aab8c0"],
+        "count": 18,
+        "speed": [0.7, 1.5],
+        "spread": 20,
+        "life": [0.8, 1.6],
+        "gravity": -0.35,
+        "size": 0.12,
+        "area": 0.2,
+        "opacity": 0.6,
+        "over": 0.5
+      },
+      "shake": { "amount": 0.03, "speed": 30 }
+    },
+    "lava": {
+      "label": "Glowing sparks",
+      "every": "strike",
+      "light": { "color": "#ff8a3a", "reach": 2 },
+      "particles": { "shape": "streak", "colors": ["#ffd27a", "#ff8a3a"], "count": 14, "speed": [1.2, 2.8], "spread": 75, "life": [0.25, 0.6], "gravity": 4, "glow": true }
+    },
+    "bolts": {
+      "label": "Bolts",
+      "every": "strike",
+      "particles": { "colors": ["#d9a441", "#a8b8c0"], "count": 7, "speed": [1, 2], "spread": 50, "life": [0.4, 0.8], "gravity": 4.5, "size": 0.07 }
+    },
+    "fizz": {
+      "label": "Fizz of a tool",
+      "every": [1, 1.8],
+      "seconds": 1.2,
+      "particles": { "colors": ["#7ff5e0", "#bff0fa"], "count": 12, "speed": [0.6, 1.4], "spread": 120, "life": [0.8, 1.6], "gravity": -0.35, "size": 0.05, "area": 0.2, "glow": true }
+    },
+    "tickle": {
+      "label": "Tickling the monster",
+      "every": [1.1, 2],
+      "seconds": 0.8,
+      "shake": { "amount": 0.12, "speed": 22 },
+      "particles": { "colors": ["#ffc0c8", "#ffffff"], "count": 6, "speed": [0.4, 0.9], "spread": 50, "life": [0.8, 1.6], "gravity": -0.35, "size": 0.06, "area": 0.2 }
+    },
+    "swallow": {
+      "label": "A test that works",
+      "seconds": 1.6,
+      "ring": { "color": "#8affa8", "size": 2.4, "grow": true, "width": 0.08, "up": 0.05 },
+      "particles": { "colors": ["#8affa8", "#eafcff"], "count": 22, "speed": [0.8, 1.8], "spread": 60, "life": [0.8, 1.6], "gravity": -0.35, "size": 0.06, "area": 0.2, "glow": true }
+    },
+    "snap": {
+      "label": "The mouth snaps shut",
+      "seconds": 2.4,
+      "turns": { "sea-maw": "sea-maw-shut", "sea-teeth": "sea-teeth-shut" },
+      "light": { "color": "#ff5a3a", "reach": 4, "strength": 2 },
+      "particles": { "colors": ["#ff8a6a", "#ffd0c0", "#ffffff"], "count": 34, "speed": [1, 2.6], "spread": 85, "life": [0.6, 1.4], "gravity": -0.35, "size": 0.06, "area": 0.2 }
+    },
+    "coins": {
+      "label": "Coins in the chest",
+      "every": [1.1, 2],
+      "seconds": 0.9,
+      "show": { "piece": "sea-gold-bar", "from": "worker", "to": "target", "arc": 0.8, "spin": 360 },
+      "particles": { "colors": ["#ffe07a", "#fff3c0"], "count": 8, "speed": [0.6, 1.3], "spread": 50, "life": [0.4, 0.8], "gravity": 2.5, "size": 0.06, "area": 0.2, "glow": true }
+    },
+    "hoard": { "label": "Gold that piles up", "pile": { "piece": "sea-gold-bar", "max": 7, "grow": 7, "keep": 25, "high": 0.1 } },
+    "upward": {
+      "label": "Finds that go up",
+      "every": [1.8, 3],
+      "seconds": 2,
+      "show": { "piece": ["sea-shell", "sea-starfish", "sea-gold-bar"], "one": true, "to": [0, 0, 3], "spin": 120 },
+      "particles": {
+        "colors": ["#eafcff", "#bff0fa", "#ffffff"],
+        "count": 16,
+        "speed": [0.8, 1.8],
+        "spread": 16,
+        "life": [0.8, 1.6],
+        "gravity": -0.35,
+        "size": 0.06,
+        "area": 0.2,
+        "over": 0.8
+      }
+    },
+    "signal": {
+      "label": "Signals on the cable",
+      "every": [0.8, 1.5],
+      "seconds": 1,
+      "particles": {
+        "colors": ["#8fd8ff", "#ffe08a", "#7ff5e0"],
+        "count": 14,
+        "speed": [0.8, 1.8],
+        "spread": 140,
+        "life": [0.3, 0.7],
+        "gravity": 0,
+        "size": 0.05,
+        "area": 0.2,
+        "glow": true
+      },
+      "light": { "color": "#8fd8ff", "reach": 1.8 }
+    },
+    "finish": {
+      "label": "A task that is done",
+      "seconds": 2.4,
+      "ring": { "color": "#ffe07a", "size": 3, "grow": true, "width": 0.09, "up": 0.05 },
+      "particles": {
+        "colors": ["#ffe07a", "#ff9fd0", "#7ff5e0", "#ffffff"],
+        "count": 44,
+        "speed": [0.9, 2.4],
+        "spread": 45,
+        "life": [1, 2.2],
+        "gravity": -0.35,
+        "size": 0.08,
+        "area": 0.2,
+        "over": 0.4
+      }
+    },
+    "inkcloud": {
+      "label": "A cloud of ink",
+      "seconds": 2.4,
+      "particles": {
+        "colors": ["#2a2040", "#4a3a78", "#1c1530"],
+        "count": 44,
+        "speed": [0.4, 1.2],
+        "spread": 110,
+        "life": [0.8, 1.6],
+        "gravity": -0.1,
+        "size": 0.15,
+        "area": 0.2,
+        "opacity": 0.75
+      }
+    },
+    "flare": { "switch": false, "seconds": 1.8, "beam": { "color": "#ffb070", "width": 0.5, "height": 5, "opacity": 0.5 }, "light": { "color": "#ff9d5c", "reach": 4 } },
+    "splash": {
+      "switch": false,
+      "seconds": 1.8,
+      "ring": { "color": "#bff0fa", "size": 2.6, "grow": true, "width": 0.1 },
+      "particles": {
+        "colors": ["#eafcff", "#bff0fa", "#ffffff"],
+        "count": 36,
+        "speed": [1, 2.4],
+        "spread": 30,
+        "life": [0.8, 1.6],
+        "gravity": -0.35,
+        "size": 0.09,
+        "area": 0.2,
+        "over": 0.5
+      }
+    },
+    "gift": {
+      "switch": false,
+      "seconds": 1,
+      "particles": { "colors": ["#ffe07a", "#ffffff"], "count": 12, "speed": [0.2, 0.6], "spread": 50, "life": [0.8, 1.6], "gravity": -0.35, "size": 0.06, "area": 0.2, "glow": true }
+    }
+  },
+  "reacts": [{ "when": "asking", "effect": "sos" }],
+  "moods": {
+    "done": { "say": "Mission complete", "icon": "check", "color": "#1f8f7a", "bg": "#e4faf3", "effect": "finish" },
+    "failed": { "say": "We have a leak", "icon": "cross", "color": "#c04a3a", "bg": "#ffe8e0", "effect": "inkcloud" },
+    "stopped": { "say": "Called back up", "icon": "pause", "color": "#5a7684", "bg": "#eaf1f4" },
+    "waiting": {
+      "bg": "#ffeedd",
+      "urgent": [
+        { "after": 30, "hop": 0.2, "haste": 1.3 },
+        { "after": 120, "hop": 0.4, "haste": 1.7, "pulse": true, "effect": "flare", "every": [5, 8] },
+        { "after": 600, "hop": 0.6, "haste": 2.2, "pulse": true, "effect": "flare", "every": [2.5, 4] }
+      ]
+    }
+  },
+  "bubble": { "bg": "#f0fcff", "text": "#12303f", "border": "#12303f" },
+  "life": {
+    "meet": { "show": ["👋", "🫧", "🐟", "👌"], "chance": 0.7, "again": 90, "stop": 0.8 },
+    "chat": { "show": ["🦐", "🐚", "🌊", "😂", "🎶", "🐋"], "reply": ["😂", "👍", "😮", "🫧", "😋"], "every": [6, 16] },
+    "faces": { "waiting": "worried", "resting": "content", "done": "smile", "asking": "worried" },
+    "feelings": [
+      { "when": "works", "face": "joy", "hold": 5, "activity": ["testing", "building"], "show": ["💪", "😄", "🫧"], "hop": 0.25 },
+      { "when": "fails", "face": "cry", "hold": 6, "show": ["😱", "💥", "🦷"], "chance": 0.7 },
+      { "when": "done", "face": "joy", "hold": 8, "show": ["🎉", "🐚", "🏆"], "hop": 0.5, "seconds": 2.4 },
+      { "when": "failed", "face": "cry", "hold": 10, "show": ["🆘", "😱"], "seconds": 2.4 },
+      { "when": "stopped", "face": "puzzled", "hold": 4, "show": ["🤷", "👌"] },
+      { "when": "working", "face": "puzzled", "hold": 4, "activity": "thinking", "show": ["💡", "🧐", "❓"], "every": [15, 40] },
+      { "when": "working", "face": "surprised", "hold": 4, "activity": ["reading", "searching"], "show": ["🤓", "👀", "🐠"], "every": [30, 80] },
+      { "when": "resting", "pose": "lie", "show": ["💭", "🌙", "🐚"], "every": [20, 60] },
+      { "when": "refreshed", "face": "joy", "hold": 4, "show": ["✨", "🫧"], "hop": 0.4, "seconds": 2.4 }
+    ],
+    "tired": [
+      { "at": 0.7, "face": "sleepy", "show": ["🥱"], "every": [25, 50], "pace": 0.85, "droop": 0.35 },
+      { "at": 0.88, "face": "sleepy", "show": ["🥱", "😵‍💫"], "every": [10, 20], "pace": 0.65, "droop": 0.9 }
+    ]
+  },
+  "variety": {
+    "height": [0.95, 1.05],
+    "build": [0.95, 1.05],
+    "parts": [{ "chance": 0.45, "of": ["face/freckles", "face/glasses", "face/moustache", "face/beard-short", "face/earrings", "face/tattoo"] }]
+  },
+  "tools": {
+    "hammer": { "move": "swing", "rate": 1.2 },
+    "sea-wrench": { "move": "swing", "rate": 0.9 },
+    "sea-torch": { "move": "look" },
+    "sea-chart": { "move": "hold" },
+    "quill": { "move": "write" },
+    "book": { "move": "hold" },
+    "sea-shell-phone": { "move": "talk" },
+    "sea-trident": { "move": "hold" }
+  },
+  "handover": { "prop": "pearl", "seconds": 1.8, "keep": 2.5, "effect": "gift" },
+  "arrive": { "seconds": 1.8, "move": "drop", "helpers": "parent", "session": { "effect": "splash" }, "helper": { "effect": "splash", "move": "grow", "seconds": 1.2 } },
+  "depart": { "seconds": 1.2, "move": "rise", "effect": "splash" },
+  "swap": { "gradient": ["#7fd8e0", "#1f6f94", "#0a2a44"] },
+  "day": { "minutes": 10, "night": "#2a4a94", "dusk": "#7aa8e0" },
+  "weather": {
+    "kinds": {
+      "clear": { "chance": 4, "minutes": [8, 25] },
+      "snow": {
+        "label": "Snow of the sea",
+        "chance": 4,
+        "minutes": [8, 25],
+        "fade": 20,
+        "particles": { "shape": "dot", "color": "#e4f6fa", "opacity": 0.6, "amount": 0.35, "fall": 0.25, "drift": [0.12, 0.04], "sway": 0.2, "size": 0.05 }
+      },
+      "bubbles": {
+        "label": "Streams of bubbles",
+        "chance": 3,
+        "minutes": [4, 12],
+        "fade": 12,
+        "particles": { "shape": "dot", "color": "#d8fbff", "opacity": 0.7, "amount": 0.3, "fall": -1.1, "drift": [0.1, 0], "sway": 0.25, "size": 0.09 }
+      },
+      "current": {
+        "label": "A strong current",
+        "chance": 2,
+        "minutes": [4, 10],
+        "fade": 15,
+        "dim": 0.15,
+        "fog": 0.2,
+        "color": "#4a8a9c",
+        "particles": { "shape": "streak", "color": "#c8eef4", "opacity": 0.35, "amount": 0.6, "fall": 0.5, "drift": [5, 0.4], "length": 0.5, "size": 0.02 }
+      },
+      "glow": {
+        "label": "Glowing plankton",
+        "chance": 2,
+        "minutes": [5, 15],
+        "fade": 20,
+        "dim": 0.2,
+        "color": "#1a4a6a",
+        "particles": { "shape": "dot", "color": "#7ff5e0", "opacity": 0.9, "amount": 0.25, "fall": 0, "drift": [0.15, 0.1], "life": 5, "sway": 0.4, "size": 0.07 }
+      }
+    }
+  },
+  "pets": {
+    "count": [4, 6],
+    "kinds": {
+      "clownfish": {
+        "piece": "sea-fish",
+        "asleep": "sea-fish-asleep",
+        "max": 4,
+        "speed": 1.6,
+        "floats": 0.5,
+        "roams": 0.3,
+        "visits": 0.3,
+        "naps": 0.1,
+        "pause": [0.5, 3],
+        "pleases": { "face": "smile", "hold": 4, "show": ["🐠", "😄"] }
+      },
+      "ray": {
+        "piece": "sea-ray",
+        "asleep": "sea-ray-asleep",
+        "max": 1,
+        "speed": 0.8,
+        "floats": 0.35,
+        "roams": 0.35,
+        "visits": 0.2,
+        "naps": 0.2,
+        "rooms": ["vault", "vents", "lounge", "studio"],
+        "pleases": { "face": "surprised", "hold": 4, "show": ["😲", "💙"] }
+      },
+      "seahorse": {
+        "piece": "sea-horse",
+        "asleep": "sea-horse-asleep",
+        "max": 2,
+        "speed": 0.5,
+        "floats": 0.3,
+        "roams": 0.1,
+        "visits": 0.4,
+        "naps": 0.3,
+        "rooms": ["lounge", "bridge", "library"],
+        "pleases": { "face": "content", "hold": 5, "show": ["❤️", "🫧"] }
+      }
+    }
+  },
+  "tally": { "label": "Oysters that open", "when": "done", "turns": { "sea-oyster": "sea-oyster-open" }, "minutes": 45, "effect": "shine" },
+  "stations": {
+    "library": {
+      "label": "The wreck",
+      "emoji": "⚓",
+      "about": "Reading files: the ship went down with a library on board, and the books are still dry.",
+      "room": {
+        "at": [2, 5],
+        "palette": { "1": "#7a5638", "2": "#5f4029", "3": "#93694a", "4": "#4a3020" },
+        "floor": "sea-planks",
+        "plan": [
+          "     ############",
+          "   ###..........#",
+          " ###............#",
+          "##..............#",
+          "#...............D",
+          "##..............#",
+          " ###............#",
+          "   ###..........#",
+          "     ############"
+        ],
+        "furniture": [
+          { "id": "sea-bow", "x": -3, "y": 2, "layer": "wall" },
+          { "id": "sea-stern", "x": 13, "y": -3, "layer": "wall" },
+          { "id": "sea-mast", "x": 3, "y": 1, "base": 1 },
+          { "id": "sea-shelf", "x": 6, "y": 0, "base": 1 },
+          { "id": "sea-shelf", "x": 8, "y": 0, "base": 1 },
+          { "id": "sea-shelf", "x": 10, "y": 0, "base": 1 },
+          { "id": "sea-shelf", "x": 12, "y": 0, "base": 1 },
+          { "id": "sea-log-desk", "x": 7, "y": 3, "base": 1 },
+          { "id": "sea-log-desk", "x": 11, "y": 3, "base": 1 },
+          { "id": "sea-chest", "x": 5, "y": 5, "base": 1 },
+          { "id": "sea-jelly-lamp", "x": 14, "y": 4, "base": 1 },
+          { "id": "sea-jelly-lamp", "x": 5, "y": 4, "base": 1 },
+          { "id": "barrel", "x": 3, "y": 1 }
+        ],
+        "spots": [
+          { "x": 7, "y": 2 },
+          { "x": 9, "y": 2 },
+          { "x": 11, "y": 2 },
+          { "x": 13, "y": 2, "face": "left" },
+          { "x": 7, "y": 5 },
+          { "x": 8, "y": 5, "face": "left" },
+          { "x": 11, "y": 5 },
+          { "x": 12, "y": 5, "face": "left" },
+          { "x": 1, "y": 3 },
+          { "x": 10, "y": 4, "face": "left" }
+        ]
+      },
+      "x": 1,
+      "y": 1,
+      "reacts": [{ "when": "reading", "effect": "pages" }]
+    },
+    "lookout": {
+      "label": "Submarine",
+      "emoji": "🔭",
+      "about": "Searching: looking through the project for a word or a file, with the headlight on.",
+      "room": {
+        "at": [25, 5],
+        "palette": { "1": "#f2c230", "2": "#d49c1c", "3": "#ffdb5a", "4": "#d8503f" },
+        "floor": "sea-plate",
+        "plan": ["   #############   ", " ###...........### ", "##...............##", "#.................#", "##...............##", " ###...........### ", "   ######D######   "],
+        "furniture": [
+          { "id": "sea-headlight", "x": -2, "y": 1, "layer": "wall" },
+          { "id": "sea-propeller", "x": 17, "y": 1, "layer": "wall" },
+          { "id": "sea-tower", "x": 7, "y": -3, "layer": "wall" },
+          { "id": "sea-chart-wall", "x": 3, "y": 0, "layer": "wall" },
+          { "id": "sea-chart-wall", "x": 11, "y": 0, "layer": "wall" },
+          { "id": "sea-console", "x": 1, "y": 1, "base": 1 },
+          { "id": "sea-seat-scope", "x": 4, "y": 2, "base": 1 },
+          { "id": "sea-seat-scope", "x": 7, "y": 2, "base": 1 },
+          { "id": "sea-periscope", "x": 9, "y": 0, "base": 1 },
+          { "id": "sea-seat-scope", "x": 11, "y": 2, "base": 1 },
+          { "id": "sea-seat-scope", "x": 14, "y": 2, "base": 1 },
+          { "id": "sea-jelly-lamp-blue", "x": 15, "y": 2, "base": 1 }
+        ],
+        "spots": [
+          { "x": 4, "y": 3 },
+          { "x": 7, "y": 3 },
+          { "x": 11, "y": 3 },
+          { "x": 14, "y": 3 },
+          { "x": 10, "y": 1, "face": "left" },
+          { "x": 1, "y": 3 },
+          { "x": 3, "y": 4 },
+          { "x": 13, "y": 4, "face": "left" }
+        ]
+      },
+      "x": 2,
+      "y": 1,
+      "reacts": [{ "when": "searching", "on": "sea-seat-scope", "offset": [0, 0, 0.7], "effect": "sonar" }]
+    },
+    "studio": {
+      "label": "The clam",
+      "emoji": "🦪",
+      "about": "Writing new files and changing ones that exist, with squid ink, on the inside of a giant clam.",
+      "room": {
+        "at": [49, 8],
+        "open": true,
+        "edge": "bare",
+        "rise": 0.3,
+        "floor": "sea-sand",
+        "plan": ["#############", "#...........#", "#...........#", "#...........#", "D...........#", "#...........#", "#...........#", "#...........#", "####D########"],
+        "furniture": [
+          { "id": "sea-clam", "x": -2, "y": -1, "layer": "floor" },
+          { "id": "sea-clam-lid", "x": -2, "y": -5, "layer": "wall" },
+          { "id": "sea-ink-desk", "x": 1, "y": 0, "base": 1 },
+          { "id": "sea-ink-desk", "x": 8, "y": 0, "base": 1 },
+          { "id": "sea-ink-desk", "x": 1, "y": 4, "base": 1 },
+          { "id": "sea-ink-desk", "x": 8, "y": 4, "base": 1 },
+          { "id": "sea-pearl", "x": 4, "y": 2, "base": 1 }
+        ],
+        "spots": [
+          { "x": 1, "y": 2 },
+          { "x": 2, "y": 2, "face": "left" },
+          { "x": 8, "y": 2 },
+          { "x": 9, "y": 2, "face": "left" },
+          { "x": 1, "y": 6 },
+          { "x": 8, "y": 6 },
+          { "x": 3, "y": 3 },
+          { "x": 6, "y": 3, "face": "left" },
+          { "x": 5, "y": 1 }
+        ]
+      },
+      "x": 3,
+      "y": 1,
+      "reacts": [
+        { "when": "writing", "on": "sea-ink-desk", "offset": [0.3, 0, 0.8], "effect": "ink" },
+        { "when": "editing", "on": "sea-ink-desk", "offset": [0, 0, 0.7], "effect": "shine" }
+      ]
+    },
+    "bridge": {
+      "label": "Command dome",
+      "emoji": "🫧",
+      "about": "Thinking between steps, making a plan, handing out work to helpers, asking you questions and tidying up a full memory.",
+      "room": {
+        "at": [26, 17],
+        "palette": { "1": "#dff1f0", "2": "#b4d4d6", "3": "#ffffff", "4": "#2f8f9c" },
+        "floor": "sea-plate",
+        "plan": [
+          "   ###D###   ",
+          "  ##.....##  ",
+          " ##.......## ",
+          "##.........##",
+          "#...........#",
+          "#...........#",
+          "D...........D",
+          "#...........#",
+          "#...........#",
+          "##.........##",
+          " ##.......## ",
+          "  ##.....##  ",
+          "   ###D###   "
+        ],
+        "furniture": [
+          { "id": "sea-sonar", "x": 4, "y": 4 },
+          { "id": "sea-console", "x": 1, "y": 2, "base": 1 },
+          { "id": "sea-console", "x": 8, "y": 2, "base": 1 },
+          { "id": "sea-helm", "x": 2, "y": 7, "base": 1 },
+          { "id": "sea-periscope", "x": 8, "y": 7, "base": 1 },
+          { "id": "sea-jelly-lamp-blue", "x": 3, "y": 0, "base": 1 },
+          { "id": "sea-jelly-lamp-blue", "x": 7, "y": 0, "base": 1 },
+          { "id": "sea-jelly-lamp-blue", "x": 3, "y": 9, "base": 1 }
+        ],
+        "spots": [
+          { "x": 3, "y": 5, "for": ["planning", "delegating"] },
+          { "x": 6, "y": 5, "face": "left", "for": ["planning", "delegating"] },
+          { "x": 5, "y": 6 },
+          { "x": 4, "y": 6, "face": "left" },
+          { "x": 2, "y": 4 },
+          { "x": 8, "y": 4, "face": "left" },
+          { "x": 3, "y": 8, "face": "left" },
+          { "x": 7, "y": 8 },
+          { "x": 4, "y": 3 },
+          { "x": 6, "y": 3, "face": "left" },
+          { "x": 5, "y": 8 }
+        ]
+      },
+      "x": 1,
+      "y": 2,
+      "reacts": [
+        { "when": "thinking", "offset": [0.2, 0, 0.5], "effect": "musing" },
+        { "when": "planning", "on": "sea-sonar", "offset": [0, 0, 0.7], "effect": "course" },
+        { "when": "delegating", "effect": "crew" },
+        { "when": "compacting", "offset": [0, 0, 0.3], "effect": "airing" }
+      ]
+    },
+    "vents": {
+      "label": "Hot vents",
+      "emoji": "🌋",
+      "about": "Running commands, building, installing and other tools, on the heat that comes out of the sea floor.",
+      "room": {
+        "at": [3, 20],
+        "open": true,
+        "edge": "rocks",
+        "floor": "sea-basalt",
+        "plan": [
+          "###############",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............D",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#######D#######"
+        ],
+        "furniture": [
+          { "id": "sea-vent", "x": 0, "y": 0, "base": 2 },
+          { "id": "sea-vent", "x": 11, "y": 0, "base": 2, "phase": 300 },
+          { "id": "sea-pipes", "x": 4, "y": -1, "layer": "wall" },
+          { "id": "sea-forge", "x": 4, "y": 0, "base": 1 },
+          { "id": "sea-forge", "x": 7, "y": 0, "base": 1 },
+          { "id": "sea-anvil", "x": 3, "y": 4, "base": 1 },
+          { "id": "sea-anvil", "x": 9, "y": 4, "base": 1 },
+          { "id": "sea-vent", "x": 0, "y": 5, "base": 2 },
+          { "id": "sea-suit-rack", "x": 10, "y": 5, "base": 1 }
+        ],
+        "spots": [
+          { "x": 4, "y": 3 },
+          { "x": 7, "y": 3 },
+          { "x": 2, "y": 5 },
+          { "x": 4, "y": 5, "face": "left" },
+          { "x": 8, "y": 5 },
+          { "x": 10, "y": 5, "face": "left" },
+          { "x": 6, "y": 3, "face": "left" },
+          { "x": 9, "y": 3, "face": "left" },
+          { "x": 5, "y": 6 },
+          { "x": 7, "y": 6, "face": "left" }
+        ]
+      },
+      "x": 2,
+      "y": 2,
+      "reacts": [
+        { "when": "running", "on": "sea-forge", "offset": [-0.3, 0.4, 1.2], "effect": "pressure" },
+        { "when": "building", "effect": "lava" },
+        { "when": "installing", "effect": "bolts" },
+        { "when": "tool", "effect": "fizz" },
+        { "when": ["running", "building"], "result": "failed", "effect": "inkcloud" }
+      ]
+    },
+    "monster": {
+      "label": "The monster",
+      "emoji": "🦷",
+      "about": "Testing: you walk in over the tongue. When a test fails, the mouth snaps shut.",
+      "room": {
+        "at": [48, 30],
+        "palette": { "1": "#c23f5c", "2": "#9c2f4a", "3": "#de5a74", "4": "#8a2640" },
+        "floor": "sea-flesh",
+        "plan": [
+          "###############",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "####DDDDDDD####"
+        ],
+        "furniture": [
+          { "id": "sea-maw", "x": -4, "y": -9, "layer": "wall" },
+          { "id": "sea-teeth", "x": -2, "y": 6, "layer": "wall" },
+          { "id": "sea-uvula", "x": 2, "y": 0, "base": 1 },
+          { "id": "sea-uvula", "x": 6, "y": 0, "base": 1 },
+          { "id": "sea-uvula", "x": 10, "y": 0, "base": 1 },
+          { "id": "sea-snack", "x": 0, "y": 5 },
+          { "id": "sea-snack", "x": 12, "y": 4 }
+        ],
+        "spots": [
+          { "x": 3, "y": 1, "face": "left" },
+          { "x": 5, "y": 1 },
+          { "x": 7, "y": 1, "face": "left" },
+          { "x": 9, "y": 1 },
+          { "x": 11, "y": 1, "face": "left" },
+          { "x": 2, "y": 2 },
+          { "x": 6, "y": 2 },
+          { "x": 10, "y": 2 },
+          { "x": 3, "y": 4 },
+          { "x": 9, "y": 4, "face": "left" }
+        ]
+      },
+      "x": 3,
+      "y": 2,
+      "reacts": [
+        { "when": "testing", "on": "sea-uvula", "effect": "tickle" },
+        { "when": "testing", "result": "ok", "effect": "swallow" },
+        { "when": "testing", "result": "failed", "effect": "snap" }
+      ]
+    },
+    "vault": {
+      "label": "Treasure vault",
+      "emoji": "🪙",
+      "about": "Git and reporting back: what is finished goes into the chests.",
+      "room": {
+        "at": [3, 36],
+        "open": true,
+        "edge": "ruin",
+        "floor": "sea-ruin",
+        "plan": ["######D#######", "#............#", "#............#", "#............#", "#............D", "#............#", "#............#", "#............#", "##############"],
+        "furniture": [
+          { "id": "sea-column", "x": 0, "y": 0, "base": 1 },
+          { "id": "sea-column", "x": 11, "y": 0, "base": 1 },
+          { "id": "sea-column", "x": 3, "y": 0, "base": 1 },
+          { "id": "sea-column", "x": 8, "y": 0, "base": 1 },
+          { "id": "sea-statue", "x": 1, "y": 0, "base": 1 },
+          { "id": "sea-gold", "x": 9, "y": 1 },
+          { "id": "sea-chest", "x": 2, "y": 3, "base": 1 },
+          { "id": "sea-chest", "x": 5, "y": 3, "base": 1 },
+          { "id": "sea-chest", "x": 8, "y": 3, "base": 1 },
+          { "id": "sea-gold", "x": 0, "y": 6 },
+          { "id": "sea-gold", "x": 9, "y": 6 }
+        ],
+        "spots": [
+          { "x": 2, "y": 5 },
+          { "x": 5, "y": 5 },
+          { "x": 8, "y": 5 },
+          { "x": 3, "y": 4, "face": "left" },
+          { "x": 6, "y": 4, "face": "left" },
+          { "x": 9, "y": 4, "face": "left" },
+          { "x": 4, "y": 6 },
+          { "x": 7, "y": 6 }
+        ]
+      },
+      "x": 1,
+      "y": 3,
+      "reacts": [
+        { "when": "git", "on": "sea-chest", "offset": [0, 0.4, 0.4], "effect": "coins" },
+        { "when": "git", "offset": [0.6, 0.2, 0], "effect": "hoard" },
+        { "when": "reporting", "effect": "upward" }
+      ]
+    },
+    "lounge": {
+      "label": "Coral lounge",
+      "emoji": "🪸",
+      "about": "Resting: whoever has nothing to do eats, sleeps in a shell or sits in the bubbles until you give them something.",
+      "crowd": { "overflow": "stack", "capacity": 6 },
+      "room": {
+        "at": [22, 35],
+        "open": true,
+        "edge": "coral",
+        "floor": "sea-sand",
+        "plan": [
+          "#########D#########",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "D.................D",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "###################"
+        ],
+        "furniture": [
+          { "id": "sea-shell-bed", "x": 0, "y": 0 },
+          { "id": "sea-shell-bed", "x": 2, "y": 0 },
+          { "id": "sea-shell-bed", "x": 4, "y": 0 },
+          { "id": "sea-shell-bed", "x": 11, "y": 0 },
+          { "id": "sea-shell-bed", "x": 13, "y": 0 },
+          { "id": "sea-shell-bed", "x": 15, "y": 0 },
+          { "id": "sea-jacuzzi", "x": 12, "y": 5, "base": 1 },
+          { "id": "sea-table", "x": 2, "y": 5, "base": 2 },
+          { "id": "sea-table", "x": 7, "y": 5, "base": 2 },
+          { "id": "sea-stool", "x": 1, "y": 5 },
+          { "id": "sea-stool", "x": 4, "y": 5 },
+          { "id": "sea-stool", "x": 1, "y": 6 },
+          { "id": "sea-stool", "x": 4, "y": 6 },
+          { "id": "sea-stool", "x": 6, "y": 5 },
+          { "id": "sea-stool", "x": 9, "y": 5 },
+          { "id": "sea-stool", "x": 6, "y": 6 },
+          { "id": "sea-stool", "x": 9, "y": 6 },
+          { "id": "sea-jelly-lamp", "x": 10, "y": 2, "base": 1 },
+          { "id": "sea-jelly-lamp", "x": 0, "y": 8, "base": 1 },
+          { "id": "sea-jelly-lamp", "x": 15, "y": 8, "base": 1 }
+        ],
+        "spots": [
+          { "x": 0, "y": 0, "pose": "lie", "wear": { "off": ["head", "back"] } },
+          { "x": 2, "y": 0, "pose": "lie", "wear": { "off": ["head", "back"] } },
+          { "x": 4, "y": 0, "pose": "lie", "wear": { "off": ["head", "back"] } },
+          { "x": 11, "y": 0, "pose": "lie", "wear": { "off": ["head", "back"] } },
+          { "x": 13, "y": 0, "pose": "lie", "wear": { "off": ["head", "back"] } },
+          { "x": 15, "y": 0, "pose": "lie", "wear": { "off": ["head", "back"] } },
+          { "x": 1, "y": 5, "pose": "eat", "prop": "mug" },
+          { "x": 4, "y": 5, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 1, "y": 6, "pose": "eat", "prop": "mug" },
+          { "x": 4, "y": 6, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 6, "y": 5, "pose": "eat", "prop": "mug" },
+          { "x": 9, "y": 5, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 6, "y": 6, "pose": "eat", "prop": "mug" },
+          { "x": 9, "y": 6, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 13, "y": 6, "pose": "eat", "wear": { "off": ["head", "back"] } },
+          { "x": 12, "y": 6, "pose": "eat", "wear": { "off": ["head", "back"] } }
+        ]
+      },
+      "x": 2,
+      "y": 3
+    },
+    "cable": {
+      "label": "Cable house",
+      "emoji": "📡",
+      "about": "Looking things up on the web: the cable on the sea floor comes ashore in this dome.",
+      "room": {
+        "at": [57, 42],
+        "palette": { "1": "#f0a05a", "2": "#cf7f3c", "3": "#ffbd7e", "4": "#7a4422" },
+        "floor": "sea-deck",
+        "plan": [" ###D### ", "##.....##", "#.......#", "#.......#", "D.......#", "#.......#", "#.......#", "##.....##", " ####### "],
+        "furniture": [
+          { "id": "sea-switchboard", "x": 1, "y": 0, "base": 1 },
+          { "id": "sea-switchboard", "x": 4, "y": 0, "base": 1 },
+          { "id": "sea-antenna", "x": 5, "y": 3, "base": 1 },
+          { "id": "sea-cable", "x": 6, "y": 3, "layer": "wall" },
+          { "id": "sea-jelly-lamp-blue", "x": 0, "y": 4, "base": 1 }
+        ],
+        "spots": [
+          { "x": 1, "y": 2 },
+          { "x": 2, "y": 2, "face": "left" },
+          { "x": 4, "y": 2 },
+          { "x": 5, "y": 2, "face": "left" },
+          { "x": 2, "y": 4 },
+          { "x": 4, "y": 4 },
+          { "x": 3, "y": 5 }
+        ]
+      },
+      "x": 3,
+      "y": 3,
+      "reacts": [{ "when": "web", "on": "sea-switchboard", "offset": [0, 0.5, 0.8], "effect": "signal" }]
+    }
+  },
+  "world": {
+    "size": [69, 53],
+    "endless": true,
+    "outside": ["sea-deep-1", "sea-deep-1", "sea-deep-2", "sea-deep-3"],
+    "wall": "sea-hull",
+    "wallTop": "sea-hull-top",
+    "door": "sea-door",
+    "floor": "sea-plate",
+    "edges": {
+      "bare": { "along": "desk-none", "ground": "sea-sand", "door": "sea-sand" },
+      "rocks": { "along": "sea-rock-edge", "down": "sea-rock-edge-down", "corner": "sea-rock-post", "ground": "sea-sand", "door": "sea-sand" },
+      "coral": { "along": "sea-coral-edge", "down": "sea-coral-edge-down", "corner": "sea-coral-post", "ground": "sea-sand", "door": "sea-sand" },
+      "ruin": { "along": "sea-wall-low", "down": "sea-wall-low-down", "corner": "sea-wall-post", "ground": "sea-sand", "door": "sea-ruin" }
+    },
+    "travel": {
+      "free": true,
+      "move": "float",
+      "speed": 1.25,
+      "wear": { "off": ["head", "face"], "on": ["head/sea-helmet", "back/oxygen-tank"], "colors": { "A": "#d9a441", "a": "#a87428" } },
+      "trail": { "color": "#d8fbff", "length": 0.7 }
+    },
+    "shore": {
+      "tile": "sea-sand",
+      "width": 1.7,
+      "wobble": 2.2,
+      "size": 4,
+      "seed": 9,
+      "wet": "#628b90",
+      "shine": 0,
+      "billows": 0.8,
+      "water": [{ "color": "#4d7f8c", "to": 0.8 }, { "color": "#336a80", "to": 2 }, { "color": "#235670", "to": 3.8 }, { "color": "#194a66", "to": 6.5 }],
+      "land": [
+        { "x": 45, "y": 22, "r": 2.6 },
+        { "x": 20, "y": 31, "r": 1.6 },
+        { "x": 24.5, "y": 14.5, "r": 1.5 },
+        { "x": 64, "y": 26, "r": 1.6 },
+        { "x": 46, "y": 5, "r": 1.4 },
+        { "x": -6, "y": 17, "r": 3 },
+        { "x": 75, "y": 20, "r": 3 },
+        { "x": 30, "y": 52, "r": 2 },
+        { "x": -5, "y": 44, "r": 2.2 },
+        { "x": 76, "y": 45, "r": 2.4 }
+      ]
+    },
+    "scatter": [
+      { "id": "sea-kelp", "chance": 0.05, "shore": [-0.3, 0.7] },
+      { "id": "sea-coral-red", "chance": 0.035, "shore": [-1.3, 1] },
+      { "id": "sea-coral-pink", "chance": 0.03, "shore": [-1.3, 1] },
+      { "id": "sea-coral-brain", "chance": 0.025, "shore": [-1, 1.5] },
+      { "id": "sea-sponge", "chance": 0.025, "shore": [-1, 1.5] },
+      { "id": "sea-starfish", "chance": 0.02, "shore": [-1.4, -0.3] },
+      { "id": "sea-shell", "chance": 0.02, "shore": [-1.4, -0.3] },
+      { "id": "sea-rock", "chance": 0.03, "shore": [0.4, 5] },
+      { "id": "sea-kelp", "chance": 0.05, "shore": [2, 8] }
+    ],
+    "furniture": [
+      { "id": "sea-anchor", "x": 43, "y": 19, "layer": "stand" },
+      { "id": "sea-oyster", "x": 21, "y": 14 },
+      { "id": "sea-oyster", "x": 23, "y": 16 },
+      { "id": "sea-oyster", "x": 42, "y": 14 },
+      { "id": "sea-oyster", "x": 45, "y": 16 },
+      { "id": "sea-oyster", "x": 22, "y": 23 },
+      { "id": "sea-oyster", "x": 41, "y": 27 },
+      { "id": "sea-oyster", "x": 19, "y": 29 },
+      { "id": "sea-oyster", "x": 43, "y": 31 },
+      { "id": "sea-oyster", "x": 38, "y": 32 },
+      { "id": "sea-oyster", "x": 20, "y": 33 },
+      { "id": "sea-oyster", "x": 45, "y": 41 },
+      { "id": "sea-oyster", "x": 41, "y": 45 },
+      { "id": "sea-oyster", "x": 54, "y": 41 },
+      { "id": "sea-oyster", "x": 66, "y": 27 },
+      { "id": "sea-bones", "x": 17, "y": 30, "layer": "stand" },
+      { "id": "sea-helmet-lost", "x": 45, "y": 24, "layer": "stand" },
+      { "id": "sea-tongue", "x": 53, "y": 34, "layer": "floor" },
+      { "id": "sea-anchor", "x": -8, "y": 13, "layer": "stand" },
+      { "id": "sea-bones", "x": 72, "y": 17, "layer": "stand" },
+      { "id": "sea-kelp", "x": 74, "y": 43, "layer": "stand" },
+      { "id": "sea-kelp", "x": 76, "y": 44, "layer": "stand" },
+      { "id": "sea-kelp", "x": -5, "y": 42, "layer": "stand" },
+      { "id": "sea-kelp", "x": -7, "y": 43, "layer": "stand" },
+      { "id": "sea-coral-red", "x": -4, "y": 44, "layer": "stand" },
+      { "id": "sea-coral-pink", "x": 77, "y": 46, "layer": "stand" }
+    ],
+    "gate": {
+      "x": 9,
+      "y": 9,
+      "label": "Diving bell",
+      "emoji": "🤿",
+      "about": "New divers come down here from the surface, and those who are done go back up.",
+      "arrive": "middle",
+      "room": {
+        "at": [43, 43],
+        "palette": { "1": "#dff1f0", "2": "#b4d4d6", "3": "#ffffff", "4": "#d9a441" },
+        "floor": "sea-plate",
+        "plan": [" ###D### ", "##.....##", "#.......#", "#.......#", "D.......D", "#.......#", "#.......#", "##.....##", " ####### "],
+        "furniture": [
+          { "id": "sea-pool", "x": 1, "y": 2, "layer": "floor" },
+          { "id": "sea-bell", "x": 2, "y": -2, "layer": "wall" },
+          { "id": "sea-jelly-lamp-blue", "x": 0, "y": 1, "base": 1 },
+          { "id": "sea-jelly-lamp-blue", "x": 6, "y": 1, "base": 1 }
+        ]
+      }
+    },
+    "palette": {
+      "u": "#a97b4d",
+      "w": "#7d5836",
+      "v": "#573a24",
+      "x": "#3a2618",
+      "m": "#a8b8c0",
+      "k": "#3a4450",
+      "s": "#8ea39b",
+      "q": "#c3d0c8",
+      "t": "#7f918d",
+      "c": "#cbb98c",
+      "W": "#ffffff",
+      "O": "#16202c"
+    }
+  },
+  "world3d": {
+    "sky": "#1c6484",
+    "wall": 1.05,
+    "sun": { "color": "#d8fbff", "strength": 1.8, "from": [-0.35, 1, 0.4] },
+    "ambient": { "sky": "#a8e4f0", "ground": "#2f6a78", "strength": 0.95, "reflect": 0.4 },
+    "hull": { "keel": 0.5, "slope": 0.12 },
+    "tiles": {
+      "sea-sand": [0, 0, "stone"],
+      "sea-deep-1": [0, 0, "plain"],
+      "sea-basalt": [0, 0, "stone"],
+      "sea-flesh": [0, 0, "plain"],
+      "sea-plate": [0, 0, "panel"],
+      "sea-deck": [0, 0, "boards"],
+      "sea-ruin": [2, 2, "stone"],
+      "sea-planks": [0, 0, "boards"],
+      "sea-hull": [1, 1, "panel"],
+      "sea-hull-top": [1, 1, "panel"],
+      "sea-door": [0, 0, "panel"]
+    },
+    "grain": { "wood": "uwvx", "stone": "qst" },
+    "night": { "sky": "#0a2c4c", "sun": { "color": "#8fc0ff", "strength": 1.1 }, "ambient": { "sky": "#5a9ad8", "ground": "#24507a", "strength": 1.35 }, "lamps": 2.2 },
+    "dusk": { "sky": "#1f5f8a", "sun": "#8fd0ff" },
+    "around": [
+      { "model": "sea-cliffs", "at": [34, -24], "side": "top" },
+      { "model": "sea-cliffs-side", "at": [-24, 24], "turn": 90, "side": "left" },
+      { "model": "sea-cliffs-side", "at": [93, 24], "turn": -90, "side": "right" },
+      { "model": "sea-cliffs", "at": [34, 80], "turn": 180, "side": "bottom" },
+      { "model": "sea-whale", "at": [14, -13, 7], "turn": 80 },
+      { "model": "sea-shipwreck", "at": [60, -13], "turn": -14 },
+      { "model": "sea-whale", "at": [86, 60, 5], "turn": -120 }
+    ]
+  }
+}

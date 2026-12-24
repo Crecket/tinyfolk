@@ -91,9 +91,18 @@ function loadConfig() {
   pickTheme();
 }
 
+// Whoever picked a theme that was retired gets the one that took its place. Someone's own theme of that name stays.
+const followed = (id) => (hasTheme(id) ? id : themeFiles.follow(id));
+function followRetired() {
+  const { theme, projects } = settings, moved = Object.entries(projects).filter(([, p]) => p.theme && followed(p.theme) !== p.theme);
+  if (followed(theme) === theme && !moved.length) return;
+  settings = { ...settings, theme: followed(theme), projects: { ...projects, ...Object.fromEntries(moved.map(([id, p]) => [id, { ...p, theme: followed(p.theme) }])) } };
+}
+
 // The saved theme if it exists, else TINYFOLK_THEME, else fantasy, else any theme.
 function pickTheme() {
-  themeId = [settings.theme, process.env.TINYFOLK_THEME, 'fantasy'].find(hasTheme) || Object.keys(THEMES)[0];
+  followRetired();
+  themeId = [settings.theme, followed(process.env.TINYFOLK_THEME), 'fantasy'].find(hasTheme) || Object.keys(THEMES)[0];
   renameAll();
 }
 
@@ -333,7 +342,8 @@ function renameAll() {
   for (const m of order) m.name = nameFor(m, old.get(m));
 }
 
-function setTheme(id) {
+function setTheme(asked) {
+  const id = followed(asked);
   if (!hasTheme(id)) return false;
   changeSettings({ theme: id });
   return true;

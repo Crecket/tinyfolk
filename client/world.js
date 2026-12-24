@@ -504,6 +504,8 @@
     const life = globalThis.FolkLife.create({ effects });
     const pets = globalThis.FolkPets.create({ findPath, life });
     const tally = globalThis.FolkTally.create({ effects });
+    const changes = (id) => globalThis.FolkTally.changes(theme, id) || globalThis.FolkEffects.changes(theme, id);
+    const artNow = (f) => effects.looks(f) || tally.looks(f); // the art this piece has now
     // Everything loose in the world: what the work sets off, and the pets.
     function shapesNow(now) { const fx = effects.shapes(now); fx.pieces.push(...pets.shapes(now).map((p) => ({ ...p, up: p.up + groundAt(p.x, p.y) }))); return fx; }
     const levels = {}; // room id -> { level, lowSince }: how far past its spots a crowded room has gone
@@ -676,9 +678,10 @@
 
     // The colours a tile's art is made of, most used first, so 3D tiles match the flat ones. Outlines are left out.
     // The colours of a tile, most of it first. part: [column, row, columns, rows], to look at one piece of it only.
-    function tileColors(id, type, palette = cfg.palette, part = null) {
+    function tileColors(id, type, shared = cfg.palette, part = null) {
       const a = art.tiles[id];
       if (!a) return [PLAIN[type] || PLAIN.floor];
+      const palette = { ...a.colors, ...shared }; // as in 2D: the palette comes before the file's own colours
       const count = {};
       const rows = a.frames.default[0], [i, j, nx, ny] = part || [0, 0, 1, 1], cut = (list, k, n) => list.slice(Math.floor((k * list.length) / n), Math.max(Math.floor(((k + 1) * list.length) / n), Math.floor((k * list.length) / n) + 1));
       for (const ch of cut(rows, j, ny).map((row) => cut(row, i, nx)).join('')) if (ch !== 'O' && palette[ch]) count[ch] = (count[ch] || 0) + 1;
@@ -716,7 +719,7 @@
       // Rugs and wall pieces that do not move are part of the background; standing pieces are drawn with the folk.
       for (const layer of ['floor', 'wall']) for (const f of mp.furniture) {
         const a = art.furniture[f.id];
-        if (a && f.layer === layer && !f.animated && !globalThis.FolkTally.changes(theme, f.id)) ctx.drawImage(picture(a, 0, cfg.palette, 'f/' + f.id), f.x * T, f.y * T);
+        if (a && f.layer === layer && !f.animated && !changes(f.id)) ctx.drawImage(picture(a, 0, cfg.palette, 'f/' + f.id), f.x * T, f.y * T);
       }
       return c;
     }
@@ -781,7 +784,7 @@
     }
 
     function drawPiece(ctx, f, now, shake = 0) {
-      const id = tally.looks(f), a = art.furniture[id], n = a?.frames.default.length;
+      const id = artNow(f), a = art.furniture[id], n = a?.frames.default.length;
       if (!a) return;
       const frame = n > 1 ? Math.floor((now + f.phase) / f.ms) % n : 0;
       ctx.drawImage(picture(a, frame, cfg.palette, 'f/' + id), (f.x + shake) * T, f.y * T);
@@ -1206,7 +1209,7 @@
       ctx.drawImage(bg, 0, 0);
       drawCoast(ctx, now);
       drawScatter(ctx);
-      for (const f of map.furniture) if (f.layer !== 'stand' && (f.animated || globalThis.FolkTally.changes(theme, f.id))) drawPiece(ctx, f, now);
+      for (const f of map.furniture) if (f.layer !== 'stand' && (f.animated || changes(f.id))) drawPiece(ctx, f, now);
       for (const r of fx.rings) if (!r.upright) drawRing(ctx, r);
       // Back to front by where things touch the floor, so a table hides the legs of a person behind it. A piece sorts
       // a few pixels above its bottom edge, so a person on a stool (feet 3 px above the tile's bottom) sits on top.
@@ -1305,7 +1308,7 @@
       g.globalCompositeOperation = 'source-over'; g.fillStyle = css(tint); g.fillRect(0, 0, c.width, c.height);
       g.globalCompositeOperation = 'lighter';
       for (const f of map.furniture) {
-        const lamp = art.furniture[tally.looks(f)]?.light;
+        const lamp = art.furniture[artNow(f)]?.light;
         if (!lamp || !FolkShow.on('lamps')) continue;
         const flicker = FolkSky.flicker(now, f.x * 7 + f.y * 5, 0.08);
         const x = (f.x + f.w / T / 2) * 4, y = (f.y + f.h / T / 2) * 4, r = Math.min(20, Math.max(1, +lamp.reach || 4)) * 4 * flicker;
@@ -1357,7 +1360,7 @@
           prop: p.prop,
           glow: FolkShow.on('glow') ? p.role.glow : null, lit: hovered === m.id || lingering === m.id };
       });
-      painter.draw(figures, now, dt, shapesNow(now), tally.looks);
+      painter.draw(figures, now, dt, shapesNow(now), artNow);
       for (const f of figures) {
         if (f.state !== 'sleep' && f.state !== 'lie') continue;
         const z = scaleNow() * f.size, [x, y] = f.state === 'lie' ? toScreen(f.w.x, f.w.y - 4, T * 1.1) : toScreen(f.w.x, f.w.y, headUp(f.w));
@@ -1439,7 +1442,7 @@
 
     // How a pixel person uses its tool: which of its two working frames, and how far the tool is from the hand, in pixels.
     function handling({ move, rate }, id, now) {
-      const E = globalThis.FolkEffects, n = E.turns(id, rate, now), k = n % 1;
+      const E = globalThis.FolkEffects, n = E.beats(id, rate, now), k = n % 1;
       if (move === 'swing') return k > 0.15 && k < E.STRIKE ? { frame: 0, shift: [0, k < 0.35 ? -1 : -3] } : { frame: 1, shift: [k < 0.15 ? 0 : 1, 0] };
       if (move === 'drill') return { frame: 1, shift: [k < 0.75 ? Math.floor(now / 70) % 2 : -1, 0] };
       if (move === 'jump') return k > 0.24 && k < E.STRIKE ? { frame: 0, shift: [0, -3] } : { frame: 1, shift: [0, 0] };

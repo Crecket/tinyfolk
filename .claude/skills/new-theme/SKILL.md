@@ -142,7 +142,7 @@ For a new theme this is step 1 of "Ask first", and again step 5 for what they ch
 - Tools, effects, hand-overs and entrances are mostly a few lines of data and fit in the ranges above. This is an estimate too.
 - Many rounds of changes, or a long conversation that was about other things first, make it cost more. A new session for a theme is cheaper.
 
-What was really measured, in new tokens. The last three rows of the table above are scaled from Islands:
+What was really measured, in new tokens. The last three rows of the table above are scaled from Islands, a theme that Deep Sea has replaced:
 
 | What | Tokens | At API prices |
 |---|---|---|
@@ -180,6 +180,7 @@ These come with Tinyfolk. Use them, and do not write your own server, browser or
 | `node scripts/new-theme.js <id> "<Name>"` | Starts a theme in the right folder. `--extends fantasy` builds on another one. |
 | `node scripts/check-theme.js <id>` | Reads the theme: missing files, wrong names, spots nobody can reach, actions without a room or an effect. Takes a second, so run it after every change. |
 | `node sprites/check.js <the theme's folder>/sprites` | Reads the drawings. |
+| `node scripts/draw-models.js --theme <id> --preview <file.png> anvil=1x1 tower=2x3` | Draws the 2D pictures of furniture from the 3D models, with the size in tiles (`--folder <the theme's folder>` for someone's own theme). For a theme with both modes: make the models first, and nothing has to be drawn by hand but people, pets and tiles. Look at the preview: a tall piece needs its foot low in the model, about half a tile to the front for each extra row. |
 | `node scripts/try-theme.js <id>` | Plays the theme with made-up workers, takes pictures and says what it saw for each action. |
 
 `try-theme.js` starts a server and a browser of its own, stops both, and leaves the user's sessions and graphics card alone. It prints where its pictures are; look at them with Read:

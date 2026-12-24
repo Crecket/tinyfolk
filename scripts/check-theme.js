@@ -89,6 +89,11 @@ const MOVES = ['swing', 'hold', 'look', 'write', 'talk', 'drill', 'cast', 'jump'
 function checkEffects(theme, stations, say) {
   const effects = isObject(theme.effects) ? theme.effects : {}, used = new Set();
   const use = (e, where) => { if (e === undefined || isObject(e)) return; used.add(e); if (!isObject(effects[e])) say.problem(`${where}: no effect "${e}" in "effects"`); };
+  const standing = new Set([...list(theme.world?.furniture), ...Object.values(stations).flatMap((v) => [...list(v?.room?.furniture), ...list(v?.room?.extra).flatMap((g) => list(g?.furniture))])].map((f) => f?.id));
+  for (const [id, e] of Object.entries(effects)) if (e?.turns !== undefined) {
+    if (!isObject(e.turns)) { say.problem(`effect ${id}: "turns" is { "a piece": "what it looks like for a while" }`); continue; }
+    for (const [from, to] of Object.entries(e.turns)) { if (!standing.has(from)) say.problem(`effect ${id}: "turns" changes "${from}", which stands nowhere`); if (!exists('furniture', to)) say.problem(`effect ${id}: there is no furniture file "${to}"`); }
+  }
   const reacts = (r, where, room) => {
     if (!isObject(r)) return;
     use(r.effect, where);

@@ -1,5 +1,6 @@
 {
   "format": 1,
+  "replacedBy": "deepsea",
   "name": "Islands",
   "about": "A lagoon of small islands. Villagers fish, mend nets and chart the sea; they swim, row and cross rope bridges from one island to the next.",
   "renderer": "sprites",

@@ -42,6 +42,20 @@ test('survives nonsense over the live connection', async () => {
   assert(await server.alive());
 });
 
+test('a theme that was retired hands over to the one that took its place, and still works to build on', async () => {
+  const names = (await server.get('/themes')).themes.map((t) => t.id);
+  assert(!names.includes('islands') && names.includes('deepsea'));
+  assert.equal((await server.post('/theme', { id: 'islands' })).status, 204);
+  assert.equal((await server.get('/themes')).current, 'deepsea');
+  await server.post('/settings', { projects: { '/work/shop': { theme: 'islands' } } });
+  assert.equal((await server.get('/settings')).projects['/work/shop'].theme, 'deepsea');
+  save('atoll', JSON.stringify({ name: 'Atoll', extends: 'islands' }));
+  assert(await until(() => named('Atoll')), 'a theme that extends it is gone');
+  await server.post('/theme', { id: 'atoll' });
+  assert.equal((await server.get('/themes')).current, 'atoll');
+  await server.post('/theme', { id: 'fantasy' });
+});
+
 test('a theme that is saved half keeps its last good version', async () => {
   save('mine', JSON.stringify({ name: 'Mine', extends: 'fantasy' }));
   assert(await until(() => named('Mine')), 'a good theme loads while the server runs');
