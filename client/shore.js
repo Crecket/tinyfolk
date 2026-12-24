@@ -34,7 +34,7 @@
     let least = 99;
     for (const { points, half } of lines) for (let i = 0; i < Math.max(1, points.length - 1); i++) {
       const [ax, ay] = points[i], [bx, by] = points[i + 1] || points[i], long = (bx - ax) ** 2 + (by - ay) ** 2, k = long ? Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / long)) : 0;
-      least = Math.min(least, Math.hypot(x - ax - (bx - ax) * k, y - ay - (by - ay) * k) - half);
+      const dx = x - ax - (bx - ax) * k, dy = y - ay - (by - ay) * k; least = Math.min(least, Math.sqrt(dx * dx + dy * dy) - half);
     }
     return least + (noise(x * 0.8, y * 0.8, 31) - 0.5) * 0.5;
   }

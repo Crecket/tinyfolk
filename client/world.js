@@ -675,11 +675,13 @@
     }
 
     // The colours a tile's art is made of, most used first, so 3D tiles match the flat ones. Outlines are left out.
-    function tileColors(id, type, palette = cfg.palette) {
+    // The colours of a tile, most of it first. part: [column, row, columns, rows], to look at one piece of it only.
+    function tileColors(id, type, palette = cfg.palette, part = null) {
       const a = art.tiles[id];
       if (!a) return [PLAIN[type] || PLAIN.floor];
       const count = {};
-      for (const ch of a.frames.default[0].join('')) if (ch !== 'O' && palette[ch]) count[ch] = (count[ch] || 0) + 1;
+      const rows = a.frames.default[0], [i, j, nx, ny] = part || [0, 0, 1, 1], cut = (list, k, n) => list.slice(Math.floor((k * list.length) / n), Math.max(Math.floor(((k + 1) * list.length) / n), Math.floor((k * list.length) / n) + 1));
+      for (const ch of cut(rows, j, ny).map((row) => cut(row, i, nx)).join('')) if (ch !== 'O' && palette[ch]) count[ch] = (count[ch] || 0) + 1;
       const list = Object.keys(count).sort((p, q) => count[q] - count[p]).slice(0, 3).map((ch) => palette[ch]);
       return list.length ? list : [PLAIN[type] || PLAIN.floor];
     }

@@ -779,6 +779,12 @@ function create(container, before, art) {
         open.push({ x, y, up, grain, color });
         continue;
       }
+      if (split?.[3] === 'inlay' && t.type !== 'wall') { // a flat floor of coloured pieces, each as in the 2D tile
+        const [nx, nz] = split;
+        if (up || !hasHull(map.rooms[t.room])) base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, h: 0.19 + up, w: 1, d: 1, grain, color: new THREE.Color(colors[0]) });
+        for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) open.push({ x: x + i / nx, y: y + j / nz, w: 1 / nx, d: 1 / nz, up, grain, color: pieceColor(art.tileColors(id, t.type, map.rooms[t.room]?.palette, [i, j, nx, nz]), `${x},${y},${i},${j}`, 0.12) });
+        continue;
+      }
       if (t.type !== 'wall' || t.edge) {
         base.push({ x: x + 0.5, z: y + 0.5, y: -0.2, w: 1.06, d: 1.06, h: 0.16 + up, color: new THREE.Color(colors[0]).multiplyScalar(0.3), grain }); // dark joints
         const [nx, nz] = split || [1, 1], gap = nx * nz > 1 ? 0.025 : 0.012;
@@ -809,8 +815,9 @@ function create(container, before, art) {
     if (!tiles.length) return;
     const places = [], normals = [], colors = [], grains = [], grainAt = [];
     for (const t of tiles) for (const [i, j] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
-      places.push(t.x + i, t.up || 0, t.y + j); normals.push(0, 1, 0); colors.push(t.color.r, t.color.g, t.color.b);
-      grains.push(GRAINS[t.grain] ?? 0); if (t.grain === 'panel') grainAt.push((t.x + i) * 1.1, (t.y + j) * 0.5, 0); else grainAt.push((t.x + i) * 0.45, 0, (t.y + j) * 0.45);
+      const w = i * (t.w || 1), d = j * (t.d || 1);
+      places.push(t.x + w, t.up || 0, t.y + d); normals.push(0, 1, 0); colors.push(t.color.r, t.color.g, t.color.b);
+      grains.push(GRAINS[t.grain] ?? 0); if (t.grain === 'panel') grainAt.push((t.x + w) * 1.1, (t.y + d) * 0.5, 0); else grainAt.push((t.x + w) * 0.45, 0, (t.y + d) * 0.45);
     }
     const sheet = new THREE.BufferGeometry();
     for (const [name, list, n] of [['position', places, 3], ['normal', normals, 3], ['color', colors, 3], ['grain', grains, 1], ['grainAt', grainAt, 3]]) sheet.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
