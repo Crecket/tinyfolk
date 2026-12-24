@@ -266,6 +266,7 @@ function checkTheme(id) {
     if (flat.length) say.hint(`3D: no model, so these show as a flat picture: ${flat.join(', ')}`);
     if (bare.length) say.hint(`3D: no model, so these are left out: ${bare.join(', ')}`);
     if (empty.length) say.hint(`3D: no model for these tools: ${empty.join(', ')}`);
+    for (const p of pieces) if (list(models.furniture[p]?.shapes).some(Array.isArray)) say.problem(`the model "${p}" has a list inside its "shapes", which 3D skips: write those shapes in the list itself`);
     for (const m of [theme.world3d?.door, theme.world3d?.ground, ...list(theme.world3d?.scatter).map((s) => s?.model), ...list(theme.world3d?.around).map((a) => a?.model)]) if (typeof m === 'string' && !models.furniture[m]) say.problem(`world3d names the model "${m}", which does not exist`);
   }
   return { problems, hints };

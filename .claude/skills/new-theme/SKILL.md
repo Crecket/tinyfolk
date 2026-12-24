@@ -575,7 +575,7 @@ For a new theme this is step 1 of "Ask first", and again step 5 for what they ch
 - Many rounds of changes, or a long conversation that was about other things first, make it cost more. A new session for a theme is cheaper.
 - Measured with this guide, start to finish in one session: Islands, a Rich theme in 2D and 3D with its own art and four kinds of pets, 399,000 new tokens and $8.54, with Opus 5.5. The other numbers in that row and the two above it are scaled from it.
 - Measured with this guide, at the highest detail and each including new abilities for every theme, with Opus 5.6: The Desk, 996,000 new tokens and $13.48. Haunted Manor, 1,313,000 and $15.63. Both builds were interrupted and picked up again, which adds to the count.
-- Measured, for one round of improvements to a theme that was already Rich, in 2D and 3D: about 330,000 to 370,000 tokens each, for Fantasy, Space fleet, Islands and The Desk. This is what Claude Code reported for the agent that did it, which may count differently from Tinyfolk.
+- Measured, for one round of improvements to a theme that was already Rich, in 2D and 3D: about 320,000 to 370,000 tokens each, for each of our five themes. This is what Claude Code reported for the agent that did it, which may count differently from Tinyfolk.
 - Measured before, each including work on Tinyfolk itself: Space fleet in 2D with mostly existing art, 120,000 new tokens and $2.40. Space in 3D, 374,000 and $4.85. The detailed Fantasy in 3D, 405,000 and $7.91, with other features in the same stretch. 31 new parts in 2D and 3D and 15 classes, for Fantasy and Space together, 390,000 and about $5.
 
 When the theme is done, say what it really used if you can see it, next to the estimate.
@@ -632,19 +632,20 @@ Make it shorter with `--only world,rooms,cast,actions,turns,events,weather` and 
 
 Our own themes were each improved by looking at pictures as a critic, writing down the weakest things in order, and fixing only the top few. These gave the most for the least work, roughly in this order:
 
-1. **Start with what is around the rooms.** It covers much of the screen, and an empty one makes everything look unfinished. One field did more than all new furniture: `world.scatter` (a forest), `world.clouds` (a nebula), `world.shore` (land with a coast), and in 3D `world3d.around` (a wall with a window behind a desk).
+1. **Start with what is around the rooms.** It covers much of the screen, and an empty one makes everything look unfinished. One field did more than all new furniture: `world.scatter` (a forest), `world.clouds` (a nebula), `world.shore` (land with a coast, or a hill above the mist), and in 3D `world3d.around` (a wall with a window behind a desk).
 2. **Calm the large surfaces.** Few lines, colours close together, joints hardly darker than the boards, no mark in the middle of a tile that repeats everywhere. People then stand out without a change to the people.
 3. **Look at what repeats most.** A bright coin at every door was the loudest thing on The Desk; one new colour calmed the whole world.
-4. **One place, not a row of coloured boxes.** Let rooms share a wall and roof material, tell them apart by their floor, and move them a tile or two off the grid.
+4. **One place, not a row of coloured boxes.** Let rooms share a wall and roof material, tell them apart by their floor, and move them a tile or two off the grid. Paths from door to door (`world.shore.paths`) turned the loose rooms of Haunted Manor into an estate.
 5. **Zones and one focal point per room.** Split a large empty floor with two or three flat floor pieces or `areas` before adding furniture, and give each room one thing that draws the eye.
 6. **Pick one real thing as the ruler** and size the rest by it. One big mug says more than three small cups.
-7. **Light the night in pools.** Look at the night picture for places without light and give each one lamp. When all of it is too dark, make the `day.night` colour lighter.
+7. **Light the night in pools.** Look at the night picture for places without light and give each one lamp. When all of it is too dark, make the `day.night` colour lighter. Something pale behind dark land, such as mist, gives a night its silhouette.
 8. **Take things away.** Loose clutter and random colours cost calm, and in 3D also speed.
 
 Judge it from the world by day, the world by night and every room up close, before you design and again after. Broken shapes and hidden shelves do not show in the picture of the world.
 
 ## What went wrong before
 
+- **Outside pieces under people's feet.** What stands in `world.furniture` lies flat under people, unless it says `"layer": "stand"`.
 - **A robe or coat in place of the body.** `body/robe` as a class's `body` left people with only hair and a hem. The code now adds the body by itself, but clothing belongs in `parts`.
 - **Something in front of a door.** `check-theme.js` calls it fine as long as people can get around it. Look at the tiles just inside every door yourself.
 - **A sign over the best piece.** A room's name hangs at the top middle of its back wall, so keep that place free.

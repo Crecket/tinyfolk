@@ -726,6 +726,7 @@
     function coast(mp) {
       if (!mp.shore) return null;
       const ground = art.tiles[mp.shore.tile], path = art.tiles[mp.shore.paths?.tile];
+      if ((!ground || (mp.shore.paths && !path)) && art.pending) return null; // it is slow to make, so not before its tiles are here
       if (coasts.from !== mp.shore || coasts.ground !== ground || coasts.path !== path) {
         coasts.from = mp.shore; coasts.ground = ground; coasts.path = path; coasts.made = { ...globalThis.FolkShore.pictures(mp.shore, mp, T, ground && picture(ground, 0, cfg.palette, 't/' + mp.shore.tile), path && picture(path, 0, cfg.palette, 't/' + mp.shore.paths.tile)), far: mp.shore.far * T };
       }

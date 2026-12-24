@@ -87,20 +87,24 @@ export function createShoreMaterial() {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\n uniform vec3 land, wet, deep, foam, ripple, cliff, path, bands[4]; uniform vec4 ends, amounts, clock; uniform float billows; varying float vSea, vPath; varying vec2 vGround;')
       .replace('#include <roughnessmap_fragment>', `
-        float soft = fwidth(vSea) + .015, n1 = noise3(vec3(vGround * .9, 1.)), n2 = noise3(vec3(vGround * 2.3, 7.));
+        float soft = fwidth(vSea) + .015, n2 = noise3(vec3(vGround * 2.3, 7.));
         float s = vSea + (n2 - .5) * .16, dry = 1. - smoothstep(-soft, soft, s);
         float rock = clock.z > 0. ? (1. - smoothstep(-soft, soft + .12, s - clock.z)) * (1. - dry) : 0.; s = dry > .5 ? s : s - clock.z;
         if (amounts.w > .5 && s > 0.) discard;
-        float drift = billows > 0. ? (noise3(vec3(vGround * vec2(.16, .3) + vec2(clock.y * .12, 0.), clock.y * .1)) * .7 + noise3(vec3(vGround * vec2(.5, .9) + vec2(clock.y * .2, 0.), 5. + clock.y * .16)) * .3 - .5) * 2. * billows : 0.;
+        float drift = billows > 0. && dry < 1. && s < ends.w + billows ? (noise3(vec3(vGround * vec2(.16, .3) + vec2(clock.y * .12, 0.), clock.y * .1)) * .7 + noise3(vec3(vGround * vec2(.5, .9) + vec2(clock.y * .2, 0.), 5. + clock.y * .16)) * .3 - .5) * 2. * billows : 0.;
         vec3 water = bands[0]; float from = 0.;
         for (int i = 0; i < 4; i++) { vec3 next = i < 3 ? bands[i + 1] : deep; float mid = ends[i], half_ = (mid - from) * .5; water = mix(water, next, smoothstep(mid - half_ * 1.8, mid, s + drift)); from = mid; }
-        vec2 r = vGround * vec2(.8, 3.6) + vec2(clock.y, sin(clock.y * .7) * .3); float crest = noise3(vec3(r, clock.y * .35)) - .5, w = fwidth(crest) + .02;
-        water = mix(water, ripple, (1. - smoothstep(w * .4, w * 1.6, abs(crest))) * smoothstep(.45, .7, noise3(vec3(vGround * vec2(.35, .8), 3. + clock.y * .2))) * smoothstep(.5, 1.6, s) * amounts.y * (1. - smoothstep(.12, .5, w)) * (1. - smoothstep(ends.w * .75, ends.w, s)));
-        water = mix(water, cliff * (.72 + .56 * noise3(vec3(vGround * 3.1, vSea * 5.))), rock);
+        if (amounts.y > 0.) { // noise is what costs time here, so none where it does not show
+          vec2 r = vGround * vec2(.8, 3.6) + vec2(clock.y, sin(clock.y * .7) * .3); float crest = noise3(vec3(r, clock.y * .35)) - .5, w = fwidth(crest) + .02;
+          water = mix(water, ripple, (1. - smoothstep(w * .4, w * 1.6, abs(crest))) * smoothstep(.45, .7, noise3(vec3(vGround * vec2(.35, .8), 3. + clock.y * .2))) * smoothstep(.5, 1.6, s) * amounts.y * (1. - smoothstep(.12, .5, w)) * (1. - smoothstep(ends.w * .75, ends.w, s)));
+        }
+        if (rock > 0.) water = mix(water, cliff * (.72 + .56 * noise3(vec3(vGround * 3.1, vSea * 5.))), rock);
         diffuseColor.rgb = mix(water, mix(mix(path, land, smoothstep(-.06, .06, vPath + (n2 - .5) * .25)), wet, smoothstep(-.34, -.16, s) * amounts.z) * (1. + grained.x), dry);
         grained.yz *= max(dry, rock);
-        float out_ = .1 + .3 * (.5 - .5 * cos((clock.x + n1 * .4) * 6.2832)), wide = .13 * n2 + .01;
-        diffuseColor.rgb = mix(diffuseColor.rgb, foam, (1. - smoothstep(wide - soft, wide + soft, abs(s - out_))) * amounts.x);
+        if (amounts.x > 0.) {
+          float out_ = .1 + .3 * (.5 - .5 * cos((clock.x + noise3(vec3(vGround * .9, 1.)) * .4) * 6.2832)), wide = .13 * n2 + .01;
+          diffuseColor.rgb = mix(diffuseColor.rgb, foam, (1. - smoothstep(wide - soft, wide + soft, abs(s - out_))) * amounts.x);
+        }
         #include <roughnessmap_fragment>
         roughnessFactor = mix(mix(mix(roughnessFactor, .42, clock.w * (1. - rock)), roughnessFactor, smoothstep(ends.w * .6, ends.w, s)), roughnessFactor, dry);`);
   };
