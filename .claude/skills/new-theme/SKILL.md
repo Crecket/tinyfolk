@@ -349,6 +349,22 @@ Rooms do not have to be rectangles in a grid. Space uses this for its ships.
 - `size` is how large a cloud is in tiles (28), `amount` how much of the dark they cover (0 to 1, 0.5) and `strength` how bright they are (0 to 1, 0.5). Another `seed` gives other clouds: try a few until they frame the rooms.
 - In 2D they lie over the `outside` tiles. In 3D they show with `"ground": false`, far behind the stars. The switch **Clouds of colour** turns them off.
 
+`world.shore` puts every room on an irregular piece of ground with a coast, with water that gets deeper around it: islands, a clearing in the snow, mud around a house. It is made from these numbers, so nothing has to be drawn, and it costs next to nothing to draw. Islands is made of it:
+
+```json
+"shore": { "tile": "floor-sand", "width": 1.5, "wobble": 1.7, "size": 3.4, "seed": 4, "wet": "#c2a26a",
+  "water": [{ "color": "#7fdccd", "to": 0.6 }, { "color": "#3cc0c0", "to": 1.6 }, { "color": "#1c88aa", "to": 5.5, "strength": 0.6 }],
+  "foam": { "color": "#ffffff", "seconds": 7 }, "ripples": { "color": "#7fd6dc", "strength": 0.4 },
+  "land": [{ "x": 54.5, "y": 7, "r": 1.7 }] }
+```
+
+- `tile` is the ground, a tile that also has an entry in `world3d.tiles`. `width` is how far it reaches past a room (1.4 tiles), `wobble` how irregular the coast is (1.2, 0 for smooth), `size` how long its bays are (4) and `seed` picks another coast. Rooms closer than about twice the width share one island. Only `tile` is needed.
+- `wet` is a darker rim along the coast. `water` is up to four bands from the coast outwards, each `to` so many tiles, over the `outside` with `strength` (1). Leave `water` out for land that simply stops.
+- `foam` runs up the coast and back in `seconds` (6). `ripples` move over the water, only in 3D: in 2D draw them in the outside tiles. The switch **Moving water** stops both.
+- `land` is a list of small islands without a room, `r` tiles from their middle. Put a palm or a rock on one with `world.furniture`.
+- A room's own `"shore": 0.5` sets its width, `0` gives it only water around it, such as a jetty, and `false` leaves it out. An outdoor room blends in when its `edge` has the same tile as `ground` and `door`.
+- In `scatter`, `"shore": [-1.5, -0.4]` keeps a piece to places that far from the coast in tiles, below 0 on land and above 0 in the water: plants on the beach, coral in the shallows.
+
 ### A whole object as a place
 
 A place can also be one big thing that people walk on: an open book, a keyboard, a raft. The Desk is made of these.

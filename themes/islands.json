@@ -48,30 +48,80 @@
     "hair/short"
   ],
   "classes": {
-    "main": {
-      "title": "Captain",
-      "icon": "🧭",
-      "sprite": {
-        "parts": [
-          "body/captain-coat",
-          "head/captain-hat"
-        ],
-        "colors": {
-          "C": "#2f4f7a",
-          "A": "#e2b443"
-        },
-        "prop": "spyglass",
-        "travel": {
-          "on": [
-            "body/canoe"
+    "main": [
+      {
+        "title": "Captain",
+        "icon": "🧭",
+        "sprite": {
+          "parts": [
+            "body/captain-coat",
+            "head/captain-hat"
           ],
           "colors": {
-            "A": "#9c6c40",
-            "a": "#6e4a2a"
+            "C": "#2f4f7a",
+            "A": "#e2b443"
+          },
+          "prop": "spyglass",
+          "travel": {
+            "on": [
+              "body/canoe"
+            ],
+            "colors": {
+              "A": "#9c6c40",
+              "a": "#6e4a2a"
+            }
+          }
+        }
+      },
+      {
+        "title": "Skipper",
+        "icon": "⚓",
+        "sprite": {
+          "parts": [
+            "body/captain-coat",
+            "head/straw-hat"
+          ],
+          "colors": {
+            "C": "#a8433a",
+            "A": "#ecc763"
+          },
+          "prop": "spyglass",
+          "travel": {
+            "on": [
+              "body/canoe"
+            ],
+            "colors": {
+              "A": "#9c6c40",
+              "a": "#6e4a2a"
+            }
+          }
+        }
+      },
+      {
+        "title": "Boatswain",
+        "icon": "🪢",
+        "sprite": {
+          "parts": [
+            "body/captain-coat",
+            "head/bandana"
+          ],
+          "colors": {
+            "C": "#2f7d62",
+            "A": "#f0e2b8"
+          },
+          "prop": "spyglass",
+          "travel": {
+            "on": [
+              "body/canoe"
+            ],
+            "colors": {
+              "A": "#9c6c40",
+              "a": "#6e4a2a"
+            }
           }
         }
       }
-    },
+    ],
     "Explore": {
       "title": "Diver",
       "icon": "🤿",
@@ -257,11 +307,13 @@
       "about": "Thinking between steps, planning the course, handing out work to helpers, asking you questions and tidying up a full memory.",
       "room": {
         "at": [
-          2,
-          3
+          1,
+          4
         ],
         "palette": {
-          "Z": "#8a8e96"
+          "Z": "#8a8e96",
+          "R": "#ded8ca",
+          "u": "#e9e4d6"
         },
         "floor": "floor-flags",
         "wall": "wall-lighthouse",
@@ -281,21 +333,15 @@
         ],
         "furniture": [
           {
-            "id": "beacon",
+            "id": "light-tower",
             "x": 3,
-            "y": 3,
+            "y": 1,
             "base": 2
           },
           {
             "id": "map-table",
-            "x": 5,
-            "y": 6
-          },
-          {
-            "id": "lantern",
             "x": 3,
-            "y": 1,
-            "layer": "wall"
+            "y": 6
           }
         ],
         "spots": [
@@ -309,19 +355,19 @@
             "face": "left"
           },
           {
-            "x": 4,
+            "x": 5,
             "y": 6,
+            "face": "left",
             "for": [
               "planning"
             ]
           },
           {
-            "x": 3,
-            "y": 2
-          },
-          {
-            "x": 5,
-            "y": 2
+            "x": 2,
+            "y": 6,
+            "for": [
+              "planning"
+            ]
           },
           {
             "x": 1,
@@ -331,6 +377,19 @@
             "x": 7,
             "y": 5,
             "face": "left"
+          },
+          {
+            "x": 2,
+            "y": 2
+          },
+          {
+            "x": 6,
+            "y": 2,
+            "face": "left"
+          },
+          {
+            "x": 4,
+            "y": 5
           }
         ]
       },
@@ -368,17 +427,16 @@
       "room": {
         "at": [
           14,
-          3
+          2
         ],
         "palette": {
           "Z": "#6e4a2a",
-          "c": "#e6d49a",
-          "i": "#b49a5a",
-          "u": "#cfae74"
+          "c": "#dcc290",
+          "i": "#c6a874"
         },
-        "floor": "floor-deck",
-        "wall": "wall-weave",
-        "wallTop": "wall-weave-top",
+        "floor": "floor-boards",
+        "wall": "wall-thatch",
+        "wallTop": "wall-thatch-top",
         "door": "door-bamboo",
         "plan": [
           "#######",
@@ -391,6 +449,12 @@
           "###D###"
         ],
         "furniture": [
+          {
+            "id": "woven-mat",
+            "x": 1,
+            "y": 2,
+            "layer": "floor"
+          },
           {
             "id": "scope",
             "x": 0,
@@ -406,6 +470,36 @@
             "id": "lantern",
             "x": 2,
             "y": -1,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch-left",
+            "x": 0,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 1,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 2,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 3,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch-right",
+            "x": 4,
+            "y": -2,
             "layer": "wall"
           }
         ],
@@ -460,18 +554,17 @@
       "about": "Reading files: the islands keep their knowledge on shelves of scrolls and shells.",
       "room": {
         "at": [
-          22,
-          3
+          23,
+          4
         ],
         "palette": {
           "Z": "#6e4a2a",
-          "c": "#b8c46e",
-          "i": "#7c8a3c",
-          "u": "#d6c27a"
+          "c": "#b9b57a",
+          "i": "#a19d62"
         },
-        "floor": "floor-deck",
-        "wall": "wall-weave",
-        "wallTop": "wall-weave-top",
+        "floor": "floor-boards",
+        "wall": "wall-thatch",
+        "wallTop": "wall-thatch-top",
         "door": "door-bamboo",
         "plan": [
           "###########",
@@ -484,6 +577,12 @@
           "#####D#####"
         ],
         "furniture": [
+          {
+            "id": "woven-mat",
+            "x": 3,
+            "y": 2,
+            "layer": "floor"
+          },
           {
             "id": "shell-shelf",
             "x": 0,
@@ -505,16 +604,81 @@
             "y": 0
           },
           {
-            "id": "reed-mat",
-            "x": 3,
-            "y": 3,
-            "layer": "floor"
-          },
-          {
             "id": "lantern",
             "x": 4,
             "y": -1,
             "layer": "wall"
+          },
+          {
+            "id": "thatch-left",
+            "x": 0,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 1,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 2,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 3,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 4,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 5,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 6,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 7,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch-right",
+            "x": 8,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "plant-pot",
+            "x": 8,
+            "y": 5
+          },
+          {
+            "id": "shore-lamp",
+            "x": 0,
+            "y": 3,
+            "base": 1
+          },
+          {
+            "id": "shore-lamp",
+            "x": 8,
+            "y": 3,
+            "base": 1
           }
         ],
         "spots": [
@@ -569,18 +733,17 @@
       "about": "Writing new files and changing ones that exist, on palm-leaf paper.",
       "room": {
         "at": [
-          36,
+          38,
           3
         ],
         "palette": {
           "Z": "#6e4a2a",
-          "c": "#d8a070",
-          "i": "#a0603a",
-          "u": "#e8c08a"
+          "c": "#cf9a74",
+          "i": "#b7815c"
         },
-        "floor": "floor-deck",
-        "wall": "wall-weave",
-        "wallTop": "wall-weave-top",
+        "floor": "floor-boards",
+        "wall": "wall-thatch",
+        "wallTop": "wall-thatch-top",
         "door": "door-bamboo",
         "plan": [
           "#########",
@@ -593,6 +756,12 @@
           "####D####"
         ],
         "furniture": [
+          {
+            "id": "woven-mat-red",
+            "x": 2,
+            "y": 3,
+            "layer": "floor"
+          },
           {
             "id": "leaf-desk",
             "x": 1,
@@ -609,6 +778,65 @@
             "x": 3,
             "y": -1,
             "layer": "wall"
+          },
+          {
+            "id": "thatch-left",
+            "x": 0,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 1,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 2,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 3,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 4,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 5,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch-right",
+            "x": 6,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "plant-pot",
+            "x": 6,
+            "y": 5
+          },
+          {
+            "id": "shore-lamp",
+            "x": 6,
+            "y": 3,
+            "base": 1
+          },
+          {
+            "id": "shore-lamp",
+            "x": 0,
+            "y": 4,
+            "base": 1
           }
         ],
         "spots": [
@@ -681,11 +909,11 @@
       "about": "Looking things up on the web: smoke signals to far islands, and answers coming back.",
       "room": {
         "at": [
-          3,
-          17
+          2,
+          18
         ],
         "open": true,
-        "edge": "surf",
+        "edge": "sand",
         "palette": {
           "Z": "#c9ad74"
         },
@@ -749,7 +977,8 @@
             "y": 3,
             "face": "left"
           }
-        ]
+        ],
+        "shore": 0.9
       },
       "reacts": [
         {
@@ -781,18 +1010,17 @@
       },
       "room": {
         "at": [
-          20,
-          16
+          21,
+          17
         ],
         "palette": {
           "Z": "#6e4a2a",
-          "c": "#c99650",
-          "i": "#8a5a2a",
-          "u": "#a87038"
+          "c": "#bf8b55",
+          "i": "#a67444"
         },
-        "floor": "floor-deck",
-        "wall": "wall-weave",
-        "wallTop": "wall-weave-top",
+        "floor": "floor-boards",
+        "wall": "wall-thatch",
+        "wallTop": "wall-thatch-top",
         "door": "door-bamboo",
         "plan": [
           "#######D#######",
@@ -806,6 +1034,12 @@
           "#######D#######"
         ],
         "furniture": [
+          {
+            "id": "woven-mat-red",
+            "x": 5,
+            "y": 1,
+            "layer": "floor"
+          },
           {
             "id": "hammock",
             "x": 0,
@@ -867,6 +1101,90 @@
             "x": 9,
             "y": -1,
             "layer": "wall"
+          },
+          {
+            "id": "thatch-left",
+            "x": 0,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 1,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 2,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 3,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 4,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch-right",
+            "x": 5,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch-left",
+            "x": 7,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 8,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 9,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 10,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 11,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch-right",
+            "x": 12,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "shore-lamp",
+            "x": 0,
+            "y": 5,
+            "base": 1
+          },
+          {
+            "id": "shore-lamp",
+            "x": 12,
+            "y": 5,
+            "base": 1
           }
         ],
         "spots": [
@@ -1037,18 +1355,17 @@
       "about": "Running commands, building, installing and other tools: canoes are shaped, tried on the water and fitted out here.",
       "room": {
         "at": [
-          38,
-          16
+          40,
+          17
         ],
         "palette": {
           "Z": "#6e4a2a",
-          "c": "#c8bca4",
-          "i": "#8a7e66",
-          "u": "#a89a80"
+          "c": "#b9ad94",
+          "i": "#9f937a"
         },
-        "floor": "floor-deck",
-        "wall": "wall-weave",
-        "wallTop": "wall-weave-top",
+        "floor": "floor-boards",
+        "wall": "wall-thatch",
+        "wallTop": "wall-thatch-top",
         "door": "door-bamboo",
         "plan": [
           "##D##########",
@@ -1100,6 +1417,77 @@
             "x": 5,
             "y": -1,
             "layer": "wall"
+          },
+          {
+            "id": "thatch-left",
+            "x": 2,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 3,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 4,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 5,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 6,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 7,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 8,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch",
+            "x": 9,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "thatch-right",
+            "x": 10,
+            "y": -2,
+            "layer": "wall"
+          },
+          {
+            "id": "shore-lamp",
+            "x": 5,
+            "y": 5,
+            "base": 1
+          },
+          {
+            "id": "shore-lamp",
+            "x": 0,
+            "y": 4,
+            "base": 1
+          },
+          {
+            "id": "timber",
+            "x": 9,
+            "y": 6
           }
         ],
         "spots": [
@@ -1189,11 +1577,11 @@
       "about": "Testing: nets are hung out and checked for holes, the way tests check the code.",
       "room": {
         "at": [
-          4,
-          28
+          5,
+          30
         ],
         "open": true,
-        "edge": "surf",
+        "edge": "sand",
         "palette": {
           "Z": "#c9ad74"
         },
@@ -1229,6 +1617,18 @@
             "id": "palm",
             "x": 6,
             "y": 3,
+            "base": 1
+          },
+          {
+            "id": "shore-lamp",
+            "x": 3,
+            "y": 0,
+            "base": 1
+          },
+          {
+            "id": "shore-lamp",
+            "x": 0,
+            "y": 4,
             "base": 1
           }
         ],
@@ -1280,7 +1680,8 @@
               }
             ]
           }
-        ]
+        ],
+        "shore": 0.9
       },
       "reacts": [
         {
@@ -1318,8 +1719,8 @@
       "about": "Git and reporting back: the catch is packed, logged and shipped from here.",
       "room": {
         "at": [
-          24,
-          30
+          25,
+          32
         ],
         "open": true,
         "edge": "rail",
@@ -1360,6 +1761,18 @@
             "id": "bollard",
             "x": 6,
             "y": 3
+          },
+          {
+            "id": "shore-lamp",
+            "x": 2,
+            "y": 2,
+            "base": 1
+          },
+          {
+            "id": "shore-lamp",
+            "x": 8,
+            "y": 2,
+            "base": 1
           }
         ],
         "spots": [
@@ -1391,7 +1804,8 @@
             "x": 9,
             "y": 3
           }
-        ]
+        ],
+        "shore": 0
       },
       "reacts": [
         {
@@ -1565,8 +1979,8 @@
   },
   "world": {
     "size": [
-      56,
-      40
+      58,
+      43
     ],
     "endless": true,
     "outside": [
@@ -1593,6 +2007,11 @@
         "corner": "rope-post",
         "ground": "floor-dock",
         "door": "floor-dock"
+      },
+      "sand": {
+        "along": "desk-none",
+        "ground": "floor-sand",
+        "door": "floor-sand"
       }
     },
     "travel": {
@@ -1613,245 +2032,274 @@
     "furniture": [
       {
         "id": "bridge-v",
-        "x": 27,
-        "y": 11
-      },
-      {
-        "id": "bridge-v",
-        "x": 27,
+        "x": 28,
         "y": 12
       },
       {
         "id": "bridge-v",
-        "x": 27,
+        "x": 28,
         "y": 13
       },
       {
         "id": "bridge-v",
-        "x": 27,
+        "x": 28,
         "y": 14
       },
       {
         "id": "bridge-v",
-        "x": 27,
+        "x": 28,
         "y": 15
       },
       {
         "id": "bridge-v",
-        "x": 27,
-        "y": 25
+        "x": 28,
+        "y": 16
       },
       {
         "id": "bridge-v",
-        "x": 27,
+        "x": 28,
         "y": 26
       },
       {
         "id": "bridge-v",
-        "x": 27,
+        "x": 28,
         "y": 27
       },
       {
         "id": "bridge-v",
-        "x": 27,
+        "x": 28,
         "y": 28
       },
       {
         "id": "bridge-v",
-        "x": 27,
+        "x": 28,
         "y": 29
+      },
+      {
+        "id": "bridge-v",
+        "x": 28,
+        "y": 30
+      },
+      {
+        "id": "bridge-v",
+        "x": 28,
+        "y": 31
+      },
+      {
+        "id": "bridge-h",
+        "x": 11,
+        "y": 21
       },
       {
         "id": "bridge-h",
         "x": 12,
-        "y": 20
+        "y": 21
       },
       {
         "id": "bridge-h",
         "x": 13,
-        "y": 20
+        "y": 21
       },
       {
         "id": "bridge-h",
         "x": 14,
-        "y": 20
+        "y": 21
       },
       {
         "id": "bridge-h",
         "x": 15,
-        "y": 20
+        "y": 21
       },
       {
         "id": "bridge-h",
         "x": 16,
-        "y": 20
+        "y": 21
       },
       {
         "id": "bridge-h",
         "x": 17,
-        "y": 20
+        "y": 21
       },
       {
         "id": "bridge-h",
         "x": 18,
-        "y": 20
+        "y": 21
       },
       {
         "id": "bridge-h",
         "x": 19,
-        "y": 20
+        "y": 21
+      },
+      {
+        "id": "bridge-h",
+        "x": 20,
+        "y": 21
       },
       {
         "id": "bridge-v",
-        "x": 40,
+        "x": 42,
         "y": 11
       },
       {
         "id": "bridge-v",
-        "x": 40,
+        "x": 42,
         "y": 12
       },
       {
         "id": "bridge-v",
-        "x": 40,
+        "x": 42,
         "y": 13
       },
       {
         "id": "bridge-v",
-        "x": 40,
+        "x": 42,
         "y": 14
       },
       {
         "id": "bridge-v",
-        "x": 40,
+        "x": 42,
         "y": 15
       },
       {
         "id": "bridge-v",
-        "x": 47,
-        "y": 25
+        "x": 42,
+        "y": 16
       },
       {
         "id": "bridge-v",
-        "x": 47,
+        "x": 49,
         "y": 26
       },
       {
         "id": "bridge-v",
-        "x": 47,
+        "x": 49,
         "y": 27
       },
       {
         "id": "bridge-v",
-        "x": 47,
+        "x": 49,
         "y": 28
       },
       {
-        "id": "canoe",
-        "x": 30,
-        "y": 36
+        "id": "bridge-v",
+        "x": 49,
+        "y": 29
+      },
+      {
+        "id": "bridge-v",
+        "x": 49,
+        "y": 30
+      },
+      {
+        "id": "bridge-h",
+        "x": 16,
+        "y": 34
+      },
+      {
+        "id": "bridge-h",
+        "x": 17,
+        "y": 34
+      },
+      {
+        "id": "bridge-h",
+        "x": 18,
+        "y": 34
+      },
+      {
+        "id": "bridge-h",
+        "x": 19,
+        "y": 34
+      },
+      {
+        "id": "bridge-h",
+        "x": 20,
+        "y": 34
+      },
+      {
+        "id": "bridge-h",
+        "x": 21,
+        "y": 34
+      },
+      {
+        "id": "bridge-h",
+        "x": 22,
+        "y": 34
+      },
+      {
+        "id": "bridge-h",
+        "x": 23,
+        "y": 34
+      },
+      {
+        "id": "bridge-h",
+        "x": 24,
+        "y": 34
+      },
+      {
+        "id": "palm",
+        "x": 15,
+        "y": 13,
+        "layer": "stand",
+        "base": 1
+      },
+      {
+        "id": "palm",
+        "x": 35,
+        "y": 12,
+        "layer": "stand",
+        "base": 1
+      },
+      {
+        "id": "palm",
+        "x": 53,
+        "y": 4,
+        "layer": "stand",
+        "base": 1
+      },
+      {
+        "id": "palm",
+        "x": 54,
+        "y": 6,
+        "layer": "stand",
+        "base": 1
+      },
+      {
+        "id": "palm",
+        "x": 18,
+        "y": 25,
+        "layer": "stand",
+        "base": 1
+      },
+      {
+        "id": "palm",
+        "x": 37,
+        "y": 27,
+        "layer": "stand",
+        "base": 1
+      },
+      {
+        "id": "palm",
+        "x": 54,
+        "y": 25,
+        "layer": "stand",
+        "base": 1
       },
       {
         "id": "canoe",
-        "x": 34,
-        "y": 36,
+        "x": 31,
+        "y": 39
+      },
+      {
+        "id": "canoe",
+        "x": 35,
+        "y": 39,
         "phase": 600
       },
       {
         "id": "canoe",
-        "x": 9,
-        "y": 26,
+        "x": 13,
+        "y": 27,
         "phase": 300
-      },
-      {
-        "id": "lagoon-rock",
-        "x": 15,
-        "y": 14
-      },
-      {
-        "id": "lagoon-rock",
-        "x": 50,
-        "y": 12
-      },
-      {
-        "id": "lagoon-rock",
-        "x": 1,
-        "y": 36
-      },
-      {
-        "id": "lagoon-rock",
-        "x": 53,
-        "y": 37
-      },
-      {
-        "id": "lagoon-rock",
-        "x": 35,
-        "y": 13
-      },
-      {
-        "id": "islet",
-        "x": 49,
-        "y": 1
-      },
-      {
-        "id": "islet",
-        "x": 0,
-        "y": 22
-      },
-      {
-        "id": "islet-small",
-        "x": 14,
-        "y": 35
-      },
-      {
-        "id": "islet-small",
-        "x": 52,
-        "y": 20
-      },
-      {
-        "id": "islet-small",
-        "x": 33,
-        "y": 38
-      },
-      {
-        "id": "coral",
-        "x": 10,
-        "y": 15
-      },
-      {
-        "id": "coral",
-        "x": 45,
-        "y": 13
-      },
-      {
-        "id": "coral",
-        "x": 20,
-        "y": 37
-      },
-      {
-        "id": "coral",
-        "x": 41,
-        "y": 37
-      },
-      {
-        "id": "coral",
-        "x": 54,
-        "y": 31
-      },
-      {
-        "id": "coral",
-        "x": 1,
-        "y": 13
-      },
-      {
-        "id": "coral",
-        "x": 17,
-        "y": 27
-      },
-      {
-        "id": "coral",
-        "x": 36,
-        "y": 27
       }
     ],
     "gate": {
@@ -1863,11 +2311,11 @@
       "arrive": "middle",
       "room": {
         "at": [
-          42,
-          29
+          44,
+          31
         ],
         "open": true,
-        "edge": "surf",
+        "edge": "sand",
         "palette": {
           "Z": "#c9ad74"
         },
@@ -1906,8 +2354,15 @@
             "y": 0,
             "base": 1,
             "phase": 200
+          },
+          {
+            "id": "canoe",
+            "x": 1,
+            "y": 4,
+            "layer": "floor"
           }
-        ]
+        ],
+        "shore": 0.9
       }
     },
     "palette": {
@@ -1924,9 +2379,9 @@
       "l": "#86c450",
       "G": "#2f6d45",
       "F": "#1f4a34",
-      "d": "#d2b980",
+      "d": "#c9ab6c",
       "e": "#b89d66",
-      "S": "#ead7a4",
+      "S": "#dfc384",
       "c": "#d9b66a",
       "i": "#a8853f",
       "r": "#cf4a36",
@@ -1939,15 +2394,130 @@
       "m": "#c3cad6",
       "b": "#3f78b0",
       "n": "#7a4f9a",
-      "j": "#36b3c2",
-      "J": "#2a97ad",
-      "K": "#9ee3dc",
+      "j": "#17789f",
+      "J": "#146b91",
+      "K": "#3fa3bb",
       "V": "#68d1cc",
       "T": "#e8735a",
       "Y": "#b8503c",
       "P": "#f3a6c0",
-      "Z": "#6e4a2a"
-    }
+      "Z": "#6e4a2a",
+      "R": "#d3a658",
+      "X": "#a87d3c",
+      "L": "#e6c27c",
+      "M": "#8a5f34"
+    },
+    "shore": {
+      "tile": "floor-sand",
+      "width": 1.5,
+      "wobble": 1.7,
+      "size": 3.4,
+      "seed": 4,
+      "wet": "#c2a26a",
+      "water": [
+        {
+          "color": "#7fdccd",
+          "to": 0.6
+        },
+        {
+          "color": "#3cc0c0",
+          "to": 1.6
+        },
+        {
+          "color": "#219fb4",
+          "to": 3.2
+        },
+        {
+          "color": "#1c88aa",
+          "to": 5.5,
+          "strength": 0.6
+        }
+      ],
+      "foam": {
+        "color": "#ffffff",
+        "seconds": 7
+      },
+      "ripples": {
+        "color": "#7fd6dc",
+        "strength": 0.4
+      },
+      "land": [
+        {
+          "x": 16.5,
+          "y": 15.5,
+          "r": 1.2
+        },
+        {
+          "x": 36.6,
+          "y": 14.2,
+          "r": 0.9
+        },
+        {
+          "x": 54.5,
+          "y": 7,
+          "r": 1.7
+        },
+        {
+          "x": 19.5,
+          "y": 27.6,
+          "r": 1.1
+        },
+        {
+          "x": 38.5,
+          "y": 29,
+          "r": 1.3
+        },
+        {
+          "x": 1.5,
+          "y": 28,
+          "r": 0.8
+        },
+        {
+          "x": 55.5,
+          "y": 28,
+          "r": 0.9
+        },
+        {
+          "x": 21.5,
+          "y": 40.5,
+          "r": 0.7
+        }
+      ]
+    },
+    "scatter": [
+      {
+        "id": "beach-plant",
+        "chance": 0.075,
+        "shore": [
+          -1.5,
+          -0.45
+        ]
+      },
+      {
+        "id": "beach-shell",
+        "chance": 0.05,
+        "shore": [
+          -1.2,
+          -0.3
+        ]
+      },
+      {
+        "id": "coral",
+        "chance": 0.045,
+        "shore": [
+          1.2,
+          4
+        ]
+      },
+      {
+        "id": "lagoon-rock",
+        "chance": 0.02,
+        "shore": [
+          0.6,
+          3
+        ]
+      }
+    ]
   },
   "moods": {
     "done": {
@@ -2004,11 +2574,11 @@
     }
   },
   "world3d": {
-    "sky": "#8fd3e8",
-    "wall": 1.3,
+    "sky": "#6fc0e0",
+    "wall": 1.05,
     "sun": {
       "color": "#fff0c8",
-      "strength": 2.7,
+      "strength": 2.0,
       "from": [
         -0.5,
         1,
@@ -2018,13 +2588,15 @@
     "ambient": {
       "sky": "#d8f2ff",
       "ground": "#3f9aa8",
-      "strength": 1.1,
+      "strength": 0.8,
       "reflect": 0.5
     },
     "hull": {
       "keel": 1.2,
       "slope": 0.25,
-      "under": "Z"
+      "under": "Z",
+      "trim": "R",
+      "inner": "u"
     },
     "tiles": {
       "water-1": [
@@ -2081,28 +2653,29 @@
         1,
         4,
         "wood"
+      ],
+      "floor-boards": [
+        0,
+        0,
+        "boards"
+      ],
+      "wall-thatch": [
+        2,
+        4,
+        "wood"
+      ],
+      "wall-thatch-top": [
+        2,
+        4,
+        "wood"
       ]
     },
     "grain": {
-      "wood": "uwvxci",
+      "wood": "uwvxciRXLM",
       "stone": "qstdeS",
       "leaf": "ghlGF"
     },
-    "scatter": [
-      {
-        "model": "coral",
-        "chance": 0.004
-      },
-      {
-        "model": "lagoon-rock",
-        "chance": 0.0025
-      },
-      {
-        "model": "islet-small",
-        "chance": 0.0015,
-        "beyond": 4
-      }
-    ],
+    "scatter": [],
     "night": {
       "sky": "#0c1f3c",
       "sun": {
@@ -2199,7 +2772,7 @@
   },
   "day": {
     "minutes": 10,
-    "night": "#1d3a72",
+    "night": "#3a5c9c",
     "dusk": "#ff9466"
   },
   "weather": {
@@ -3123,8 +3696,18 @@
       "chance": 0.5
     }
   ],
-  "depart": { "seconds": 1, "move": "jump", "effect": "ripple" },
-  "swap": { "gradient": ["#f4e8cd", "#8fd9d6", "#36a6b8"] },
+  "depart": {
+    "seconds": 1,
+    "move": "jump",
+    "effect": "ripple"
+  },
+  "swap": {
+    "gradient": [
+      "#f4e8cd",
+      "#8fd9d6",
+      "#36a6b8"
+    ]
+  },
   "arrive": {
     "seconds": 1.8,
     "move": "grow",

@@ -5,7 +5,7 @@
 import * as THREE from './vendor/three/three.module.js';
 import { join, rig, casterOf, joinLoose, blockGeometry, hullGeometry, rad, GRAINS, GROUPS, FAR, MIDDLE, CLOSE } from './shapes3d.js';
 import { createShapes, createPieces, levelFor, SHADOW_LAYER } from './pieces3d.js';
-import { createMaterials, createReflections } from './materials3d.js';
+import { createMaterials, createReflections, createShoreMaterial } from './materials3d.js';
 import { Face } from './face3d.js';
 
 const T = 16; // art pixels in a tile; one tile is one unit here
@@ -526,6 +526,7 @@ function create(container, before, art) {
     stars.material.opacity = Math.max(0, 1 - light.day * 1.6);
     if (look.stars.always) stars.material.opacity = 1; // open space has them by day too
     stars.visible = stars.material.opacity > 0 && FolkShow.on('stars');
+    if (map?.shore) shoreMaterial?.move(map.shore, now, !FolkShow.on('surf'));
     stars.position.copy(view.target); clouds.position.copy(camera.position);
     if (built.pools) { built.pools.visible = FolkShow.on('lamps'); built.pools.material.opacity = at(1, 0.45); }
     for (const { lamp, strength, phase } of built.lamps) lamp.intensity = FolkShow.on('lamps') ? strength * at(night.lamps, 1) * FolkSky.flicker(now, phase) : 0;
@@ -824,7 +825,7 @@ function create(container, before, art) {
   function addHulls() {
     const { keel, slope, trim, under, inner, light: strip } = look.hull, facing = new Map(); // what faces the same way comes down together, in every room
     for (const room of Object.values(map.rooms)) {
-      if (!hasHull(room)) continue;
+      if (!hasHull(room) || (map.shore && room.edge?.ground === map.shore.tile)) continue; // that one lies on the land
       const tiles = [];
       for (let y = room.y0; y <= room.y1; y++) for (let x = room.x0; x <= room.x1; x++) if (map.at(x, y)?.room === room.id) tiles.push([x, y]);
       const kind = (x, y) => { const t = map.at(x, y); return t?.room !== room.id ? 'outside' : isHull(t) ? 'wall' : t.type === 'door' ? 'door' : 'floor'; };
@@ -976,12 +977,41 @@ function create(container, before, art) {
   function addLand() {
     const land = typeof look.ground === 'string' && models.furniture[look.ground]; // a model in the middle of the map: a table top, a raft
     if (land) addModel(look.ground, [new THREE.Matrix4().setPosition(map.W / 2, 0, map.H / 2)], 'land'); else if (look.ground !== false) addGround();
+    if (map.shore) addShore(!land && look.ground !== false);
     const spots = new Map(), up = new THREE.Vector3(0, 1, 0);
     for (const { id, x, y, size, turn } of globalThis.FolkWorld.scatterOf(map, scatterList(), BEYOND, (i, j, out) => !land || (!out && !map.at(i, j).blocked))) {
       if (!spots.has(id)) spots.set(id, []);
       spots.get(id).push(new THREE.Matrix4().compose(new THREE.Vector3(x, land ? 0 : -0.06, y), new THREE.Quaternion().setFromAxisAngle(up, turn), new THREE.Vector3(size, size, size)));
     }
     for (const [name, list] of spots) if (models.furniture[name]) addModel(name, list, 'scatter');
+  }
+
+  // The coast of `world.shore`: one sheet with the land and the water around it, fine near the coast and coarse further out. Land lies a little
+  // lower than the floors and slopes down into the water. Without ground, for a world that floats, there is only the land.
+  let shoreMaterial = null;
+  function addShore(sea) {
+    const { shore } = map, place = [], grain = [], grainAt = [], out = [], index = [], points = new Map(), M = Math.ceil(Math.min(shore.far, shore.reach + 4)), PER = 2;
+    const kind = GRAINS[look.tiles[shore.tile]?.[2]] ?? GRAINS.stone;
+    const point = (x, z) => {
+      const key = `${x},${z}`;
+      if (!points.has(key)) { const s = shore.at(x, z); points.set(key, out.length); out.push(s); place.push(x, s < 0 ? Math.max(-0.05, -0.015 - Math.max(0, 0.7 + s) * 0.05) : -0.05, z); grain.push(kind); grainAt.push(x * 0.45, 0, z * 0.45); }
+      return points.get(key);
+    };
+    const quad = (x, z, size) => { const [a, b, c, d] = [point(x, z), point(x, z + size), point(x + size, z + size), point(x + size, z)]; index.push(a, b, c, a, c, d); };
+    for (let y = -M; y < map.H + M; y++) for (let x = -M; x < map.W + M; x++) {
+      const t = map.at(x, y), s = shore.at(x + 0.5, y + 0.5);
+      if (t?.type === 'floor' || s > (sea ? shore.reach + 0.8 : 0.8)) continue; // under a floor, or out at sea
+      const n = Math.abs(s) < 1.6 ? PER : 1;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) quad(x + i / n, y + j / n, 1 / n);
+    }
+    if (!index.length) return;
+    const sheet = new THREE.BufferGeometry().setIndex(index);
+    for (const [name, list, n] of [['position', place, 3], ['normal', place.map((_, i) => +(i % 3 === 1)), 3], ['grain', grain, 1], ['grainAt', grainAt, 3], ['sea', out, 1]]) sheet.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
+    shoreMaterial ||= createShoreMaterial();
+    shoreMaterial.paint(shore, art.tileColors(shore.tile, 'floor')[0], art.tileColors(art.tileArt({ type: 'outside' }), 'outside')[0], sea);
+    const mesh = new THREE.Mesh(sheet, shoreMaterial);
+    mesh.receiveShadow = true; mesh.name = 'shore';
+    built.add(mesh);
   }
 
   function addGround() {
@@ -1254,7 +1284,7 @@ function create(container, before, art) {
     shapes?.dispose(); oldShapes?.dispose();
     for (const m of Object.values(looks).flatMap((set) => Object.values(set))) m.dispose();
     stars.geometry.dispose(); stars.material.dispose();
-    clouds.geometry.dispose(); clouds.material.map.dispose(); clouds.material.dispose();
+    clouds.geometry.dispose(); clouds.material.map.dispose(); clouds.material.dispose(); shoreMaterial?.dispose();
     clearShown();
     for (const o of [...rings.flatMap((g) => g.children), ...beams]) { o.geometry.dispose(); o.material.dispose(); }
     for (const mesh of [...falling.values(), ...dotMeshes.values()]) { mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose(); }

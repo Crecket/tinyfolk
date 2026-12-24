@@ -183,6 +183,18 @@ function checkVariety(theme, worn, say) {
   }
 }
 
+// The coast around the rooms.
+function checkShore(theme, say) {
+  const s = theme.world.shore, color = (v) => /^#[0-9a-f]{6}$/i.test(v || '');
+  if (s === undefined || s === null) return;
+  if (!isObject(s) || typeof s.tile !== 'string') { say.problem('world.shore needs "tile", the ground of the land, such as "floor-sand"'); return; }
+  if (!exists('tiles', s.tile)) say.problem(`world.shore: no tile "${s.tile}"`);
+  for (const [i, w] of list(s.water).entries()) if (!color(w?.color) || !Number.isFinite(w.to)) say.problem(`world.shore: water ${i + 1} is { "color": "#rrggbb", "to": tiles from the coast }`);
+  if (list(s.water).length > 4) say.hint('world.shore: only the first 4 bands of water show');
+  for (const key of ['foam', 'ripples']) if (s[key] !== undefined && !color(s[key]?.color)) say.problem(`world.shore: ${key} needs a "color" such as "#ffffff"`);
+  if (s.wet !== undefined && !color(s.wet)) say.problem('world.shore: "wet" is a colour such as "#c2a26a"');
+}
+
 function checkTheme(id) {
   const problems = [], hints = [], say = { problem: (t) => problems.push(t), hint: (t) => hints.push(t) };
   const theme = themes[id];
@@ -223,6 +235,7 @@ function checkTheme(id) {
   if (!isObject(theme.world)) return { problems, hints };
   const tiles = new Set([theme.world.outside, theme.world.beyond, theme.world.corridor, theme.world.wall, theme.world.wallTop, theme.world.door, theme.world.floor, theme.world.gate?.tile, ...Object.values(isObject(theme.world.edges) ? theme.world.edges : {}).flatMap((e) => [e?.ground, e?.door])].flat().filter((t) => typeof t === 'string'));
   checkEffects(theme, stations, say);
+  checkShore(theme, say);
   const pieces = new Set([...list(theme.world.furniture), ...list(theme.world.scatter)].map((f) => f?.id).filter(Boolean));
   for (const f of pieces) if (!exists('furniture', f)) say.problem(`outside: no furniture file "${f}"`);
   for (const e of Object.values(isObject(theme.effects) ? theme.effects : {})) for (const p of [...many(e?.show?.piece), ...many(e?.pile?.piece)]) { if (!exists('furniture', p)) say.problem(`an effect shows "${p}", and there is no such furniture file`); pieces.add(p); }

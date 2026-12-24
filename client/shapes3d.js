@@ -1,7 +1,7 @@
 // Turns the shapes in models/*.json into geometry for the 3D world. The format is in .claude/skills/new-theme/3d.md.
 import * as THREE from './vendor/three/three.module.js';
 
-export const GRAINS = { plain: 0, wood: 1, stone: 2, cloth: 3, hair: 4, leaf: 5, skin: 6, panel: 7 }; // the surfaces materials3d.js can draw
+export const GRAINS = { plain: 0, wood: 1, stone: 2, cloth: 3, hair: 4, leaf: 5, skin: 6, panel: 7, boards: 8 }; // the surfaces materials3d.js can draw
 export const GROUPS = ['solid', 'metal', 'glow', 'glass'];
 // How much detail shapes are made with: for a piece of a few dozen pixels, for the middle distance, and for close by.
 export const FAR = 0, MIDDLE = 1, CLOSE = 2;

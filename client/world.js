@@ -61,7 +61,7 @@
 
   // Calls ask(kind, id) for every tile and piece of furniture a theme's world is drawn with.
   function askArt(theme, cfg, ask) {
-    for (const id of [...cfg.outsides, cfg.beyond]) if (id) ask('tiles', id);
+    for (const id of [...cfg.outsides, cfg.beyond, theme.world.shore?.tile]) if (typeof id === 'string' && id) ask('tiles', id);
     for (const f of [...cfg.scenery, ...cfg.scatter]) if (typeof f?.id === 'string') ask('furniture', f.id);
     for (const id of [...globalThis.FolkEffects.pieces(theme), ...globalThis.FolkTally.pieces(theme), ...globalThis.FolkPets.pieces(theme), ...edgePieces(theme)]) ask('furniture', id);
     for (const kind of ['outside', 'corridor', 'wall', 'door', 'floor', 'wallTop', 'gate']) if (cfg[kind]) ask('tiles', cfg[kind]);
@@ -76,15 +76,17 @@
   }
 
   // Where scattered things stand: [{ id, x, y, size, turn }] in tiles, always the same for the same map, so 2D and 3D agree.
-  // list: [{ id, chance, beyond }]. far: how many tiles past the edge of the map it goes on. free(x, y, out): whether a tile may have one.
+  // list: [{ id, chance, beyond, shore }]. far: how many tiles past the edge of the map it goes on. free(x, y, out): whether a tile may have one.
   const SCATTER_BEYOND = 14;
   function scatterOf(map, list, far = SCATTER_BEYOND, free = () => true) {
-    const found = [], chance = (key) => (hash(key) % 10000) / 10000;
+    const found = [], chance = (key) => (hash(key) % 10000) / 10000, taken = new Set(); // not on top of bridges and other things outside
+    for (const f of map.furniture) for (let j = 0; j < f.h / T; j++) for (let i = 0; i < f.w / T; i++) taken.add(`${f.x + i},${f.y + j}`);
     for (let y = -far; y < map.H + far; y++) for (let x = -far; x < map.W + far; x++) {
-      if ((map.at(x, y)?.type || 'outside') !== 'outside') continue;
+      if ((map.at(x, y)?.type || 'outside') !== 'outside' || taken.has(`${x},${y}`)) continue;
       const out = Math.max(-x, x - map.W + 1, -y, y - map.H + 1, 0); // tiles past the edge of the map
       for (const s of list) {
-        const key = `${s.id}${x},${y}`;
+        const key = `${s.id}${x},${y}`, sea = Array.isArray(s.shore) && map.shore ? map.shore.at(x + 0.5, y + 0.5) : null;
+        if (sea !== null && (sea < s.shore[0] || sea > s.shore[1])) continue;
         if (out < (s.beyond || 0) || !free(x, y, out) || chance(key) >= s.chance) continue;
         found.push({ id: s.id, x: x + 0.2 + chance(key + 'x') * 0.6, y: y + 0.2 + chance(key + 'y') * 0.6, size: 0.75 + chance(key + 's') * 0.5, turn: chance(key + 'r') * Math.PI * 2 });
         break;
@@ -293,7 +295,9 @@
     const gate = rooms[GATE] ? openGate(rooms[GATE], theme.world.gate, tiles, W, H, free) : null;
     const edges = layEdges(rooms, tiles, (x, y) => outside(x, y).art || cfg.outside);
     const walkable = (x, y) => { const t = at(x, y); return !!t && !t.blocked && (t.type === 'floor' || t.type === 'door' || t.type === 'corridor' || t.type === 'gate' || (free && t.type === 'outside')); };
-    return { rooms, tiles, furniture, edges, W, H, outsideArt: (x, y) => outside(x, y).art, at, walkable, gate, reachable: reachFrom(tiles, walkable) };
+    const map = { rooms, tiles, furniture, edges, W, H, outsideArt: (x, y) => outside(x, y).art, at, walkable, gate, reachable: reachFrom(tiles, walkable) };
+    map.shore = globalThis.FolkShore.field(theme, map);
+    return map;
   }
 
   // What a room has around it in place of walls: `room.edge`, by name from `world.edges` or written out. Null for walls.
@@ -689,9 +693,11 @@
     function drawBackground(mp) {
       const c = document.createElement('canvas');
       c.width = mp.W * T; c.height = mp.H * T;
-      const ctx = c.getContext('2d');
+      const ctx = c.getContext('2d'), sea = coast(mp);
+      if (sea) { drawSea(ctx, mp); ctx.drawImage(sea.still, -sea.far, -sea.far); }
       for (let y = 0; y < mp.H; y++) for (let x = 0; x < mp.W; x++) {
         const t = mp.tiles[y][x];
+        if (sea && t.type === 'outside') continue;
         const id = tileArt(t), a = art.tiles[id];
         const r = t.room && mp.rooms[t.room];
         if (r?.plan && t.type === 'wall' && !t.edge) { drawHull(ctx, mp, r, t, x, y, a, id); continue; }
@@ -713,6 +719,33 @@
       return c;
     }
 
+    // The coast of `world.shore` as pictures, made once for every map: { still, foam, far }, far in pixels. Null without one.
+    const coasts = { from: null, ground: null, made: null };
+    function coast(mp) {
+      if (!mp.shore) return null;
+      const ground = art.tiles[mp.shore.tile];
+      if (coasts.from !== mp.shore || coasts.ground !== ground) {
+        coasts.from = mp.shore; coasts.ground = ground; coasts.made = { ...globalThis.FolkShore.pictures(mp.shore, mp, T, ground && picture(ground, 0, cfg.palette, 't/' + mp.shore.tile)), far: mp.shore.far * T };
+      }
+      return coasts.made;
+    }
+    // The outside tiles under the whole map, also under rooms, for a coast to lie on.
+    function drawSea(ctx, mp) {
+      for (let y = 0; y < mp.H; y++) for (let x = 0; x < mp.W; x++) { const id = mp.outsideArt(x, y) || cfg.outside, a = art.tiles[id]; if (a) ctx.drawImage(picture(a, 0, cfg.palette, 't/' + id), x * T, y * T); }
+      addClouds(ctx, 0, 0, Math.max(mp.W, mp.H));
+    }
+    // What of the coast lies past the edge of the map, and the foam, which moves.
+    function drawCoast(ctx, now) {
+      const sea = coast(map);
+      if (!sea) return;
+      if (cfg.endless) {
+        ctx.save(); ctx.beginPath();
+        onScreen(ctx, null, (x, y, w, h) => ctx.rect(x, y, w, h));
+        ctx.clip(); ctx.drawImage(sea.still, -sea.far, -sea.far); ctx.restore();
+      }
+      if (sea.foam.length) ctx.drawImage(sea.foam[globalThis.FolkShore.foamFrame(map.shore, now)], -sea.far, -sea.far);
+    }
+
     // The theme's clouds of colour over `n` by `n` outside tiles, counted from the top left of the world.
     function addClouds(ctx, x, y, n) {
       const clouds = globalThis.FolkSky.clouds(theme, true, 80 * T / 2);
@@ -729,9 +762,9 @@
       const [up, right, down, left] = [free(0, -1), free(1, 0), free(0, 1), free(-1, 0)];
       const px = x * T, py = y * T, tl = [px, py], tr = [px + T, py], br = [px + T, py + T], bl = [px, py + T];
       const shape = r.square ? null : up && left && !down && !right ? [tr, br, bl] : up && right && !down && !left ? [tl, br, bl] : down && left && !up && !right ? [tl, tr, br] : down && right && !up && !left ? [tl, tr, bl] : null;
-      const back = art.tiles[mp.outsideArt?.(x, y) || cfg.outside];
+      const back = !mp.shore && art.tiles[mp.outsideArt?.(x, y) || cfg.outside]; // a coast is already there
       if (back) ctx.drawImage(picture(back, 0, cfg.palette, 't/' + (mp.outsideArt?.(x, y) || cfg.outside)), px, py);
-      if (shape) addClouds(ctx, x, y, 1);
+      if (shape && !mp.shore) addClouds(ctx, x, y, 1);
       ctx.save();
       if (shape) { ctx.beginPath(); shape.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.closePath(); ctx.clip(); }
       if (a) ctx.drawImage(picture(a, 0, r.palette, 't/' + id + r.paletteKey), px, py); else { ctx.fillStyle = PLAIN.wall; ctx.fillRect(px, py, T, T); }
@@ -1116,18 +1149,15 @@
       return { x, y, w: Math.max(0, Math.min(map.W * T, x1) - x), h: Math.max(0, Math.min(map.H * T, y1) - y) };
     }
 
-    // The map's place on whole pixels of the screen, so two shades that meet at its edge leave no line.
-    function mapEdge() {
-      const dpr = devicePixelRatio || 1, whole = (v, pan) => (Math.round((v * scale + pan) * dpr) / dpr - pan) / scale;
-      const x = whole(0, panX), y = whole(0, panY);
-      return [x, y, whole(map.W * T, panX) - x, whole(map.H * T, panY) - y];
-    }
-
-    // The same shade over what lies past the edge of the map.
-    function shadeBeyond(ctx, color) {
-      if (!cfg.endless) return;
-      const v = inView();
-      ctx.fillStyle = color; ctx.beginPath(); ctx.rect(v.x, v.y, v.w, v.h); ctx.rect(...mapEdge()); ctx.fill('evenodd');
+    // The map's place on whole pixels of the screen, so two shades that meet at its edge leave no line. Calls draw(x, y, w, h), and
+    // around(x, y, w, h) for each strip past the edge of the map, in pixels of the screen.
+    function onScreen(ctx, draw, around) {
+      const dpr = devicePixelRatio || 1, at = (v, pan) => Math.round((v * scale + pan) * dpr), W = ctx.canvas.width, H = ctx.canvas.height;
+      const x0 = at(0, panX), y0 = at(0, panY), x1 = at(map.W * T, panX), y1 = at(map.H * T, panY), top = Math.max(0, y0), low = Math.min(H, y1);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      draw?.(x0, y0, x1 - x0, y1 - y0);
+      if (cfg.endless) for (const [x, y, w, h] of [[0, 0, W, y0], [0, y1, W, H - y1], [0, top, x0, low - top], [x1, top, W - x1, low - top]]) if (w > 0 && h > 0) around?.(x, y, w, h);
+      ctx.restore();
     }
 
     // Trees, stones and flowers that the theme scatters outside (`world.scatter`), as one picture that goes on past the edge of the map.
@@ -1168,6 +1198,7 @@
       const fx = shapesNow(now);
       drawBeyond(ctx);
       ctx.drawImage(bg, 0, 0);
+      drawCoast(ctx, now);
       drawScatter(ctx);
       for (const f of map.furniture) if (f.layer !== 'stand' && (f.animated || globalThis.FolkTally.changes(theme, f.id))) drawPiece(ctx, f, now);
       for (const r of fx.rings) if (!r.upright) drawRing(ctx, r);
@@ -1254,7 +1285,7 @@
       ctx.save();
       const v = inView();
       ctx.beginPath(); ctx.rect(v.x, v.y, v.w, v.h); ctx.clip();
-      if (air.fog) { ctx.globalAlpha = air.fog * 0.7; ctx.imageSmoothingEnabled = true; const color = air.color || '#c8d0d4'; ctx.drawImage(openMask(color), ...mapEdge()); shadeBeyond(ctx, color); }
+      if (air.fog) { ctx.globalAlpha = air.fog * 0.7; ctx.imageSmoothingEnabled = true; const color = air.color || '#c8d0d4'; onScreen(ctx, (...at) => ctx.drawImage(openMask(color), ...at), (...at) => { ctx.fillStyle = color; ctx.fillRect(...at); }); }
       if (list.length) drawFalling(ctx, list, now);
       ctx.restore();
       if (air.flash) { ctx.fillStyle = `rgba(255,255,255,${air.flash * 0.45})`; const v = inView(); ctx.fillRect(v.x, v.y, v.w, v.h); }
@@ -1278,8 +1309,7 @@
       }
       ctx.save();
       ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(c, ...mapEdge());
-      shadeBeyond(ctx, css(tint));
+      onScreen(ctx, (...at) => ctx.drawImage(c, ...at), (...at) => { ctx.fillStyle = css(tint); ctx.fillRect(...at); });
       ctx.restore();
     }
 

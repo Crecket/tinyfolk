@@ -22,6 +22,11 @@ const NOISE = `
     if (kind < 4.5) { float a = layer(p * vec3(6., 60., 60.)), b = layer(p * vec3(12., 170., 170.)); return vec3(a * .36 + b * .28, a * .002 + b * .001, -a * .3); }
     if (kind < 5.5) { float a = layer(p * 7.), b = layer(p * 26.); return vec3(a * .4 + b * .45, a * .02 + b * .016, 0.); }
     if (kind < 6.5) return vec3(layer(p * 9.) * .05, 0., layer(p * 40.) * .15);
+    if (kind > 7.5) { // a floor of long boards in one sheet, each a little lighter or darker, with narrow gaps
+      vec2 b = p.xz * vec2(.9, 7.4); b.x += rnd(vec3(floor(b.y), 2., 9.)); vec2 g = min(fract(b), 1. - fract(b)) * vec2(8.2, 1.), f = fwidth(b) * vec2(8.2, 1.) + .01;
+      float gap = (1. - smoothstep(.02, .03 + max(f.x, f.y), min(g.x, g.y))) * seen(vec3(b * .8, 0.)), board = rnd(vec3(floor(b), 6.)) - .5, a = layer(p * vec3(6., 60., 60.));
+      return vec3(board * .2 * seen(vec3(b * .5, 0.)) + a * .3 - gap * .42, -gap * .004 + a * .002, a * .1);
+    }
     vec2 q = p.xy * vec2(.4, 1.); q.x += rnd(vec3(floor(q.y), 5., 1.)); // long painted plates, with seams between them
     vec2 e = min(fract(q), 1. - fract(q)) * vec2(2.5, 1.), w = fwidth(p.xy) + .004;
     float seam = (1. - smoothstep(.008, .008 + max(w.x, w.y), min(e.x, e.y))) * seen(p * 6.), plate = rnd(vec3(floor(q), 3.)) - .5;
@@ -63,6 +68,48 @@ export function createMaterials() {
     glass: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.06, transparent: true, opacity: 0.28, depthWrite: false }),
     tile: addGrain(new THREE.MeshStandardMaterial({ roughness: 0.85 }), true),
   };
+}
+
+// Ground with a coast: land, then bands of water that go over into each other, with foam that comes and goes and ripples further out. The mesh
+// says per point how far from the coast it is (`sea`, below 0 on land); the colours come from `shore`, see FolkShore.settings.
+export function createShoreMaterial() {
+  const color = () => new THREE.Color(), uniforms = {
+    land: { value: color() }, wet: { value: color() }, deep: { value: color() }, foam: { value: color() }, ripple: { value: color() },
+    bands: { value: [0, 1, 2, 3].map(color) }, ends: { value: new THREE.Vector4() }, amounts: { value: new THREE.Vector4() }, // foam, ripples, wet
+    clock: { value: new THREE.Vector2() }, // when the foam is where, and how far the ripples went
+  };
+  const material = addGrain(new THREE.MeshStandardMaterial({ roughness: 0.8 }), false), grain = material.onBeforeCompile;
+  material.onBeforeCompile = (shader) => {
+    grain(shader);
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n attribute float sea; varying float vSea; varying vec2 vGround;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vSea = sea; vGround = position.xz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\n uniform vec3 land, wet, deep, foam, ripple, bands[4]; uniform vec4 ends, amounts; uniform vec2 clock; varying float vSea; varying vec2 vGround;')
+      .replace('#include <roughnessmap_fragment>', `
+        float soft = fwidth(vSea) + .015, n1 = noise3(vec3(vGround * .9, 1.)), n2 = noise3(vec3(vGround * 2.3, 7.));
+        float s = vSea + (n2 - .5) * .16, dry = 1. - smoothstep(-soft, soft, s);
+        if (amounts.w > .5 && s > 0.) discard;
+        vec3 water = bands[0]; float from = 0.;
+        for (int i = 0; i < 4; i++) { vec3 next = i < 3 ? bands[i + 1] : deep; float mid = ends[i], half_ = (mid - from) * .5; water = mix(water, next, smoothstep(mid - half_ * 1.8, mid, s)); from = mid; }
+        vec2 r = vGround * vec2(.8, 3.6) + vec2(clock.y, sin(clock.y * .7) * .3); float crest = noise3(vec3(r, clock.y * .35)) - .5, w = fwidth(crest) + .02;
+        water = mix(water, ripple, (1. - smoothstep(w * .4, w * 1.6, abs(crest))) * smoothstep(.45, .7, noise3(vec3(vGround * vec2(.35, .8), 3. + clock.y * .2))) * smoothstep(.5, 1.6, s) * amounts.y * (1. - smoothstep(.12, .5, w)) * (1. - smoothstep(ends.w * .75, ends.w, s)));
+        diffuseColor.rgb = mix(water, mix(land, wet, smoothstep(-.34, -.16, s) * amounts.z) * (1. + grained.x), dry);
+        grained.yz *= dry;
+        float out_ = .1 + .3 * (.5 - .5 * cos((clock.x + n1 * .4) * 6.2832)), wide = .13 * n2 + .01;
+        diffuseColor.rgb = mix(diffuseColor.rgb, foam, (1. - smoothstep(wide - soft, wide + soft, abs(s - out_))) * amounts.x);
+        #include <roughnessmap_fragment>
+        roughnessFactor = mix(mix(.42, roughnessFactor, smoothstep(ends.w * .6, ends.w, s)), roughnessFactor, dry);`);
+  };
+  material.customProgramCacheKey = () => 'shore';
+  // shore: what FolkShore worked out. land and deep: the colours of its tile and of the outside.
+  material.paint = (shore, land, deep, sea) => {
+    const base = uniforms.deep.value.set(deep), bands = shore.water, last = bands.at(-1);
+    uniforms.land.value.set(land); uniforms.wet.value.set(shore.wet || land); uniforms.foam.value.set(shore.foam?.color || land); uniforms.ripple.value.set(shore.ripples?.color || deep);
+    for (let i = 0; i < 4; i++) { const b = bands[i]; uniforms.bands.value[i].copy(base); if (b) uniforms.bands.value[i].lerp(new THREE.Color(b.color), b.strength); uniforms.ends.value.setComponent(i, b?.to ?? (last?.to || 1) + 0.01 * i); }
+    uniforms.amounts.value.set(shore.foam ? 0.92 : 0, shore.ripples?.strength || 0, shore.wet ? 1 : 0, sea ? 0 : 1);
+  };
+  material.move = (shore, now, still) => uniforms.clock.value.set(still ? 0.3 : (now / 1000 / (shore.foam?.seconds || 6)) % 1000, still ? 0 : (now / 1000 % 3600) * 0.12);
+  return material;
 }
 
 // A simple sky with a warm sun and dark ground, for metal to reflect.

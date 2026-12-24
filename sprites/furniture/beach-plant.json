@@ -1,0 +1,21 @@
+{
+  "size": [16, 16],
+  "frames": { "default": [[
+      "................",
+      "................",
+      "................",
+      ".......GG.......",
+      "..GG...GlG..GG..",
+      ".GllG.GllG.GllG.",
+      ".GlglGGlgGGlglG.",
+      "..GglgGlgGlgGG..",
+      "...GglglglglG...",
+      "..GGGgglgglGGG..",
+      ".GllggglglgglllG",
+      "GlgGGhghghghGGlG",
+      "GG..OhhhhhhO..GG",
+      ".....eeeeee.....",
+      "................",
+      "................"
+    ]] }
+}
