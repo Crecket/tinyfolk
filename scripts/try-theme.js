@@ -70,6 +70,7 @@ async function openPage(query = '', size = VIEW) {
   const page = await browser.page({ ...size, before: `localStorage.setItem('tinyfolk-shadows', 'off')` });
   await page.go(`http://127.0.0.1:${port}/?mode=${mode}&loading=off${query}${query.includes('weather=') ? '' : '&weather=clear'}${query.includes('daylight=') ? '' : '&daylight=day'}`);
   await page.until(() => !!pageTheme.id && !!world && world.ready(), solid ? 50 : 20, 'the world to be ready');
+  if (solid) await page.until(() => !!world.painter(), 50, 'the 3D world');
   pages.push(page);
   return page;
 }

@@ -8,7 +8,7 @@ Little live characters for your Claude Code agents. Every session and every help
 
 - **See what is going on.** They read in the library, hammer in the forge and nap when they wait for your next message. Speech bubbles say what they are working on.
 - **Notice when you are needed.** Someone who waits for your answer waves, and waves harder the longer it takes.
-- **Five worlds, in 2D and 3D.** Fantasy, Space, Deep Sea, The Desk and Haunted Manor. Or have Claude make you one of your own.
+- **Six worlds, in 2D and 3D.** Fantasy, Space, Deep Sea, The Fridge, The Desk and Haunted Manor. Or have Claude make you one of your own.
 - **On other websites too.** With the browser extension they can walk along the bottom of the pages you choose.
 
 <img src="site/world-space.jpg" width="49%" alt="The Space world: a small fleet of ships with crew at work"> <img src="site/world-deepsea.jpg" width="49%" alt="The Deep Sea: divers and sea creatures at work in a submarine, a wreck, a giant clam and the mouth of a monster">

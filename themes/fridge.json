@@ -1,0 +1,1201 @@
+{
+  "format": 1,
+  "name": "The Fridge",
+  "about": "The inside of a fridge at night. Milk cartons and vegetables write on a cake in icing, make plans on a pizza and find out whether the leftovers are still good.",
+  "renderer": "sprites",
+  "motion": true,
+  "modes": ["2d", "3d"],
+  "names": [
+    "Pip",
+    "Crumb",
+    "Basil",
+    "Olive",
+    "Pesto",
+    "Mochi",
+    "Biscuit",
+    "Peanut",
+    "Miso",
+    "Waffle",
+    "Sprout",
+    "Nacho",
+    "Dill",
+    "Fig",
+    "Curry",
+    "Pickle",
+    "Noodle",
+    "Truffle",
+    "Honey",
+    "Chip",
+    "Pepper",
+    "Tofu",
+    "Radish",
+    "Maple",
+    "Bean",
+    "Cocoa",
+    "Gouda",
+    "Kiwi"
+  ],
+  "body": "body/base",
+  "hair": [],
+  "classes": {
+    "main": [
+      {
+        "title": "Milk carton",
+        "icon": "🥛",
+        "sprite": {
+          "body": "body/food-milk",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#1d1a24", "C": "#3f86d8", "c": "#7fa6d0", "A": "#8cc4f0", "a": "#5a98cc" },
+          "variety": { "parts": [], "colors": {} }
+        }
+      },
+      {
+        "title": "Ketchup",
+        "icon": "🍅",
+        "sprite": {
+          "body": "body/food-ketchup",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#1d1a24", "C": "#d8392e", "c": "#a3241f", "A": "#fff2dc", "a": "#dccbb0" },
+          "variety": { "parts": [], "colors": {} }
+        }
+      },
+      {
+        "title": "Pickle jar",
+        "icon": "🥒",
+        "sprite": {
+          "body": "body/food-pickles",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#1d1a24", "C": "#8fc05a", "c": "#5f8f3a", "A": "#e8b84a", "a": "#b98a2c" },
+          "variety": { "parts": [], "colors": {} }
+        }
+      },
+      {
+        "title": "Orange juice",
+        "icon": "🧃",
+        "sprite": {
+          "body": "body/food-juice",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#1d1a24", "C": "#f59a2c", "c": "#c87418", "A": "#5fae4a", "a": "#3f8434" },
+          "variety": { "parts": [], "colors": {} }
+        }
+      }
+    ],
+    "Explore": [
+      {
+        "title": "Carrot",
+        "icon": "🥕",
+        "sprite": {
+          "body": "body/food-carrot",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#1d1a24", "C": "#f58a2e", "c": "#cc6418", "A": "#6cc04a", "a": "#458f30" },
+          "variety": { "parts": [], "colors": {} }
+        }
+      }
+    ],
+    "Plan": [
+      {
+        "title": "Broccoli",
+        "icon": "🥦",
+        "sprite": {
+          "body": "body/food-broccoli",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#1d1a24", "C": "#b8d890", "c": "#8cb062", "A": "#4f9a48", "a": "#35743a" },
+          "variety": { "parts": [], "colors": {} }
+        }
+      }
+    ],
+    "general-purpose": [
+      {
+        "title": "Egg",
+        "icon": "🥚",
+        "sprite": {
+          "body": "body/food-egg",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#1d1a24", "C": "#f7e3c8", "c": "#d8b890", "A": "#ffffff", "a": "#e8d8c0" },
+          "variety": { "parts": [], "colors": {} }
+        }
+      },
+      {
+        "title": "Tomato",
+        "icon": "🍅",
+        "sprite": {
+          "body": "body/food-tomato",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#1d1a24", "C": "#e8483a", "c": "#b02c28", "A": "#5fae4a", "a": "#3f8434" },
+          "variety": { "parts": [], "colors": {} }
+        }
+      },
+      {
+        "title": "Cheese",
+        "icon": "🧀",
+        "sprite": {
+          "body": "body/food-cheese",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#1d1a24", "C": "#ffcf4a", "c": "#e0a02c", "A": "#ffe68c", "a": "#e8c05a" },
+          "variety": { "parts": [], "colors": {} }
+        }
+      },
+      {
+        "title": "Mushroom",
+        "icon": "🍄",
+        "sprite": {
+          "body": "body/food-mushroom",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#1d1a24", "C": "#f3e4d0", "c": "#cdb698", "A": "#b8764a", "a": "#8a5432" },
+          "variety": { "parts": [], "colors": {} }
+        }
+      },
+      {
+        "title": "Aubergine",
+        "icon": "🍆",
+        "sprite": {
+          "body": "body/food-aubergine",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#1d1a24", "C": "#7a4a9c", "c": "#573274", "A": "#6cb04a", "a": "#458030" },
+          "variety": { "parts": [], "colors": {} }
+        }
+      }
+    ],
+    "default": [
+      {
+        "title": "Mushroom",
+        "icon": "🍄",
+        "sprite": {
+          "body": "body/food-mushroom",
+          "hair": [],
+          "colors": { "W": "#ffffff", "E": "#1d1a24", "C": "#f3e4d0", "c": "#cdb698", "A": "#c8484a", "a": "#963034" },
+          "variety": { "parts": [], "colors": {} }
+        }
+      }
+    ]
+  },
+  "roles": { "session": { "size": 1.4, "banner": true } },
+  "states": { "sleepy": "💤", "alert": "🔔", "done": "😋" },
+  "rest": "lounge",
+  "crowd": { "overflow": "shrink", "compact": 10 },
+  "activities": {
+    "default": { "verb": "cooking", "emoji": "🍳", "station": "machine" },
+    "thinking": { "verb": "letting it simmer", "emoji": "🫕", "station": "bridge" },
+    "reading": { "verb": "reading the label", "emoji": "🏷", "station": "library" },
+    "searching": { "verb": "behind the eggs for", "emoji": "🔦", "station": "lookout", "prop": "food-torch" },
+    "writing": { "verb": "writing in icing", "emoji": "🧁", "station": "studio", "prop": "food-icing" },
+    "editing": { "verb": "decorating", "emoji": "🍓", "station": "studio", "prop": "food-icing" },
+    "running": { "verb": "keeping it cold", "emoji": "⚙", "station": "machine", "prop": "food-spoon" },
+    "testing": { "verb": "tasting", "emoji": "👅", "station": "leftovers", "prop": "food-fork" },
+    "building": { "verb": "cutting ice", "emoji": "🧊", "station": "north", "prop": "food-pick" },
+    "installing": { "verb": "unpacking", "emoji": "📦", "station": "north", "prop": "food-pick" },
+    "git": { "verb": "packing lunch", "emoji": "🍱", "station": "lunchbox" },
+    "web": { "verb": "reading the door", "emoji": "🧲", "station": "magnets" },
+    "delegating": { "verb": "sharing out slices", "emoji": "🍕", "station": "bridge" },
+    "planning": { "verb": "dividing the pizza", "emoji": "🗺", "station": "bridge" },
+    "asking": { "verb": "ringing the kitchen", "emoji": "🔔", "station": "bridge" },
+    "reporting": { "verb": "ready to serve", "emoji": "🛎", "station": "lunchbox" },
+    "compacting": { "verb": "making room", "emoji": "🗜", "station": "bridge" },
+    "tool": { "verb": "using a tool", "emoji": "🥄", "station": "machine", "prop": "food-spoon" }
+  },
+  "kinds": { "code": "📜", "test": "👅", "docs": "📖", "config": "🧂", "style": "🎨", "markup": "🧾", "data": "🫙", "image": "🖼", "default": "📄" },
+  "colors": { "bg": "#22323e", "card": "#30454f", "station": "#3d5864", "text": "#f4fafc", "muted": "#a9c0ca", "accent": "#ffb03a" },
+  "ui": { "font": "rounded", "headings": "rounded", "corners": 16, "closeUp": "#5f7d8c" },
+  "labels": { "signBg": "rgba(26,40,50,.88)", "signText": "#f4fafc" },
+  "effects": {
+    "simmer": {
+      "label": "Steam of a thought",
+      "every": [1.4, 2.4],
+      "seconds": 2,
+      "particles": {
+        "colors": ["#ffffff", "#e6f2f8"],
+        "count": 7,
+        "speed": [0.3, 0.8],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": -0.35,
+        "size": 0.11,
+        "area": 0.2,
+        "opacity": 0.6,
+        "over": 0.6
+      }
+    },
+    "slices": {
+      "label": "A plan on the pizza",
+      "every": [1.8, 3],
+      "seconds": 1.5,
+      "ring": { "color": "#ffcf4a", "size": 1.8, "grow": true, "width": 0.06, "up": 0.5 },
+      "light": { "color": "#ffe08a", "reach": 2 }
+    },
+    "share": {
+      "label": "Slices for the helpers",
+      "every": [2, 3.4],
+      "seconds": 1.6,
+      "show": { "piece": "food-basil", "to": [1.6, 0.8, 0.4], "arc": 0.9, "spin": 200 },
+      "ring": { "color": "#ffb03a", "size": 2.2, "grow": true, "width": 0.07, "up": 0.05 }
+    },
+    "squeeze": {
+      "label": "Making room",
+      "every": [0.9, 1.6],
+      "seconds": 1.2,
+      "particles": { "colors": ["#ffffff", "#e6f2f8"], "count": 18, "speed": [1.2, 2.2], "spread": 100, "life": [0.7, 1.4], "gravity": -0.35, "size": 0.11, "area": 0.2, "opacity": 0.6 },
+      "ring": { "color": "#ffffff", "size": 1.8, "width": 0.05, "up": 0.05 }
+    },
+    "bell": {
+      "label": "Ringing the kitchen",
+      "every": [1.3, 2],
+      "seconds": 1.4,
+      "ring": { "color": "#ffb03a", "size": 2.2, "grow": true, "width": 0.08, "up": 0.05 },
+      "light": { "color": "#ffb03a", "reach": 2.4 },
+      "particles": {
+        "colors": ["#ffe08a", "#ffffff"],
+        "count": 8,
+        "speed": [0.3, 0.8],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": 0,
+        "size": 0.06,
+        "area": 0.2,
+        "glow": true,
+        "over": 0.8
+      }
+    },
+    "peek": {
+      "label": "A torch between the eggs",
+      "every": [1.5, 2.6],
+      "seconds": 1.5,
+      "light": { "color": "#fff0a8", "reach": 2.6 },
+      "ring": { "color": "#fff0a8", "size": 2.2, "grow": true, "width": 0.05, "up": 0.5 }
+    },
+    "labels": {
+      "label": "Labels that come loose",
+      "every": [2, 3.6],
+      "seconds": 1.6,
+      "particles": { "colors": ["#fff2dc", "#e8c884", "#ffffff"], "count": 7, "speed": [0.5, 1], "spread": 50, "life": [0.7, 1.4], "gravity": 0.25, "size": 0.09, "area": 0.2, "swirl": 2 }
+    },
+    "icing": {
+      "label": "Icing",
+      "every": [0.9, 1.7],
+      "seconds": 1.2,
+      "particles": { "colors": ["#ff9fc4", "#ffffff", "#ffd2e2"], "count": 13, "speed": [0.6, 1.3], "spread": 50, "life": [0.7, 1.4], "gravity": 2.5, "size": 0.08, "area": 0.2 }
+    },
+    "sprinkles": {
+      "label": "Sprinkles",
+      "every": [0.9, 1.7],
+      "seconds": 1.5,
+      "particles": {
+        "colors": ["#ff6f8c", "#ffd24a", "#6cc8f0", "#8fd86a", "#b48af0"],
+        "count": 18,
+        "speed": [0.6, 1.4],
+        "spread": 70,
+        "life": [0.7, 1.4],
+        "gravity": 2,
+        "size": 0.05,
+        "area": 0.2,
+        "over": 0.7
+      }
+    },
+    "cold": {
+      "label": "Cold air",
+      "every": [1, 1.9],
+      "seconds": 1.8,
+      "particles": { "colors": ["#e4f6ff", "#bfe4f6"], "count": 18, "speed": [0.7, 1.5], "spread": 80, "life": [0.7, 1.4], "gravity": 0.5, "size": 0.12, "area": 0.2, "opacity": 0.6 },
+      "shake": { "amount": 0.03, "speed": 30 }
+    },
+    "fizz": {
+      "label": "Fizz",
+      "every": [0.9, 1.6],
+      "seconds": 1.3,
+      "particles": { "colors": ["#ffffff", "#ffd2b0", "#e0563a"], "count": 16, "speed": [1, 2], "spread": 22, "life": [0.7, 1.4], "gravity": -0.4, "size": 0.06, "area": 0.2 }
+    },
+    "chips": {
+      "label": "Chips of ice",
+      "every": "strike",
+      "particles": { "colors": ["#ffffff", "#bfe4f6", "#8fc4e2"], "count": 14, "speed": [1.2, 2.6], "spread": 75, "life": [0.3, 0.7], "gravity": 4.5, "size": 0.06, "area": 0.2 }
+    },
+    "unpack": {
+      "label": "Things out of the ice",
+      "every": [1.6, 2.8],
+      "seconds": 1.6,
+      "show": { "piece": ["food-ice-cube", "food-peas", "food-blueberry"], "one": true, "to": [0.7, 0.5, 0], "arc": 1.1, "spin": 180 },
+      "particles": { "colors": ["#ffffff", "#bfe4f6"], "count": 8, "speed": [0.3, 0.8], "spread": 50, "life": [0.7, 1.4], "gravity": 0.4, "size": 0.06, "area": 0.2 }
+    },
+    "blocks": { "label": "Ice cubes that pile up", "pile": { "piece": "food-ice-cube", "max": 5, "grow": 8, "keep": 25, "high": 0.3, "size": 0.7 } },
+    "sniff": {
+      "label": "A smell to judge",
+      "every": [1.2, 2.2],
+      "seconds": 1.8,
+      "particles": {
+        "colors": ["#d8e8a0", "#ffe0a0"],
+        "count": 7,
+        "speed": [0.2, 0.6],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": -0.4,
+        "size": 0.09,
+        "area": 0.2,
+        "swirl": 3,
+        "opacity": 0.7
+      }
+    },
+    "tasty": {
+      "label": "Still good",
+      "seconds": 1.6,
+      "ring": { "color": "#7fe08a", "size": 2.4, "grow": true, "width": 0.08, "up": 0.05 },
+      "particles": {
+        "colors": ["#7fe08a", "#fff0a0", "#ffffff"],
+        "count": 22,
+        "speed": [0.8, 1.8],
+        "spread": 60,
+        "life": [0.7, 1.4],
+        "gravity": -0.2,
+        "size": 0.06,
+        "area": 0.2,
+        "glow": true
+      }
+    },
+    "mouldy": {
+      "label": "Not good any more",
+      "seconds": 4,
+      "turns": { "food-leftovers": "food-leftovers-mould" },
+      "particles": {
+        "colors": ["#8fb89a", "#5f9a7a", "#c8d8a0"],
+        "count": 36,
+        "speed": [0.5, 1.4],
+        "spread": 90,
+        "life": [1, 2.4],
+        "gravity": -0.15,
+        "size": 0.12,
+        "area": 0.2,
+        "opacity": 0.8
+      }
+    },
+    "wrap": {
+      "label": "Packing",
+      "every": [1.2, 2.1],
+      "seconds": 0.9,
+      "show": { "piece": "food-blueberry", "from": "worker", "to": "target", "arc": 0.8 },
+      "particles": { "colors": ["#d8dfe4", "#ffffff"], "count": 8, "speed": [0.3, 0.8], "spread": 50, "life": [0.3, 0.7], "gravity": 0.4, "size": 0.06, "area": 0.2, "glow": true }
+    },
+    "packed": { "label": "Lunch that piles up", "pile": { "piece": "food-parcel", "max": 4, "grow": 9, "keep": 25, "high": 0.32, "size": 0.55 } },
+    "serve": {
+      "label": "Ready to serve",
+      "every": [1.8, 3],
+      "seconds": 1.7,
+      "beam": { "color": "#fff0c0", "width": 0.6, "height": 2.6, "opacity": 0.3 },
+      "particles": {
+        "colors": ["#ffd24a", "#ffffff"],
+        "count": 12,
+        "speed": [0.3, 0.8],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": 0,
+        "size": 0.06,
+        "area": 0.2,
+        "glow": true,
+        "over": 0.8
+      }
+    },
+    "magnet": {
+      "label": "The pull of a magnet",
+      "every": [0.9, 1.6],
+      "seconds": 1.1,
+      "ring": { "color": "#5fb0f0", "size": 1.7, "width": 0.05, "up": 0.6 },
+      "particles": {
+        "colors": ["#5fb0f0", "#ff8c8c", "#ffffff"],
+        "count": 12,
+        "speed": [0.3, 0.8],
+        "spread": 140,
+        "life": [0.7, 1.4],
+        "gravity": 0,
+        "size": 0.05,
+        "area": 0.2,
+        "glow": true
+      }
+    },
+    "stir": {
+      "label": "Stirring",
+      "every": [1, 1.8],
+      "seconds": 1.2,
+      "particles": { "colors": ["#ffcf4a", "#ff9a4a"], "count": 12, "speed": [0.3, 0.8], "spread": 120, "life": [0.7, 1.4], "gravity": 0.4, "size": 0.06, "area": 0.2, "swirl": 4 }
+    },
+    "clink": {
+      "switch": false,
+      "seconds": 1.4,
+      "particles": {
+        "colors": ["#fff2a0", "#ffffff"],
+        "count": 14,
+        "speed": [0.3, 0.8],
+        "spread": 50,
+        "life": [0.7, 1.4],
+        "gravity": 0.4,
+        "size": 0.06,
+        "area": 0.2,
+        "glow": true,
+        "over": 0.5
+      }
+    },
+    "party": {
+      "label": "A task that is done",
+      "seconds": 2.4,
+      "ring": { "color": "#ffd24a", "size": 3, "grow": true, "width": 0.09, "up": 0.05 },
+      "particles": {
+        "colors": ["#ff6f8c", "#ffd24a", "#6cc8f0", "#8fd86a", "#ffffff"],
+        "count": 46,
+        "speed": [1.2, 2.8],
+        "spread": 45,
+        "life": [1, 2.2],
+        "gravity": 1.6,
+        "size": 0.08,
+        "area": 0.2
+      }
+    },
+    "spill": {
+      "label": "A task that failed",
+      "seconds": 2,
+      "particles": { "colors": ["#d8432f", "#a3241f"], "count": 34, "speed": [1, 2.2], "spread": 85, "life": [0.7, 1.4], "gravity": 4, "size": 0.1, "area": 0.2 }
+    },
+    "flash": { "switch": false, "seconds": 1.8, "beam": { "color": "#ffd87a", "width": 0.5, "height": 5, "opacity": 0.5 }, "light": { "color": "#ffb03a", "reach": 4 } },
+    "chill": {
+      "switch": false,
+      "seconds": 1.6,
+      "ring": { "color": "#cfeefa", "size": 2.4, "grow": true, "width": 0.1 },
+      "particles": { "colors": ["#ffffff", "#e6f2f8"], "count": 30, "speed": [0.8, 1.8], "spread": 80, "life": [0.7, 1.4], "gravity": -0.35, "size": 0.11, "area": 0.2, "opacity": 0.6 }
+    }
+  },
+  "reacts": [{ "when": "asking", "effect": "bell" }],
+  "moods": {
+    "done": { "say": "Dinner is served", "icon": "check", "color": "#2f8a4a", "bg": "#eafbe6", "effect": "party" },
+    "failed": { "say": "It fell on the floor", "icon": "cross", "color": "#c0392f", "bg": "#ffe8e2", "effect": "spill" },
+    "stopped": { "say": "Back on the shelf", "icon": "pause", "color": "#5a7080", "bg": "#edf3f6" },
+    "waiting": {
+      "bg": "#fff0d4",
+      "urgent": [
+        { "after": 30, "hop": 0.2, "haste": 1.3 },
+        { "after": 120, "hop": 0.4, "haste": 1.7, "pulse": true, "effect": "flash", "every": [5, 8] },
+        { "after": 600, "hop": 0.6, "haste": 2.2, "pulse": true, "effect": "flash", "every": [2.5, 4] }
+      ]
+    }
+  },
+  "bubble": { "bg": "#ffffff", "text": "#22323e", "border": "#22323e" },
+  "life": {
+    "meet": { "show": ["👋", "🧂", "😋", "👌"], "chance": 0.7, "again": 90, "stop": 0.8 },
+    "chat": { "show": ["🍰", "🥨", "🌶", "😂", "🥶", "🍋"], "reply": ["😂", "👍", "😮", "😋", "🥶"], "every": [6, 16] },
+    "faces": { "waiting": "worried", "resting": "content", "done": "smile", "asking": "worried" },
+    "feelings": [
+      { "when": "works", "hold": 5, "activity": ["testing", "building"], "show": ["😋", "💪", "👌"], "hop": 0.25 },
+      { "when": "fails", "hold": 6, "show": ["🤢", "🤧", "😱"], "chance": 0.7 },
+      { "when": "done", "hold": 8, "show": ["🎉", "🍰", "🥳"], "hop": 0.5, "seconds": 2.4 },
+      { "when": "failed", "hold": 10, "show": ["🤢", "😭"], "seconds": 2.4 },
+      { "when": "stopped", "hold": 4, "show": ["🤷", "👌"] },
+      { "when": "working", "hold": 4, "activity": "thinking", "show": ["💡", "🧐", "❓"], "every": [15, 40] },
+      { "when": "working", "hold": 4, "activity": ["reading", "searching"], "show": ["🤓", "👀", "🥚"], "every": [30, 80] },
+      { "when": "resting", "pose": "lie", "show": ["💭", "🌙", "🥶"], "every": [20, 60] },
+      { "when": "refreshed", "hold": 4, "show": ["✨", "🌱"], "hop": 0.4, "seconds": 2.4 }
+    ],
+    "tired": [{ "at": 0.7, "show": ["🥱"], "every": [25, 50], "pace": 0.85, "droop": 0.35 }, { "at": 0.88, "show": ["🥱", "🥵"], "every": [10, 20], "pace": 0.65, "droop": 0.9 }]
+  },
+  "variety": { "height": [0.93, 1.07], "build": [0.93, 1.07] },
+  "tools": {
+    "food-fork": { "move": "hold" },
+    "food-spoon": { "move": "swing", "rate": 0.9 },
+    "food-icing": { "move": "write" },
+    "food-torch": { "move": "look" },
+    "food-pick": { "move": "swing", "rate": 1.1 }
+  },
+  "handover": { "prop": "mug", "seconds": 1.8, "keep": 2.5, "effect": "clink" },
+  "arrive": { "seconds": 1.4, "move": "drop", "helpers": "parent", "session": { "effect": "chill" }, "helper": { "effect": "chill", "move": "grow", "seconds": 1.1 } },
+  "depart": { "seconds": 1, "move": "jump", "effect": "chill" },
+  "swap": { "gradient": ["#f4fafc", "#8fb4c4", "#30454f"] },
+  "day": { "minutes": 10, "night": "#33477a", "dusk": "#e8b890" },
+  "weather": {
+    "kinds": {
+      "clear": { "chance": 5, "minutes": [8, 25] },
+      "mist": {
+        "label": "Cold mist",
+        "chance": 3,
+        "minutes": [5, 15],
+        "fade": 20,
+        "fog": 0.22,
+        "color": "#d8ecf4",
+        "particles": { "shape": "dot", "color": "#ffffff", "opacity": 0.5, "amount": 0.25, "fall": 0.15, "drift": [0.4, 0.05], "sway": 0.3, "size": 0.09 }
+      },
+      "frost": {
+        "label": "Frost from the freezer",
+        "chance": 3,
+        "minutes": [5, 15],
+        "fade": 20,
+        "particles": { "shape": "dot", "color": "#ffffff", "opacity": 0.85, "amount": 0.5, "fall": 0.7, "drift": [-0.2, 0], "sway": 0.3, "size": 0.06 }
+      },
+      "drips": {
+        "label": "Drips",
+        "chance": 2,
+        "minutes": [4, 10],
+        "fade": 12,
+        "dim": 0.08,
+        "particles": { "shape": "streak", "color": "#d0f0fc", "opacity": 0.6, "amount": 0.3, "fall": 7, "drift": [0, 0], "length": 0.35, "size": 0.02 }
+      },
+      "dark": { "label": "The door is shut", "chance": 1, "minutes": [3, 7], "fade": 4, "dim": 0.4, "color": "#1a2436" }
+    }
+  },
+  "pets": {
+    "count": [2, 4],
+    "kinds": {
+      "pea": {
+        "piece": "food-pet-pea",
+        "asleep": "food-pet-pea-asleep",
+        "max": 4,
+        "speed": 1.8,
+        "roams": 0.35,
+        "visits": 0.35,
+        "naps": 0.1,
+        "pause": [0.5, 3],
+        "pleases": { "hold": 4, "show": ["🫛", "😄"] }
+      },
+      "fly": {
+        "piece": "food-pet-fly",
+        "asleep": "food-pet-fly-asleep",
+        "max": 1,
+        "speed": 2.4,
+        "floats": 0.9,
+        "roams": 0.5,
+        "visits": 0.4,
+        "naps": 0.1,
+        "pause": [0.4, 2],
+        "pleases": { "hold": 4, "show": ["🪰", "😤"] }
+      }
+    }
+  },
+  "tally": { "label": "Lights for finished work", "when": "done", "turns": { "food-bulb": "food-bulb-lit" }, "minutes": 60, "effect": "clink" },
+  "stations": {
+    "library": {
+      "label": "The jars",
+      "emoji": "🫙",
+      "about": "Reading files: everything in the fridge is written on a label.",
+      "room": {
+        "at": [2, 6],
+        "palette": { "1": "#e8c884", "2": "#d0ac64", "3": "#f8dca0", "4": "#b08a48" },
+        "floor": "food-paper",
+        "plan": [
+          "################",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "#..............D",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "########D#######"
+        ],
+        "furniture": [
+          { "id": "food-jar-jam", "x": 0, "y": 0, "base": 1 },
+          { "id": "food-jar-honey", "x": 1, "y": 0, "base": 1 },
+          { "id": "food-jar-olives", "x": 2, "y": 0, "base": 1 },
+          { "id": "food-jar-mustard", "x": 4, "y": 0, "base": 1 },
+          { "id": "food-jar-jam", "x": 5, "y": 0, "base": 1 },
+          { "id": "food-jar-honey", "x": 6, "y": 0, "base": 1 },
+          { "id": "food-jar-olives", "x": 8, "y": 0, "base": 1 },
+          { "id": "food-jar-mustard", "x": 9, "y": 0, "base": 1 },
+          { "id": "food-jar-jam", "x": 10, "y": 0, "base": 1 },
+          { "id": "food-jar-honey", "x": 12, "y": 0, "base": 1 },
+          { "id": "food-jar-olives", "x": 13, "y": 0, "base": 1 },
+          { "id": "food-label", "x": 2, "y": 3, "base": 1 },
+          { "id": "food-label", "x": 8, "y": 3, "base": 1 },
+          { "id": "food-bulb", "x": 12, "y": 5, "base": 1 },
+          { "id": "food-crumb", "x": 5, "y": 6 }
+        ],
+        "spots": [
+          { "x": 1, "y": 2 },
+          { "x": 5, "y": 2 },
+          { "x": 9, "y": 2 },
+          { "x": 12, "y": 2, "face": "left" },
+          { "x": 2, "y": 5 },
+          { "x": 3, "y": 5, "face": "left" },
+          { "x": 8, "y": 5 },
+          { "x": 9, "y": 5, "face": "left" },
+          { "x": 6, "y": 4 },
+          { "x": 11, "y": 4, "face": "left" }
+        ]
+      },
+      "x": 1,
+      "y": 1,
+      "reacts": [{ "when": "reading", "effect": "labels" }]
+    },
+    "lookout": {
+      "label": "Egg box",
+      "emoji": "🔭",
+      "about": "Searching: looking through the whole fridge for a word or a file, from between the eggs.",
+      "room": {
+        "at": [24, 6],
+        "palette": { "1": "#b4aea0", "2": "#9c9688", "3": "#c8c2b4", "4": "#7f7a6e" },
+        "floor": "food-carton",
+        "plan": [
+          "#################",
+          "#...............#",
+          "#...............#",
+          "#...............#",
+          "D...............D",
+          "#...............#",
+          "#...............#",
+          "#...............#",
+          "########D########"
+        ],
+        "furniture": [
+          { "id": "food-eggcup", "x": 0, "y": 0, "base": 1 },
+          { "id": "food-eggcup", "x": 2, "y": 0, "base": 1 },
+          { "id": "food-eggcup", "x": 6, "y": 0, "base": 1 },
+          { "id": "food-eggcup", "x": 8, "y": 0, "base": 1 },
+          { "id": "food-eggcup", "x": 12, "y": 0, "base": 1 },
+          { "id": "food-eggcup", "x": 14, "y": 0, "base": 1 },
+          { "id": "food-eggcup-empty", "x": 4, "y": 0, "base": 1 },
+          { "id": "food-eggcup-empty", "x": 10, "y": 0, "base": 1 },
+          { "id": "food-spyglass", "x": 2, "y": 3, "base": 1 },
+          { "id": "food-spyglass", "x": 6, "y": 3, "base": 1 },
+          { "id": "food-spyglass", "x": 11, "y": 3, "base": 1 },
+          { "id": "food-eggcup", "x": 0, "y": 5, "base": 1 },
+          { "id": "food-eggcup", "x": 8, "y": 5, "base": 1 },
+          { "id": "food-eggcup", "x": 14, "y": 5, "base": 1 },
+          { "id": "food-bulb", "x": 13, "y": 3, "base": 1 }
+        ],
+        "spots": [
+          { "x": 2, "y": 5 },
+          { "x": 6, "y": 5 },
+          { "x": 11, "y": 5 },
+          { "x": 4, "y": 2 },
+          { "x": 8, "y": 2 },
+          { "x": 9, "y": 4, "face": "left" },
+          { "x": 5, "y": 5, "face": "left" },
+          { "x": 12, "y": 5, "face": "left" }
+        ]
+      },
+      "x": 2,
+      "y": 1,
+      "reacts": [{ "when": "searching", "on": "food-spyglass", "offset": [0, 0, 0.8], "effect": "peek" }]
+    },
+    "north": {
+      "label": "The far north",
+      "emoji": "🧊",
+      "about": "Building and installing: the freezer. New things are cut out of the ice here.",
+      "room": {
+        "at": [50, 5],
+        "palette": { "1": "#d8f0fa", "2": "#aed6ea", "3": "#ffffff", "4": "#7fb4d0" },
+        "floor": "food-frost",
+        "plan": [
+          "####################",
+          "#..................#",
+          "#..................#",
+          "#..................#",
+          "#..................#",
+          "D..................#",
+          "#..................#",
+          "#..................#",
+          "#..................#",
+          "#########DD#########"
+        ],
+        "furniture": [
+          { "id": "food-icewall", "x": 0, "y": -2, "layer": "wall" },
+          { "id": "food-icewall", "x": 14, "y": -2, "layer": "wall" },
+          { "id": "food-igloo", "x": 7, "y": 0, "base": 1 },
+          { "id": "food-iceblock", "x": 3, "y": 2, "base": 1 },
+          { "id": "food-iceblock", "x": 12, "y": 2, "base": 1 },
+          { "id": "food-iceblock", "x": 15, "y": 3, "base": 1 },
+          { "id": "food-iceblock", "x": 5, "y": 4, "base": 1 },
+          { "id": "food-popsicle", "x": 1, "y": 5, "base": 1 },
+          { "id": "food-popsicle", "x": 16, "y": 5, "base": 1 },
+          { "id": "food-peas", "x": 12, "y": 6 },
+          { "id": "food-bulb", "x": 10, "y": 0, "base": 1 }
+        ],
+        "spots": [
+          { "x": 2, "y": 3 },
+          { "x": 4, "y": 3, "face": "left" },
+          { "x": 11, "y": 3 },
+          { "x": 13, "y": 3, "face": "left" },
+          { "x": 14, "y": 5 },
+          { "x": 4, "y": 6 },
+          { "x": 6, "y": 6, "face": "left" },
+          { "x": 9, "y": 4 },
+          { "x": 8, "y": 6 },
+          { "x": 16, "y": 3, "face": "left" }
+        ]
+      },
+      "x": 3,
+      "y": 1,
+      "reacts": [{ "when": "building", "effect": "chips" }, { "when": "building", "offset": [0.8, 0.2, 0], "effect": "blocks" }, { "when": "installing", "effect": "unpack" }]
+    },
+    "studio": {
+      "label": "The cake",
+      "emoji": "🎂",
+      "about": "Writing new files and changing ones that exist: with icing, on the cake for tomorrow.",
+      "room": {
+        "at": [4, 21],
+        "open": true,
+        "edge": "bare",
+        "rise": 0.3,
+        "floor": "food-glass-1",
+        "plan": [
+          "   ###D####   ",
+          "  ##......##  ",
+          " ##........## ",
+          "##..........##",
+          "#............#",
+          "#............#",
+          "#............D",
+          "#............#",
+          "#............#",
+          "#............#",
+          "##..........##",
+          " ##........## ",
+          "  ##......##  ",
+          "   ####D###   "
+        ],
+        "furniture": [
+          { "id": "food-cake", "x": -1, "y": -1, "layer": "floor" },
+          { "id": "food-icing-desk", "x": 2, "y": 1, "base": 1 },
+          { "id": "food-icing-desk", "x": 8, "y": 1, "base": 1 },
+          { "id": "food-icing-desk", "x": 2, "y": 6, "base": 1 },
+          { "id": "food-icing-desk", "x": 8, "y": 6, "base": 1 },
+          { "id": "food-candle", "x": 5, "y": 1, "base": 1 },
+          { "id": "food-candle", "x": 6, "y": 8, "base": 1 },
+          { "id": "food-strawberry", "x": 5, "y": 4, "base": 1 },
+          { "id": "food-strawberry", "x": 6, "y": 4, "base": 1 }
+        ],
+        "spots": [
+          { "x": 2, "y": 3 },
+          { "x": 3, "y": 3, "face": "left" },
+          { "x": 8, "y": 3 },
+          { "x": 9, "y": 3, "face": "left" },
+          { "x": 2, "y": 8 },
+          { "x": 3, "y": 8, "face": "left" },
+          { "x": 8, "y": 8 },
+          { "x": 9, "y": 8, "face": "left" },
+          { "x": 5, "y": 7 }
+        ]
+      },
+      "x": 1,
+      "y": 2,
+      "reacts": [
+        { "when": "writing", "on": "food-icing-desk", "offset": [0, 0.2, 0.7], "effect": "icing" },
+        { "when": "editing", "on": "food-icing-desk", "offset": [0, 0.2, 0.7], "effect": "sprinkles" }
+      ]
+    },
+    "bridge": {
+      "label": "The pizza",
+      "emoji": "🍕",
+      "about": "Thinking between steps, making a plan, sharing out the slices to helpers, asking you questions and tidying up a full memory.",
+      "room": {
+        "at": [26, 21],
+        "open": true,
+        "edge": "bare",
+        "rise": 0.2,
+        "floor": "food-glass-1",
+        "plan": [
+          "   ###D###   ",
+          "  ##.....##  ",
+          " ##.......## ",
+          "##.........##",
+          "#...........#",
+          "#...........#",
+          "D...........D",
+          "#...........#",
+          "#...........#",
+          "##.........##",
+          " ##.......## ",
+          "  ##.....##  ",
+          "   ###D###   "
+        ],
+        "furniture": [
+          { "id": "food-pizza", "x": -1, "y": -1, "layer": "floor" },
+          { "id": "food-plan", "x": 4, "y": 3, "base": 2 },
+          { "id": "food-tomato-seat", "x": 2, "y": 4 },
+          { "id": "food-tomato-seat", "x": 7, "y": 4 },
+          { "id": "food-basil", "x": 1, "y": 7 },
+          { "id": "food-basil", "x": 8, "y": 1 },
+          { "id": "food-basil", "x": 8, "y": 8 },
+          { "id": "food-candle", "x": 2, "y": 1, "base": 1 },
+          { "id": "food-candle", "x": 9, "y": 6, "base": 1 }
+        ],
+        "spots": [
+          { "x": 3, "y": 3, "for": ["planning", "delegating"] },
+          { "x": 6, "y": 3, "face": "left", "for": ["planning", "delegating"] },
+          { "x": 4, "y": 6 },
+          { "x": 6, "y": 6, "face": "left" },
+          { "x": 2, "y": 6 },
+          { "x": 8, "y": 4, "face": "left" },
+          { "x": 5, "y": 8 },
+          { "x": 7, "y": 7, "face": "left" },
+          { "x": 6, "y": 1 },
+          { "x": 4, "y": 1, "face": "left" },
+          { "x": 3, "y": 8 }
+        ]
+      },
+      "x": 2,
+      "y": 2,
+      "reacts": [
+        { "when": "thinking", "offset": [0.2, 0, 0.4], "effect": "simmer" },
+        { "when": "planning", "on": "food-plan", "offset": [0, 0, 0.5], "effect": "slices" },
+        { "when": "delegating", "effect": "share" },
+        { "when": "compacting", "effect": "squeeze" }
+      ]
+    },
+    "machine": {
+      "label": "Machine room",
+      "emoji": "⚙",
+      "about": "Running commands and other tools: what keeps the fridge cold.",
+      "room": {
+        "at": [46, 22],
+        "palette": { "1": "#8f9dab", "2": "#768594", "3": "#aab8c4", "4": "#d88a4a" },
+        "floor": "food-steel",
+        "plan": [
+          "################",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "D..............D",
+          "#..............#",
+          "#..............#",
+          "#..............#",
+          "########D#######"
+        ],
+        "furniture": [
+          { "id": "food-dial", "x": 5, "y": -4, "layer": "wall" },
+          { "id": "food-can", "x": 0, "y": 0, "base": 1 },
+          { "id": "food-can", "x": 12, "y": 0, "base": 1 },
+          { "id": "food-pump", "x": 3, "y": 1, "base": 1 },
+          { "id": "food-pump", "x": 9, "y": 1, "base": 1 },
+          { "id": "food-bench", "x": 2, "y": 4, "base": 1 },
+          { "id": "food-bench", "x": 9, "y": 4, "base": 1 },
+          { "id": "food-bulb", "x": 6, "y": 4, "base": 1 }
+        ],
+        "spots": [
+          { "x": 3, "y": 3 },
+          { "x": 4, "y": 3, "face": "left" },
+          { "x": 9, "y": 3 },
+          { "x": 10, "y": 3, "face": "left" },
+          { "x": 2, "y": 6 },
+          { "x": 3, "y": 6, "face": "left" },
+          { "x": 9, "y": 6 },
+          { "x": 10, "y": 6, "face": "left" },
+          { "x": 6, "y": 2 },
+          { "x": 12, "y": 3, "face": "left" }
+        ]
+      },
+      "x": 3,
+      "y": 2,
+      "reacts": [
+        { "when": "running", "on": "food-pump", "offset": [0, 0.2, 0.9], "effect": "cold" },
+        { "when": "running", "on": "food-can", "offset": [0, 0.2, 1.3], "effect": "fizz" },
+        { "when": "tool", "effect": "stir" },
+        { "when": ["running", "tool"], "result": "failed", "effect": "spill" }
+      ]
+    },
+    "leftovers": {
+      "label": "Leftovers",
+      "emoji": "🥡",
+      "about": "Testing: smell it, taste it. When a test fails, it was not good any more.",
+      "room": {
+        "at": [3, 40],
+        "palette": { "1": "#a8dcee", "2": "#86c4dc", "3": "#c8ecf8", "4": "#3f9ac8" },
+        "floor": "food-tub",
+        "plan": [
+          "#######D#######",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#.............D",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "###############"
+        ],
+        "furniture": [
+          { "id": "food-tub-wall", "x": 4, "y": -3, "layer": "wall" },
+          { "id": "food-leftovers", "x": 1, "y": 1, "base": 1 },
+          { "id": "food-leftovers", "x": 5, "y": 1, "base": 1 },
+          { "id": "food-leftovers", "x": 9, "y": 1, "base": 1 },
+          { "id": "food-leftovers", "x": 3, "y": 4, "base": 1 },
+          { "id": "food-leftovers", "x": 8, "y": 4, "base": 1 },
+          { "id": "food-bulb", "x": 0, "y": 5, "base": 1 }
+        ],
+        "spots": [
+          { "x": 1, "y": 3 },
+          { "x": 2, "y": 3, "face": "left" },
+          { "x": 5, "y": 3 },
+          { "x": 6, "y": 3, "face": "left" },
+          { "x": 9, "y": 3 },
+          { "x": 10, "y": 3, "face": "left" },
+          { "x": 3, "y": 6 },
+          { "x": 8, "y": 6 },
+          { "x": 5, "y": 5, "face": "left" }
+        ]
+      },
+      "x": 1,
+      "y": 3,
+      "reacts": [
+        { "when": "testing", "on": "food-leftovers", "offset": [0, 0.2, 0.8], "effect": "sniff" },
+        { "when": "testing", "result": "ok", "effect": "tasty" },
+        { "when": "testing", "result": "failed", "effect": "mouldy" }
+      ]
+    },
+    "lounge": {
+      "label": "Vegetable drawer",
+      "emoji": "🥬",
+      "about": "Resting: whoever has nothing to do sleeps on a lettuce leaf, has a snack or floats in the soup until you give them something.",
+      "crowd": { "overflow": "stack", "capacity": 6 },
+      "room": {
+        "at": [23, 39],
+        "palette": { "1": "#d8f0c4", "2": "#b8d8a0", "3": "#eefadf", "4": "#8fb878" },
+        "floor": "food-drawer",
+        "plan": [
+          "#########D#########",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "D.................D",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "#.................#",
+          "###################"
+        ],
+        "furniture": [
+          { "id": "food-lettuce-bed", "x": 0, "y": 0 },
+          { "id": "food-lettuce-bed", "x": 2, "y": 0 },
+          { "id": "food-lettuce-bed", "x": 4, "y": 0 },
+          { "id": "food-lettuce-bed", "x": 12, "y": 0 },
+          { "id": "food-lettuce-bed", "x": 14, "y": 0 },
+          { "id": "food-lettuce-bed", "x": 16, "y": 0 },
+          { "id": "food-soup", "x": 12, "y": 4, "base": 2 },
+          { "id": "food-table", "x": 2, "y": 4, "base": 2 },
+          { "id": "food-table", "x": 7, "y": 4, "base": 2 },
+          { "id": "food-corn-seat", "x": 1, "y": 4 },
+          { "id": "food-corn-seat", "x": 4, "y": 4 },
+          { "id": "food-corn-seat", "x": 1, "y": 5 },
+          { "id": "food-corn-seat", "x": 4, "y": 5 },
+          { "id": "food-corn-seat", "x": 6, "y": 4 },
+          { "id": "food-corn-seat", "x": 9, "y": 4 },
+          { "id": "food-corn-seat", "x": 6, "y": 5 },
+          { "id": "food-corn-seat", "x": 9, "y": 5 },
+          { "id": "food-candle", "x": 10, "y": 1, "base": 1 },
+          { "id": "food-candle", "x": 0, "y": 7, "base": 1 },
+          { "id": "food-bulb", "x": 16, "y": 6, "base": 1 }
+        ],
+        "spots": [
+          { "x": 0, "y": 0, "pose": "lie" },
+          { "x": 2, "y": 0, "pose": "lie" },
+          { "x": 4, "y": 0, "pose": "lie" },
+          { "x": 12, "y": 0, "pose": "lie" },
+          { "x": 14, "y": 0, "pose": "lie" },
+          { "x": 16, "y": 0, "pose": "lie" },
+          { "x": 1, "y": 4, "pose": "eat", "prop": "mug" },
+          { "x": 4, "y": 4, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 1, "y": 5, "pose": "eat", "prop": "mug" },
+          { "x": 4, "y": 5, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 6, "y": 4, "pose": "eat", "prop": "mug" },
+          { "x": 9, "y": 4, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 6, "y": 5, "pose": "eat", "prop": "mug" },
+          { "x": 9, "y": 5, "face": "left", "pose": "eat", "prop": "mug" },
+          { "x": 13, "y": 5, "pose": "eat" },
+          { "x": 12, "y": 5, "pose": "eat" }
+        ]
+      },
+      "x": 2,
+      "y": 3
+    },
+    "lunchbox": {
+      "label": "Lunch box",
+      "emoji": "🍱",
+      "about": "Git and reporting back: what is finished gets packed for tomorrow.",
+      "room": {
+        "at": [46, 39],
+        "palette": { "1": "#e8607c", "2": "#c84462", "3": "#ff8fa4", "4": "#ffd24a" },
+        "floor": "food-box",
+        "plan": [
+          "###############",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "D.............D",
+          "#.............#",
+          "#.............#",
+          "#.............#",
+          "#######D#######"
+        ],
+        "furniture": [
+          { "id": "food-lunch-lid", "x": 3, "y": -3, "layer": "wall" },
+          { "id": "food-sandwich", "x": 1, "y": 0, "base": 1 },
+          { "id": "food-sandwich", "x": 11, "y": 0, "base": 1 },
+          { "id": "food-parcel", "x": 2, "y": 3, "base": 1 },
+          { "id": "food-parcel", "x": 6, "y": 3, "base": 1 },
+          { "id": "food-parcel", "x": 10, "y": 3, "base": 1 },
+          { "id": "food-grape", "x": 12, "y": 5 },
+          { "id": "food-blueberry", "x": 0, "y": 5 },
+          { "id": "food-bulb", "x": 12, "y": 2, "base": 1 }
+        ],
+        "spots": [
+          { "x": 2, "y": 5 },
+          { "x": 6, "y": 5 },
+          { "x": 10, "y": 5 },
+          { "x": 3, "y": 4, "face": "left" },
+          { "x": 7, "y": 4, "face": "left" },
+          { "x": 11, "y": 4, "face": "left" },
+          { "x": 5, "y": 2 },
+          { "x": 8, "y": 2, "face": "left" }
+        ]
+      },
+      "x": 3,
+      "y": 3,
+      "reacts": [
+        { "when": "git", "on": "food-parcel", "offset": [0, 0.2, 0.5], "effect": "wrap" },
+        { "when": "git", "offset": [0.8, 0.2, 0], "effect": "packed" },
+        { "when": "reporting", "effect": "serve" }
+      ]
+    },
+    "magnets": {
+      "label": "The door",
+      "emoji": "🧲",
+      "about": "Looking things up on the web: the notes and pictures under the magnets come from everywhere.",
+      "room": {
+        "at": [65, 39],
+        "palette": { "1": "#f0f4f6", "2": "#ccd8de", "3": "#ffffff", "4": "#5fae4a" },
+        "floor": "food-note",
+        "plan": ["######D#####", "#..........#", "#..........#", "#..........#", "D..........#", "#..........#", "#..........#", "#..........#", "############"],
+        "furniture": [
+          { "id": "food-magnets", "x": 2, "y": -3, "layer": "wall" },
+          { "id": "food-phone", "x": 1, "y": 1, "base": 1 },
+          { "id": "food-phone", "x": 6, "y": 1, "base": 1 },
+          { "id": "food-bulb", "x": 9, "y": 5, "base": 1 }
+        ],
+        "spots": [
+          { "x": 1, "y": 3 },
+          { "x": 2, "y": 3, "face": "left" },
+          { "x": 6, "y": 3 },
+          { "x": 7, "y": 3, "face": "left" },
+          { "x": 4, "y": 4 },
+          { "x": 5, "y": 5, "face": "left" },
+          { "x": 8, "y": 4, "face": "left" }
+        ]
+      },
+      "x": 1,
+      "y": 4,
+      "reacts": [{ "when": "web", "on": "food-phone", "offset": [0, 0.3, 0.7], "effect": "magnet" }]
+    }
+  },
+  "world": {
+    "size": [80, 53],
+    "endless": true,
+    "outside": ["food-glass-1", "food-glass-1", "food-glass-1", "food-glass-2", "food-glass-3"],
+    "wall": "food-wall",
+    "wallTop": "food-wall-top",
+    "door": "food-door",
+    "floor": "food-paper",
+    "edges": { "bare": { "along": "desk-none", "ground": "food-glass-1", "door": "food-glass-1" } },
+    "travel": { "free": true, "speed": 1.2 },
+    "scatter": [{ "id": "food-crumb", "chance": 0.006 }, { "id": "food-drop", "chance": 0.009 }, { "id": "food-blueberry", "chance": 0.002 }],
+    "furniture": [
+      { "id": "food-rail", "x": -8, "y": 17, "layer": "floor" },
+      { "id": "food-rail", "x": 0, "y": 17, "layer": "floor" },
+      { "id": "food-rail", "x": 8, "y": 17, "layer": "floor" },
+      { "id": "food-rail", "x": 16, "y": 17, "layer": "floor" },
+      { "id": "food-rail", "x": 24, "y": 17, "layer": "floor" },
+      { "id": "food-rail", "x": 32, "y": 17, "layer": "floor" },
+      { "id": "food-rail", "x": 40, "y": 17, "layer": "floor" },
+      { "id": "food-rail", "x": 48, "y": 17, "layer": "floor" },
+      { "id": "food-rail", "x": 56, "y": 17, "layer": "floor" },
+      { "id": "food-rail", "x": 64, "y": 17, "layer": "floor" },
+      { "id": "food-rail", "x": 72, "y": 17, "layer": "floor" },
+      { "id": "food-rail", "x": 80, "y": 17, "layer": "floor" },
+      { "id": "food-rail", "x": -8, "y": 36, "layer": "floor" },
+      { "id": "food-rail", "x": 0, "y": 36, "layer": "floor" },
+      { "id": "food-rail", "x": 8, "y": 36, "layer": "floor" },
+      { "id": "food-rail", "x": 16, "y": 36, "layer": "floor" },
+      { "id": "food-rail", "x": 24, "y": 36, "layer": "floor" },
+      { "id": "food-rail", "x": 32, "y": 36, "layer": "floor" },
+      { "id": "food-rail", "x": 40, "y": 36, "layer": "floor" },
+      { "id": "food-rail", "x": 48, "y": 36, "layer": "floor" },
+      { "id": "food-rail", "x": 56, "y": 36, "layer": "floor" },
+      { "id": "food-rail", "x": 64, "y": 36, "layer": "floor" },
+      { "id": "food-rail", "x": 72, "y": 36, "layer": "floor" },
+      { "id": "food-rail", "x": 80, "y": 36, "layer": "floor" },
+      { "id": "food-peas", "x": 44, "y": 18 },
+      { "id": "food-peas", "x": 19, "y": 38 },
+      { "id": "food-grape", "x": 21, "y": 16 },
+      { "id": "food-grape", "x": 43, "y": 34 },
+      { "id": "food-ice-cube", "x": 47, "y": 16 },
+      { "id": "food-ice-cube", "x": 46, "y": 12 },
+      { "id": "food-ice-cube", "x": 48, "y": 14 },
+      { "id": "food-ice-cube", "x": 71, "y": 17 },
+      { "id": "food-basil", "x": 40, "y": 28 },
+      { "id": "food-strawberry", "x": 20, "y": 33, "layer": "stand" },
+      { "id": "food-strawberry", "x": 63, "y": 33, "layer": "stand" },
+      { "id": "food-eggcup", "x": 42, "y": 9, "layer": "stand" },
+      { "id": "food-can", "x": -4, "y": 10, "layer": "stand" },
+      { "id": "food-jar-olives", "x": -3, "y": 26, "layer": "stand" },
+      { "id": "food-jar-jam", "x": -4, "y": 27, "layer": "stand" },
+      { "id": "food-can", "x": 82, "y": 28, "layer": "stand" },
+      { "id": "food-jar-honey", "x": 82, "y": 12, "layer": "stand" },
+      { "id": "food-popsicle", "x": 84, "y": 8, "layer": "stand" },
+      { "id": "food-iceblock", "x": 82, "y": 7, "layer": "stand" }
+    ],
+    "gate": {
+      "x": 9,
+      "y": 9,
+      "label": "Shopping bag",
+      "emoji": "🛍",
+      "arrive": "middle",
+      "room": {
+        "at": [67, 22],
+        "palette": { "1": "#e4bc84", "2": "#c89c60", "3": "#f4d4a4", "4": "#5fae4a" },
+        "floor": "food-paper",
+        "plan": ["##########", "#........#", "#........#", "#........#", "D........#", "#........#", "#........#", "#........#", "#####D####"],
+        "furniture": [
+          { "id": "food-bag", "x": 1, "y": -4, "layer": "wall" },
+          { "id": "food-mat", "x": 2, "y": 2, "layer": "floor" },
+          { "id": "food-bulb", "x": 0, "y": 4, "base": 1 },
+          { "id": "food-bulb", "x": 7, "y": 4, "base": 1 }
+        ]
+      }
+    },
+    "palette": {
+      "u": "#a97b4d",
+      "w": "#7d5836",
+      "v": "#573a24",
+      "x": "#3a2618",
+      "m": "#c8d2dc",
+      "k": "#3a4450",
+      "s": "#a4b2be",
+      "q": "#e8eef2",
+      "t": "#7f8d9a",
+      "c": "#f0e2c4",
+      "W": "#ffffff",
+      "O": "#1d1a24"
+    }
+  },
+  "world3d": {
+    "ground": "food-shelf",
+    "sky": "#4f6d7e",
+    "wall": 0.95,
+    "sun": { "color": "#fff2d8", "strength": 1.75, "from": [0.2, 1, 0.35] },
+    "ambient": { "sky": "#cfe6f4", "ground": "#5f7a8a", "strength": 0.72, "reflect": 0.4 },
+    "hull": { "keel": 0.1, "slope": 0.02 },
+    "tiles": {
+      "food-glass-1": [0, 0, "plain"],
+      "food-frost": [0, 0, "plain"],
+      "food-paper": [0, 0, "plain"],
+      "food-carton": [0, 0, "stone"],
+      "food-steel": [1, 1, "panel"],
+      "food-drawer": [2, 1, "panel"],
+      "food-tub": [1, 1, "panel"],
+      "food-box": [1, 1, "panel"],
+      "food-note": [0, 0, "plain"],
+      "food-wall": [1, 1, "panel"],
+      "food-wall-top": [1, 1, "panel"],
+      "food-door": [0, 0, "panel"]
+    },
+    "grain": { "wood": "uwvx", "stone": "qst" },
+    "night": { "sky": "#101a2c", "sun": { "color": "#9cc4ff", "strength": 0.9 }, "ambient": { "sky": "#5f86b8", "ground": "#26384e", "strength": 0.95 }, "lamps": 2.4 },
+    "dusk": { "sky": "#8a7a8c", "sun": "#ffc890" },
+    "around": [
+      { "model": "food-back", "at": [40, -6], "side": "top" },
+      { "model": "food-side", "at": [-11, 25], "turn": 90, "side": "left" },
+      { "model": "food-side", "at": [91, 25], "turn": -90, "side": "right" },
+      { "model": "food-kitchen", "at": [40, 60], "side": "bottom" }
+    ]
+  }
+}
