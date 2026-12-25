@@ -1,6 +1,9 @@
 # Tinyfolk for your own computer, next to Claude Code. Start it with: docker compose up -d
 FROM node:24-alpine
 WORKDIR /app
+# Only for Notes: Claude itself, about 500 MB. compose.yaml asks for it when there is a token.
+ARG WITH_CLAUDE=
+RUN if [ -n "$WITH_CLAUDE" ]; then npm install -g @anthropic-ai/claude-code && npm cache clean --force; fi
 COPY package.json ./
 COPY server ./server
 COPY client ./client

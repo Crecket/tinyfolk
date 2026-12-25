@@ -2,20 +2,24 @@
 # Connects Claude Code to it, once: docker compose run --rm setup   And to undo that: docker compose run --rm setup --uninstall
 services:
   tinyfolk:
-    build: .
+    build: &build
+      context: .
+      args:
+        WITH_CLAUDE: ${TINYFOLK_CLAUDE_TOKEN:+yes} # never the token itself, which would stay in the image
     image: tinyfolk
     restart: unless-stopped
     init: true
     environment:
       TINYFOLK_PORT: ${TINYFOLK_PORT:-4747}
       TINYFOLK_SHOWN_FOLDER: ${PWD:-the Tinyfolk folder}
+      TINYFOLK_CLAUDE_TOKEN: ${TINYFOLK_CLAUDE_TOKEN:-} # for Notes, from .env: see the README
     ports:
       - "127.0.0.1:${TINYFOLK_PORT:-4747}:${TINYFOLK_PORT:-4747}" # only this computer can open it
     volumes:
       - ./data:/app/data # settings and your own themes
       - ~/.claude/projects:/claude/projects:ro # Claude's chats, only to read: for the token counts and how full a chat is
   setup:
-    build: .
+    build: *build
     image: tinyfolk
     profiles: [setup] # only when asked for
     user: root # settings.json belongs to you, whatever your user id is; setup.js keeps it yours

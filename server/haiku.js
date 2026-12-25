@@ -1,5 +1,5 @@
 // Asks Claude Haiku for short texts (session summaries, helper names, recaps) and keeps track of what that costs.
-// It runs the `claude` command that is already installed, with the login it already has: no key and no package.
+// It runs the `claude` command that is already installed, with the login it already has: no key and no package. In Docker the login is TINYFOLK_CLAUDE_TOKEN.
 // It never throws and nothing waits for it: when a call fails, the caller gets null and the page shows what it had.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,10 +26,13 @@ const ENV_KEEP = ['HOME', 'PATH', 'USER', 'LANG', 'TMPDIR', 'CLAUDE_CONFIG_DIR',
   'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'SYSTEMROOT', 'SystemRoot', 'TEMP', 'TMP', 'Path', 'PATHEXT', 'HOMEDRIVE', 'HOMEPATH'];
 const callEnv = () => ({
   ...Object.fromEntries(ENV_KEEP.filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]])),
+  ...(process.env.TINYFOLK_CLAUDE_TOKEN && { CLAUDE_CODE_OAUTH_TOKEN: process.env.TINYFOLK_CLAUDE_TOKEN }),
   DISABLE_PROMPT_CACHING: '1', // every prompt is different, so writing it to the cache only doubles the price
   MAX_THINKING_TOKENS: '0',
   CLAUDE_CODE_MAX_OUTPUT_TOKENS: MAX_ANSWER,
 });
+
+const NOT_FOUND = process.env.TINYFOLK_SHOWN_FOLDER ? 'with Docker, Notes need a token first, see the README' : 'the claude command was not found';
 
 const callArgs = (system) => ['-p', '--model', MODEL, '--output-format', 'json', '--no-session-persistence', '--tools', '', '--strict-mcp-config',
   '--setting-sources', '', '--settings', '{"disableAllHooks":true}', '--system-prompt', system];
@@ -46,7 +49,7 @@ function call(cwd, system, prompt) {
     const timer = setTimeout(() => { child?.kill('SIGKILL'); finish({ usd: GUESS_USD, error: 'no answer in time' }); }, TIMEOUT_MS);
     try { child = spawn(process.env.TINYFOLK_CLAUDE || 'claude', callArgs(system), { cwd, env: callEnv(), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true }); }
     catch (err) { finish({ error: err.message }); return; }
-    child.on('error', (err) => finish({ error: err.code === 'ENOENT' ? 'the claude command was not found' : err.message }));
+    child.on('error', (err) => finish({ error: err.code === 'ENOENT' ? NOT_FOUND : err.message }));
     child.stdout.setEncoding('utf8');
     child.stdout.on('data', (d) => { out += d; });
     child.on('close', () => {

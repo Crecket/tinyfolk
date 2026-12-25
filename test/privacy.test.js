@@ -102,3 +102,17 @@ test('a file that a text names is not sent to Haiku', { skip: process.platform =
     assert.doesNotMatch(sent, /@/);
   } finally { delete process.env.TINYFOLK_CLAUDE; fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('a call to Haiku gets the token for Tinyfolk, and no key meant for something else', { skip: process.platform === 'win32' && 'Windows cannot start a script by itself' }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tinyfolk-haiku-')), claude = path.join(dir, 'claude');
+  fs.writeFileSync(claude, `#!${process.execPath}\nconst { CLAUDE_CODE_OAUTH_TOKEN: token, ANTHROPIC_API_KEY: key } = process.env; console.log(JSON.stringify({ result: \`\${token} \${key}\` }));\n`, { mode: 0o755 });
+  const before = { ...process.env };
+  Object.assign(process.env, { TINYFOLK_CLAUDE: claude, TINYFOLK_CLAUDE_TOKEN: 'ours', ANTHROPIC_API_KEY: 'theirs' });
+  try {
+    const haiku = createHaiku({ dir, persist: false, config: () => ({ on: true, dailyLimit: 1 }), watched: () => true });
+    assert.equal(await haiku.ask('recap', 'x', 'x'), 'ours undefined');
+  } finally {
+    for (const k of ['TINYFOLK_CLAUDE', 'TINYFOLK_CLAUDE_TOKEN', 'ANTHROPIC_API_KEY']) if (before[k] === undefined) delete process.env[k]; else process.env[k] = before[k];
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

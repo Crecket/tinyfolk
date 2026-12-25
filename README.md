@@ -63,7 +63,15 @@ docker compose run --rm setup
 
 The last line connects it to Claude Code, and you only run it once. Then start a new session, send a message, and open http://localhost:4747. The [browser extension](#browser-extension) works with it too; the status line needs Node.js. Tinyfolk starts again together with Docker. While it is off Claude keeps working, but can show a line that it could not connect.
 
-Run it on the computer you use Claude Code on, not on a server: only that computer can open the page. It can read your Claude chats to count tokens, but not change them. **Notes** do not work this way, because Claude itself is not in the container.
+Run it on the computer you use Claude Code on, not on a server: only that computer can open the page. It can read your Claude chats to count tokens, but not change them.
+
+**[Notes](#what-it-costs)** need a token of their own here, because the container cannot use your login. Run `claude setup-token`, put the token in a file named `.env` in the `tinyfolk` folder, run `docker compose up -d --build`, and turn on Notes on the page:
+
+```text
+TINYFOLK_CLAUDE_TOKEN=<your token>
+```
+
+The token works for a year and gives access to your Claude plan, so keep that file to yourself. This makes the container about 500 MB larger.
 
 ### Update or remove it
 

@@ -60,6 +60,9 @@ jobs:
       - run: docker compose up -d --build --wait --wait-timeout 60
       - run: curl -fsS http://localhost:4747/version && curl -fsS -o /dev/null http://localhost:4747/
       - run: docker compose run --rm setup && test -O ~/.claude/settings.json && grep -q 127.0.0.1:4747/event ~/.claude/settings.json && docker compose run --rm setup --uninstall && ! grep -q 4747 ~/.claude/settings.json
+      - run: docker compose up -d --build --wait --wait-timeout 60 && docker compose exec -T tinyfolk claude --version # with Claude inside, for Notes
+        env:
+          TINYFOLK_CLAUDE_TOKEN: not-a-real-one
       - if: failure()
         run: docker compose logs
 
