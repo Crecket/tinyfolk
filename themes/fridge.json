@@ -502,7 +502,7 @@
   "arrive": { "seconds": 1.4, "move": "drop", "helpers": "parent", "session": { "effect": "chill" }, "helper": { "effect": "chill", "move": "grow", "seconds": 1.1 } },
   "depart": { "seconds": 1, "move": "jump", "effect": "chill" },
   "swap": { "gradient": ["#f4fafc", "#8fb4c4", "#30454f"] },
-  "day": { "minutes": 10, "night": "#33477a", "dusk": "#e8b890" },
+  "day": { "minutes": 10, "night": "#4a5f9a", "dusk": "#e8b890" },
   "weather": {
     "kinds": {
       "clear": { "chance": 5, "minutes": [8, 25] },
@@ -590,7 +590,8 @@
           { "id": "food-label", "x": 9, "y": 3, "base": 1 },
           { "id": "food-cinnamon", "x": 0, "y": 6, "base": 1 },
           { "id": "food-light", "x": 12, "y": 4, "base": 1 },
-          { "id": "food-light", "x": 0, "y": 0, "base": 1 }
+          { "id": "food-light", "x": 0, "y": 0, "base": 1 },
+          { "id": "food-tealight", "x": 6, "y": 1, "base": 1 }
         ],
         "spots": [
           { "x": 1, "y": 2 },
@@ -687,7 +688,8 @@
           { "id": "food-lolly", "x": 0, "y": 5, "base": 1 },
           { "id": "food-lolly-green", "x": 16, "y": 5, "base": 1 },
           { "id": "food-peas", "x": 12, "y": 6 },
-          { "id": "food-light", "x": 10, "y": 0, "base": 1 }
+          { "id": "food-light", "x": 10, "y": 0, "base": 1 },
+          { "id": "food-tealight", "x": 13, "y": 5, "base": 1 }
         ],
         "spots": [
           { "x": 2, "y": 3 },
@@ -851,7 +853,8 @@
           { "id": "food-pump", "x": 9, "y": 1, "base": 1 },
           { "id": "food-bench", "x": 2, "y": 4, "base": 1 },
           { "id": "food-bench", "x": 9, "y": 4, "base": 1 },
-          { "id": "food-light", "x": 6, "y": 3, "base": 1 }
+          { "id": "food-light", "x": 13, "y": 5, "base": 1 },
+          { "id": "food-tealight", "x": 0, "y": 6, "base": 1 }
         ],
         "spots": [
           { "x": 3, "y": 3 },
@@ -904,7 +907,8 @@
           { "id": "food-leftovers", "x": 9, "y": 1, "base": 1 },
           { "id": "food-leftovers", "x": 3, "y": 4, "base": 1 },
           { "id": "food-leftovers", "x": 8, "y": 4, "base": 1 },
-          { "id": "food-light", "x": 0, "y": 4, "base": 1 }
+          { "id": "food-light", "x": 0, "y": 4, "base": 1 },
+          { "id": "food-tealight", "x": 11, "y": 6, "base": 1 }
         ],
         "spots": [
           { "x": 1, "y": 3 },
@@ -1023,7 +1027,8 @@
           { "id": "food-parcel", "x": 10, "y": 3, "base": 1 },
           { "id": "food-grape", "x": 12, "y": 5 },
           { "id": "food-blueberry", "x": 0, "y": 5 },
-          { "id": "food-light", "x": 12, "y": 1, "base": 1 }
+          { "id": "food-light", "x": 12, "y": 1, "base": 1 },
+          { "id": "food-tealight", "x": 6, "y": 1, "base": 1 }
         ],
         "spots": [
           { "x": 2, "y": 5 },
@@ -1205,7 +1210,8 @@
         "furniture": [
           { "id": "food-paper-bag", "x": -2, "y": -6, "layer": "floor" },
           { "id": "food-light", "x": 0, "y": 4, "base": 1 },
-          { "id": "food-light", "x": 7, "y": 4, "base": 1 }
+          { "id": "food-light", "x": 7, "y": 4, "base": 1 },
+          { "id": "food-tealight", "x": 5, "y": 1, "base": 1 }
         ]
       }
     },
