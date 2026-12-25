@@ -13,8 +13,8 @@ The rules and the themes are plain data, and changes to them apply live. In `met
 ## The parts
 
 - `hooks/`: how events leave Claude Code.
-- `server/`: keeps the state of every worker and pushes it to the pages. It also counts tokens and has Haiku write the Notes.
-- `client/`: the page, with the 2D and the 3D world. Movement, timing and rules are shared by both.
+- `server/`: keeps the state of every worker and pushes it to the pages. It also counts tokens and has Haiku write the Notes. `server.js` starts it; an event goes from `web.js` through `events.js` to `folk.js`, and `pages.js` sends the change to the pages.
+- `client/`: the page, with the 2D and the 3D world. Movement, timing and rules are shared by both. `world.js` is the world, with its parts in `world/`, and `world3d.js` draws it in 3D, with its parts in `world3d/`. The first lines of each say which file does what.
 - `themes/`, `sprites/`, `models/`: the themes, their pixel art and their 3D shapes. How they are made is in the `new-theme` skill (`SKILL.md` for the way of working, `fields.md` for every field, `3d.md` for 3D) and the `pixel-art` skill.
 - `extension/`: the browser extension, always 2D. Browsers load it straight from this folder, and the page uses its code for looks and sprites too.
 - `scripts/`: setup, and the tools to make, check and test things.
