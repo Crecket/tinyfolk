@@ -260,6 +260,7 @@
     "asking":     { "verb": "seeking counsel",      "emoji": "🙋", "station": "wartable" },
     "reporting":  { "verb": "reporting back",       "emoji": "🫡", "station": "wartable", "prop": "scroll" },
     "compacting": { "verb": "tidying the tomes",    "emoji": "🧹", "station": "library", "prop": "book" },
+    "tool":       { "verb": "trying a charm",       "emoji": "🪄", "station": "wartable" },
     "default":    { "verb": "questing",             "emoji": "✨", "station": "wartable" }
   },
 

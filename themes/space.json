@@ -660,6 +660,7 @@
     "asking": {"verb": "calling the captain", "emoji": "🙋", "station": "flagship"},
     "reporting": {"verb": "reporting in", "emoji": "🫡", "station": "flagship"},
     "compacting": {"verb": "packing the archive", "emoji": "🧹", "station": "scout", "prop": "datapad"},
+    "tool": {"verb": "calling the ship's computer", "emoji": "🛰️", "station": "flagship"},
     "default": {"verb": "on duty", "emoji": "✨", "station": "flagship"}
   },
   "kinds": {"code": "💾", "test": "🎯", "docs": "📜", "config": "🔧", "style": "🎨", "markup": "🧩", "data": "📊", "image": "🖼️", "default": "📦"},
