@@ -25,7 +25,6 @@ The rules and the themes are plain data, and changes to them apply live. In `met
 ## Good to know
 
 - The hooks run `node` directly, with no shell, so they work the same on Windows, macOS and Linux. With Docker there may be no Node.js, so Claude Code posts the events itself (`node scripts/setup.js --docker`): all but `SessionStart`, which it cannot post.
-- `.claude-plugin/`, `hooks/plugin.js` and `hooks/hooks.json` are an older way to install, as a plugin. They stay for people who still have it, but never recommend or mention it: it does nothing in WSL, does not update by itself and leaves the server running.
 - A worker is `working`, `sleepy` (waits for the next prompt), `alert` (waits for an answer) or `done`. A session shows up at its first prompt, so new and cleared chats stay out of sight.
 - A subagent is named from a `[Name]` tag at the start of its Agent call's description; without one it gets a name from the theme's list.
 - Haiku is only asked while someone can see the page: not when it is closed, in a hidden tab or minimised. A test server uses it only after `POST /settings {"haiku":{"on":true}}`, and those calls are real: keep them few.

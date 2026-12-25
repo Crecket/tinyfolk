@@ -18,18 +18,17 @@ import { startLog, logFileIn, full } from './log.js';
 const PORT = Number(process.env.TINYFOLK_PORT || 4747);
 const HOST = process.env.TINYFOLK_HOST || '127.0.0.1'; // another one only inside a container, which opens the port to this computer alone
 const HERE = path.join(ROOT, 'server');
-// Saved state (settings, events.log) goes in TINYFOLK_DATA when set: the plugin points it at CLAUDE_PLUGIN_DATA,
-// because the plugin folder changes with every update. With npm start it is the data folder of the project.
+// Saved state (settings, events.log) goes in TINYFOLK_DATA when set, and otherwise in the data folder of the project.
 const DATA = path.resolve(process.env.TINYFOLK_DATA || DATA_FOLDER);
 // Test mode (TINYFOLK_TEST=1) is for throwaway servers: no session scan, so only events sent to it show,
 // and settings stay in memory, so changing them never writes settings.json.
 const TEST = /^(1|true|yes|on)$/i.test(process.env.TINYFOLK_TEST || '');
 const KEEP_FILES = !TEST || !!process.env.TINYFOLK_DATA; // a test server only writes counts and history to a folder it was given
-// 'plugin' when the plugin's SessionStart hook started this server; only those are replaced after an update.
-const STARTED_BY = process.env.TINYFOLK_STARTED_BY === 'plugin' ? 'plugin' : 'manual';
+// 'session' when a session that started also started this server (hooks/start.js); only those are replaced after an update.
+const STARTED_BY = process.env.TINYFOLK_STARTED_BY === 'session' ? 'session' : 'manual';
 const LOG_FILE = KEEP_FILES ? logFileIn(DATA) : null;
-startLog(STARTED_BY === 'plugin' ? null : LOG_FILE); // hooks/start.js already sends what the plugin's server says to that file
-// After an error nobody caught, the state can be wrong: say what happened and stop. The plugin starts a new one with the next event.
+startLog(STARTED_BY === 'session' ? null : LOG_FILE); // hooks/start.js already sends what such a server says to that file
+// After an error nobody caught, the state can be wrong: say what happened and stop. The next session starts a new one.
 process.on('uncaughtException', (err) => { console.error(`tinyfolk stopped by an error\n${full(err)}`); process.exit(1); });
 process.on('unhandledRejection', (err) => console.error(`something in the background failed\n${full(err)}`));
 if (KEEP_FILES) try { fs.mkdirSync(DATA, { recursive: true }); } catch (err) { console.error(`could not create ${DATA}: ${err.message}`); }
@@ -1149,7 +1148,7 @@ function answer(req, res) {
     });
     return;
   }
-  // The plugin's SessionStart hook asks this to decide whether the running server is outdated.
+  // hooks/start.js asks this to decide whether the running server is outdated.
   if (req.method === 'GET' && req.url === '/version') {
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ name: 'tinyfolk', version: VERSION, startedBy: STARTED_BY, root: ROOT }));
     return;
@@ -1216,7 +1215,7 @@ server.on('error', (err) => {
     for await (const chunk of res) text += chunk;
     try { other = JSON.parse(text); } catch {}
     // One that a session started from this same folder makes room for one that is started by hand, such as npm run dev.
-    if (STARTED_BY === 'manual' && !retryUntil && other?.startedBy === 'plugin' && other.root === ROOT) {
+    if (STARTED_BY === 'manual' && !retryUntil && ['session', 'plugin'].includes(other?.startedBy) && other.root === ROOT) {
       retryUntil = Date.now() + 5000;
       http.request({ host: '127.0.0.1', port: PORT, method: 'POST', path: '/shutdown', agent: false }, (r) => r.resume()).on('error', () => {}).end();
       setTimeout(() => server.listen(PORT, HOST), 200);

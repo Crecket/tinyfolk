@@ -1,4 +1,4 @@
-// From WSL to a Tinyfolk that runs on Windows, such as the one of the plugin. WSL usually has a network of its own, in which 127.0.0.1 is
+// From WSL to a Tinyfolk that runs on Windows, set up there. WSL usually has a network of its own, in which 127.0.0.1 is
 // not that of Windows, so Windows' own curl passes the message on. WSL can start it like any other program.
 import fs from 'node:fs';
 import os from 'node:os';

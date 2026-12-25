@@ -50,7 +50,7 @@ Turn on the linter once, and it checks the code before each commit:
 git config core.hooksPath .githooks
 ```
 
-Before you send a change, run `npm test`: the unit tests in `test/`, both checks above, the install test (`scripts/test-install.js`) and a build of the website. `npm run test:app` opens every theme in a browser and looks for errors. A change to what the server does with an event, or to what it lets out, gets a line in `test/`. When it is something you can see, also look at it with `scripts/try-theme.js` in 2D and 3D. GitHub runs all of this for every push and pull request, with the Docker version and the official checks for the plugin and the Firefox extension (`npm run check:plugin`, `npm run check:extension`). It takes no pictures (`.github/workflows/tests.yml`).
+Before you send a change, run `npm test`: the unit tests in `test/`, both checks above, the install test (`scripts/test-install.js`) and a build of the website. `npm run test:app` opens every theme in a browser and looks for errors. A change to what the server does with an event, or to what it lets out, gets a line in `test/`. When it is something you can see, also look at it with `scripts/try-theme.js` in 2D and 3D. GitHub runs all of this for every push and pull request, with the Docker version and the official check for the Firefox extension (`npm run check:extension`). It takes no pictures (`.github/workflows/tests.yml`).
 
 ## Writing
 

@@ -12,7 +12,7 @@ const skip = process.platform === 'win32' && 'only for Linux';
 
 function hook(name, event, env) {
   return new Promise((yes) => {
-    const child = spawn(process.execPath, [`hooks/${name}.js`], { cwd: ROOT, stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, CLAUDE_PLUGIN_DATA: '', ...env } });
+    const child = spawn(process.execPath, [`hooks/${name}.js`], { cwd: ROOT, stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, ...env } });
     let out = '';
     child.stdout.on('data', (c) => { out += c; });
     child.on('close', (code) => yes({ code, out }));
@@ -52,7 +52,7 @@ test('a session starts the server when there is none on either side, and one sta
   const version = () => fetch(`${at}/version`).then((r) => r.json(), () => null);
   const { out } = await hook('start', { hook_event_name: 'SessionStart', session_id: 's', cwd: '/home/me/shop' }, env);
   assert.match(JSON.parse(out).systemMessage, /Tinyfolk is running/);
-  assert.equal((await version()).startedBy, 'plugin');
+  assert.equal((await version()).startedBy, 'session');
   await hook('send', { hook_event_name: 'UserPromptSubmit', session_id: 's', cwd: '/home/me/shop' }, env);
   assert.equal((await fetch(`${at}/state`).then((r) => r.json()))[0].project, 'shop');
   const child = spawn(process.execPath, ['server/server.js'], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, ...env } });

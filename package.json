@@ -1,6 +1,6 @@
 {
   "name": "tinyfolk",
-  "version": "2.0.3",
+  "version": "3.0.0",
   "private": true,
   "homepage": "https://tinyfolk.dev",
   "license": "MIT",
@@ -14,7 +14,6 @@
     "setup": "node scripts/setup.js",
     "lint": "npx --yes oxlint@1.99.0",
     "check:extension": "npx --yes web-ext@10.10.0 lint --source-dir extension --no-config-discovery",
-    "check:plugin": "npx --yes @anthropic-ai/claude-code@latest plugin validate .",
     "test:app": "node scripts/test-app.js",
     "test": "node --test test/*.test.js && node scripts/check-theme.js && node sprites/check.js && node scripts/test-install.js && node scripts/build-site.js"
   }

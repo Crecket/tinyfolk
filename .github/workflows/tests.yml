@@ -38,8 +38,6 @@ jobs:
       - run: npm run lint
       - run: npm run check:extension
         if: always()
-      - run: npm run check:plugin
-        if: always()
 
   app:
     name: Every theme opens

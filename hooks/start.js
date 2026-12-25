@@ -1,7 +1,7 @@
-// Runs when a session starts, from plugin.js or as a hook of its own (scripts/setup.js): makes sure the server runs, then forwards the event to it.
+// The hook for a session that starts (scripts/setup.js installs it): makes sure the server runs, then forwards the event to it.
 // Starts the server in the background when nothing answers, and reuses any tinyfolk server that already answers
 // on the port, also one running elsewhere such as in WSL when this runs on Windows. Replaces a server that the
-// plugin started earlier on this machine when this plugin copy is a newer version. Always exits 0 within a few seconds, so Claude never waits long.
+// session started earlier on this machine when this copy is a newer version. Always exits 0 within a few seconds, so Claude never waits long.
 // Prints {"systemMessage": ...} only when there is something to tell the user, such as the page link.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -12,16 +12,14 @@ import { askWindows, forWindows } from './windows.js';
 
 const PORT = Number(process.env.TINYFOLK_PORT || 4747);
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-// CLAUDE_PLUGIN_DATA stays across plugin updates; without it (run by hand) the server saves in the project's data folder.
-const DATA = process.env.CLAUDE_PLUGIN_DATA || process.env.TINYFOLK_DATA || path.join(ROOT, 'data');
+const DATA = process.env.TINYFOLK_DATA || path.join(ROOT, 'data');
 const PAGE = `http://localhost:${PORT}`;
 const LOG_MAX = 1024 * 1024;
 
-// Hard stop, before the limit in plugin.js.
+// Hard stop, before the limit that scripts/setup.js gives this hook.
 setTimeout(() => process.exit(0), 6500).unref();
 
-// problem: Tinyfolk is off until someone does something. plugin.js keeps that on the screen.
-const say = (text, problem = false) => process.stdout.write(JSON.stringify({ systemMessage: text, ...(problem && process.env.CLAUDE_PLUGIN_DATA && { problem }) }) + '\n');
+const say = (text) => process.stdout.write(JSON.stringify({ systemMessage: text }) + '\n');
 
 function version() {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version || '0.0.0'; } catch { return '0.0.0'; }
@@ -67,7 +65,7 @@ async function running() {
 
 // True when the server's folder is a path of the other system: a WSL server seen from Windows, or the reverse.
 // Such a server cannot be restarted from here, so it is used as it is. The folder itself is not checked,
-// because a plugin update removes the folder of the version that started the server.
+// because it may be gone by now.
 function otherSystem(root) {
   if (typeof root !== 'string' || !root) return false;
   const windowsPath = /^([A-Za-z]:|\\\\)/.test(root);
@@ -79,7 +77,7 @@ function startServer(replacing) {
   fs.mkdirSync(path.dirname(logFile), { recursive: true });
   try { if (fs.statSync(logFile).size > LOG_MAX) fs.truncateSync(logFile, 0); } catch {}
   const out = fs.openSync(logFile, 'a'), logged = fs.fstatSync(out).size;
-  const env = { ...process.env, TINYFOLK_DATA: DATA, TINYFOLK_STARTED_BY: 'plugin', TINYFOLK_RETRY: replacing ? '1' : '' };
+  const env = { ...process.env, TINYFOLK_DATA: DATA, TINYFOLK_STARTED_BY: 'session', TINYFOLK_RETRY: replacing ? '1' : '' };
   const child = spawn(process.execPath, [path.join(ROOT, 'server', 'server.js')], { cwd: DATA, env, detached: true, stdio: ['ignore', out, out], windowsHide: true });
   child.unref();
   const server = { stopped: false, why: () => reason(logFile, logged) };
@@ -102,7 +100,7 @@ async function tellStart(server, news) {
   while (!up && Date.now() < until) {
     const { stopped } = server;
     up = (await request('GET', '/version'))?.status === 200;
-    if (!up && stopped) { say(`Tinyfolk could not start: ${server.why()}`, true); return false; }
+    if (!up && stopped) { say(`Tinyfolk could not start: ${server.why()}`); return false; }
     if (!up) await new Promise((r) => setTimeout(r, 100));
   }
   say(up ? news : `Tinyfolk is still starting. Its page will be at ${PAGE}`);
@@ -131,32 +129,15 @@ async function forward(event) {
   }
 }
 
-// The first time only: shows the page, so nobody has to look for its address. Not when a script runs Claude, or over SSH.
-async function openOnce() {
-  const { CLAUDE_PLUGIN_DATA: data, CLAUDE_CODE_SESSION_ATTENDED: attended, SSH_CONNECTION: ssh } = process.env;
-  const mark = path.join(data || '', 'page-opened');
-  if (!data || ssh || !/^(1|true)$/i.test(attended || '') || fs.existsSync(mark)) return;
-  if ((await request('GET', '/version'))?.status !== 200) return; // not up yet: next time
-  fs.mkdirSync(data, { recursive: true });
-  fs.writeFileSync(mark, `${new Date().toISOString()}\n`);
-  const [program, ...args] = { win32: ['rundll32', 'url.dll,FileProtocolHandler'], darwin: ['open'] }[process.platform] || ['xdg-open'];
-  await new Promise((resolve) => {
-    const child = spawn(program, [...args, PAGE], { detached: true, stdio: 'ignore' });
-    child.on('spawn', resolve).on('error', resolve); // without a browser the link in the message is enough
-    child.unref();
-  });
-}
-
 // In WSL: whether Tinyfolk runs on Windows. Then this session shows up there, next to those of Windows.
 async function runsOnWindows() {
-  if (process.env.CLAUDE_PLUGIN_DATA) return false; // the plugin's own events cannot take that way
   const res = await askWindows('GET', '/version', null, { again: true });
   try { return JSON.parse(res.text).name === 'tinyfolk'; } catch { return false; }
 }
 
 async function main() {
   if (Number(process.versions.node.split('.')[0]) < 24) {
-    say(`Tinyfolk needs Node.js 24 or newer (found ${process.version}): https://nodejs.org`, true);
+    say(`Tinyfolk needs Node.js 24 or newer (found ${process.version}): https://nodejs.org`);
     return;
   }
   const event = readStdin();
@@ -170,13 +151,14 @@ async function main() {
   if (info === null) {
     if (!(await tellStart(startServer(false), `Tinyfolk is running: ${PAGE}`))) return;
   } else if (info === 'other') {
-    say(`Tinyfolk cannot start: another program uses port ${PORT}. Close that program, or set TINYFOLK_PORT to a free port, and start a new session.`, true);
+    say(`Tinyfolk cannot start: another program uses port ${PORT}. Close that program, or set TINYFOLK_PORT to a free port, and start a new session.`);
     return;
   } else if (info === 'silent') {
-    say(`Tinyfolk does not answer on port ${PORT}. If it stays like this, restart your computer or close the program that uses that port.`, true);
+    say(`Tinyfolk does not answer on port ${PORT}. If it stays like this, restart your computer or close the program that uses that port.`);
   } else if (newer(mine, info.version)) {
     const elsewhere = otherSystem(info.root);
-    if (info.startedBy === 'plugin' && !elsewhere) {
+    // Versions before 3 say 'plugin' where newer ones say 'session'.
+    if (['session', 'plugin'].includes(info.startedBy) && !elsewhere) {
       await request('POST', '/shutdown');
       if (!(await tellStart(startServer(true), `Tinyfolk is updated to ${mine}: ${PAGE}`))) return;
     } else if (elsewhere) {
@@ -186,7 +168,6 @@ async function main() {
     }
   }
   await forward(await event);
-  await openOnce();
 }
 
-main().catch((err) => say(`Tinyfolk could not start: ${err.message}`, true)).finally(() => process.exit(0));
+main().catch((err) => say(`Tinyfolk could not start: ${err.message}`)).finally(() => process.exit(0));

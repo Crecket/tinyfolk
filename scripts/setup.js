@@ -14,7 +14,7 @@ import readline from 'node:readline/promises';
 import { createThemes, DEFAULT_THEME, OWN_FOLDER } from '../server/themes.js';
 import { ROOT, DATA_FOLDER, bringOldFiles } from '../server/folders.js';
 
-// The same events as in hooks/plugin.js, each through send.js with an absolute path: exec form runs node with no shell.
+// Each event goes through send.js with an absolute path: exec form runs node with no shell.
 // A session that starts goes through start.js, which also starts the server when it does not run yet.
 const SEND = path.join(ROOT, 'hooks', 'send.js'), START = path.join(ROOT, 'hooks', 'start.js');
 const TINYFOLK_SETTINGS = path.resolve(process.env.TINYFOLK_SETTINGS || path.join(DATA_FOLDER, 'settings.json'));
@@ -164,7 +164,7 @@ function unlinkSkill() {
   try { if (samePath(fs.readlinkSync(SKILL_LINK), SKILL)) { fs.unlinkSync(SKILL_LINK); console.log('Removed the folk-naming skill link.'); } } catch {}
 }
 
-// ---------- an old install as a plugin ----------
+// ---------- an old install as a plugin, which was possible before version 3 ----------
 
 // The tinyfolk plugin ids that are installed, and not turned off in user settings. Both that and
 // these hooks would send every event, so the server would see it twice. installed_plugins.json is
@@ -212,7 +212,7 @@ async function stopServer() {
   });
   let info = {};
   try { info = JSON.parse(await ask('GET', '/version')); } catch {}
-  if (info.name !== 'tinyfolk' || info.root !== ROOT || info.startedBy !== 'plugin') return; // 'plugin' is what every server says that a session started
+  if (info.name !== 'tinyfolk' || info.root !== ROOT || !['session', 'plugin'].includes(info.startedBy)) return; // 'plugin' is what versions before 3 say
   await ask('POST', '/shutdown');
   console.log('Stopped the server.');
 }
@@ -244,7 +244,10 @@ console.log('tinyfolk setup\n');
 const plugin = installedPlugin();
 if (plugin.length) {
   console.log(`Tinyfolk is also installed as a plugin (${plugin.join(', ')}), the old way. With these hooks as well, every event would arrive twice.`);
-  console.log('Take that out first with: claude plugin uninstall tinyfolk   Then run this setup again.\n');
+  console.log('Take that out first with: claude plugin uninstall tinyfolk   Then run this setup again.');
+  const kept = path.join(CONFIG, 'plugins', 'data', 'tinyfolk-tinyfolk', OWN_FOLDER);
+  if (fs.existsSync(kept) && fs.readdirSync(kept).length) console.log(`Themes you made yourself are in ${kept}. Copy them to ${path.join(DATA_FOLDER, OWN_FOLDER)} before you take it out.`);
+  console.log('');
 }
 
 // 1. Hooks

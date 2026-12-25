@@ -1,4 +1,0 @@
-{
-  "description": "Sends each Claude Code event to the Tinyfolk server on this computer, and starts that server when a session starts.",
-  "modules": ["./plugin.js"]
-}

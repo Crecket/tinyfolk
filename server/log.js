@@ -13,7 +13,7 @@ const clock = (d = new Date()) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-$
 // An error with its stack, for the ones nobody expected.
 export const full = (err) => (err instanceof Error ? err.stack || String(err) : format('%s', err));
 
-// file: also written there, or null for the screen alone, such as when the plugin already sends the screen to that file.
+// file: also written there, or null for the screen alone, such as when hooks/start.js already sends the screen to that file.
 // Everything that uses console.log and console.error goes through here from now on.
 export function startLog(file) {
   const said = new Map(), screen = { log: console.log, error: console.error };
