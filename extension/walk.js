@@ -21,6 +21,8 @@
   const OFFSCREEN_MS = 500; // a person holds on this long when its edge scrolls away, then drops back in
   const SIDE = { least: 340, share: 0.35 }; // how wide the left or right side is, in pixels and as a share of the window
   const HOP = { near: 30, cooldown: 1500 };
+  const REST_MS = 80; // while nobody moves, the picture changes only this often
+  const RESTING = ['idle', 'sit'];
   const CHEER_MS = 1500, FADE_MS = 600;
   const LOOKS = { bg: '#fff7e6', text: '#1d1724', border: '#1d1724', alert: '#e0453a' };
   const HEADS = 'header, nav, h1, h2, h3, [role=banner], [role=navigation]';
@@ -73,6 +75,7 @@
     let shown = [], extra = 0;
     let mouse = null, hovered = null;
     let running = false, raf = 0, lastFrame = 0, lastScan = 0, scanQueued = false;
+    let resting = false, scrolledAt = 0;
 
     // From where to where they may go, in pixels.
     function zone() {
@@ -588,6 +591,7 @@
     function frame(now) {
       if (!running) return;
       raf = requestAnimationFrame(frame);
+      if (resting && now - lastFrame < REST_MS && now - scrolledAt > 300) return;
       const dt = Math.min(0.05, (now - (lastFrame || now)) / 1000);
       lastFrame = now;
       if (now - lastScan > RESCAN_MS) scan();
@@ -604,6 +608,7 @@
       ctx.clearRect(0, 0, innerWidth, innerHeight);
       if (shown.every((id) => !walkers.get(id) || walkers.get(id).gone)) { hovered = null; showCard(now); drawCounter(); stop(); return; } // nobody left: rest until the next update
       const order = shown.map((id) => [walkers.get(id), folk.get(id)]).filter(([w, m]) => w && m && !w.gone).sort((a, b) => a[0].y - b[0].y);
+      resting = order.every(([w]) => RESTING.includes(w.mode));
       for (const [w, m] of order) {
         ctx.globalAlpha = w.mode === 'fade' ? clamp(1 - (now - w.doneAt - CHEER_MS) / FADE_MS, 0, 1) : 1;
         drawPerson(w, m, now);
@@ -626,7 +631,7 @@
       cancelAnimationFrame(raf);
     }
 
-    const onScroll = () => queueScan();
+    const onScroll = () => { scrolledAt = performance.now(); queueScan(); };
     const onMove = (e) => { if (e.isTrusted) mouse = { x: e.clientX, y: e.clientY }; };
     const onLeave = () => { mouse = null; };
     const onVisible = () => (document.hidden ? stop() : shown.length && start());

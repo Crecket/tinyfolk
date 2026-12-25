@@ -227,7 +227,7 @@ Make it shorter with `--only world,sides,rooms,cast,actions,turns,events,weather
 - In the page's address, for a look of your own: `demo`, `mode=2d` or `3d`, `daylight=day` or `night`, `weather=<kind>`, `settings`.
 - For the 2D art up close, `--only world --size 3000x1860` is quicker than all rooms. On a busy computer ask for one to four rooms at a time, and run one 3D job at once: two side by side ran out of time.
 - Its pictures have no shadows. For those: `node scripts/measure-3d.js <id> --pictures <folder>`.
-- Look at every picture yourself. A 3D picture once came out empty without an error.
+- Look at every picture yourself.
 - Emoji may show as boxes in this browser. That is not a mistake in the theme.
 - Not in the pictures, so check it in the page: the list view, people resting, and someone on the way between two rooms.
 
@@ -237,12 +237,12 @@ The rooms are half of a theme. The other half is the place they are in: with it,
 
 **Answer these before you draw**, in a line each:
 
-**Cover the signs and look at the picture: can you still tell what place it is?** If not, the rooms may be fine but the place around them says nothing. List the five things everyone would draw for it and put those between the rooms, large. Museum first had ten beautiful rooms on a dark wooden floor and nobody saw a museum; pale marble, walls full of framed paintings, two dinosaurs, statues, glass cases and a red carpet fixed it.
-
 1. **Where is it really?** One level up from the rooms: a desk is in an office, an aquarium in a living room, a camp in a valley, a train in a landscape, a space station above a planet.
 2. **Who was just here?** Signs of use tell more than decoration: a cardigan over the chair, balls of paper next to the bin, slippers under the table, wet footprints, a half-eaten apple.
 3. **How big are the people?** Next to something everybody knows, such as a mug, a shoe or a cat, it shows at once. Fridge was a row of coloured boxes until a milk carton stood next to them. Take one such thing as the ruler and size the rest by it: one big mug says more than three small cups.
 4. **What is outside the window, or behind the hills?** Something further away makes a place part of a world: a skyline, mountains, other ships, lights in the distance.
+
+**Cover the signs and look at the picture: can you still tell what place it is?** If not, the rooms may be fine but the place around them says nothing. List the five things everyone would draw for it and put those between the rooms, large. Museum first had ten beautiful rooms on a dark wooden floor and nobody saw a museum; pale marble, walls full of framed paintings, two dinosaurs, statues, glass cases and a red carpet fixed it.
 
 **Then fill it in rings, from near to far.** Give each ring a few large things, and fewer details the further away it is:
 
