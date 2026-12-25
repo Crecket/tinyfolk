@@ -315,7 +315,7 @@
     "oops": {
       "label": "BAM turns into OOPS",
       "seconds": 4,
-      "turns": { "museum-bam": "museum-oops" },
+      "turns": { "museum-hall-bam": "museum-hall-oops" },
       "particles": { "colors": ["#2f6ae0", "#e8342c", "#1c1a1a"], "count": 26, "speed": [0.8, 2], "spread": 85, "life": [0.7, 1.4], "gravity": 3, "size": 0.12, "area": 0.2 }
     },
     "offer": {
@@ -816,7 +816,7 @@
         ],
         "furniture": [
           { "id": "museum-hall-pop", "x": -1, "y": -5, "layer": "wall" },
-          { "id": "museum-bam", "x": -1, "y": -4, "layer": "wall" },
+          { "id": "museum-hall-bam", "x": -0.6, "y": -5, "layer": "wall" },
           { "id": "museum-pop-target", "x": 1, "y": 1, "base": 1 },
           { "id": "museum-pop-target", "x": 6, "y": 1, "base": 1 },
           { "id": "museum-pop-target", "x": 11, "y": 1, "base": 1 },
