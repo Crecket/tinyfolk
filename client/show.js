@@ -1,6 +1,6 @@
 // The settings sidebar: which visuals are drawn, the light, the weather and the quality. The hover card always shows everything.
 // Choices stay in this browser. Drawing code asks FolkShow.on('<key>'); page styles use the class hide-<key> on the body.
-// Theme, layout, projects and notes sit in the same sidebar, but belong to index.html and notes.js.
+// Theme, layout, projects and notes sit in the same sidebar, but belong to client/page/ and notes.js.
 (() => {
   // only: '3d' for what the flat world does not have. world: only where characters walk around.
   const SHOWN = [

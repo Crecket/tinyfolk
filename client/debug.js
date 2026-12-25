@@ -1,5 +1,5 @@
 // The debug window: the / key shows numbers for finding what is slow. While it is closed nothing is counted.
-// The worlds report every frame here, index.html every message from the server.
+// The worlds report every frame here, page/connection.js every message from the server.
 (() => {
   const SHOW_MS = 250, KEEP_MS = 5000, GRAPH = { w: 260, h: 44, top: 50 }; // top: milliseconds at the top edge of the graph
   let box = null, text = null, graph = null, open = false, last = 0, shownAt = 0;

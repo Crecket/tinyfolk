@@ -25,6 +25,30 @@
         "settings": "writable", "theme": "readonly", "themeFor": "readonly", "world": "readonly"
       }
     },
+    {
+      "files": ["client/page/**"],
+      "globals": {
+        "FolkLoading": "readonly", "FolkOwnThemes": "readonly", "FolkWorld": "readonly", "renderList": "readonly",
+        "applyZoom": "readonly", "card": "readonly", "CLOSE_ICON": "readonly", "connect": "readonly", "connected": "writable", "dragging": "writable", "dragTo": "readonly",
+        "drawLabel": "readonly", "dropPanel": "readonly", "dwellDue": "writable", "dwellTimer": "writable", "EMPTY_MS": "readonly", "emptyNote": "readonly", "emptyTimer": "writable",
+        "esc": "readonly", "faceOf": "readonly", "family": "readonly", "fillRect": "readonly", "focusId": "writable", "folderName": "readonly", "folk": "readonly", "forget": "readonly",
+        "freeRects": "readonly", "GAP": "readonly", "in3d": "readonly", "info": "readonly", "known": "readonly", "L": "readonly", "lastBusy": "readonly", "lastCalled": "writable",
+        "lastNote": "writable", "lastStation": "readonly", "lastTheme": "readonly", "lastTick": "writable", "layoutNow": "readonly", "LAYOUTS": "readonly", "layoutSplit": "readonly",
+        "load3d": "readonly", "loading3d": "writable", "loadingStage": "readonly", "lookOf": "readonly", "looks": "readonly", "MAX_WALK_MS": "readonly", "meta": "writable",
+        "MIN_ZOOM": "readonly", "mode": "writable", "modeFor": "readonly", "more": "readonly", "movedAt": "readonly", "offline": "writable", "openInfo": "readonly", "openStack": "readonly",
+        "pageTheme": "writable", "panels": "readonly", "pickTheme": "readonly", "planSplit": "readonly", "projectList": "readonly", "projectOf": "readonly", "quarterRect": "readonly",
+        "realFolk": "readonly", "render": "readonly", "renderAfter": "readonly", "renderControls": "readonly", "renderEmpty": "readonly", "renderScene": "readonly",
+        "renderSettings": "readonly", "renderSplit": "readonly", "renderViews": "readonly", "renderWorld": "readonly", "savedSnaps": "readonly", "saveProjectTheme": "readonly",
+        "saveSettings": "readonly", "sawEvent": "writable", "saysOf": "readonly", "seen": "readonly", "settings": "writable", "settingsKey": "writable", "shareRects": "readonly",
+        "showGhost": "readonly", "showTheme": "readonly", "showThemeButton": "readonly", "showView": "readonly", "showZoom": "readonly", "SNAP_HOLD_MS": "readonly",
+        "SNAP_QUARTERS": "readonly", "snapZone": "readonly", "solid": "readonly", "SPAWN_MS": "readonly", "splitIds": "writable", "splitOrder": "readonly", "splitPlaces": "readonly",
+        "splitWorlds": "readonly", "SPRITE_SCALE": "readonly", "spritesReady": "writable", "spritesSettled": "writable", "startDrag": "readonly", "stationFor": "readonly",
+        "stats": "writable", "step": "readonly", "stillBusy": "readonly", "stroll": "readonly", "swapWorlds": "readonly", "targets": "readonly", "theme": "writable", "themeFor": "readonly",
+        "themeOptions": "readonly", "themes": "writable", "themeShown": "writable", "tick": "readonly", "toggle": "readonly", "toPx": "readonly", "usingSprites": "readonly",
+        "usingWorld": "readonly", "view": "writable", "WALK_SPEED": "readonly", "walkers": "readonly", "world": "writable", "world3d": "writable", "zoomWorlds": "readonly"
+      },
+      "rules": { "no-unused-vars": ["error", { "vars": "local", "args": "none" }], "no-redeclare": "off" }
+    },
     { "files": ["client/list.js"], "rules": { "no-unused-vars": ["error", { "vars": "local", "args": "none" }] } }
   ]
 }
