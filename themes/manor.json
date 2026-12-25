@@ -649,7 +649,7 @@
           {"id": "manor-grave-cross", "x": 3, "y": 1},
           {"id": "manor-grave-crooked", "x": 9, "y": 1},
           {"id": "manor-grave", "x": 11, "y": 1},
-          {"id": "manor-dead-tree", "x": 4, "y": 0, "base": 1},
+          {"id": "manor-dead-tree", "x": 1, "y": 2, "base": 1},
           {"id": "manor-grave-cross", "x": 0, "y": 5},
           {"id": "manor-grave", "x": 3, "y": 5},
           {"id": "manor-grave", "x": 8, "y": 5},
@@ -658,22 +658,35 @@
           {"id": "manor-grave", "x": 3, "y": 9},
           {"id": "manor-grave-cross", "x": 8, "y": 9},
           {"id": "manor-grave", "x": 11, "y": 9},
-          {"id": "manor-dug-earth", "x": 8, "y": 2, "layer": "floor"},
+          {"id": "manor-dug-earth", "x": 9, "y": 2, "layer": "floor"},
           {"id": "manor-dug-earth", "x": 1, "y": 6, "layer": "floor"},
           {"id": "manor-dug-earth", "x": 9, "y": 7, "layer": "floor"},
-          {"id": "manor-mushrooms", "x": 7, "y": 2},
+          {"id": "manor-mushrooms", "x": 4, "y": 3},
           {"id": "manor-mushrooms", "x": 2, "y": 10},
           {"id": "manor-skulls", "x": 7, "y": 6},
           {"id": "manor-angel", "x": 6, "y": 5, "base": 1},
           {"id": "manor-pumpkin", "x": 5, "y": 9},
-          {"id": "manor-candles", "x": 5, "y": 6}
+          {"id": "manor-candles", "x": 7, "y": 5},
+          {"id": "manor-roots", "x": 4, "y": 3, "layer": "floor"},
+          {"id": "manor-roots", "x": 8, "y": 10, "layer": "floor"},
+          {"id": "manor-mausoleum", "x": 5, "y": 0, "base": 2},
+          {"id": "manor-grave-heart", "x": 2, "y": 0, "base": 1},
+          {"id": "manor-grave-heart", "x": 9, "y": 4, "base": 1},
+          {"id": "manor-grave-obelisk", "x": 2, "y": 7, "base": 1},
+          {"id": "manor-grave-obelisk", "x": 10, "y": 7, "base": 1},
+          {"id": "manor-grave-open", "x": 4, "y": 6, "base": 1},
+          {"id": "manor-grave-cross", "x": 1, "y": 11},
+          {"id": "manor-grave-crooked", "x": 4, "y": 11},
+          {"id": "manor-grave", "x": 9, "y": 11},
+          {"id": "manor-glow-shrooms", "x": 11, "y": 3},
+          {"id": "manor-glow-shrooms", "x": 0, "y": 7}
         ],
         "spots": [
           {"x": 0, "y": 2, "for": ["git"]},
           {"x": 3, "y": 2, "for": ["git"]},
           {"x": 11, "y": 2, "face": "left", "for": ["git"]},
           {"x": 10, "y": 2, "face": "left", "for": ["searching"]},
-          {"x": 8, "y": 3, "for": ["searching"]},
+          {"x": 9, "y": 3, "for": ["searching"]},
           {"x": 1, "y": 7, "for": ["searching"]},
           {"x": 3, "y": 6, "face": "left", "for": ["git"]},
           {"x": 11, "y": 6, "face": "left", "for": ["git"]},
@@ -682,8 +695,8 @@
           {"x": 0, "y": 6, "for": ["searching"]},
           {"x": 8, "y": 10, "for": ["git"]},
           {"x": 3, "y": 10, "for": ["git"]},
-          {"x": 7, "y": 4},
-          {"x": 5, "y": 8},
+          {"x": 4, "y": 5},
+          {"x": 7, "y": 8},
           {"x": 10, "y": 11, "face": "left"}
         ]
       },
@@ -874,6 +887,9 @@
         ],
         "furniture": [
           {"id": "manor-house-crypt", "x": -1, "y": -5, "layer": "wall"},
+          {"id": "manor-seal", "x": 4, "y": 3, "layer": "floor"},
+          {"id": "manor-cobweb", "x": 0, "y": -2, "layer": "wall"},
+          {"id": "manor-cobweb-right", "x": 10, "y": -2, "layer": "wall"},
           {"id": "manor-sarcophagus", "x": 0, "y": 1},
           {"id": "manor-sarcophagus", "x": 5, "y": 1, "phase": 600},
           {"id": "manor-sarcophagus", "x": 10, "y": 1, "phase": 1100},
@@ -886,7 +902,10 @@
           {"id": "manor-skulls", "x": 0, "y": 8},
           {"id": "manor-skulls", "x": 12, "y": 8},
           {"id": "manor-ghost-flame", "x": 5, "y": 5},
-          {"id": "manor-ghost-flame", "x": 11, "y": 5, "phase": 200}
+          {"id": "manor-ghost-flame", "x": 11, "y": 5, "phase": 200},
+          {"id": "manor-bone-altar", "x": 5, "y": 7, "base": 1},
+          {"id": "manor-coffin-open", "x": 11, "y": 6, "base": 1},
+          {"id": "manor-roots", "x": 1, "y": 7, "layer": "floor"}
         ],
         "spots": [
           {"x": 1, "y": 3},
@@ -897,8 +916,8 @@
           {"x": 2, "y": 7},
           {"x": 8, "y": 7},
           {"x": 4, "y": 5, "face": "left"},
-          {"x": 10, "y": 6, "face": "left"},
-          {"x": 6, "y": 7},
+          {"x": 10, "y": 7, "face": "left"},
+          {"x": 6, "y": 6},
           {"x": 12, "y": 3, "face": "left"},
           {"x": 3, "y": 7}
         ]
@@ -950,8 +969,8 @@
       "effect": "change",
       "wear": {"body": "body/manor-bat", "off": ["head", "back", "face", "body", "hair"], "colors": {"C": "#6a4a96", "c": "#46306a", "E": "#ffd24a"}}
     },
-    "shore": {"tile": "manor-grass-1", "width": 3.4, "wobble": 3, "size": 6, "seed": 7, "wet": "#4a6f5c", "drop": 1.8, "cliff": "#554f6c", "shine": 0, "billows": 1.5, "water": [{"color": "#a3a8cc", "to": 0.8}, {"color": "#7f86b4", "to": 2.4}, {"color": "#5f6698", "to": 4.6}, {"color": "#454b7c", "to": 8}], "foam": {"color": "#b9bedd", "seconds": 16}, "paths": {"tile": "manor-gravel", "width": 1.5, "lines": [{"points": [[47, 25.4]], "width": 8.6}, {"points": [[7.8, 20.2], [9.5, 22], [14, 22.6], [35, 22.4], [43, 24.5]], "width": 1.9}, {"points": [[51, 24.5], [57, 22.4], [68, 22.6], [71.5, 20]], "width": 1.9}, [[22.5, 19.5], [22.5, 22.5]], [[34.5, 20.5], [34.8, 22.4]], [[60.5, 20.5], [60, 22.4]], [[16.5, 34.5], [17.6, 33.5], [17.4, 28], [18, 22.5]], [[34, 34.5], [36.5, 33.5], [38.5, 30], [43, 28]], [[57.5, 34.5], [56, 33], [54.5, 29.5], [51, 28]], {"points": [[47.5, 20.5], [47.5, 34]], "width": 2.6}, {"points": [[47.5, 41], [47.6, 44], [46.4, 48.5]], "width": 2.2}]}, "land": [{"x": 8, "y": 25, "r": 5}, {"x": 1, "y": 25, "r": 4}, {"x": 74, "y": 25, "r": 4}, {"x": 17, "y": 24, "r": 5}, {"x": 28, "y": 26, "r": 5}, {"x": 37, "y": 28, "r": 6}, {"x": 41, "y": 25, "r": 4}, {"x": 38, "y": 37, "r": 4}, {"x": 47.5, "y": 30, "r": 6}, {"x": 57, "y": 30, "r": 6}, {"x": 56, "y": 37, "r": 4}, {"x": 67, "y": 25, "r": 5}, {"x": 47.5, "y": 43, "r": 2.6}, {"x": 47, "y": 46.5, "r": 2.2}, {"x": -5.5, "y": 20.5, "r": 3}, {"x": 84, "y": 38, "r": 3}]},
-    "scatter": [{"id": "manor-fir", "chance": 0.042, "shore": [2.5, 13]}, {"id": "manor-dead-tree-wide", "chance": 0.03, "shore": [-2.2, -1]}, {"id": "manor-tuft", "chance": 0.09, "shore": [-9, -0.5]}],
+    "shore": {"tile": "manor-grass-1", "width": 3.4, "wobble": 3, "size": 6, "seed": 7, "wet": "#4a6f5c", "drop": 1.8, "cliff": "#554f6c", "shine": 0, "billows": 1.5, "water": [{"color": "#a3a8cc", "to": 0.8}, {"color": "#7f86b4", "to": 2.4}, {"color": "#5f6698", "to": 4.6}, {"color": "#454b7c", "to": 8}], "foam": {"color": "#b9bedd", "seconds": 16}, "paths": {"tile": "manor-gravel", "width": 1.5, "lines": [{"points": [[47, 25.4]], "width": 8.6}, {"points": [[7.8, 20.2], [9.5, 22], [14, 22.6], [35, 22.4], [43, 24.5]], "width": 1.9}, {"points": [[51, 24.5], [57, 22.4], [68, 22.6], [71.5, 20]], "width": 1.9}, [[22.5, 19.5], [22.5, 22.5]], [[34.5, 20.5], [34.8, 22.4]], [[60.5, 20.5], [60, 22.4]], [[16.5, 34.5], [17.6, 33.5], [17.4, 28], [18, 22.5]], [[34, 34.5], [36.5, 33.5], [38.5, 30], [43, 28]], [[57.5, 34.5], [56, 33], [54.5, 29.5], [51, 28]], {"points": [[47.5, 20.5], [47.5, 34]], "width": 2.6}, {"points": [[47.5, 41], [47.6, 44], [46.4, 48.5]], "width": 2.2}]}, "land": [{"x": 8, "y": 25, "r": 5}, {"x": 1, "y": 25, "r": 4}, {"x": 74, "y": 25, "r": 4}, {"x": 17, "y": 24, "r": 5}, {"x": 28, "y": 26, "r": 5}, {"x": 37, "y": 28, "r": 6}, {"x": 41, "y": 25, "r": 4}, {"x": 38, "y": 37, "r": 4}, {"x": 47.5, "y": 30, "r": 6}, {"x": 57, "y": 30, "r": 6}, {"x": 56, "y": 37, "r": 4}, {"x": 67, "y": 25, "r": 5}, {"x": 47.5, "y": 43, "r": 2.6}, {"x": 47, "y": 46.5, "r": 2.2}, {"x": -5.5, "y": 20.5, "r": 3}, {"x": 84, "y": 38, "r": 3}, {"x": -6.5, "y": 34.5, "r": 4}, {"x": 85.5, "y": 15, "r": 4.2}]},
+    "scatter": [{"id": "manor-fir", "chance": 0.042, "shore": [2.5, 13]}, {"id": "manor-dead-tree-wide", "chance": 0.03, "shore": [-2.2, -1]}, {"id": "manor-leaves", "chance": 0.03, "shore": [-9, -0.7]}, {"id": "manor-glow-shrooms", "chance": 0.012, "shore": [-4, -0.7]}, {"id": "manor-tuft", "chance": 0.09, "shore": [-9, -0.5]}],
     "furniture": [
       {"id": "manor-fountain", "x": 45, "y": 23, "base": 3, "layer": "stand"},
       {"id": "manor-lamp-post", "x": 14, "y": 20, "base": 1, "phase": 700, "layer": "stand"},
@@ -1007,6 +1026,23 @@
       {"id": "manor-dead-tree", "x": 82, "y": 34, "base": 1, "layer": "stand"},
       {"id": "manor-angel", "x": 85, "y": 37, "base": 1, "layer": "stand"},
       {"id": "manor-mushrooms", "x": 82, "y": 38},
+      {"id": "manor-scarecrow", "x": 4, "y": 21, "base": 1, "layer": "stand"},
+      {"id": "manor-pumpkin-patch", "x": 6, "y": 24},
+      {"id": "manor-pumpkin-patch", "x": 2, "y": 25},
+      {"id": "manor-well", "x": 11, "y": 22, "base": 1, "layer": "stand"},
+      {"id": "manor-topiary-ghost", "x": 39, "y": 24, "base": 1, "layer": "stand"},
+      {"id": "manor-topiary-cat", "x": 55, "y": 24, "base": 1, "layer": "stand"},
+      {"id": "manor-grave-open", "x": 59, "y": 22, "base": 1, "layer": "stand"},
+      {"id": "manor-cottage", "x": -9, "y": 30, "base": 2, "layer": "stand"},
+      {"id": "manor-chapel", "x": 83, "y": 8, "base": 2, "layer": "stand"},
+      {"id": "manor-grave-obelisk", "x": 87, "y": 14, "layer": "stand"},
+      {"id": "manor-grave", "x": 82, "y": 17},
+      {"id": "manor-scarecrow", "x": -5, "y": 33, "base": 1, "layer": "stand"},
+      {"id": "manor-roots", "x": 12, "y": 40, "layer": "floor"},
+      {"id": "manor-roots", "x": 56, "y": 26, "layer": "floor"},
+      {"id": "manor-glow-shrooms", "x": 36, "y": 26},
+      {"id": "manor-glow-shrooms", "x": 53, "y": 32},
+      {"id": "manor-glow-shrooms", "x": 75, "y": 26},
       {"id": "manor-iron-fence", "x": 16, "y": 38, "layer": "stand"},
       {"id": "manor-iron-fence", "x": 17, "y": 38, "layer": "stand"},
       {"id": "manor-iron-fence", "x": 18, "y": 38, "layer": "stand"},
@@ -1114,6 +1150,12 @@
       "manor-door": [1, 4, "wood"]
     },
     "grain": {"wood": "uwvxi", "stone": "qstDEQ", "leaf": "ghlLGF"},
+    "around": [
+      {"model": "manor-far-village", "at": [38, -23], "side": "top"},
+      {"model": "manor-far-side", "at": [-29, 20], "turn": 90, "side": "left"},
+      {"model": "manor-far-side", "at": [107, 20], "turn": -90, "side": "right"},
+      {"model": "manor-far-front", "at": [38, 66], "turn": 180, "side": "bottom"}
+    ],
     "stars": {"amount": 1400, "size": 1.8, "colors": ["#ffffff", "#cdbdf2", "#ffe9b0"], "vary": 0.7},
     "night": {"sky": "#25234a", "sun": {"color": "#c3c8ff", "strength": 2.0}, "ambient": {"sky": "#8f8cc8", "ground": "#4a5560", "strength": 1.55}, "lamps": 2.4},
     "dusk": {"sky": "#c2607a", "sun": "#ff9a6a"}
@@ -1209,7 +1251,7 @@
     "faces": {"waiting": "worried", "resting": "content", "working": "neutral", "asking": "worried", "testing": "puzzled"}
   },
   "pets": {
-    "count": [3, 5],
+    "count": [4, 6],
     "kinds": {
       "cat": {
         "piece": "manor-cat",
@@ -1233,6 +1275,7 @@
         "size": 0.85,
         "pleases": {"face": "surprised", "hold": 3, "show": ["🕷", "😳"], "hop": 0.25}
       },
+      "hand": {"piece": "manor-hand", "rooms": ["hall", "crypt", "study", "graveyard"], "max": 1, "speed": 1.9, "hop": 0.06, "roams": 0.3, "visits": 0.45, "naps": 0.05, "pleases": {"face": "surprised", "hold": 4, "show": ["🫱", "😱", "🤝"], "hop": 0.3}},
       "spook": {
         "piece": "manor-ghostlet",
         "rooms": ["seance", "crypt", "hall", "graveyard"],
