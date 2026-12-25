@@ -1,6 +1,6 @@
 # Tinyfolk
 
-Little live characters for your Claude Code agents. Every session and every helper it starts becomes someone who walks around, does the work you can see, and waves when they need you.
+Visualize your Claude Code agents: show every agent and subagent as a little character in a tiny 2D or 3D world. They walk around, do the work you can see, and wave when they need you.
 
 **[tinyfolk.dev](https://tinyfolk.dev)**, with a [demo](https://tinyfolk.dev/demo) you can try without installing anything.
 

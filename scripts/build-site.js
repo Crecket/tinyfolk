@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { logo } from './logo.js';
 import { createThemes, DEFAULT_THEME as FIRST } from '../server/themes.js';
 
 
@@ -18,17 +19,6 @@ const walk = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true
 
 // Every .json in a folder as one object: { "parts/hair/short": {…} }. Hundreds of small files would each be a request.
 const bundle = (dir) => Object.fromEntries(walk(dir).filter((f) => f.endsWith('.json')).map((f) => [f.slice(dir.length + 1, -5), json(f)]));
-
-// The name in blocks, like the characters. Each row is one line of the letter.
-const LETTERS = { t: ['.#.', '###', '.#.', '.#.', '.#.', '.##', '...'], i: ['#', '.', '#', '#', '#', '#', '.'], n: ['....', '....', '###.', '#..#', '#..#', '#..#', '....'], y: ['....', '....', '#..#', '#..#', '.###', '...#', '###.'], f: ['.##', '#..', '###', '#..', '#..', '#..', '...'], o: ['....', '....', '.##.', '#..#', '#..#', '.##.', '....'], l: ['#', '#', '#', '#', '#', '#', '.'], k: ['#...', '#...', '#..#', '#.#.', '##..', '#.##', '....'] };
-function logo(word) {
-  let x = 0, d = '';
-  for (const letter of word) {
-    LETTERS[letter].forEach((row, y) => [...row].forEach((on, i) => { if (on === '#') d += `M${x + i} ${y}h1v1h-1z`; }));
-    x += LETTERS[letter][0].length + 1;
-  }
-  return `<svg viewBox="0 0 ${x - 1} 7" aria-hidden="true" shape-rendering="crispEdges"><path d="${d}"/></svg>`;
-}
 
 // ---------- the worlds on the homepage: every theme, made from its own data ----------
 
@@ -100,8 +90,8 @@ function build() {
   const placed = (text) => text.replace(/(["'`(])\/(client|sprites|models|icons|files|previews|look\.js)(?=[/"'`)])/g, `$1/${version}/$2`);
   const pages = {
     'index.html': withWorlds(read('site/index.html'), worlds).replace('<!-- LOGO -->', () => logo('tinyfolk'))
-      .replace('<!-- SHARE -->', `<link rel="canonical" href="${SITE}/">\n<meta property="og:url" content="${SITE}/">\n<meta property="og:image" content="${SITE}/${version}/files/world-${FIRST}.jpg">`),
-    'demo.html': read('client/index.html').replace('<title>Tinyfolk</title>', '<title>Tinyfolk demo: a little world of Claude Code agents</title>\n<meta name="description" content="Watch made-up Claude Code agents work, rest and ask for help in a tiny 2D or 3D world. Nothing to install.">' + `\n<link rel="canonical" href="${SITE}/demo">`)
+      .replace('<!-- SHARE -->', `<link rel="canonical" href="${SITE}/">\n<meta property="og:url" content="${SITE}/">\n<meta property="og:image" content="${SITE}/${version}/files/share.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Tinyfolk: little pixel characters at work, one of them waving because it needs you">`),
+    'demo.html': read('client/index.html').replace('<title>Tinyfolk</title>', '<title>Tinyfolk demo: a little world of Claude Code agents</title>\n<meta name="description" content="Watch made-up Claude Code agents and subagents work, rest and ask for help in a tiny 2D or 3D world. Nothing to install.">' + `\n<link rel="canonical" href="${SITE}/demo">`)
       .replace('<script src="/sprites/sprite.js">', '<script src="/files/server.js"></script>\n$&'),
   };
 
