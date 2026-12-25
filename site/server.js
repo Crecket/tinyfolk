@@ -1,5 +1,5 @@
 // Stands in for server.js on the website, where the demo has no server behind it. Runs before the page's own code and answers the few
-// things it asks for: the first message with the themes, the choices it saves, and the art, which comes as one file instead of hundreds.
+// things it asks for: the first message with the themes, the choices it saves, and the art, which comes as a few files instead of hundreds.
 (() => {
   const FILES = '/files', STORE = 'tinyfolk-site'; // the build puts the version in front of /files
   const real = window.fetch.bind(window), bundles = {};
@@ -18,7 +18,7 @@
   window.fetch = async (url, init) => {
     const { pathname } = new URL(url, location.href);
     const art = /\/(sprites|models)\/(.+)\.json$/.exec(pathname);
-    if (art) { const file = (await bundle(art[1]))[art[2]]; return file ? answer(file) : answer({}, 404); }
+    if (art) { const file = (await bundle(/^(furniture|tiles)\//.test(art[2]) ? 'rooms' : art[1]))[art[2]]; return file ? answer(file) : answer({}, 404); }
     if (init?.method === 'POST') {
       const change = JSON.parse(init.body);
       if (pathname === '/theme') { save({ theme: change.id }); FolkSync.choose(change.id); }

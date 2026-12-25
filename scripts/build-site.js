@@ -10,7 +10,6 @@ import { fileURLToPath } from 'node:url';
 import { logo } from './logo.js';
 import { createThemes, DEFAULT_THEME as FIRST } from '../server/themes.js';
 
-
 const SITE = (process.env.SITE_URL || 'https://tinyfolk.dev').replace(/\/+$/, '');
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = path.join(ROOT, 'dist');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -72,7 +71,10 @@ function build() {
   const themes = createThemes({ dir: ROOT, own: path.join(ROOT, 'site', 'no-own-themes') }).load({}); // only ours, never the themes of whoever builds this
   const meta = json('server/meta.json');
   files['files/themes.json'] = JSON.stringify({ themes: Object.fromEntries(Object.entries(themes).map(([id, t]) => [id, { id, ...t }])), meta: { tools: meta.tools || {}, activities: meta.activities || [], describe: meta.describe || {} } });
-  for (const dir of ['sprites', 'models']) files[`files/${dir}.json`] = JSON.stringify(bundle(dir));
+  const art = Object.entries(bundle('sprites')), ofRooms = ([name]) => /^(furniture|tiles)\//.test(name);
+  files['files/sprites.json'] = JSON.stringify(Object.fromEntries(art.filter((a) => !ofRooms(a)))); // the characters, all that the homepage shows
+  files['files/rooms.json'] = JSON.stringify(Object.fromEntries(art.filter(ofRooms)));
+  files['files/models.json'] = JSON.stringify(bundle('models'));
   for (const f of ['server.js', 'sync.js', 'folk.js', 'home.js']) files[`files/${f}`] = read(`site/${f}`);
   for (const f of fs.readdirSync(path.join(ROOT, 'site')).filter((f) => f.endsWith('.jpg'))) files[`files/${f}`] = fs.readFileSync(path.join(ROOT, 'site', f));
   for (const f of fs.readdirSync(path.join(ROOT, 'themes/previews')).filter((f) => f.endsWith('.jpg'))) files[`previews/${f}`] = fs.readFileSync(path.join(ROOT, 'themes/previews', f));
