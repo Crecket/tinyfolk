@@ -175,6 +175,7 @@ What was really measured, in new tokens. The last three rows of the table above 
 | 31 new parts in 2D and 3D and 15 classes | 390,000 | about $5 |
 | 41 creature heads, 8 outfits and 6 hats in 2D and 3D, the code for them and new casts for ten themes (Opus 5.6) | 404,000 | not measured |
 | A look at all eleven themes after that: lighter 3D, big things around Fridge, tests and guides | about 200,000 | not measured |
+| A redesign of all eleven themes in 2D and 3D, by seven agents with one to three themes each (Opus 5.6), as Claude Code counts it | 260,000 to 340,000 for an agent with one theme, 75,000 to 120,000 a theme for one with two or three | not measured |
 
 When the theme is done, say what it really used if you can see it, next to the estimate.
 

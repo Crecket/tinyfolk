@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "Night Train",
-  "about": "A train that never stops, through woods, villages and snow. Conductors, stokers and passengers read in the library car, shovel coal in the engine and sleep in a bunk.",
+  "about": "Two trains that never stop, side by side through woods, villages and snow. Conductors, stokers and passengers read in the library car, shovel coal in the engine and sleep in a bunk.",
   "renderer": "sprites",
   "motion": true,
   "modes": ["2d", "3d"],

@@ -1,13 +1,13 @@
 {
-  "airport": {"look":"f632958d9ad6","light":"day","closer":1.2,"down":0},
-  "deepsea": {"look":"345cffcd1340","light":"day","closer":0.8,"down":0},
-  "desk": {"look":"93f3885e5a4c","light":"day","closer":1.12,"down":0},
-  "fantasy": {"look":"a1df37a076d1","light":"day","closer":0.8,"down":0},
-  "fridge": {"look":"960e9a562464","light":"day","closer":1.1,"down":0},
-  "hunters": {"look":"8159f8e609f2","light":"day","closer":1.2,"down":0},
-  "manor": {"look":"d24a973b7c73","light":"night","closer":1,"down":0},
-  "museum": {"look":"1c83a72fa292","light":"day","closer":1.12,"down":0},
-  "neon": {"look":"9ebb029cea33","light":"night","closer":1.42,"down":0},
-  "space": {"look":"5a601e27b2ce","light":"day","closer":0.95,"down":0},
-  "train": {"look":"8a3aaa43d594","light":"night","closer":1.42,"down":0}
+  "airport": {"look":"693f04b49825","light":"day","closer":1.2,"down":0},
+  "deepsea": {"look":"7b837567fde2","light":"day","closer":1.02,"down":0},
+  "desk": {"look":"104d1c2d40f1","light":"day","closer":1.12,"down":0},
+  "fantasy": {"look":"39e970194988","light":"day","closer":1.1,"down":0},
+  "fridge": {"look":"266138baa537","light":"day","closer":1.3,"down":0},
+  "hunters": {"look":"23e743eb3c2d","light":"day","closer":1.2,"down":0},
+  "manor": {"look":"8cf4cf049d1f","light":"night","closer":1,"down":0},
+  "museum": {"look":"474d4a5d33ec","light":"day","closer":1.12,"down":0},
+  "neon": {"look":"12129827991d","light":"night","closer":1.42,"down":0},
+  "space": {"look":"1b93727da5a3","light":"day","closer":0.95,"down":0},
+  "train": {"look":"056f60da5d00","light":"night","closer":1.42,"down":0}
 }

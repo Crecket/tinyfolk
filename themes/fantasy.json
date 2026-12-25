@@ -1,6 +1,6 @@
 {
   "name": "Castle",
-  "about": "Your agents as a party of adventurers. Main agents are knights; subagents get a class from their type; helpers without a fixed type become one of many adventurers. Each activity sends a worker to a station.",
+  "about": "A walled castle with a moat, and your agents as its party of adventurers. Main agents are knights and helpers get a class that fits their work, from the forge and the library to the war table in the great hall.",
 
   "renderer": "sprites",
   "modes": ["3d", "2d"],
