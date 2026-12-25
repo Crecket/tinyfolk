@@ -35,7 +35,7 @@ function worldsOf(themes) {
   return Object.keys(themes).map((id) => {
     const picture = fs.existsSync(path.join(ROOT, 'site', `world-${id}.jpg`));
     if (!picture) console.warn(`The homepage shows ${id} without a picture: run node scripts/site-picture.js ${id}.`);
-    return { id, theme: themes[id], name: escaped(themes[id].name || id), about: escaped(caption(themes[id].about)), picture, preview: fs.existsSync(path.join(ROOT, 'themes', 'previews', `${id}.jpg`)) };
+    return { id, theme: themes[id], name: escaped(themes[id].name || id), about: escaped(caption(themes[id].about)), picture };
   });
 }
 
@@ -53,13 +53,15 @@ ${at} .grass { background: linear-gradient(var(--blade) 0 4px, var(--grass) 4px)
 
 function withWorlds(html, worlds) {
   const picture = (w, more = '') => `<img${more} src="/files/world-${w.id}.jpg" width="1280" height="650" alt="The world of ${w.name} seen from above, with characters at work">`;
+  const shown = worlds.filter((w) => w.picture);
+  const cards = (more = '') => shown.map((w) => `<a class="tile not-${w.id}"${more} href="/demo?theme=${w.id}" title="${w.about}" aria-label="Open the demo in ${w.name}">${picture(w, ' loading="lazy"')}<span>${w.name}</span></a>`).join('');
   const parts = {
     '/* WORLDS */[]': JSON.stringify([...new Set([FIRST, ...worlds.map((w) => w.id)])]), // the first one is where a new visitor starts
     '/* LOOKS */': [...worlds.filter((w) => w.id !== PAGE).map(look), ...worlds.map(({ id }) => `:root:not([data-world="${id}"]) .in-${id}, :root[data-world="${id}"] .not-${id} { display: none; }`)].join('\n'),
-    '<!-- SWITCH -->': worlds.map((w) => `${w.preview ? `<img class="in-${w.id}" src="/previews/${w.id}.jpg" alt="" width="480" height="244"${w.id === FIRST ? '' : ' loading="lazy"'}>` : ''}<span class="in-${w.id}" data-id="${w.id}">${w.name}</span>`).join(''),
+    '<!-- SWITCH -->': worlds.map((w) => `<span class="in-${w.id}" data-id="${w.id}">${w.name}</span>`).join(''),
     '<!-- PICTURES -->': worlds.filter((w) => w.picture).map((w) => picture(w, ` class="in-${w.id}"${w.id === FIRST ? '' : ' loading="lazy"'}`)).join('\n      '),
     '<!-- CAPTIONS -->': worlds.map((w) => `<span class="in-${w.id}">${w.about}</span>`).join(''),
-    '<!-- CARDS -->': worlds.filter((w) => w.picture).map((w) => `<a class="tile not-${w.id}" href="/demo?theme=${w.id}" title="${w.about}" aria-label="Open the demo in ${w.name}">${picture(w, ' loading="lazy"')}<span>${w.name}</span></a>`).join('\n      '),
+    '<!-- CARDS -->': `<div class="tiles" style="--worlds: ${shown.length}">\n      <div>${cards()}</div>\n      <div aria-hidden="true">${cards(' tabindex="-1"')}</div>\n    </div>`,
   };
   for (const [place, text] of Object.entries(parts)) {
     if (!html.includes(place)) throw new Error(`site/index.html has no place for ${place}`);

@@ -41,11 +41,10 @@ html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--soil); color: var(--ink); font: 18px/1.55 ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif; }
 a { color: inherit; text-underline-offset: 4px; }
 :focus-visible { outline: 3px solid var(--go); outline-offset: 4px; border-radius: 6px; }
-/* The button that opens the window with every world. */
-.switch { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 clamp(30px, 6vh, 60px); padding: 5px 18px 5px 5px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--card) 70%, transparent); color: var(--ink); font: inherit; font-size: 16px; font-weight: 650; line-height: 1.25; text-align: left; cursor: pointer; }
-.switch:hover { background: var(--card); }
-.switch img { width: 67px; height: 34px; object-fit: cover; border-radius: 10px; }
-.switch::after { content: ""; flex: none; width: 7px; height: 7px; margin: -4px 0 0 2px; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+/* The button that opens the window with every world, right above the picture it changes. */
+.switch { display: flex; align-items: center; gap: 18px; width: fit-content; margin: 0 auto 22px; padding: 7px 7px 7px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; font-size: 20px; font-weight: 650; line-height: 1.25; text-align: left; cursor: pointer; }
+.switch b { padding: 10px 18px; border-radius: 10px; background: var(--go); color: var(--on-go); font-size: 17px; font-weight: 650; white-space: nowrap; }
+.switch:hover b { background: color-mix(in srgb, var(--go) 86%, var(--ink)); }
 .picker { --text: var(--ink); --muted: var(--soft); --accent: var(--go); --bg: var(--soil); }
 .curtain { position: fixed; inset: 0; z-index: 2147483647; opacity: 0; transition: opacity .5s ease-in-out; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -58,7 +57,7 @@ a { color: inherit; text-underline-offset: 4px; }
     radial-gradient(circle at 12% 22%, var(--star) 0 1.5px, transparent 2px), radial-gradient(circle at 27% 9%, var(--star) 0 1px, transparent 1.5px), radial-gradient(circle at 71% 14%, var(--star) 0 1.5px, transparent 2px), radial-gradient(circle at 88% 31%, var(--star) 0 1px, transparent 1.5px), radial-gradient(circle at 82% 7%, var(--star) 0 1px, transparent 1.5px), radial-gradient(circle at 6% 44%, var(--star) 0 1px, transparent 1.5px),
     linear-gradient(var(--sky), var(--haze));
 }
-h1 { margin: 0; line-height: 0; }
+h1 { margin: clamp(48px, 9vh, 96px) 0 0; line-height: 0; }
 h1 svg { width: min(520px, 84vw); height: auto; fill: var(--ink); }
 .sky p { max-width: 30em; margin: 28px auto 0; font-size: clamp(18px, 2.4vw, 22px); text-wrap: balance; }
 .go { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 26px; margin-top: 30px; }
@@ -81,14 +80,21 @@ figcaption { max-width: 44em; margin: 16px auto 0; text-align: center; color: va
 .states canvas { display: block; width: 144px; height: 144px; margin: 0 auto; image-rendering: pixelated; }
 .states h3 { padding-top: 14px; border-top: 6px solid var(--blade); }
 .states p { max-width: 19em; margin: 4px auto 0; color: var(--soft); text-wrap: balance; }
-/* Every other world: rows that fill the whole width, however many there are. */
-.worlds { padding: 0 10px; }
+/* Every other world in one row: it drifts by and waits under the mouse. Without a mouse, or for who wants less motion, it is a row to swipe. */
 .worlds h2 { margin-bottom: 28px; text-align: center; }
-.tiles { display: flex; flex-wrap: wrap; gap: 10px; }
-.tile { position: relative; flex: 1 1 280px; height: 230px; border-radius: 14px; overflow: hidden; }
-.tile:nth-child(5n + 2) { flex-basis: 480px; }
-.tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
-.tile:hover img { transform: scale(1.05); }
+.tiles { display: flex; overflow-x: auto; }
+.tiles > div { display: flex; flex: none; gap: 12px; padding-left: 12px; }
+.tiles > [aria-hidden] { display: none; }
+.tile { position: relative; flex: none; height: 340px; aspect-ratio: 1280 / 650; border-radius: 14px; overflow: hidden; }
+.tile:focus-visible { outline-offset: -3px; border-radius: 14px; }
+.tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tiles { overflow-x: hidden; }
+  .tiles > div, .tiles > [aria-hidden] { display: flex; animation: drift calc(var(--worlds) * 18s) linear infinite; } /* the second one follows the first, so there is no end */
+  .tiles:hover > div { animation-play-state: paused; }
+  .tiles:has(:focus-visible) > div { animation: none; } /* the Tab key scrolls it instead */
+}
+@keyframes drift { to { transform: translateX(-100%); } }
 .tile span { position: absolute; left: 12px; bottom: 12px; padding: 5px 14px; border-radius: 9px; background: var(--card); color: var(--ink); font-weight: 650; }
 /* Your own world: a sentence, and what came out of it to the edge of the page. */
 .own { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(28px, 5vw, 72px); align-items: center; margin-top: clamp(52px, 8vw, 104px); padding-block: 0; padding-right: 0; background: color-mix(in srgb, var(--grass) 26%, var(--soil)); }
@@ -122,6 +128,7 @@ pre { margin: 16px 0 0; padding: 16px 18px; border-radius: 10px; background: var
 .copy button { position: absolute; top: 10px; right: 10px; padding: 5px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
 .copy button:hover { border-color: var(--soft); }
 code { padding: 2px 7px; border-radius: 6px; background: color-mix(in srgb, var(--grass) 24%, transparent); color: var(--ink); font: .88em ui-monospace, Consolas, monospace; white-space: nowrap; }
+.start { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; } /* a whole screen, so the link to it shows nothing else */
 .start > p { margin: 22px 0 0; }
 .extras { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; }
 .extras a { display: flex; gap: 18px; align-items: center; padding: 10px; border-radius: 14px; text-decoration: none; line-height: 1.4; }
@@ -131,24 +138,22 @@ code { padding: 2px 7px; border-radius: 6px; background: color-mix(in srgb, var(
 .extras b { display: block; text-decoration: underline; text-underline-offset: 4px; }
 .extras span span { color: var(--soft); font-size: 16px; }
 footer { padding: 26px 20px 40px; text-align: center; color: var(--soft); font-size: 15px; }
-@media (max-width: 860px) { .tile:nth-child(5n + 2) { flex-basis: 280px; } .own, .beside, .terminal header { grid-template-columns: 1fr; } .own { padding-right: 0; gap: 0; } .own > div { padding-right: 20px; } .own figure { margin-left: -20px; } .own img { min-height: 0; height: 340px; } .own blockquote { left: 20px; top: 20px; right: 20px; font-size: 18px; } }
+@media (max-width: 860px) { .own, .beside, .terminal header { grid-template-columns: 1fr; } .own { padding-right: 0; gap: 0; } .own > div { padding-right: 20px; } .own figure { margin-left: -20px; } .own img { min-height: 0; height: 340px; } .own blockquote { left: 20px; top: 20px; right: 20px; font-size: 18px; } }
 @media (max-width: 700px) {
-  .switch { display: flex; gap: 8px; max-width: calc(100% - 54px); padding-right: 12px; } /* the button next to the GitHub link */
   .world { border-width: 4px; border-radius: 14px; }
   .states { grid-template-columns: 1fr; gap: 22px; text-align: left; } .state { display: grid; grid-template-columns: 96px 1fr; gap: 0 18px; align-items: center; } .states canvas { grid-row: 1 / 3; width: 96px; height: 96px; } .states h3 { align-self: end; padding: 0; border: 0; } .states p { align-self: start; margin: 2px 0 0; }
-  .tile, .tile:nth-child(5n + 2) { flex: 1 1 calc(50% - 5px); height: 130px; } .tile span { left: 7px; bottom: 7px; padding: 3px 10px; font-size: 15px; }
+  .tile { height: 160px; } .tile span { left: 7px; bottom: 7px; padding: 3px 10px; font-size: 15px; }
   .terminal img { aspect-ratio: auto; height: 210px; }
   .extras { grid-template-columns: 1fr; gap: 8px; } .extras a { padding: 0; } .extras img { width: 116px; height: 78px; }
 }
 @media (max-width: 600px) { #folk { height: 62px; } .tabs label { padding: 13px 6px; font-size: 16px; } .way { padding: 18px 16px; } .copy pre { padding: 13px 14px; font-size: 13.5px; } .copy button { position: static; margin-top: 8px; padding: 8px 18px; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button, .tile img { transition: none; } .tile:hover img { transform: none; } .curtain { transition-duration: .15s; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button { transition: none; } .curtain { transition-duration: .15s; } }
 </style>
 <link rel="stylesheet" href="/client/theme-picker.css">
 </head>
 <body>
 <header class="sky">
   <a class="github" href="https://github.com/Crecket/tinyfolk" title="Tinyfolk on GitHub" aria-label="Tinyfolk on GitHub"><svg width="26" height="26" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
-  <button class="switch" id="worlds" type="button" aria-haspopup="dialog"><span class="unseen">Choose another world. Now: </span><!-- SWITCH --></button>
   <h1><span class="unseen">Tinyfolk</span><!-- LOGO --></h1>
   <p>Show every Claude Code agent and subagent as a little character in a tiny world. See who is working, who is done and who needs you.</p>
   <div class="go"><a class="button" href="/demo" data-demo>Demo</a><a href="#start">Getting started</a></div>
@@ -157,6 +162,7 @@ footer { padding: 26px 20px 40px; text-align: center; color: var(--soft); font-s
 <div class="grass"></div>
 <main>
   <section class="band first">
+    <button class="switch" id="worlds" type="button" aria-haspopup="dialog"><!-- SWITCH --><b>Change world</b></button>
     <figure>
       <a class="world" href="/demo" data-demo aria-label="Open the demo">
         <!-- PICTURES -->
@@ -171,9 +177,7 @@ footer { padding: 26px 20px 40px; text-align: center; color: var(--soft); font-s
   </section>
   <section class="worlds">
     <h2>Pick another world</h2>
-    <div class="tiles">
-      <!-- CARDS -->
-    </div>
+    <!-- CARDS -->
   </section>
   <section class="band own">
     <div>
@@ -205,8 +209,8 @@ footer { padding: 26px 20px 40px; text-align: center; color: var(--soft); font-s
     </header>
     <img src="/files/statusline.jpg" loading="lazy" width="1280" height="520" alt="A chat in a terminal, with three characters from Starships below it, each in the room they work in, with their names and what they are doing">
   </section>
-  <section class="band start">
-    <h2 id="start">Getting started</h2>
+  <section class="band start" id="start">
+    <h2>Getting started</h2>
     <div class="ways">
       <div class="tabs" role="radiogroup" aria-label="How do you want to install it?">
         <label><input type="radio" name="way" value="claude" checked>Let Claude do it</label>

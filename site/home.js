@@ -89,3 +89,16 @@ if (navigator.clipboard) for (const pre of document.querySelectorAll('pre')) {
     setTimeout(() => { button.textContent = 'Copy'; }, 2000);
   };
 }
+
+// The row of worlds. All its pictures load when it comes near, so none is still empty when it drifts in.
+{
+  const row = document.querySelector('.tiles');
+  new IntersectionObserver(([e], seen) => {
+    if (!e.isIntersecting) return;
+    seen.disconnect();
+    for (const picture of row.querySelectorAll('img')) picture.loading = 'eager';
+  }, { rootMargin: '800px' }).observe(row);
+  // With the Tab key it stands still and scrolls to the world that has the focus. Afterwards it goes back, or the end of the row would show.
+  row.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+  row.addEventListener('focusout', (e) => { if (!row.contains(e.relatedTarget) && getComputedStyle(row).overflowX === 'hidden') row.scrollLeft = 0; });
+}
