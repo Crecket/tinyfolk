@@ -173,7 +173,7 @@
     "tinker": {"label": "Odd jobs", "every": [1, 1.8], "particles": {"colors": ["#c3cad6", "#ffd27a"], "count": 6, "speed": [0.5, 1.1], "spread": 70, "life": [0.3, 0.6], "gravity": 4, "size": 0.045}},
     "sparks": { "every": "strike", "particles": { "shape": "streak", "colors": ["#ffd27a", "#ff9a3a", "#fff0c0"], "count": 14, "speed": [1.4, 3.2], "spread": 75, "life": [0.2, 0.5], "gravity": 7, "size": 0.035, "length": 0.14, "glow": true }, "light": { "color": "#ff9a4a", "reach": 1.8 } },
     "embers": { "label": "Embers", "every": [0.8, 1.6], "particles": { "colors": ["#ff8a3a", "#ffc060"], "count": 7, "speed": [0.4, 1], "spread": 30, "life": [0.8, 1.6], "gravity": -0.3, "area": 0.25, "over": 0.6, "size": 0.05, "glow": true } },
-    "books": { "label": "Piles of books", "pile": { "piece": "loose-book", "max": 6, "grow": 7, "keep": 20, "high": 0.12 } },
+    "books": { "label": "Piles of books", "pile": { "piece": "loose-book", "max": 6, "grow": 3, "keep": 20, "high": 0.12 } },
     "raven": { "label": "Ravens", "every": [5, 10], "show": { "piece": ["raven-up", "raven-down"], "ms": 140, "to": [14, -5, 7], "mirror": true }, "seconds": 4 },
     "hit": { "label": "Hits in training", "every": "strike", "shake": { "amount": 0.09, "speed": 34 }, "particles": { "colors": ["#e6cf8a", "#c9a85a"], "count": 6, "speed": [0.6, 1.6], "spread": 85, "life": [0.3, 0.6], "gravity": 5, "size": 0.05 } },
     "victory": { "label": "Tests that pass", "seconds": 1.6, "ring": { "color": "#ffd76a", "size": 2.6, "grow": true, "up": 0.05 }, "particles": { "colors": ["#ffd76a", "#fff3c4", "#8fd46a"], "count": 26, "speed": [1.8, 3.4], "spread": 35, "life": [0.8, 1.5], "gravity": 3.5, "size": 0.07, "glow": true }, "light": { "color": "#ffd76a", "reach": 3 } },
