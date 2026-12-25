@@ -537,7 +537,7 @@
   "arrive": { "seconds": 1.8, "move": "drop", "helpers": "parent", "session": { "effect": "splash" }, "helper": { "effect": "splash", "move": "grow", "seconds": 1.2 } },
   "depart": { "seconds": 1.2, "move": "rise", "effect": "splash" },
   "swap": { "gradient": ["#7fd8e0", "#1f6f94", "#0a2a44"] },
-  "day": { "minutes": 10, "night": "#2a4a94", "dusk": "#7aa8e0" },
+  "day": { "minutes": 10, "night": "#3254a0", "dusk": "#7aa8e0" },
   "weather": {
     "kinds": {
       "clear": { "chance": 4, "minutes": [8, 25] },
@@ -683,7 +683,7 @@
       "room": {
         "at": [25, 5],
         "palette": { "1": "#f2c230", "2": "#d49c1c", "3": "#ffdb5a", "4": "#d8503f" },
-        "floor": "sea-plate",
+        "floor": "sea-plate-steel",
         "plan": ["   #############   ", " ###...........### ", "##...............##", "#.................#", "##...............##", " ###...........### ", "   ######D######   "],
         "furniture": [
           { "id": "sea-headlight", "x": -2, "y": 1, "layer": "wall" },
@@ -732,7 +732,8 @@
           { "id": "sea-ink-desk", "x": 8, "y": 0, "base": 1 },
           { "id": "sea-ink-desk", "x": 1, "y": 4, "base": 1 },
           { "id": "sea-ink-desk", "x": 8, "y": 4, "base": 1 },
-          { "id": "sea-pearl", "x": 4, "y": 2, "base": 1 }
+          { "id": "sea-pearl", "x": 4, "y": 2, "base": 1 },
+          { "id": "sea-inkwell", "x": 4, "y": 4, "base": 1 }
         ],
         "spots": [
           { "x": 1, "y": 2 },
@@ -759,8 +760,8 @@
       "about": "Thinking between steps, making a plan, handing out work to helpers, asking you questions and tidying up a full memory.",
       "room": {
         "at": [26, 17],
-        "palette": { "1": "#dff1f0", "2": "#b4d4d6", "3": "#ffffff", "4": "#2f8f9c" },
-        "floor": "sea-plate",
+        "palette": { "1": "#c4dcdc", "2": "#8fb4ba", "3": "#ffffff", "4": "#2f8f9c" },
+        "floor": "sea-plate-teal",
         "plan": [
           "   ###D###   ",
           "  ##.....##  ",
@@ -777,6 +778,8 @@
           "   ###D###   "
         ],
         "furniture": [
+          { "id": "sea-compass", "x": 2, "y": 2, "layer": "floor" },
+          { "id": "sea-glass-dome", "x": -2, "y": -6, "layer": "wall" },
           { "id": "sea-sonar", "x": 4, "y": 4 },
           { "id": "sea-console", "x": 1, "y": 2, "base": 1 },
           { "id": "sea-console", "x": 8, "y": 2, "base": 1 },
@@ -784,7 +787,8 @@
           { "id": "sea-periscope", "x": 8, "y": 7, "base": 1 },
           { "id": "sea-jelly-lamp-blue", "x": 3, "y": 0, "base": 1 },
           { "id": "sea-jelly-lamp-blue", "x": 7, "y": 0, "base": 1 },
-          { "id": "sea-jelly-lamp-blue", "x": 3, "y": 9, "base": 1 }
+          { "id": "sea-jelly-lamp-blue", "x": 3, "y": 9, "base": 1 },
+          { "id": "sea-orrery", "x": 6, "y": 7, "base": 1 }
         ],
         "spots": [
           { "x": 3, "y": 5, "for": ["planning", "delegating"] },
@@ -794,7 +798,7 @@
           { "x": 2, "y": 4 },
           { "x": 8, "y": 4, "face": "left" },
           { "x": 3, "y": 8, "face": "left" },
-          { "x": 7, "y": 8 },
+          { "x": 4, "y": 9 },
           { "x": 4, "y": 3 },
           { "x": 6, "y": 3, "face": "left" },
           { "x": 5, "y": 8 }
@@ -831,6 +835,7 @@
           "#######D#######"
         ],
         "furniture": [
+          { "id": "sea-lava-crack", "x": 4, "y": 4, "layer": "floor" },
           { "id": "sea-vent", "x": 0, "y": 0, "base": 2 },
           { "id": "sea-vent", "x": 11, "y": 0, "base": 2, "phase": 300 },
           { "id": "sea-pipes", "x": 4, "y": -1, "layer": "wall" },
@@ -886,11 +891,16 @@
         "furniture": [
           { "id": "sea-maw", "x": -4, "y": -9, "layer": "wall" },
           { "id": "sea-teeth", "x": -2, "y": 6, "layer": "wall" },
+          { "id": "sea-ribs", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "sea-ribs-right", "x": 10, "y": -1, "layer": "wall" },
+          { "id": "sea-acid", "x": 8, "y": 3, "layer": "floor" },
+          { "id": "sea-acid", "x": 0, "y": 2, "layer": "floor" },
           { "id": "sea-uvula", "x": 2, "y": 0, "base": 1 },
           { "id": "sea-uvula", "x": 6, "y": 0, "base": 1 },
           { "id": "sea-uvula", "x": 10, "y": 0, "base": 1 },
-          { "id": "sea-snack", "x": 0, "y": 5 },
-          { "id": "sea-snack", "x": 12, "y": 4 }
+          { "id": "sea-swallowed", "x": 0, "y": 4, "base": 2 },
+          { "id": "sea-bonepile", "x": 9, "y": 4, "base": 1 },
+          { "id": "sea-snack", "x": 12, "y": 3 }
         ],
         "spots": [
           { "x": 3, "y": 1, "face": "left" },
@@ -924,27 +934,29 @@
         "floor": "sea-ruin",
         "plan": ["######D#######", "#............#", "#............#", "#............#", "#............D", "#............#", "#............#", "#............#", "##############"],
         "furniture": [
+          { "id": "sea-mosaic", "x": 3, "y": 3, "layer": "floor" },
           { "id": "sea-column", "x": 0, "y": 0, "base": 1 },
           { "id": "sea-column", "x": 11, "y": 0, "base": 1 },
           { "id": "sea-column", "x": 3, "y": 0, "base": 1 },
-          { "id": "sea-column", "x": 8, "y": 0, "base": 1 },
+          { "id": "sea-colossus", "x": 8, "y": 0, "base": 1 },
           { "id": "sea-statue", "x": 1, "y": 0, "base": 1 },
-          { "id": "sea-gold", "x": 9, "y": 1 },
+          { "id": "sea-amphora", "x": 3, "y": 1, "base": 1 },
           { "id": "sea-chest", "x": 2, "y": 3, "base": 1 },
           { "id": "sea-chest", "x": 5, "y": 3, "base": 1 },
           { "id": "sea-chest", "x": 8, "y": 3, "base": 1 },
-          { "id": "sea-gold", "x": 0, "y": 6 },
-          { "id": "sea-gold", "x": 9, "y": 6 }
+          { "id": "sea-hoard", "x": 0, "y": 4, "base": 2 },
+          { "id": "sea-hoard", "x": 8, "y": 4, "base": 1 },
+          { "id": "sea-gold", "x": 0, "y": 2 }
         ],
         "spots": [
-          { "x": 2, "y": 5 },
+          { "x": 1, "y": 3 },
           { "x": 5, "y": 5 },
-          { "x": 8, "y": 5 },
+          { "x": 7, "y": 5, "face": "left" },
           { "x": 3, "y": 4, "face": "left" },
           { "x": 6, "y": 4, "face": "left" },
           { "x": 9, "y": 4, "face": "left" },
           { "x": 4, "y": 6 },
-          { "x": 7, "y": 6 }
+          { "x": 6, "y": 6 }
         ]
       },
       "x": 1,
@@ -980,6 +992,8 @@
           "###################"
         ],
         "furniture": [
+          { "id": "sea-mat", "x": 1, "y": 4, "layer": "floor" },
+          { "id": "sea-mat", "x": 6, "y": 4, "layer": "floor" },
           { "id": "sea-shell-bed", "x": 0, "y": 0 },
           { "id": "sea-shell-bed", "x": 2, "y": 0 },
           { "id": "sea-shell-bed", "x": 4, "y": 0 },
@@ -998,8 +1012,13 @@
           { "id": "sea-stool", "x": 6, "y": 6 },
           { "id": "sea-stool", "x": 9, "y": 6 },
           { "id": "sea-jelly-lamp", "x": 10, "y": 2, "base": 1 },
-          { "id": "sea-jelly-lamp", "x": 0, "y": 8, "base": 1 },
-          { "id": "sea-jelly-lamp", "x": 15, "y": 8, "base": 1 }
+          { "id": "sea-anemone", "x": 0, "y": 7, "base": 1 },
+          { "id": "sea-anemone-gold", "x": 2, "y": 7, "base": 1 },
+          { "id": "sea-conch", "x": 6, "y": 7, "base": 1 },
+          { "id": "sea-fan", "x": 11, "y": 7, "base": 1 },
+          { "id": "sea-anemone-blue", "x": 6, "y": 0, "base": 1 },
+          { "id": "sea-anemone-blue", "x": 15, "y": 7, "base": 1 },
+          { "id": "sea-jelly-lamp", "x": 5, "y": 7, "base": 1 }
         ],
         "spots": [
           { "x": 0, "y": 0, "pose": "lie", "wear": { "off": ["head", "back"] } },
@@ -1029,24 +1048,26 @@
       "about": "Looking things up on the web: the cable on the sea floor comes ashore in this dome.",
       "room": {
         "at": [57, 42],
-        "palette": { "1": "#f0a05a", "2": "#cf7f3c", "3": "#ffbd7e", "4": "#7a4422" },
-        "floor": "sea-deck",
+        "palette": { "1": "#5b6590", "2": "#3f4869", "3": "#7f8ab4", "4": "#f08a3a" },
+        "floor": "sea-deck-navy",
         "plan": [" ###D### ", "##.....##", "#.......#", "#.......#", "D.......#", "#.......#", "#.......#", "##.....##", " ####### "],
         "furniture": [
+          { "id": "sea-worldmap", "x": 1, "y": 3, "layer": "floor" },
           { "id": "sea-switchboard", "x": 1, "y": 0, "base": 1 },
           { "id": "sea-switchboard", "x": 4, "y": 0, "base": 1 },
           { "id": "sea-antenna", "x": 5, "y": 3, "base": 1 },
           { "id": "sea-cable", "x": 6, "y": 3, "layer": "wall" },
-          { "id": "sea-jelly-lamp-blue", "x": 0, "y": 4, "base": 1 }
+          { "id": "sea-spool", "x": 1, "y": 4, "base": 1 },
+          { "id": "sea-relay", "x": 3, "y": 4, "base": 1 }
         ],
         "spots": [
           { "x": 1, "y": 2 },
           { "x": 2, "y": 2, "face": "left" },
           { "x": 4, "y": 2 },
           { "x": 5, "y": 2, "face": "left" },
-          { "x": 2, "y": 4 },
-          { "x": 4, "y": 4 },
-          { "x": 3, "y": 5 }
+          { "x": 1, "y": 3 },
+          { "x": 4, "y": 3, "face": "left" },
+          { "x": 3, "y": 3 }
         ]
       },
       "x": 3,
@@ -1081,10 +1102,10 @@
       "wobble": 2.2,
       "size": 4,
       "seed": 9,
-      "wet": "#628b90",
+      "wet": "#437c80",
       "shine": 0,
       "billows": 0.8,
-      "water": [{ "color": "#4d7f8c", "to": 0.8 }, { "color": "#336a80", "to": 2 }, { "color": "#235670", "to": 3.8 }, { "color": "#194a66", "to": 6.5 }],
+      "water": [{ "color": "#357180", "to": 0.8 }, { "color": "#235b74", "to": 2 }, { "color": "#184863", "to": 3.8 }, { "color": "#113c57", "to": 6.5 }],
       "land": [
         { "x": 45, "y": 22, "r": 2.6 },
         { "x": 20, "y": 31, "r": 1.6 },
@@ -1092,6 +1113,9 @@
         { "x": 64, "y": 26, "r": 1.6 },
         { "x": 46, "y": 5, "r": 1.4 },
         { "x": -6, "y": 17, "r": 3 },
+        { "x": -7, "y": 30, "r": 4 },
+        { "x": 76, "y": 32, "r": 3.4 },
+        { "x": 12, "y": 53, "r": 2.6 },
         { "x": 75, "y": 20, "r": 3 },
         { "x": 30, "y": 52, "r": 2 },
         { "x": -5, "y": 44, "r": 2.2 },
@@ -1100,6 +1124,7 @@
     },
     "scatter": [
       { "id": "sea-kelp", "chance": 0.05, "shore": [-0.3, 0.7] },
+      { "id": "sea-glow-coral", "chance": 0.016, "shore": [-0.9, 1.2] },
       { "id": "sea-coral-red", "chance": 0.035, "shore": [-1.3, 1] },
       { "id": "sea-coral-pink", "chance": 0.03, "shore": [-1.3, 1] },
       { "id": "sea-coral-brain", "chance": 0.025, "shore": [-1, 1.5] },
@@ -1129,6 +1154,11 @@
       { "id": "sea-helmet-lost", "x": 45, "y": 24, "layer": "stand" },
       { "id": "sea-tongue", "x": 53, "y": 34, "layer": "floor" },
       { "id": "sea-anchor", "x": -8, "y": 13, "layer": "stand" },
+      { "id": "sea-temple", "x": -10, "y": 26, "layer": "stand" },
+      { "id": "sea-arch", "x": 73, "y": 29, "layer": "stand" },
+      { "id": "sea-column-fallen", "x": 10, "y": 51, "layer": "stand" },
+      { "id": "sea-column-fallen", "x": 74, "y": 34, "layer": "stand" },
+      { "id": "sea-amphora", "x": 14, "y": 52, "layer": "stand" },
       { "id": "sea-bones", "x": 72, "y": 17, "layer": "stand" },
       { "id": "sea-kelp", "x": 74, "y": 43, "layer": "stand" },
       { "id": "sea-kelp", "x": 76, "y": 44, "layer": "stand" },
@@ -1146,8 +1176,8 @@
       "arrive": "middle",
       "room": {
         "at": [43, 43],
-        "palette": { "1": "#dff1f0", "2": "#b4d4d6", "3": "#ffffff", "4": "#d9a441" },
-        "floor": "sea-plate",
+        "palette": { "1": "#c08a42", "2": "#8f622c", "3": "#dba95c", "4": "#d9e6e2" },
+        "floor": "sea-plate-teal",
         "plan": [" ###D### ", "##.....##", "#.......#", "#.......#", "D.......D", "#.......#", "#.......#", "##.....##", " ####### "],
         "furniture": [
           { "id": "sea-pool", "x": 1, "y": 2, "layer": "floor" },
@@ -1173,10 +1203,10 @@
     }
   },
   "world3d": {
-    "sky": "#1c6484",
+    "sky": "#0f4766",
     "wall": 1.05,
-    "sun": { "color": "#d8fbff", "strength": 1.8, "from": [-0.35, 1, 0.4] },
-    "ambient": { "sky": "#a8e4f0", "ground": "#2f6a78", "strength": 0.95, "reflect": 0.4 },
+    "sun": { "color": "#d8fbff", "strength": 1.75, "from": [-0.35, 1, 0.4] },
+    "ambient": { "sky": "#8fd4e8", "ground": "#1f5468", "strength": 0.75, "reflect": 0.4 },
     "hull": { "keel": 0.5, "slope": 0.12 },
     "tiles": {
       "sea-sand": [0, 0, "stone"],
@@ -1184,6 +1214,9 @@
       "sea-basalt": [0, 0, "stone"],
       "sea-flesh": [0, 0, "plain"],
       "sea-plate": [0, 0, "panel"],
+      "sea-plate-teal": [0, 0, "panel"],
+      "sea-plate-steel": [0, 0, "panel"],
+      "sea-deck-navy": [0, 0, "boards"],
       "sea-deck": [0, 0, "boards"],
       "sea-ruin": [2, 2, "stone"],
       "sea-planks": [0, 0, "boards"],
@@ -1192,15 +1225,19 @@
       "sea-door": [0, 0, "panel"]
     },
     "grain": { "wood": "uwvx", "stone": "qst" },
-    "night": { "sky": "#0a2c4c", "sun": { "color": "#8fc0ff", "strength": 1.1 }, "ambient": { "sky": "#5a9ad8", "ground": "#24507a", "strength": 1.35 }, "lamps": 2.2 },
-    "dusk": { "sky": "#1f5f8a", "sun": "#8fd0ff" },
+    "night": { "sky": "#06203c", "sun": { "color": "#8fc0ff", "strength": 1.0 }, "ambient": { "sky": "#5a9ad8", "ground": "#24507a", "strength": 1.35 }, "lamps": 2.2 },
+    "dusk": { "sky": "#134a72", "sun": "#8fd0ff" },
     "around": [
-      { "model": "sea-cliffs", "at": [34, -24], "side": "top" },
-      { "model": "sea-cliffs-side", "at": [-24, 24], "turn": 90, "side": "left" },
-      { "model": "sea-cliffs-side", "at": [93, 24], "turn": -90, "side": "right" },
-      { "model": "sea-cliffs", "at": [34, 80], "turn": 180, "side": "bottom" },
-      { "model": "sea-whale", "at": [14, -13, 7], "turn": 80 },
-      { "model": "sea-shipwreck", "at": [60, -13], "turn": -14 },
+      { "model": "sea-ridge", "at": [34, -27], "side": "top" },
+      { "model": "sea-city", "at": [18, -16], "side": "top" },
+      { "model": "sea-ridge-side", "at": [-26, 24], "turn": 90, "side": "left" },
+      { "model": "sea-ridge-side", "at": [95, 24], "turn": -90, "side": "right" },
+      { "model": "sea-ridge", "at": [34, 84], "turn": 180, "side": "bottom" },
+      { "model": "sea-abyss", "at": [40, 67] },
+      { "model": "sea-lightshaft", "at": [40, -12], "side": "top" },
+      { "model": "sea-lightshaft", "at": [-14, 40], "side": "left" },
+      { "model": "sea-whale", "at": [38, -18, 9], "turn": 80 },
+      { "model": "sea-shipwreck", "at": [60, -12], "turn": -14 },
       { "model": "sea-whale", "at": [86, 60, 5], "turn": -120 }
     ]
   }

@@ -901,6 +901,29 @@
             "id": "desk-pushpin",
             "x": 3,
             "y": 7
+          },
+          {
+            "id": "desk-photo",
+            "x": 1,
+            "y": 3,
+            "layer": "floor"
+          },
+          {
+            "id": "desk-dino",
+            "x": 4,
+            "y": 5,
+            "base": 1
+          },
+          {
+            "id": "desk-slinky",
+            "x": 4,
+            "y": 1,
+            "base": 1
+          },
+          {
+            "id": "desk-yoyo",
+            "x": 9,
+            "y": 6
           }
         ],
         "spots": [
@@ -1696,6 +1719,18 @@
             "id": "desk-letter",
             "x": 7,
             "y": 6
+          },
+          {
+            "id": "desk-letterpile",
+            "x": 0,
+            "y": 5,
+            "base": 1
+          },
+          {
+            "id": "desk-stamps",
+            "x": 3,
+            "y": 5,
+            "layer": "floor"
           }
         ],
         "spots": [
@@ -2187,6 +2222,53 @@
             "id": "desk-crumbs",
             "x": 2,
             "y": 7
+          },
+          {
+            "id": "desk-spill",
+            "x": 6,
+            "y": 0,
+            "layer": "floor"
+          },
+          {
+            "id": "desk-teabag",
+            "x": 8,
+            "y": 5,
+            "base": 1
+          },
+          {
+            "id": "desk-gummies",
+            "x": 15,
+            "y": 7,
+            "base": 1
+          },
+          {
+            "id": "desk-paperboat",
+            "x": 15,
+            "y": 9,
+            "base": 1
+          },
+          {
+            "id": "desk-biscuit-half",
+            "x": 0,
+            "y": 11,
+            "base": 1
+          },
+          {
+            "id": "desk-sprinkles",
+            "x": 8,
+            "y": 7,
+            "layer": "floor"
+          },
+          {
+            "id": "desk-sprinkles",
+            "x": 1,
+            "y": 8,
+            "layer": "floor"
+          },
+          {
+            "id": "desk-crumbs",
+            "x": 10,
+            "y": 12
           }
         ],
         "spots": [
@@ -4727,6 +4809,16 @@
         "x": -11,
         "y": 7,
         "layer": "stand"
+      },
+      {
+        "id": "desk-soldiers",
+        "x": 10,
+        "y": 38
+      },
+      {
+        "id": "desk-toycar",
+        "x": 46,
+        "y": 39
       }
     ],
     "gate": {
