@@ -502,7 +502,7 @@
   "arrive": { "seconds": 1.4, "move": "drop", "helpers": "parent", "session": { "effect": "chill" }, "helper": { "effect": "chill", "move": "grow", "seconds": 1.1 } },
   "depart": { "seconds": 1, "move": "jump", "effect": "chill" },
   "swap": { "gradient": ["#f4fafc", "#8fb4c4", "#30454f"] },
-  "day": { "minutes": 10, "night": "#33477a", "dusk": "#e8b890" },
+  "day": { "minutes": 10, "night": "#4a5f9a", "dusk": "#e8b890" },
   "weather": {
     "kinds": {
       "clear": { "chance": 5, "minutes": [8, 25] },
@@ -561,16 +561,18 @@
       }
     }
   },
-  "tally": { "label": "Lights for finished work", "when": "done", "turns": { "food-bulb": "food-bulb-lit" }, "minutes": 60, "effect": "clink" },
+  "tally": { "label": "Lights for finished work", "when": "done", "turns": { "food-light": "food-light-lit" }, "minutes": 60, "effect": "clink" },
   "stations": {
     "library": {
       "label": "The jars",
       "emoji": "🫙",
       "about": "Reading files: everything in the fridge is written on a label.",
       "room": {
-        "at": [2, 6],
-        "palette": { "1": "#e8c884", "2": "#d0ac64", "3": "#f8dca0", "4": "#b08a48" },
-        "floor": "food-paper",
+        "at": [3, 10],
+        "open": true,
+        "edge": "bare",
+        "rise": 0.3,
+        "floor": "food-pane-1",
         "plan": [
           "################",
           "#..............#",
@@ -583,21 +585,13 @@
           "########D#######"
         ],
         "furniture": [
-          { "id": "food-jar-jam", "x": 0, "y": 0, "base": 1 },
-          { "id": "food-jar-honey", "x": 1, "y": 0, "base": 1 },
-          { "id": "food-jar-olives", "x": 2, "y": 0, "base": 1 },
-          { "id": "food-jar-mustard", "x": 4, "y": 0, "base": 1 },
-          { "id": "food-jar-jam", "x": 5, "y": 0, "base": 1 },
-          { "id": "food-jar-honey", "x": 6, "y": 0, "base": 1 },
-          { "id": "food-jar-olives", "x": 8, "y": 0, "base": 1 },
-          { "id": "food-jar-mustard", "x": 9, "y": 0, "base": 1 },
-          { "id": "food-jar-jam", "x": 10, "y": 0, "base": 1 },
-          { "id": "food-jar-honey", "x": 12, "y": 0, "base": 1 },
-          { "id": "food-jar-olives", "x": 13, "y": 0, "base": 1 },
+          { "id": "food-spice-rack", "x": -2, "y": -5, "layer": "floor" },
           { "id": "food-label", "x": 2, "y": 3, "base": 1 },
-          { "id": "food-label", "x": 8, "y": 3, "base": 1 },
-          { "id": "food-bulb", "x": 12, "y": 5, "base": 1 },
-          { "id": "food-crumb", "x": 5, "y": 6 }
+          { "id": "food-label", "x": 9, "y": 3, "base": 1 },
+          { "id": "food-cinnamon", "x": 0, "y": 6, "base": 1 },
+          { "id": "food-light", "x": 12, "y": 4, "base": 1 },
+          { "id": "food-light", "x": 0, "y": 0, "base": 1 },
+          { "id": "food-tealight", "x": 6, "y": 1, "base": 1 }
         ],
         "spots": [
           { "x": 1, "y": 2 },
@@ -621,9 +615,11 @@
       "emoji": "🔭",
       "about": "Searching: looking through the whole fridge for a word or a file, from between the eggs.",
       "room": {
-        "at": [24, 6],
-        "palette": { "1": "#b4aea0", "2": "#9c9688", "3": "#c8c2b4", "4": "#7f7a6e" },
-        "floor": "food-carton",
+        "at": [23, 10],
+        "open": true,
+        "edge": "bare",
+        "rise": 0.35,
+        "floor": "food-pane-1",
         "plan": [
           "#################",
           "#...............#",
@@ -636,21 +632,13 @@
           "########D########"
         ],
         "furniture": [
-          { "id": "food-eggcup", "x": 0, "y": 0, "base": 1 },
-          { "id": "food-eggcup", "x": 2, "y": 0, "base": 1 },
-          { "id": "food-eggcup", "x": 6, "y": 0, "base": 1 },
-          { "id": "food-eggcup", "x": 8, "y": 0, "base": 1 },
-          { "id": "food-eggcup", "x": 12, "y": 0, "base": 1 },
-          { "id": "food-eggcup", "x": 14, "y": 0, "base": 1 },
-          { "id": "food-eggcup-empty", "x": 4, "y": 0, "base": 1 },
-          { "id": "food-eggcup-empty", "x": 10, "y": 0, "base": 1 },
+          { "id": "food-egg-box", "x": -2, "y": -6, "layer": "floor" },
           { "id": "food-spyglass", "x": 2, "y": 3, "base": 1 },
           { "id": "food-spyglass", "x": 6, "y": 3, "base": 1 },
           { "id": "food-spyglass", "x": 11, "y": 3, "base": 1 },
-          { "id": "food-eggcup", "x": 0, "y": 5, "base": 1 },
-          { "id": "food-eggcup", "x": 8, "y": 5, "base": 1 },
-          { "id": "food-eggcup", "x": 14, "y": 5, "base": 1 },
-          { "id": "food-bulb", "x": 13, "y": 3, "base": 1 }
+          { "id": "food-egg", "x": 0, "y": 4, "base": 1 },
+          { "id": "food-egg", "x": 13, "y": 4, "base": 1 },
+          { "id": "food-light", "x": 13, "y": 1, "base": 1 }
         ],
         "spots": [
           { "x": 2, "y": 5 },
@@ -672,10 +660,12 @@
       "emoji": "🧊",
       "about": "Building and installing: the freezer. New things are cut out of the ice here.",
       "room": {
-        "at": [50, 5],
+        "at": [51, 10],
+        "open": true,
+        "edge": "bare",
+        "rise": 0.35,
         "wear": { "shades": ["#16324a", "#5a9cc8", "#e6f6ff"] },
-        "palette": { "1": "#d8f0fa", "2": "#aed6ea", "3": "#ffffff", "4": "#7fb4d0" },
-        "floor": "food-frost",
+        "floor": "food-pane-1",
         "plan": [
           "####################",
           "#..................#",
@@ -689,17 +679,17 @@
           "#########DD#########"
         ],
         "furniture": [
-          { "id": "food-icewall", "x": 0, "y": -2, "layer": "wall" },
-          { "id": "food-icewall", "x": 14, "y": -2, "layer": "wall" },
+          { "id": "food-ice-tray", "x": -2, "y": -6, "layer": "floor" },
           { "id": "food-igloo", "x": 7, "y": 0, "base": 1 },
           { "id": "food-iceblock", "x": 3, "y": 2, "base": 1 },
           { "id": "food-iceblock", "x": 12, "y": 2, "base": 1 },
           { "id": "food-iceblock", "x": 15, "y": 3, "base": 1 },
           { "id": "food-iceblock", "x": 5, "y": 4, "base": 1 },
-          { "id": "food-popsicle", "x": 1, "y": 5, "base": 1 },
-          { "id": "food-popsicle", "x": 16, "y": 5, "base": 1 },
+          { "id": "food-lolly", "x": 0, "y": 5, "base": 1 },
+          { "id": "food-lolly-green", "x": 16, "y": 5, "base": 1 },
           { "id": "food-peas", "x": 12, "y": 6 },
-          { "id": "food-bulb", "x": 10, "y": 0, "base": 1 }
+          { "id": "food-light", "x": 10, "y": 0, "base": 1 },
+          { "id": "food-tealight", "x": 13, "y": 5, "base": 1 }
         ],
         "spots": [
           { "x": 2, "y": 3 },
@@ -723,11 +713,11 @@
       "emoji": "🎂",
       "about": "Writing new files and changing ones that exist: with icing, on the cake for tomorrow.",
       "room": {
-        "at": [4, 21],
+        "at": [4, 25],
         "open": true,
         "edge": "bare",
         "rise": 0.3,
-        "floor": "food-glass-1",
+        "floor": "food-pane-1",
         "plan": [
           "   ###D####   ",
           "  ##......##  ",
@@ -779,11 +769,11 @@
       "emoji": "🍕",
       "about": "Thinking between steps, making a plan, sharing out the slices to helpers, asking you questions and tidying up a full memory.",
       "room": {
-        "at": [26, 21],
+        "at": [24, 25],
         "open": true,
         "edge": "bare",
         "rise": 0.2,
-        "floor": "food-glass-1",
+        "floor": "food-pane-1",
         "plan": [
           "   ###D###   ",
           "  ##.....##  ",
@@ -838,9 +828,11 @@
       "emoji": "⚙",
       "about": "Running commands and other tools: what keeps the fridge cold.",
       "room": {
-        "at": [46, 22],
-        "palette": { "1": "#8f9dab", "2": "#768594", "3": "#aab8c4", "4": "#d88a4a" },
-        "floor": "food-steel",
+        "at": [44, 27],
+        "open": true,
+        "edge": "bare",
+        "rise": 0.35,
+        "floor": "food-pane-1",
         "plan": [
           "################",
           "#..............#",
@@ -854,14 +846,15 @@
           "########D#######"
         ],
         "furniture": [
-          { "id": "food-dial", "x": 5, "y": -4, "layer": "wall" },
+          { "id": "food-cooler", "x": -2, "y": -6, "layer": "floor" },
           { "id": "food-can", "x": 0, "y": 0, "base": 1 },
           { "id": "food-can", "x": 12, "y": 0, "base": 1 },
           { "id": "food-pump", "x": 3, "y": 1, "base": 1 },
           { "id": "food-pump", "x": 9, "y": 1, "base": 1 },
           { "id": "food-bench", "x": 2, "y": 4, "base": 1 },
           { "id": "food-bench", "x": 9, "y": 4, "base": 1 },
-          { "id": "food-bulb", "x": 6, "y": 4, "base": 1 }
+          { "id": "food-light", "x": 13, "y": 5, "base": 1 },
+          { "id": "food-tealight", "x": 0, "y": 6, "base": 1 }
         ],
         "spots": [
           { "x": 3, "y": 3 },
@@ -890,11 +883,14 @@
       "emoji": "🥡",
       "about": "Testing: smell it, taste it. When a test fails, it was not good any more.",
       "room": {
-        "at": [3, 40],
-        "palette": { "1": "#a8dcee", "2": "#86c4dc", "3": "#c8ecf8", "4": "#3f9ac8" },
-        "floor": "food-tub",
+        "at": [3, 46],
+        "open": true,
+        "edge": "bare",
+        "rise": 0.3,
+        "floor": "food-pane-1",
         "plan": [
-          "#######D#######",
+          "###############",
+          "#.............#",
           "#.............#",
           "#.............#",
           "#.............#",
@@ -902,16 +898,17 @@
           "#.............#",
           "#.............#",
           "#.............#",
-          "###############"
+          "#######D#######"
         ],
         "furniture": [
-          { "id": "food-tub-wall", "x": 4, "y": -3, "layer": "wall" },
+          { "id": "food-glass-box", "x": -2, "y": -5, "layer": "floor" },
           { "id": "food-leftovers", "x": 1, "y": 1, "base": 1 },
           { "id": "food-leftovers", "x": 5, "y": 1, "base": 1 },
           { "id": "food-leftovers", "x": 9, "y": 1, "base": 1 },
           { "id": "food-leftovers", "x": 3, "y": 4, "base": 1 },
           { "id": "food-leftovers", "x": 8, "y": 4, "base": 1 },
-          { "id": "food-bulb", "x": 0, "y": 5, "base": 1 }
+          { "id": "food-light", "x": 0, "y": 4, "base": 1 },
+          { "id": "food-tealight", "x": 11, "y": 6, "base": 1 }
         ],
         "spots": [
           { "x": 1, "y": 3 },
@@ -939,11 +936,13 @@
       "about": "Resting: whoever has nothing to do sleeps on a lettuce leaf, has a snack or floats in the soup until you give them something.",
       "crowd": { "overflow": "stack", "capacity": 6 },
       "room": {
-        "at": [23, 39],
-        "palette": { "1": "#d8f0c4", "2": "#b8d8a0", "3": "#eefadf", "4": "#8fb878" },
-        "floor": "food-drawer",
+        "at": [23, 46],
+        "open": true,
+        "edge": "bare",
+        "rise": 0.3,
+        "floor": "food-pane-1",
         "plan": [
-          "#########D#########",
+          "###################",
           "#.................#",
           "#.................#",
           "#.................#",
@@ -956,6 +955,7 @@
           "###################"
         ],
         "furniture": [
+          { "id": "food-veg-drawer", "x": -2, "y": -6, "layer": "floor" },
           { "id": "food-lettuce-bed", "x": 0, "y": 0 },
           { "id": "food-lettuce-bed", "x": 2, "y": 0 },
           { "id": "food-lettuce-bed", "x": 4, "y": 0 },
@@ -975,7 +975,7 @@
           { "id": "food-corn-seat", "x": 9, "y": 5 },
           { "id": "food-candle", "x": 10, "y": 1, "base": 1 },
           { "id": "food-candle", "x": 0, "y": 7, "base": 1 },
-          { "id": "food-bulb", "x": 16, "y": 6, "base": 1 }
+          { "id": "food-light", "x": 16, "y": 5, "base": 1 }
         ],
         "spots": [
           { "x": 0, "y": 0, "pose": "lie" },
@@ -1004,9 +1004,11 @@
       "emoji": "🍱",
       "about": "Git and reporting back: what is finished gets packed for tomorrow.",
       "room": {
-        "at": [46, 39],
-        "palette": { "1": "#e8607c", "2": "#c84462", "3": "#ff8fa4", "4": "#ffd24a" },
-        "floor": "food-box",
+        "at": [46, 47],
+        "open": true,
+        "edge": "bare",
+        "rise": 0.35,
+        "floor": "food-pane-1",
         "plan": [
           "###############",
           "#.............#",
@@ -1019,15 +1021,14 @@
           "#######D#######"
         ],
         "furniture": [
-          { "id": "food-lunch-lid", "x": 3, "y": -3, "layer": "wall" },
-          { "id": "food-sandwich", "x": 1, "y": 0, "base": 1 },
-          { "id": "food-sandwich", "x": 11, "y": 0, "base": 1 },
+          { "id": "food-bento", "x": -2, "y": -7, "layer": "floor" },
           { "id": "food-parcel", "x": 2, "y": 3, "base": 1 },
           { "id": "food-parcel", "x": 6, "y": 3, "base": 1 },
           { "id": "food-parcel", "x": 10, "y": 3, "base": 1 },
           { "id": "food-grape", "x": 12, "y": 5 },
           { "id": "food-blueberry", "x": 0, "y": 5 },
-          { "id": "food-bulb", "x": 12, "y": 2, "base": 1 }
+          { "id": "food-light", "x": 12, "y": 1, "base": 1 },
+          { "id": "food-tealight", "x": 6, "y": 1, "base": 1 }
         ],
         "spots": [
           { "x": 2, "y": 5 },
@@ -1053,15 +1054,27 @@
       "emoji": "🧲",
       "about": "Looking things up on the web: the notes and pictures under the magnets come from everywhere.",
       "room": {
-        "at": [65, 39],
-        "palette": { "1": "#f0f4f6", "2": "#ccd8de", "3": "#ffffff", "4": "#5fae4a" },
-        "floor": "food-note",
-        "plan": ["######D#####", "#..........#", "#..........#", "#..........#", "D..........#", "#..........#", "#..........#", "#..........#", "############"],
+        "at": [66, 46],
+        "open": true,
+        "edge": "bare",
+        "rise": 0.25,
+        "floor": "food-pane-1",
+        "plan": [
+          "######D#####",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "D..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############"
+        ],
         "furniture": [
-          { "id": "food-magnets", "x": 2, "y": -3, "layer": "wall" },
+          { "id": "food-door-panel", "x": -2, "y": -3, "layer": "floor" },
           { "id": "food-phone", "x": 1, "y": 1, "base": 1 },
           { "id": "food-phone", "x": 6, "y": 1, "base": 1 },
-          { "id": "food-bulb", "x": 9, "y": 5, "base": 1 }
+          { "id": "food-light", "x": 9, "y": 4, "base": 1 }
         ],
         "spots": [
           { "x": 1, "y": 3 },
@@ -1079,68 +1092,97 @@
     }
   },
   "world": {
-    "size": [80, 53],
+    "size": [80, 60],
     "endless": true,
-    "outside": ["food-glass-1", "food-glass-1", "food-glass-1", "food-glass-2", "food-glass-3"],
+    "beyond": "food-enamel",
+    "outside": ["food-pane-1", "food-pane-1", "food-pane-1", "food-pane-2"],
     "wall": "food-wall",
     "wallTop": "food-wall-top",
     "door": "food-door",
     "floor": "food-paper",
-    "edges": { "bare": { "along": "desk-none", "ground": "food-glass-1", "door": "food-glass-1" } },
+    "edges": { "bare": { "along": "desk-none", "ground": "food-pane-1", "door": "food-pane-1" } },
     "travel": { "free": true, "speed": 1.2 },
     "scatter": [{ "id": "food-crumb", "chance": 0.006 }, { "id": "food-drop", "chance": 0.009 }, { "id": "food-blueberry", "chance": 0.002 }],
     "furniture": [
-      { "id": "food-rail", "x": -8, "y": 17, "layer": "floor" },
-      { "id": "food-rail", "x": 0, "y": 17, "layer": "floor" },
-      { "id": "food-rail", "x": 8, "y": 17, "layer": "floor" },
-      { "id": "food-rail", "x": 16, "y": 17, "layer": "floor" },
-      { "id": "food-rail", "x": 24, "y": 17, "layer": "floor" },
-      { "id": "food-rail", "x": 32, "y": 17, "layer": "floor" },
-      { "id": "food-rail", "x": 40, "y": 17, "layer": "floor" },
-      { "id": "food-rail", "x": 48, "y": 17, "layer": "floor" },
-      { "id": "food-rail", "x": 56, "y": 17, "layer": "floor" },
-      { "id": "food-rail", "x": 64, "y": 17, "layer": "floor" },
-      { "id": "food-rail", "x": 72, "y": 17, "layer": "floor" },
-      { "id": "food-rail", "x": 80, "y": 17, "layer": "floor" },
-      { "id": "food-rail", "x": -8, "y": 36, "layer": "floor" },
-      { "id": "food-rail", "x": 0, "y": 36, "layer": "floor" },
-      { "id": "food-rail", "x": 8, "y": 36, "layer": "floor" },
-      { "id": "food-rail", "x": 16, "y": 36, "layer": "floor" },
-      { "id": "food-rail", "x": 24, "y": 36, "layer": "floor" },
-      { "id": "food-rail", "x": 32, "y": 36, "layer": "floor" },
-      { "id": "food-rail", "x": 40, "y": 36, "layer": "floor" },
-      { "id": "food-rail", "x": 48, "y": 36, "layer": "floor" },
-      { "id": "food-rail", "x": 56, "y": 36, "layer": "floor" },
-      { "id": "food-rail", "x": 64, "y": 36, "layer": "floor" },
-      { "id": "food-rail", "x": 72, "y": 36, "layer": "floor" },
-      { "id": "food-rail", "x": 80, "y": 36, "layer": "floor" },
-      { "id": "food-peas", "x": 44, "y": 18 },
-      { "id": "food-peas", "x": 19, "y": 38 },
-      { "id": "food-grape", "x": 21, "y": 16 },
-      { "id": "food-grape", "x": 43, "y": 34 },
-      { "id": "food-ice-cube", "x": 47, "y": 16 },
-      { "id": "food-ice-cube", "x": 46, "y": 12 },
-      { "id": "food-ice-cube", "x": 48, "y": 14 },
-      { "id": "food-ice-cube", "x": 71, "y": 17 },
-      { "id": "food-basil", "x": 40, "y": 28 },
-      { "id": "food-strawberry", "x": 20, "y": 33, "layer": "stand" },
-      { "id": "food-strawberry", "x": 63, "y": 33, "layer": "stand" },
-      { "id": "food-eggcup", "x": 42, "y": 9, "layer": "stand" },
-      {"id": "food-milk", "x": 73, "y": 5, "layer": "stand"},
-      {"id": "food-juice", "x": 82, "y": 16, "layer": "stand"},
-      {"id": "food-milk", "x": -7, "y": 8, "layer": "stand"},
-      {"id": "food-cheese", "x": 18, "y": 9, "layer": "stand"},
-      {"id": "food-ketchup", "x": 42, "y": 20, "layer": "stand"},
-      {"id": "food-butter", "x": 17, "y": 43, "layer": "stand"},
-      {"id": "food-ketchup", "x": -4, "y": 40, "layer": "stand"},
-      {"id": "food-cheese", "x": 82, "y": 42, "layer": "stand"},
-      { "id": "food-can", "x": -4, "y": 10, "layer": "stand" },
-      { "id": "food-jar-olives", "x": -3, "y": 26, "layer": "stand" },
-      { "id": "food-jar-jam", "x": -4, "y": 27, "layer": "stand" },
-      { "id": "food-can", "x": 82, "y": 28, "layer": "stand" },
-      { "id": "food-jar-honey", "x": 82, "y": 12, "layer": "stand" },
-      { "id": "food-popsicle", "x": 84, "y": 8, "layer": "stand" },
-      { "id": "food-iceblock", "x": 82, "y": 7, "layer": "stand" }
+      { "id": "food-ribs", "x": -16, "y": -4, "layer": "stand" },
+      { "id": "food-ribs", "x": -8, "y": -4, "layer": "stand" },
+      { "id": "food-ribs", "x": 0, "y": -4, "layer": "stand" },
+      { "id": "food-ribs", "x": 8, "y": -4, "layer": "stand" },
+      { "id": "food-ribs", "x": 16, "y": -4, "layer": "stand" },
+      { "id": "food-ribs", "x": 24, "y": -4, "layer": "stand" },
+      { "id": "food-ribs", "x": 32, "y": -4, "layer": "stand" },
+      { "id": "food-ribs", "x": 40, "y": -4, "layer": "stand" },
+      { "id": "food-ribs", "x": 48, "y": -4, "layer": "stand" },
+      { "id": "food-ribs", "x": 56, "y": -4, "layer": "stand" },
+      { "id": "food-ribs", "x": 64, "y": -4, "layer": "stand" },
+      { "id": "food-ribs", "x": 72, "y": -4, "layer": "stand" },
+      { "id": "food-ribs", "x": 80, "y": -4, "layer": "stand" },
+      { "id": "food-ribs", "x": 88, "y": -4, "layer": "stand" },
+      { "id": "food-lamp", "x": 32, "y": -1, "layer": "stand" },
+      { "id": "food-warmth", "x": 21, "y": 4, "layer": "floor" },
+      { "id": "food-frostpatch", "x": 51, "y": 4, "layer": "floor" },
+      { "id": "food-frostpatch", "x": 60, "y": 4, "layer": "floor" },
+      { "id": "food-frostpatch", "x": 67, "y": 4, "layer": "floor" },
+      { "id": "food-frostpatch", "x": 73, "y": 7, "layer": "floor" },
+      { "id": "food-frostpatch", "x": 73, "y": 17, "layer": "floor" },
+      { "id": "food-shine", "x": 41, "y": 13, "layer": "floor" },
+      { "id": "food-shine", "x": 38, "y": 28, "layer": "floor" },
+      { "id": "food-shine", "x": 61, "y": 31, "layer": "floor" },
+      { "id": "food-shine", "x": 19, "y": 47, "layer": "floor" },
+      { "id": "food-shine", "x": 62, "y": 53, "layer": "floor" },
+      { "id": "food-shine", "x": 77, "y": 23, "layer": "floor" },
+      { "id": "food-shine", "x": 18, "y": 28, "layer": "floor" },
+      { "id": "food-shine", "x": 76, "y": 30, "layer": "floor" },
+      { "id": "food-below-bottle", "x": 41, "y": 16, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 0, "y": 20, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 16, "y": 20, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 32, "y": 20, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 48, "y": 20, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 64, "y": 20, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 0, "y": 39, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 16, "y": 39, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 32, "y": 39, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 48, "y": 39, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 64, "y": 39, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 0, "y": 59, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 16, "y": 59, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 32, "y": 59, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 48, "y": 59, "layer": "floor" },
+      { "id": "food-shelf-edge", "x": 64, "y": 59, "layer": "floor" },
+      { "id": "food-rack-1", "x": -9, "y": -1, "layer": "stand" },
+      { "id": "food-rack-2", "x": -9, "y": 19, "layer": "stand" },
+      { "id": "food-rack-1", "x": -9, "y": 39, "layer": "stand" },
+      { "id": "food-rack-3", "x": 82, "y": -1, "layer": "stand" },
+      { "id": "food-rack-4", "x": 82, "y": 19, "layer": "stand" },
+      { "id": "food-rack-3", "x": 82, "y": 39, "layer": "stand" },
+      { "id": "food-milk", "x": 45, "y": 5, "layer": "stand" },
+      { "id": "food-lemon", "x": 45, "y": 17, "layer": "stand" },
+      { "id": "food-cheese-wheel", "x": 72, "y": 10, "layer": "stand" },
+      { "id": "food-ketchup", "x": 19, "y": 23, "layer": "stand" },
+      { "id": "food-melon", "x": 18, "y": 33, "layer": "stand" },
+      { "id": "food-cola", "x": 38, "y": 22, "layer": "stand" },
+      { "id": "food-grapes", "x": 37, "y": 32, "layer": "stand" },
+      { "id": "food-sausages", "x": 45, "y": 37, "layer": "stand" },
+      { "id": "food-cabbage", "x": 60, "y": 25, "layer": "stand" },
+      { "id": "food-lemon", "x": 61, "y": 35, "layer": "stand" },
+      { "id": "food-egg", "x": 41, "y": 17, "layer": "stand" },
+      { "id": "food-egg", "x": 62, "y": 53, "layer": "stand" },
+      { "id": "food-tomato-seat", "x": 20, "y": 52, "layer": "stand" },
+      { "id": "food-tomato-seat", "x": 20, "y": 54, "layer": "stand" },
+      { "id": "food-strawberry", "x": 62, "y": 50, "layer": "stand" },
+      { "id": "food-strawberry", "x": 63, "y": 51, "layer": "stand" },
+      { "id": "food-strawberry", "x": 20, "y": 31, "layer": "stand" },
+      { "id": "food-strawberry", "x": 1, "y": 38, "layer": "stand" },
+      { "id": "food-basil", "x": 1, "y": 24 },
+      { "id": "food-basil", "x": 38, "y": 37 },
+      { "id": "food-peas", "x": 21, "y": 47 },
+      { "id": "food-ice-cube", "x": 47, "y": 20 },
+      { "id": "food-ice-cube", "x": 48, "y": 18 },
+      { "id": "food-ice-cube", "x": 71, "y": 20 },
+      { "id": "food-ice-cube", "x": 49, "y": 9 },
+      { "id": "food-peas", "x": 78, "y": 34 },
+      { "id": "food-grape", "x": 42, "y": 39 },
+      { "id": "food-grape", "x": 44, "y": 36 }
     ],
     "gate": {
       "x": 9,
@@ -1149,15 +1191,27 @@
       "emoji": "🛍",
       "arrive": "middle",
       "room": {
-        "at": [67, 22],
-        "palette": { "1": "#e4bc84", "2": "#c89c60", "3": "#f4d4a4", "4": "#5fae4a" },
-        "floor": "food-paper",
-        "plan": ["##########", "#........#", "#........#", "#........#", "D........#", "#........#", "#........#", "#........#", "#####D####"],
+        "at": [66, 28],
+        "open": true,
+        "edge": "bare",
+        "rise": 0.12,
+        "floor": "food-pane-1",
+        "plan": [
+          "##########",
+          "#........#",
+          "#........#",
+          "#........#",
+          "D........#",
+          "#........#",
+          "#........#",
+          "#........#",
+          "#####D####"
+        ],
         "furniture": [
-          { "id": "food-bag", "x": 1, "y": -4, "layer": "wall" },
-          { "id": "food-mat", "x": 2, "y": 2, "layer": "floor" },
-          { "id": "food-bulb", "x": 0, "y": 4, "base": 1 },
-          { "id": "food-bulb", "x": 7, "y": 4, "base": 1 }
+          { "id": "food-paper-bag", "x": -2, "y": -6, "layer": "floor" },
+          { "id": "food-light", "x": 0, "y": 4, "base": 1 },
+          { "id": "food-light", "x": 7, "y": 4, "base": 1 },
+          { "id": "food-tealight", "x": 5, "y": 1, "base": 1 }
         ]
       }
     },
@@ -1177,13 +1231,14 @@
     }
   },
   "world3d": {
-    "ground": "food-shelf",
-    "sky": "#4f6d7e",
+    "ground": "food-shelves",
+    "sky": "#5d7684",
     "wall": 0.95,
-    "sun": { "color": "#fff2d8", "strength": 1.75, "from": [0.2, 1, 0.35] },
-    "ambient": { "sky": "#cfe6f4", "ground": "#5f7a8a", "strength": 0.72, "reflect": 0.4 },
+    "sun": { "color": "#fff2d8", "strength": 2.05, "from": [0.2, 1, 0.35] },
+    "ambient": { "sky": "#cfe6f4", "ground": "#8a8f8c", "strength": 0.9, "reflect": 0.4 },
     "hull": { "keel": 0.1, "slope": 0.02 },
     "tiles": {
+      "food-pane-1": [0, 0, "plain"],
       "food-glass-1": [0, 0, "plain"],
       "food-frost": [0, 0, "plain"],
       "food-paper": [0, 0, "plain"],
@@ -1201,10 +1256,10 @@
     "night": { "sky": "#101a2c", "sun": { "color": "#9cc4ff", "strength": 0.9 }, "ambient": { "sky": "#5f86b8", "ground": "#26384e", "strength": 0.95 }, "lamps": 2.4 },
     "dusk": { "sky": "#8a7a8c", "sun": "#ffc890" },
     "around": [
-      { "model": "food-back", "at": [40, -6], "side": "top" },
-      { "model": "food-side", "at": [-11, 25], "turn": 90, "side": "left" },
-      { "model": "food-side", "at": [91, 25], "turn": -90, "side": "right" },
-      { "model": "food-kitchen", "at": [40, 60], "side": "bottom" }
+      { "model": "food-ribwall", "at": [40, -1], "side": "top" },
+      { "model": "food-side", "at": [-14, 30], "turn": 90, "side": "left" },
+      { "model": "food-side", "at": [94, 30], "turn": -90, "side": "right" },
+      { "model": "food-kitchen", "at": [40, 67], "side": "bottom" }
     ]
   }
 }
