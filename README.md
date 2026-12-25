@@ -11,6 +11,7 @@ Visualize your Claude Code agents: show every agent and subagent as a little cha
 - **Not only people.** Foxes on the night train, penguins at the airport, aliens in space, robots in the neon city and vegetables in the fridge.
 - **Eleven worlds, in 2D and 3D.** Airport, Castle, Cyberpunk, Deep Sea, Fridge, Haunted Manor, Museum, Night Train, Starships, Toy Desk and Witcher. Or have Claude make you one of your own.
 - **On other websites too.** With the browser extension they can walk along the bottom of the pages you choose.
+- **In your terminal too.** The [status line](#status-line-in-the-terminal) shows you and your helpers in their rooms, right below Claude Code.
 
 <img src="site/world-space.jpg" width="49%" alt="Starships: a small fleet of ships with crew at work"> <img src="site/world-deepsea.jpg" width="49%" alt="The Deep Sea: divers and sea creatures at work in a submarine, a wreck, a giant clam and the mouth of a monster">
 <img src="site/world-fridge.jpg" width="49%" alt="Fridge: milk cartons and vegetables at work on a cake, a pizza and in the freezer"> <img src="site/world-museum.jpg" width="49%" alt="Museum: statues and portraits at work in paintings, each in an art style of its own">
@@ -129,15 +130,21 @@ Help me load the Tinyfolk browser extension: https://github.com/Crecket/tinyfolk
 Follow "Helping someone load the extension" in its AGENTS.md. Take me through it one step at a time.
 ```
 
-## In the terminal
+## Status line in the terminal
 
-Do you use Claude Code in a terminal? Then its status line can show you and your helpers too, each in the room they work in. It needs Node.js, and it is off until you turn it on. In the `tinyfolk` folder:
+![The status line at work: below a chat in a terminal, three characters from Starships each in the room they work in, with their names and what they are doing](site/statusline.jpg)
+
+Do you use Claude Code in a terminal? Then its status line can show you and your helpers too, each in the room they work in. It needs Node.js, and it is off until you turn it on. It does not show in the Claude desktop app.
+
+**Turn it on**, in the `tinyfolk` folder:
 
 ```bash
 node scripts/setup.js --statusline
 ```
 
-A status line you already have stays, above the rooms. A narrow window shows fewer rooms, or only a line of text. In tmux the colours can be fewer. To turn it off again:
+A status line you already have stays, above the rooms. A narrow window shows fewer rooms, or only a line of text. In tmux the colours can be fewer.
+
+**Turn it off again**, which also puts back the status line you had:
 
 ```bash
 node scripts/setup.js --no-statusline

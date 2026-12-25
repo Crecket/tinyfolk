@@ -95,6 +95,7 @@ pre { margin: 12px 0 0; padding: 14px 16px; border-radius: 10px; background: var
 .copy button { position: absolute; top: 9px; right: 9px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
 .copy button:hover { border-color: var(--soft); }
 .wide .world { margin-top: 20px; border-width: 0; border-radius: 12px; }
+.wide .world + p { margin-top: 20px; }
 code { padding: 2px 7px; border-radius: 6px; background: color-mix(in srgb, var(--grass) 24%, transparent); color: var(--ink); font: .88em ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
 .note { margin: 0; color: var(--soft); }
 footer { padding: 10px 20px 44px; text-align: center; color: var(--soft); font-size: 15px; }
@@ -144,6 +145,13 @@ footer { padding: 10px 20px 44px; text-align: center; color: var(--soft); font-s
     <p>With the browser extension for Chrome and Firefox, they walk along the pages you choose, hop onto pictures and headings, and wave when they need you. Just like they do on this page.</p>
     <div class="world"><img src="/files/extension.jpg" loading="lazy" width="1280" height="640" alt="A web page about baking bread, with a robot, a street cat and other characters walking along the bottom, and the window of the extension with its settings open"></div>
     <button class="quiet" id="walkers" type="button" aria-pressed="true">Send them away</button>
+  </section>
+  <section class="wide">
+    <h2>In your terminal too</h2>
+    <p>Do you use Claude Code in a terminal? Its status line can show you and your helpers, each in the room they work in, and says so when someone needs you. A status line you already have stays above it.</p>
+    <div class="world"><img src="/files/statusline.jpg" loading="lazy" width="1280" height="520" alt="A chat in a terminal, with three characters from Starships below it, each in the room they work in, with their names and what they are doing"></div>
+    <p>With Tinyfolk installed through Node.js, run this in its folder. With <code>--no-statusline</code> it is gone again.</p>
+    <pre>node scripts/setup.js --statusline</pre>
   </section>
   <h2 id="start">Getting started</h2>
   <p class="note">Pick one. All three work on Windows, Mac and Linux.</p>
