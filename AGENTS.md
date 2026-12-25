@@ -44,7 +44,7 @@ The steps are in the README under "Getting started". Take the person through the
 1. **Find out what they have:** the system, how they use Claude Code (desktop app, terminal or editor), whether their projects are in Windows folders, in WSL or both, and whether they have Git, Node.js 24 or newer, or Docker. Check it yourself where you can.
 2. **Recommend one way.** Node.js is the normal one: Tinyfolk then starts by itself with a session. Docker is for someone who has it and does not want Node.js.
 3. **Clone it to a folder that stays**, such as `tinyfolk` in their home folder. The hooks point at that folder, so after moving it the setup has to run again.
-4. **Run the setup.** `node scripts/setup.js` asks questions and needs a terminal; `--yes` takes the defaults, so use that when you run it yourself. With Docker it is `docker compose run --rm setup`, after `docker compose up -d`.
+4. **Run the setup.** `node scripts/setup.js` asks nothing, so you can run it yourself; when something is in the way it says what and changes nothing. The theme is picked on the page. With Docker it is `docker compose run --rm setup`, after `docker compose up -d`.
 5. **Check it:** a new session, a message, and http://localhost:4747 shows a character. A session that was already open does not have the hooks yet.
 6. **Tell them how to update and remove it:** the table in the README.
 

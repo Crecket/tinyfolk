@@ -43,7 +43,7 @@ cd tinyfolk
 node scripts/setup.js
 ```
 
-The setup connects Tinyfolk to Claude Code and lets you pick a theme. Then start a new Claude Code session, send a message, and open http://localhost:4747: your first character walks in. From now on Tinyfolk starts by itself with your sessions. To start it without one, run `npm start`.
+The setup asks nothing: it connects Tinyfolk to Claude Code, and tells you when something is in the way. Then start a new Claude Code session, send a message, and open http://localhost:4747: your first character walks in. From now on Tinyfolk starts by itself with your sessions. To start it without one, run `npm start`.
 
 Do you use Claude Code inside WSL? Then do this inside WSL. If you also use it on Windows, do it there too, in a folder on Windows: everyone still shows up on one page.
 

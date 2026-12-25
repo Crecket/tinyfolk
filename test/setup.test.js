@@ -22,7 +22,7 @@ async function claudeFolder(t) {
 }
 const hooksOf = (settings, event) => (settings.hooks[event] || []).flatMap((e) => e.hooks);
 
-for (const [name, how] of [['with Node.js', ['--yes']], ['with Docker', ['--docker']]]) {
+for (const [name, how] of [['with Node.js', []], ['with Docker', ['--docker']]]) {
   test(`setup ${name} adds hooks once, and takes only its own out again`, async (t) => {
     const c = await claudeFolder(t);
     assert.equal((await c.setup(...how)).code, 0);
@@ -41,9 +41,19 @@ test('going from Docker to Node.js replaces the hooks, so nothing arrives twice'
   await c.setup('--docker');
   assert.equal(hooksOf(c.settings(), 'SessionStart').length, 0, 'Claude Code cannot post that event');
   assert(Object.values(c.settings().hooks).flat().flatMap((e) => e.hooks).every((h) => h.type === 'http' || h.command === 'say done'), 'none needs Node.js');
-  await c.setup('--yes');
+  await c.setup();
   assert(Object.values(c.settings().hooks).flat().flatMap((e) => e.hooks).every((h) => h.type === 'command'));
   assert.equal(hooksOf(c.settings(), 'PreToolUse').length, 1);
+});
+
+test('with an old install as a plugin nothing is changed, and it says what to do', async (t) => {
+  const c = await claudeFolder(t);
+  fs.mkdirSync(path.join(c.home, 'plugins'));
+  fs.writeFileSync(path.join(c.home, 'plugins', 'installed_plugins.json'), '{"plugins":{"tinyfolk@tinyfolk":[]}}');
+  const { code, out } = await c.setup();
+  assert.equal(code, 1);
+  assert.match(out, /claude plugin uninstall tinyfolk/);
+  assert.deepEqual(c.settings(), OTHERS);
 });
 
 test('a settings file that links to a place out of reach is left alone', async (t) => {

@@ -46,7 +46,7 @@ async function check(name, work) {
 async function main() {
   console.log(`${process.platform} ${process.arch}, Node.js ${process.version}`);
   assert(!(await runs()), `Something already runs on port ${PORT}. Pick another one with --port.`);
-  await check('setup adds the hooks', async () => assert.equal((await run('node', ['scripts/setup.js', '--yes'])).code, 0));
+  await check('setup adds the hooks', async () => assert.equal((await run('node', ['scripts/setup.js'])).code, 0));
   await check('a server that breaks off says why', async () => {
     const [told] = await event('SessionStart', { source: 'startup' }, { TINYFOLK_HOST: '203.0.113.1' }); // an address this computer does not have
     assert.match(told, /could not start: .*EADDRNOTAVAIL.*server\.log/);
