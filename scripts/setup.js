@@ -67,9 +67,15 @@ function saveSettings(settings) {
     console.log(`${SETTINGS} is a link to a file that cannot be reached from here${docker ? ', because only the .claude folder is in the container' : ''}. Nothing was changed.`);
     process.exit(1);
   }
-  if (exists && !fs.existsSync(backup)) fs.copyFileSync(SETTINGS, backup);
+  if (exists && !fs.existsSync(backup)) { fs.copyFileSync(SETTINGS, backup); giveBack(backup, SETTINGS); }
   // Write to the real file when settings.json is a link, and keep its permissions: it can hold keys.
   writeWhole(exists ? fs.realpathSync(SETTINGS) : SETTINGS, settings);
+}
+
+// In a container setup runs as root, so it can write whoever the files belong to. Whatever it makes then goes to the owner of `like`.
+function giveBack(file, like) {
+  if (process.getuid?.() !== 0) return;
+  try { const { uid, gid } = fs.statSync(like); fs.chownSync(file, uid, gid); } catch (err) { console.log(`  Could not set the owner of ${file}: ${err.message}`); }
 }
 
 // Through a temporary file, so a crash never leaves half a file.
@@ -79,6 +85,7 @@ function writeWhole(file, value) {
   const tmp = `${file}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(value, null, 2) + '\n', { mode: 0o600 });
   fs.chmodSync(tmp, mode);
+  giveBack(tmp, fs.existsSync(file) ? file : path.dirname(file));
   fs.renameSync(tmp, file);
 }
 

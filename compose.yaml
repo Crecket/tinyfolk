@@ -18,6 +18,7 @@ services:
     build: .
     image: tinyfolk
     profiles: [setup] # only when asked for
+    user: root # settings.json belongs to you, whatever your user id is; setup.js keeps it yours
     entrypoint: [node, scripts/setup.js, --docker]
     environment:
       TINYFOLK_PORT: ${TINYFOLK_PORT:-4747}
