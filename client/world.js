@@ -30,6 +30,7 @@
   function create(container, opts = {}) {
     const { canvas, card, info, box, closeUp, about, letGo } = elements();
     container.append(canvas, card, info, box);
+    const ctx = canvas.getContext('2d');
     const walkers = new Map(); // worker id -> where it is and what it is in the middle of
     const world = {
       container, opts, canvas, card, info, box, closeUp, about, walkers, base: opts.base || '/sprites/',
@@ -162,7 +163,12 @@
     }
 
     const crowds = () => Object.fromEntries(Object.entries(world.levels).map(([id, l]) => [id, l.level]));
-    const keyOf = (lv) => art.version + '|' + JSON.stringify([world.theme.world, world.theme.stations, lv, FolkShow.on('clouds')]);
+    const texts = new WeakMap(); // theme -> its rooms as text; a theme that changes comes in as a new object
+    function roomsText(theme) {
+      if (!texts.has(theme)) texts.set(theme, JSON.stringify([theme.world, theme.stations]));
+      return texts.get(theme);
+    }
+    const keyOf = (lv) => `${art.version}|${JSON.stringify([lv, FolkShow.on('clouds')])}|${roomsText(world.theme)}`;
 
     // Rebuilds the rooms and the drawn background when the theme, the loaded art or a room's crowd level changes.
     function ensureMap(now) {
@@ -218,7 +224,6 @@
       }
       const started = FolkDebug.begin(world.painter?.gl);
       pointer.moveByKeys(dt);
-      const ctx = canvas.getContext('2d');
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.imageSmoothingEnabled = false;
