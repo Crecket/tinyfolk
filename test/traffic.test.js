@@ -77,3 +77,32 @@ test('a smooth way goes through its places without corners, and still stops wher
   const strays = wayOf({ speed: 4, wander: 5, route: [[0, 0], [60, 0]] }, () => 0.9);
   assert.ok(Math.max(...strays.parts.map((p) => Math.abs(p.a.y))) > 2 && Math.max(...strays.parts.map((p) => Math.abs(p.a.y))) < 6.5);
 });
+
+test('the ones that follow move like the first, but not in step, unless they are something else', () => {
+  const theme = { traffic: { pack: { piece: 'wolf', poses: ['wolf', 'wolf-2'], beat: 200, first: 0, every: 900, speed: 1, route: [[0, 9], [90, 9]], behind: [{ piece: 'wolf', by: 2 }, { piece: 'wolf', by: 4 }, { piece: 'wolf', by: 6 }, { piece: 'cart', by: 8 }] } } }, t = create(), seen = [new Set(), new Set(), new Set(), new Set(), new Set()], changes = seen.map(() => new Set());
+  t.update(theme, 1000); t.shapes(theme, 1000);
+  const last = [];
+  for (let now = 21000; now < 22000; now += 10) t.shapes(theme, now).forEach((p, i) => { seen[i].add(p.id); near(p.y, 9); if (last[i] && last[i] !== p.id) changes[i].add(now % 200); last[i] = p.id; });
+  assert.deepEqual(seen.map((s) => s.size), [2, 2, 2, 2, 1]);
+  assert.ok(new Set(changes.slice(0, 4).map((c) => [...c].join())).size > 1, 'all of them move in step');
+});
+
+test('a pack strays from the line within its limit, without jumps, and its leader does not', () => {
+  const theme = { traffic: { pack: { piece: 'wolf', first: 0, every: 900, speed: 2, stray: 1.5, route: [[0, 9], [90, 9]], behind: [{ piece: 'wolf', by: 3 }, { piece: 'wolf', by: 6 }, { piece: 'cart', by: 9, stray: 0 }] } } }, t = create();
+  t.update(theme, 1000); t.shapes(theme, 1000);
+  let before = null;
+  for (let now = 15000; now < 25000; now += 50) {
+    const at = t.shapes(theme, now);
+    assert.equal(at.length, 4);
+    near(at[0].y, 9); near(at[3].y, 9); near(at[0].x - at[3].x, 9);
+    assert.ok(at[1].y !== at[2].y && [at[1], at[2]].every((p) => Math.abs(p.y - 9) > 0.1 && Math.abs(p.y - 9) <= 1.5), 'too far, or in a row');
+    if (before) at.forEach((p, i) => assert.ok(Math.hypot(p.x - before[i].x, p.y - before[i].y) < 0.2, 'it jumps'));
+    before = at;
+  }
+});
+
+test('chance decides for each journey who comes along', () => {
+  const { journeyOf } = globalThis.FolkTraffic, k = { piece: 'crow', route: [[0, 0], [9, 0]], behind: [{ piece: 'crow', by: 1, chance: 0.5 }, { piece: 'crow', by: 2 }, null, { piece: 'crow', by: 3, chance: 0 }] };
+  assert.deepEqual([...journeyOf(k, () => 0.4).along], [0, 1]);
+  assert.deepEqual([...journeyOf(k, () => 0.6).along], [1]);
+});

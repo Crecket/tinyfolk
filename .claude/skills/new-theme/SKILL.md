@@ -213,6 +213,7 @@ These come with Tinyfolk. Use them, and do not write your own server, browser or
 - `<id>-2d-day.png` and `-night.png`: the whole world with a crowd.
 - `<id>-2d-sides.png`: what is around the world. In 3D from all four sides, as far away as people can go; in 2D zoomed all the way out. In 3D you have to ask for it with `--only sides`.
 - `<id>-2d-moving.png`: what follows a route, at four moments on its way, and the landscape that slides past. Ask for it with `--only moving`.
+- `<id>-2d-passers.png`: everything of `traffic` up close, with all that may come along, at two moments a beat apart, so you see wings and legs move. Ask for it with `--only passers`.
 - `<id>-2d-cast.png`: every class standing, walking, working, sitting, in bed, waiting, on its way between rooms and in the middle of its stunt. `--classes knight,wizard` takes only those.
 - `<id>-2d-rooms.png`: every room up close with people at work in it. `--rooms library,kitchen` takes only those, and `--light day` or `night` chooses the light; `night` is the default.
 - `<id>-2d-actions.png`: someone doing each action, at the moment its effect plays. `NOTHING` in the list means there was none.
@@ -220,7 +221,7 @@ These come with Tinyfolk. Use them, and do not write your own server, browser or
 - `<id>-2d-events.png`: work that goes well and that fails, a helper and a session coming in, the hand-over.
 - `<id>-2d-weather.png`: every kind of weather.
 
-Make it shorter with `--only world,sides,rooms,cast,actions,turns,events,weather,moving` and `--actions reading,web`; `--out <folder>` puts the pictures somewhere else, and `--size 1600x900` makes the pictures of the world larger. All of it takes about half a minute in 2D. **3D is slow**, because it is drawn without the graphics card: add `--mode 3d`, and do one part at a time with at most four actions, about a minute each.
+Make it shorter with `--only world,sides,rooms,cast,actions,turns,events,weather,moving,passers` and `--actions reading,web`; `--out <folder>` puts the pictures somewhere else, and `--size 1600x900` makes the pictures of the world larger. All of it takes about half a minute in 2D. **3D is slow**, because it is drawn without the graphics card: add `--mode 3d`, and do one part at a time with at most four actions, about a minute each.
 
 - It needs Chrome, Edge or Chromium, or one from Playwright. `TINYFOLK_BROWSER` names another. Without any, ask the user to look at the page instead: pick the theme and turn on the demo in the settings.
 - In the page's address, for a look of your own: `demo`, `mode=2d` or `3d`, `daylight=day` or `night`, `weather=<kind>`, `settings`.

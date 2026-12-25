@@ -143,6 +143,12 @@ function checkEffects(theme, stations, say) {
     if (!isObject(k) || !many(k.piece).length) { say.problem(`${where}: needs a "piece", the furniture art to draw`); continue; }
     for (const [i, r] of (Array.isArray(k.routes) ? k.routes : [k.route]).entries()) { const route = Array.isArray(r) ? r : r?.route; if (list(route).length < 2 || !route.every(isPoint)) say.problem(`${where}${k.routes ? ` route ${i + 1}` : ''}: "route" is a list of two or more places such as [10, 4], [10, 4, 2] with a height, [[0, 20], 4] for anywhere between 0 and 20, or { "at": [10, 4], "wait": 5 }`); }
     if (k.back !== undefined && !(k.back >= 0 && k.back <= 1)) say.problem(`${where}: "back" is a chance from 0 to 1`);
+    for (const [i, part] of [k, ...list(k.behind)].entries()) {
+      const at = i ? `${where}.behind ${i}` : where;
+      if (part?.beat < 50) say.problem(`${at}: "beat" ${part.beat} is in milliseconds, so this is too fast to see. For ${part.beat} seconds write ${Math.round(part.beat * 1000)}`);
+      if (part?.stray !== undefined && !(part.stray >= 0 && part.stray <= 20)) say.problem(`${at}: "stray" is a number of tiles from 0 to 20`);
+      if (i && part?.chance !== undefined && !(part.chance >= 0 && part.chance <= 1)) say.problem(`${at}: "chance" is a number from 0 to 1`);
+    }
     for (const part of [k, ...list(k.behind)]) { for (const p of [...many(part?.piece), ...many(part?.poses)]) drawn(p, where); for (const p of Object.values(isObject(part?.views) ? part.views : {})) if (typeof p !== 'string' || !exists('furniture', p)) say.problem(`${where}: no furniture file "${p}"`); }
     for (const [i, b] of list(k.behind).entries()) if (!many(b?.piece).length || !Number.isFinite(b.by)) say.problem(`${where}.behind ${i + 1}: needs a "piece", and "by": how many tiles it is behind`);
   }

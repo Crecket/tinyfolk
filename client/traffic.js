@@ -32,7 +32,18 @@
     const own = { ...k, ...(all.find((r) => (left -= weight(r)) < 0) || all[0]) }, art = names(k.piece), speed = within(range(own.speed, [4, 4], 0.1, 60), dice());
     const points = own.route.map((p) => pointOf(p, dice));
     if (dice() < num(own.back, 0, 0, 1)) points.reverse();
-    return { way: wayOf({ ...own, speed, points }, dice), size: within(range(own.size, [1, 1], 0.2, 6), dice()), art: own.mix === true ? art[Math.floor(dice() * art.length)] : null };
+    return { way: wayOf({ ...own, speed, points }, dice), size: within(range(own.size, [1, 1], 0.2, 6), dice()), art: own.mix === true ? art[Math.floor(dice() * art.length)] : null, ...companyOf(k, dice) };
+  }
+  // Who comes along this time, as places in `behind`, and a number that makes the way they stray differ each time.
+  const companyOf = (k, dice) => ({ along: new Set(list(k.behind).flatMap((b, i) => (isObject(b) && names(b.piece).length && dice() < num(b.chance, 1, 0, 1) ? [i] : []))), luck: Math.floor(dice() * 1e6) });
+  // One that follows moves like the first when it is the same piece, unless it has poses of its own.
+  const posesOf = (part, first) => names(part.poses ?? (names(part.piece).join() === names(first.piece).join() ? first.poses : null));
+  // How far one that follows is from its place in the line: to the side, along the way and in height. They take turns left and right, and drift slowly.
+  function strayOf(part, first, key, i, now) {
+    const most = num(part.stray ?? first.stray, 0, 0, 20);
+    if (!most) return { side: 0, on: 0, up: 1 };
+    const drift = (n) => Math.sin(now / (1700 + 900 * chance(`${key}${n}t`)) + 7 * chance(`${key}${n}`));
+    return { side: most * (i % 2 ? 1 : -1) * (0.35 + 0.45 * chance(`${key}s`) + 0.2 * drift('a')), on: most * (0.35 * (chance(`${key}o`) - 0.5) + 0.15 * drift('b')), up: 1 + 0.12 * drift('c') };
   }
   // A line through all its places without corners, as many short parts. `wander` pulls it aside on the way, by up to so many tiles.
   function curved(points, loop, wander, speedAt, dice) {
@@ -89,22 +100,22 @@
       if (wanted === key) return;
       key = wanted;
       routes = routesOf(theme).map(([id, k]) => {
-        const { way, size, art } = journeyOf(k), every = range(k.every, [20, 60], 0.5, 3600), count = Math.round(num(k.count, 1, 1, MOST));
-        return { id, k, way, size, art, every, count, begun: now, runs: [], next: now + within(range(k.first, [0, every[1]], 0, 3600)) * 1000 };
+        const { way, ...rest } = journeyOf(k), every = range(k.every, [20, 60], 0.5, 3600), count = Math.round(num(k.count, 1, 1, MOST));
+        return { id, k, way, ...rest, every, count, begun: now, runs: [], next: now + within(range(k.first, [0, every[1]], 0, 3600)) * 1000 };
       }).filter((r) => r.way.parts.length);
     }
 
     // Who is on their way now, as { slot, seconds }. A loop is always full; the others leave one after another.
     function running(r, now) {
-      if (r.way.loop) return Array.from({ length: r.count }, (_, slot) => ({ slot, seconds: ((now - r.begun) / 1000 + (r.way.time * slot) / r.count) % r.way.time, turns: r.runs[slot] ||= {}, way: r.way, size: r.size, art: null }));
-      const longest = Math.max(0, ...list(r.k.behind).map((b) => num(b?.by, 0, 0, 100))), ends = (way) => way.time + longest / way.parts.at(-1).to; // until its last wagon is there
+      if (r.way.loop) return Array.from({ length: r.count }, (_, slot) => ({ slot, seconds: ((now - r.begun) / 1000 + (r.way.time * slot) / r.count) % r.way.time, turns: r.runs[slot] ||= {}, way: r.way, size: r.size, art: null, along: r.along, luck: r.luck }));
+      const longest = Math.max(0, ...list(r.k.behind).map((b) => num(b?.by, 0, 0, 100) + num(b?.stray ?? r.k.stray, 0, 0, 20) / 2)), ends = (way) => way.time + longest / way.parts.at(-1).to; // until its last wagon is there
       r.runs = r.runs.filter((run) => (now - run.at) / 1000 < ends(run.way || r.way));
       if (now >= r.next) {
         const free = Array.from({ length: r.count }, (_, i) => i).find((i) => !r.runs.some((run) => run.slot === i));
         if (free !== undefined && now - r.next < 5000) { const journey = journeyOf(r.k); if (journey.way.parts.length) r.runs.push({ slot: free, at: now, turns: {}, ...journey }); }
         r.next = now + within(r.every) * 1000;
       }
-      return r.runs.map((run) => ({ slot: run.slot, seconds: (now - run.at) / 1000, turns: run.turns, way: run.way || r.way, size: run.size ?? r.size, art: run.art ?? r.art }));
+      return r.runs.map((run) => ({ slot: run.slot, seconds: (now - run.at) / 1000, turns: run.turns, way: run.way || r.way, size: run.size ?? r.size, art: run.art ?? r.art, along: run.along ?? r.along, luck: run.luck ?? r.luck }));
     }
 
     // Where they are now, as pieces for the painters.
@@ -112,17 +123,19 @@
       if (!routes.length || !FolkShow.on('traffic') || globalThis.FolkEffects.calm()) return [];
       const out = [], passed = Math.min(1, (now - (drawnAt || now)) / TURN_MS);
       drawnAt = now;
-      for (const r of routes) for (const { slot, seconds, turns, way, size: large, art: chosen } of running(r, now)) {
+      for (const r of routes) for (const { slot, seconds, turns, way, size: large, art: chosen, along, luck } of running(r, now)) {
         const late = way.loop ? 0 : Math.max(0, seconds - way.time) * way.parts.at(-1).to, far = farAt(way, Math.min(seconds, way.time)) + late;
-        [{ ...r.k, by: 0 }, ...list(r.k.behind).filter((b) => isObject(b) && names(b.piece).length)].forEach((part, i) => {
-          const mine = far - num(part.by, 0, 0, 100);
+        [{ ...r.k, by: 0 }, ...list(r.k.behind)].forEach((part, i) => {
+          if (i && !along.has(i - 1)) return;
+          const who = `${r.id}|${slot}|${i}|${luck}`, stray = i ? strayOf(part, r.k, who, i, now) : { side: 0, on: 0, up: 1 }, mine = far - num(part.by, 0, 0, 100) + stray.on;
           if (!way.loop && (mine < 0 || mine > way.long)) return;
           const at = spotAt(way, mine), want = Math.atan2(at.dir[0], at.dir[1]), was = turns[i] ?? want;
           const turn = turns[i] = was + Math.atan2(Math.sin(want - was), Math.cos(want - was)) * passed, steep = Math.abs(at.dir[1]) > Math.abs(at.dir[0]);
-          const frame = Math.floor(now / num(part.beat ?? r.k.beat, 220, 50, 5000)) + slot, poses = names(part.poses), pose = poses[frame % poses.length];
+          const poses = i ? posesOf(part, r.k) : names(part.poses), begin = i ? chance(who) * poses.length : 0; // nobody beats their wings in step with the first
+          const frame = Math.floor(now / num(part.beat ?? r.k.beat, 220, 50, 5000) + begin) + slot, pose = poses[frame % poses.length];
           const view = steep && isObject(part.views) ? part.views[at.dir[1] < 0 ? 'up' : 'down'] : null, art = i === 0 && chosen ? [chosen] : names(part.piece);
           const size = i ? num(part.size, large, 0.2, 6) : large, ends = way.loop ? 1 : Math.min(1, mine / FADE, (way.long - mine) / FADE);
-          out.push({ key: `traffic-${r.id}-${slot}-${i}`, id: pose || art[slot % art.length], flat: view || pose || art[slot % art.length], x: at.x, y: at.y, up: at.up + num(part.bob ?? r.k.bob, 0, 0, 2) * (1 + Math.sin(now / 700 + slot + i * 0.7)),
+          out.push({ key: `traffic-${r.id}-${slot}-${i}`, id: pose || art[slot % art.length], flat: view || pose || art[slot % art.length], x: at.x + Math.cos(turn) * stray.side, y: at.y - Math.sin(turn) * stray.side, up: at.up * stray.up + num(part.bob ?? r.k.bob, 0, 0, 2) * (1 + Math.sin(now / 700 + slot + i * 0.7)),
             turn, flip: !view && at.dir[0] < 0, spin: 0, size, alpha: Math.max(0, ends), low: num(part.low ?? r.k.low, 0, 0, 6), still: at.up < 1.5, land: true, shade: at.up > 0.3 && r.k.shadow !== false, frame });
         });
       }
