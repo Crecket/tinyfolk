@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tinyfolk",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "description": "Shows your Claude Code sessions as little characters on the sites you pick.",
   "author": "Crecket",
   "homepage_url": "https://tinyfolk.dev",
