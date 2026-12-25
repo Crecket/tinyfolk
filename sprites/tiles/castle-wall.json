@@ -1,0 +1,22 @@
+{
+  "size": [16, 16],
+  "colors": {"L":"#d8ccb2","M":"#bfb196"},
+  "frames": { "default": [[
+      "LLLLLLLMLLLLLLLM",
+      "LLLLLLLMLLLLLLLM",
+      "LLLLLLLMLLLLLLLM",
+      "MMMMMMMMMMMMMMMM",
+      "LLLMLLLLLLLMLLLL",
+      "LLLMLLLLLLLMLLLL",
+      "LLLMLLLLLLLMLLLL",
+      "MMMMMMMMMMMMMMMM",
+      "LLLLLLLMLLLLLLLM",
+      "LLLLLLLMLLLLLLLM",
+      "LLLLLLLMLLLLLLLM",
+      "MMMMMMMMMMMMMMMM",
+      "LLLMLLLLLLLMLLLL",
+      "LLLMLLLLLLLMLLLL",
+      "LLLMLLLLLLLMLLLL",
+      "MMMMMMMMMMMMMMMM"
+    ]] }
+}
