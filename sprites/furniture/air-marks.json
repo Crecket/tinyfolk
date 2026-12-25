@@ -1,5 +1,6 @@
 {
   "size": [208, 96],
+  "light": {"color":"#d8f0ff","reach":6},
   "colors": {"Ā":"#ffcc2a"},
   "frames": { "default": [
     [
