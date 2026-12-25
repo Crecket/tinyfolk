@@ -46,6 +46,8 @@ node scripts/setup.js
 
 The setup asks nothing: it connects Tinyfolk to Claude Code, and tells you when something is in the way. Then start a new Claude Code session, send a message, and open http://localhost:4747: your first character walks in. From now on Tinyfolk starts by itself with your sessions. To start it without one, run `npm start`.
 
+Once it runs, you can add the [browser extension](#browser-extension) and the [status line in the terminal](#status-line-in-the-terminal). The setup shows how at the end.
+
 Do you use Claude Code inside WSL? Then do this inside WSL. If you also use it on Windows, do it there too, in a folder on Windows: everyone still shows up on one page.
 
 ### With Docker
@@ -59,7 +61,7 @@ docker compose up -d
 docker compose run --rm setup
 ```
 
-The last line connects it to Claude Code, and you only run it once. Then start a new session, send a message, and open http://localhost:4747. Tinyfolk starts again together with Docker. While it is off Claude keeps working, but can show a line that it could not connect.
+The last line connects it to Claude Code, and you only run it once. Then start a new session, send a message, and open http://localhost:4747. The [browser extension](#browser-extension) works with it too; the status line needs Node.js. Tinyfolk starts again together with Docker. While it is off Claude keeps working, but can show a line that it could not connect.
 
 Run it on the computer you use Claude Code on, not on a server: only that computer can open the page. It can read your Claude chats to count tokens, but not change them. **Notes** do not work this way, because Claude itself is not in the container.
 

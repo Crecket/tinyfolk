@@ -235,20 +235,28 @@ if (plugin.length && !args.includes('--force-hooks')) {
   process.exit(1);
 }
 
+// What someone can add once it runs. In a container the paths are not those of the computer, so there it only names the folder.
+function extras() {
+  const ext = path.join(ROOT, 'extension'), firefox = path.join(ext, 'manifest.json'), on = !docker && oursLine(loadSettings().statusLine);
+  const line = docker ? 'needs Node.js on this computer, so not with only Docker' : on ? `is on; turn it off with: node "${path.join(ROOT, 'scripts', 'setup.js')}" --no-statusline` : `node "${path.join(ROOT, 'scripts', 'setup.js')}" --statusline`;
+  return `
+Two extras you can add when it runs:
+
+  Browser extension, to see everyone on other websites too
+    Chrome, Edge:  chrome://extensions > Developer mode > Load unpacked > ${docker ? 'the extension folder in this one' : shown(ext)}
+    Firefox:       about:debugging#/runtime/this-firefox > Load Temporary Add-on > ${docker ? 'extension/manifest.json' : shown(firefox)}
+
+  Status line, to see everyone below Claude Code in a terminal
+    ${line}`;
+}
+
 console.log('Setting up Tinyfolk');
 installHooks();
-if (docker) {
-  console.log(`Done. Start a new Claude Code session and send a message, then look at http://localhost:${PORT}`);
-  process.exit(0);
+if (!docker) {
+  linkSkill();
+  if (args.includes('--statusline')) installLine();
 }
-linkSkill();
-if (args.includes('--statusline')) installLine();
-
-const ext = path.join(ROOT, 'extension');
 console.log(`
 Done. Start a new Claude Code session, send a message and open http://localhost:${PORT}
-The server starts with that session. Themes and settings are on the page.
-
-To see everyone on other websites too, load the browser extension:
-  Chrome, Edge:  chrome://extensions > Developer mode > Load unpacked > ${shown(ext)}
-  Firefox:       about:debugging#/runtime/this-firefox > Load Temporary Add-on > ${shown(path.join(ext, 'manifest.json'))}`);
+${docker ? '' : 'The server starts with that session. '}Themes and settings are on the page.
+${extras()}`);

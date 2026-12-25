@@ -58,7 +58,7 @@ function withWorlds(html, worlds) {
     '<!-- SWITCH -->': worlds.map((w) => `${w.preview ? `<img class="in-${w.id}" src="/previews/${w.id}.jpg" alt="" width="480" height="244"${w.id === FIRST ? '' : ' loading="lazy"'}>` : ''}<span class="in-${w.id}" data-id="${w.id}">${w.name}</span>`).join(''),
     '<!-- PICTURES -->': worlds.filter((w) => w.picture).map((w) => picture(w, ` class="in-${w.id}"${w.id === FIRST ? '' : ' loading="lazy"'}`)).join('\n      '),
     '<!-- CAPTIONS -->': worlds.map((w) => `<span class="in-${w.id}">${w.about}</span>`).join(''),
-    '<!-- CARDS -->': worlds.filter((w) => w.picture).map((w) => `<figure class="not-${w.id}"><a class="world" href="/demo?theme=${w.id}" aria-label="Open the demo in ${w.name}">${picture(w, ' loading="lazy"')}</a><figcaption><b>${w.name}<span class="about">.</span></b> <span class="about">${w.about}</span></figcaption></figure>`).join('\n      '),
+    '<!-- CARDS -->': worlds.filter((w) => w.picture).map((w) => `<a class="tile not-${w.id}" href="/demo?theme=${w.id}" title="${w.about}" aria-label="Open the demo in ${w.name}">${picture(w, ' loading="lazy"')}<span>${w.name}</span></a>`).join('\n      '),
   };
   for (const [place, text] of Object.entries(parts)) {
     if (!html.includes(place)) throw new Error(`site/index.html has no place for ${place}`);

@@ -79,10 +79,10 @@
 })();
 
 // A button on each block of commands that copies it. Without script or permission they can still be selected.
-if (navigator.clipboard) for (const pre of document.querySelectorAll('.ways pre, .wide pre')) {
+if (navigator.clipboard) for (const pre of document.querySelectorAll('pre')) {
   const box = document.createElement('div'), button = document.createElement('button');
   box.className = 'copy'; button.type = 'button'; button.textContent = 'Copy';
-  button.setAttribute('aria-label', `Copy: ${pre.closest('section').querySelector('h2, h3').textContent}`);
+  button.setAttribute('aria-label', `Copy: ${pre.dataset.name}`);
   pre.replaceWith(box); box.append(pre, button);
   button.onclick = async () => {
     try { await navigator.clipboard.writeText(pre.textContent); button.textContent = 'Copied'; } catch { button.textContent = 'Not copied'; }

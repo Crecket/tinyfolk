@@ -49,7 +49,8 @@ The steps are in the README under "Getting started". Take the person through the
 3. **Clone it to a folder that stays**, such as `tinyfolk` in their home folder. The hooks point at that folder, so after moving it the setup has to run again.
 4. **Run the setup.** `node scripts/setup.js` asks nothing, so you can run it yourself; when something is in the way it says what and changes nothing. The theme is picked on the page. With Docker it is `docker compose run --rm setup`, after `docker compose up -d`.
 5. **Check it:** a new session, a message, and http://localhost:4747 shows a character. A session that was already open does not have the hooks yet.
-6. **Tell them how to update and remove it:** the table in the README.
+6. **Offer the two extras**, once a character shows up: the browser extension (see "Helping someone load the extension") and, when they use Claude Code in a terminal and have Node.js, the status line with `node scripts/setup.js --statusline`. Say in one sentence what each does, and add only what they choose.
+7. **Tell them how to update and remove it:** the table in the README.
 
 - **On Windows, the place matters.** Claude Code in Windows folders and in WSL each have their own settings (`%USERPROFILE%\.claude` and `~/.claude` in WSL), so each one someone uses needs its own clone and setup, with Node.js on that side. Sessions in WSL show up in a Tinyfolk on Windows when it runs, and otherwise start one in WSL.
 - **When nothing shows up:** look at `/version` on port 4747 (`root` says which copy runs) and then at `data/tmp/logs/server.log` in that folder. From WSL, ask Windows with `curl.exe`, because `127.0.0.1` in WSL is usually not that of Windows.

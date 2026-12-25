@@ -13,7 +13,7 @@ async function claudeFolder(t) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'tinyfolk-setup-')), file = path.join(home, 'settings.json'), port = await freePort();
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   fs.writeFileSync(file, JSON.stringify(OTHERS));
-  const env = { ...process.env, CLAUDE_CONFIG_DIR: home, TINYFOLK_SETTINGS: path.join(home, 'tinyfolk.json'), TINYFOLK_THEMES: path.join(home, 'themes'), TINYFOLK_PORT: String(port) };
+  const env = { ...process.env, CLAUDE_CONFIG_DIR: home, TINYFOLK_DATA: path.join(home, 'data'), TINYFOLK_SETTINGS: path.join(home, 'tinyfolk.json'), TINYFOLK_THEMES: path.join(home, 'themes'), TINYFOLK_PORT: String(port) };
   return {
     settings: () => JSON.parse(fs.readFileSync(file, 'utf8')),
     setup: (...args) => new Promise((done) => { execFile(process.execPath, ['scripts/setup.js', ...args], { cwd: ROOT, env }, (err, out) => done({ code: err ? err.code : 0, out })); }),
@@ -72,4 +72,13 @@ test('the server takes an event the way Claude Code posts it, and answers with n
   const res = await s.event('posted', 'UserPromptSubmit', { prompt: 'hello' });
   assert.equal(res.status, 204);
   assert(await until(() => s.worker('posted')));
+});
+
+test('the setup ends with the two extras, and does not offer the status line where it cannot work', async (t) => {
+  const c = await claudeFolder(t);
+  const { out } = await c.setup();
+  assert.match(out, /Browser extension[\s\S]*Load unpacked[\s\S]*Status line[\s\S]*setup\.js" --statusline/);
+  assert.match((await c.setup('--statusline')).out, /is on; turn it off with: .*--no-statusline/);
+  const inDocker = (await c.setup('--docker')).out;
+  assert.match(inDocker, /Browser extension/); assert.match(inDocker, /needs Node\.js/); assert.doesNotMatch(inDocker, /--statusline/);
 });

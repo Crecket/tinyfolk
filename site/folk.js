@@ -64,9 +64,28 @@
     if (move === 'spin' && out > 0.55) S.overlay(ctx, 'spawn', { frame: Math.floor((out - 0.55) / 0.12), scale, x: p.x - size / 2, y: height - size });
   }
 
-  let last = 0;
+  // The three below the picture: at work, resting and waiting for you, each in a canvas of its own.
+  const acts = [...document.querySelectorAll('canvas[data-state]')].map((box) => ({ box, state: box.dataset.state }));
+  function cast() {
+    const types = Object.keys(theme.classes || {}).filter((k) => k !== 'default');
+    acts.forEach((a, i) => {
+      const m = { id: `act-${Math.random()}`, role: i ? 'sub' : 'main', parent: i ? 'x' : null, type: pick(types), state: 'working', activity: 'editing' }, spec = L.sprite(theme, m);
+      Object.assign(a, { look: S.compose(m.id, spec), tool: spec.prop });
+    });
+  }
+  function drawActs(now) {
+    for (const { box, state, look, tool } of acts) {
+      const paper = box.getContext('2d'), size = 6, at = { scale: size, x: (box.width - S.SIZE * size) / 2, y: box.height - S.SIZE * size }, frame = still.matches ? 0 : S.frameAt(state, now);
+      paper.clearRect(0, 0, box.width, box.height);
+      S.draw(paper, look, { ...at, state, frame, facing: 'right', prop: state === 'work' ? tool : null });
+      if (state !== 'work') S.overlay(paper, state, { ...at, frame: still.matches ? 0 : Math.floor(now / 500) });
+    }
+  }
+
+  let last = 0, drawn = 0, actsSeen = false;
   function tick(now) {
     if (seen && now - last > 33) { const seconds = Math.min(0.1, (now - last) / 1000); last = now; if (!still.matches && !leaving) for (const p of folk) step(p, seconds); draw(now); }
+    if (actsSeen && now - drawn > 100) { drawn = now; drawActs(now); }
     requestAnimationFrame(tick);
   }
 
@@ -74,6 +93,7 @@
     theme = next; leaving = 0;
     const count = Math.max(4, Math.min(11, Math.round(width / 120)));
     folk = Array.from({ length: count }, (_, i) => person(theme, i, count));
+    cast();
   }
 
   async function start() {
@@ -85,6 +105,7 @@
     canvas.addEventListener('pointermove', (e) => { mouse = e.offsetX; });
     canvas.addEventListener('pointerleave', () => { mouse = null; });
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(canvas);
+    if (acts.length) new IntersectionObserver(([e]) => { actsSeen = e.isIntersecting; }).observe(acts[0].box.closest('section'));
     requestAnimationFrame(tick);
     return data;
   }
