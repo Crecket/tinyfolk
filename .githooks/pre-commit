@@ -1,3 +1,4 @@
 #!/bin/sh
-# Checks the code before each commit. Turn it on once with: git config core.hooksPath .githooks
-npm run --silent lint
+# Checks the code before each commit. Turn it on once with: cp .githooks/pre-commit .git/hooks/
+# It is a copy on purpose, and it starts the linter itself: so a branch of someone else cannot change what runs here.
+exec npx --yes oxlint@1.99.0

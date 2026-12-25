@@ -29,6 +29,17 @@ This is the point of the project: other people must be able to make their own th
 - Claude Code's own files (`~/.claude/sessions`, transcripts, subagent `meta.json`) are undocumented: use them as a first guess, keep a fallback, and say so in a comment.
 - Take ideas from other projects and pictures, never their art, names or code.
 
+## Use one copy, work in another
+
+The hooks, the status line, the naming skill and the browser extension run straight from the folder where you ran the setup. If you also work in that folder, every branch you check out runs on your computer at the next prompt, also one from a stranger. So keep two clones:
+
+- **The one you use**, such as `~/tinyfolk`: always on `master`, updated with `git pull`. Run `node scripts/setup.js` there and load the extension from there.
+- **The one you work in:** test it with `npm run dev` or a test server, and never run the setup in it.
+
+To move, clone the second one, stop the server, copy `data/` to it, run the setup there and load the extension again from its folder. The setup replaces the hooks of the old folder.
+
+**A pull request from someone else** is read before it is run. `npm test` and `npm run dev` run its code too, so look at the changes on GitHub first and let the checks there run the tests: those cannot reach your computer. For one with a theme, the `review-theme` skill says what to look for, and `node scripts/review-theme.js --ref <commit>` checks it without a checkout.
+
 ## Running and testing
 
 - `node scripts/setup.js` installs the hooks, one of which starts the server with a session, and links the naming skill, without questions; `--uninstall` removes the hooks and stops the server they started, `--docker` adds hooks that need no Node.js, `--statusline` and `--no-statusline` turn the status line on and off, `--print-hooks` prints a settings block for testing one session.
@@ -36,6 +47,7 @@ This is the point of the project: other people must be able to make their own th
 - Test against a throwaway server on a spare port, started and stopped in one command: `TINYFOLK_TEST=1 TINYFOLK_PORT=4799 node server/server.js & PID=$!`, send events with `echo '<json>' | TINYFOLK_PORT=4799 node hooks/send.js` or `node scripts/demo.js`, read `/state`, then `kill $PID`. `TINYFOLK_TEST=1` skips the scan of real sessions and keeps theme switches in memory, so your own sessions and saved theme stay out of it. Parallel agents each use their own port. A test server without `TINYFOLK_TEST` must set `TINYFOLK_SETTINGS` to a scratch path, so it never writes your own `data/settings.json`.
 - A real run without touching any settings: `node scripts/setup.js --print-hooks > <scratch>/hooks.json`, then `TINYFOLK_PORT=4799 claude -p --settings <scratch>/hooks.json --model haiku "<prompt>"`.
 - After changing a theme, run `node scripts/check-theme.js [id]` for its files and `node sprites/check.js` for the art, and look at it with `node scripts/try-theme.js <id> [--mode 3d]`. What they show and all their options are under "Scripts for checking and pictures" in `.claude/skills/new-theme/SKILL.md`.
+- `node scripts/review-theme.js <folder>` tells whether a theme from someone else can do harm: links, hidden text, texts for AI tools, sizes that freeze the page. The limits are in `server/safe.js`, and the loader keeps to them as well. A new field that costs time for every number in it needs a limit in the code that reads it.
 - For other pictures of the page there is `scripts/headless.js`, the browser behind `try-theme.js`. Extend these when they lack something, instead of writing a new test script.
 - The / key on the page (or `?debug` in the address) shows frames a second, how long the processor and the graphics card work per frame, and how much is drawn. `client/debug.js` makes it; add a number there instead of logging it.
 - The website shows every theme in `themes/` by itself: the window to choose one, the characters, the colours and the text come from the theme (`scripts/build-site.js`). Only the picture, `site/world-<id>.jpg`, has to be taken again when a theme looks different: `node scripts/site-picture.js <id>`, which also makes the small one for the window to choose a theme, `themes/previews/<id>.jpg`, with `--light night` or `--closer 1.1` where that suits it. Every change to how a theme looks needs new pictures, also a change to a 3D shape it uses: `npm test` fails and names the themes until they are taken. Without options the script takes one the same way as the last time (`themes/previews/made.json`). It does not notice a change to the code that draws, so take them again after one of those yourself. Look at it before you commit it. `node scripts/build-site.js --serve 5990` shows it on your own computer. The picture of the browser extension, `site/extension.jpg`, comes from `node scripts/extension-picture.js`: take it again when the extension looks different. That of the status line, `site/statusline.jpg`, comes from `node scripts/statusline-picture.js`: take it again when the status line looks different. The one that chat apps and social media show with a link, `site/share.jpg`, comes from `node scripts/share-picture.js`.
@@ -47,7 +59,13 @@ This is the point of the project: other people must be able to make their own th
 Turn on the linter once, and it checks the code before each commit:
 
 ```bash
-git config core.hooksPath .githooks
+cp .githooks/pre-commit .git/hooks/
+```
+
+It is a copy, so a branch of someone else cannot change what runs on your computer. Did you turn it on before with `core.hooksPath`? Then turn that off, because it runs whatever the branch you are on has in `.githooks/`:
+
+```bash
+git config --unset core.hooksPath
 ```
 
 Before you send a change, run `npm test`: the unit tests in `test/`, both checks above, the install test (`scripts/test-install.js`) and a build of the website. `npm run test:app` opens every theme in a browser and looks for errors. A change to what the server does with an event, or to what it lets out, gets a line in `test/`. When it is something you can see, also look at it with `scripts/try-theme.js` in 2D and 3D. GitHub runs all of this for every push and pull request, with the Docker version and the official check for the Firefox extension (`npm run check:extension`). It takes no pictures (`.github/workflows/tests.yml`).
