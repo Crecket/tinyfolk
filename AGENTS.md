@@ -17,6 +17,7 @@ The rules and the themes are plain data, and changes to them apply live. In `met
 - `client/`: the page, with the 2D and the 3D world. Movement, timing and rules are shared by both. `page/` is the page around it: the views, projects, side by side panels and the connection. `world.js` is the world, with its parts in `world/`, and `world3d.js` draws it in 3D, with its parts in `world3d/`. The first lines of each say which file does what.
 - `themes/`, `sprites/`, `models/`: the themes, their pixel art and their 3D shapes. How they are made is in the `new-theme` skill (`SKILL.md` for the way of working, `fields.md` for every field, `3d.md` for 3D) and the `pixel-art` skill.
 - `extension/`: the browser extension, always 2D. Browsers load it straight from this folder, and the page uses its code for looks and sprites too.
+- `statusline/`: the status line for Claude Code in a terminal, with everyone in their room. `places.js` decides who gets a room and has all the times, `art.js` draws with the looks of `extension/` and the rooms of `client/world/layout.js`.
 - `scripts/`: setup, and the tools to make, check and test things.
 - `test/`: the unit tests, run against a real server with an empty data folder.
 - `site/`: the website and its demo.
@@ -36,6 +37,7 @@ The rules and the themes are plain data, and changes to them apply live. In `met
 - `TINYFOLK_PORT` sets another port than 4747. `TINYFOLK_DATA`, `TINYFOLK_SETTINGS` and `TINYFOLK_THEMES` set other places to save. `TINYFOLK_TEST=1` leaves real sessions and settings alone, and `TINYFOLK_LOG=1` keeps the raw events.
 - `Dockerfile` and `compose.yaml` run only the server, next to a Claude Code outside the container. `server/from-host.js` turns the paths in its events into ones that work inside. A new folder the server needs has to be copied in the `Dockerfile`.
 - In WSL the hooks look for a server in WSL first and then for one on Windows, which they reach through Windows' own `curl.exe` (`hooks/windows.js`). So an install on Windows and one in WSL together show everyone on one page. When neither runs, a session that starts in WSL starts one there. A server started by hand takes over from one that a session started from the same folder.
+- Claude Code starts `statusline/line.js` anew every 3 seconds, so who has which place is kept in `data/tmp/statusline/`. The status line someone had before is in `data/statusline.json`: ours runs it and shows it on top, and `--no-statusline` or the uninstall puts it back. Without a server it shows only the session itself. It only shows in a terminal and in folders that someone trusts in Claude Code.
 - `scripts/setup.js` only adds its hooks to `~/.claude/settings.json`, and keeps the original once as `settings.json.tinyfolk-backup`.
 
 ## Helping someone install it

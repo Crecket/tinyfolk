@@ -2,6 +2,7 @@
 // Connects Claude Code to this copy of the repo: adds the hooks and links the naming skill. It asks nothing, and stops with a reason when something is in the way.
 //   node scripts/setup.js              set it up; running it again changes nothing
 //   node scripts/setup.js --uninstall  remove the hooks and the skill link again, and stop the server they started
+//   node scripts/setup.js --statusline     also show everyone in the status line of Claude Code; --no-statusline takes only that out again
 //   node scripts/setup.js --docker     only the hooks, which send events without Node.js; compose.yaml runs this in the container
 //   node scripts/setup.js --print-hooks  print a settings block with the hooks, for claude --settings <file>
 //   node scripts/setup.js --force-hooks  add the hooks even when an old install as a plugin sends the events too
@@ -11,6 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { OWN_FOLDER } from '../server/themes.js';
 import { ROOT, DATA_FOLDER } from '../server/folders.js';
+import { forgetOwn, readOwn, saveOwn } from '../statusline/own.js';
 
 // Each event goes through send.js with an absolute path: exec form runs node with no shell.
 // A session that starts goes through start.js, which also starts the server when it does not run yet.
@@ -125,6 +127,34 @@ function uninstallHooks() {
   console.log(removed ? `Removed tinyfolk hooks from ${SETTINGS}` : 'No tinyfolk hooks found.');
 }
 
+// ---------- status line ----------
+
+// Claude Code runs it in a shell, on Windows in Git Bash or PowerShell: both take forward slashes.
+const LINE = `node "${path.join(ROOT, 'statusline', 'line.js').replaceAll('\\', '/')}"`;
+const LINE_EVERY = 3; // seconds
+const oursLine = (line) => typeof line?.command === 'string' && /[\\/]statusline[\\/]line\.js"?$/.test(line.command);
+
+// The one that was there is kept, and shows above ours.
+function installLine() {
+  const settings = loadSettings(), before = settings.statusLine;
+  if (before?.command === LINE) { console.log('The status line is already on.'); return; }
+  if (!oursLine(before)) saveOwn(before || null);
+  settings.statusLine = { ...before, type: 'command', command: LINE, refreshInterval: before?.refreshInterval ?? LINE_EVERY };
+  saveSettings(settings);
+  console.log(`Turned on the status line in ${SETTINGS}${readOwn() ? ', below the one you had' : ''}. Claude Code shows it in a terminal, within a few seconds.`);
+}
+
+// quiet: says nothing when it was not on.
+function uninstallLine(quiet = false) {
+  const settings = loadSettings();
+  if (!oursLine(settings.statusLine)) { if (!quiet) console.log('The status line was not on.'); return; }
+  const before = readOwn();
+  if (before) settings.statusLine = before; else delete settings.statusLine;
+  saveSettings(settings);
+  forgetOwn();
+  console.log(`Took out the status line${before ? ' and put back the one you had' : ''}.`);
+}
+
 // ---------- naming skill ----------
 
 const samePath = (a, b) => path.resolve(a) === path.resolve(b);
@@ -187,9 +217,12 @@ async function stopServer() {
   console.log('Stopped the server.');
 }
 
+if (args.includes('--no-statusline')) { uninstallLine(); process.exit(0); }
+if (args.includes('--statusline') && docker) { console.log('The status line needs Node.js on this computer, so it does not work with only Docker. Nothing was changed.'); process.exit(1); }
+
 if (args.includes('--uninstall')) {
   uninstallHooks();
-  if (!docker) { unlinkSkill(); await stopServer(); }
+  if (!docker) { uninstallLine(true); unlinkSkill(); await stopServer(); }
   process.exit(0);
 }
 
@@ -209,6 +242,7 @@ if (docker) {
   process.exit(0);
 }
 linkSkill();
+if (args.includes('--statusline')) installLine();
 
 const ext = path.join(ROOT, 'extension');
 console.log(`

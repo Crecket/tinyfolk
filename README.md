@@ -129,6 +129,20 @@ Help me load the Tinyfolk browser extension: https://github.com/Crecket/tinyfolk
 Follow "Helping someone load the extension" in its AGENTS.md. Take me through it one step at a time.
 ```
 
+## In the terminal
+
+Do you use Claude Code in a terminal? Then its status line can show you and your helpers too, each in the room they work in. It needs Node.js, and it is off until you turn it on. In the `tinyfolk` folder:
+
+```bash
+node scripts/setup.js --statusline
+```
+
+A status line you already have stays, above the rooms. A narrow window shows fewer rooms, or only a line of text. In tmux the colours can be fewer. To turn it off again:
+
+```bash
+node scripts/setup.js --no-statusline
+```
+
 ## What it costs
 
 Tinyfolk is free, and showing your agents uses no tokens at all. Two extras do use Claude, and only when you choose them:

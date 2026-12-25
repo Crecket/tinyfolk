@@ -31,7 +31,7 @@ This is the point of the project: other people must be able to make their own th
 
 ## Running and testing
 
-- `node scripts/setup.js` installs the hooks, one of which starts the server with a session, and links the naming skill, without questions; `--uninstall` removes the hooks and stops the server they started, `--docker` adds hooks that need no Node.js, `--print-hooks` prints a settings block for testing one session.
+- `node scripts/setup.js` installs the hooks, one of which starts the server with a session, and links the naming skill, without questions; `--uninstall` removes the hooks and stops the server they started, `--docker` adds hooks that need no Node.js, `--statusline` and `--no-statusline` turn the status line on and off, `--print-hooks` prints a settings block for testing one session.
 - `npm start` runs the server, and `npm run dev` runs it and restarts it when its code changes.
 - Test against a throwaway server on a spare port, started and stopped in one command: `TINYFOLK_TEST=1 TINYFOLK_PORT=4799 node server/server.js & PID=$!`, send events with `echo '<json>' | TINYFOLK_PORT=4799 node hooks/send.js` or `node scripts/demo.js`, read `/state`, then `kill $PID`. `TINYFOLK_TEST=1` skips the scan of real sessions and keeps theme switches in memory, so your own sessions and saved theme stay out of it. Parallel agents each use their own port. A test server without `TINYFOLK_TEST` must set `TINYFOLK_SETTINGS` to a scratch path, so it never writes your own `data/settings.json`.
 - A real run without touching any settings: `node scripts/setup.js --print-hooks > <scratch>/hooks.json`, then `TINYFOLK_PORT=4799 claude -p --settings <scratch>/hooks.json --model haiku "<prompt>"`.
