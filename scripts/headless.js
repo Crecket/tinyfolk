@@ -68,11 +68,11 @@ export async function openBrowser(file, { card = false } = {}) {
       const end = Date.now() + seconds * 1000;
       while (!(await run(fn).catch(() => false))) { if (Date.now() > end) throw new Error(`Waited ${seconds} seconds for ${what}. ${errors[0] || ''}`); await new Promise((r) => setTimeout(r, 150)); }
     };
-    // A busy computer can take the graphics away from a page for a moment. A picture taken then shows signs and names, but no world.
-    const drawn = () => typeof world === 'undefined' || !world?.painter?.()?.gl.isContextLost();
+    // Before its first frame, and when a busy computer takes the graphics away for a moment, a 3D world shows signs and names only.
+    const drawn = () => { const painter = typeof world !== 'undefined' && world?.painter?.(); return !painter || (painter.ready() && !painter.gl.isContextLost()); };
     // A picture as PNG, or as JPEG of the given quality.
     const picture = async (clip, jpeg) => {
-      if (!(await run(drawn))) { await until(drawn, 30, 'the graphics to come back: too much runs at once'); await new Promise((r) => setTimeout(r, 2000)); }
+      if (!(await run(drawn))) { await until(drawn, 60, 'the 3D world to be drawn: too much runs at once'); await new Promise((r) => setTimeout(r, 2000)); }
       return shot(clip, jpeg);
     };
     const shot = async (clip, jpeg) => Buffer.from((await ask('Page.captureScreenshot', { ...(jpeg ? { format: 'jpeg', quality: jpeg } : { format: 'png' }), ...(clip && { clip: { ...clip, scale: 1 } }) })).data, 'base64');

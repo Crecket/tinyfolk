@@ -33,7 +33,7 @@ try {
   browser = await openBrowser(findBrowser(), {});
   const page = await browser.page({ width: 1280, height: 650, before: `localStorage.setItem('tinyfolk-hidden', '${JSON.stringify(HIDDEN)}')` });
   await page.go(`${url}/?mode=3d&loading=off&demo&weather=clear&daylight=${light}`);
-  await page.until(() => !!pageTheme.id && world.ready() && !!world.painter(), 90, 'the world');
+  await page.until(() => !!pageTheme.id && !!world.painter()?.ready(), 90, 'the world');
   await page.run(() => {
     const style = document.createElement('style');
     style.textContent = 'header, button, #world *:not(canvas):not(:has(canvas)) { display: none !important } #world { height: 100vh !important }';

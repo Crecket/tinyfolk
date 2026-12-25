@@ -104,7 +104,7 @@ async function goesOnMeanwhile({ browser, server }) {
 async function takesFingers({ browser, server }, mode) {
   await server.post('/theme', { id: 'fantasy' });
   const page = await open(browser, server, `mode=${mode}&loading=off`, () => !!pageTheme.id && !!world && world.ready() && world.debug().rooms?.length > 1, 'the world', { width: 390, height: 760, phone: true, ...inQuality('low') });
-  if (mode === '3d') await page.until(() => !!world.painter(), 60, 'the 3D world');
+  if (mode === '3d') await page.until(() => !!world.painter()?.ready(), 90, 'the 3D world');
   await page.run(() => { // four who stay at their work, so a tap finds them where they were
     for (const [i, activity] of ['editing', 'reading', 'testing', 'planning'].entries()) folk.set(`p${i}`, { id: `p${i}`, parent: null, role: 'main', type: null, projectId: '/try', project: 'try', color: '#d4a64a', name: `p${i}`, state: 'working', activity, tool: null, target: null, detail: null, born: Date.now(), last: Date.now() });
     render();
