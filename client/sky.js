@@ -7,11 +7,9 @@
   const PARTICLES = { shape: 'streak', color: '#ffffff', opacity: 0.6, size: 0.04, length: 0.5, amount: 0.5, fall: 10, drift: [0, 0], sway: 0, height: 9, life: 4 };
   const MAX_PARTICLES = 3000;
 
-  const num = (v, or, lo = -Infinity, hi = Infinity) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or);
-  const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const { num, isObject, chance } = globalThis.FolkCommon;
   const smooth = (v, lo, hi) => { const k = Math.min(1, Math.max(0, (v - lo) / (hi - lo))); return k * k * (3 - 2 * k); };
   const mod = (a, n) => ((a % n) + n) % n;
-  const chance = (a, b = 0) => mod(Math.sin(a * 127.1 + b * 311.7) * 43758.5453, 1); // 0..1, always the same for the same numbers
 
   // ---------- day and night ----------
 

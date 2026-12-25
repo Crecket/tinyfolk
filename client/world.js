@@ -33,9 +33,7 @@
 
   const S = () => globalThis.FolkSprite;
   const L = () => globalThis.FolkLook;
-  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const int = (v, d, min, max) => (Number.isFinite(+v) ? Math.min(max, Math.max(min, Math.round(+v))) : d);
-  const str = (v, d) => (typeof v === 'string' && v ? v : d);
+  const { esc, int, str } = globalThis.FolkCommon;
   const hash = (text) => (S() ? S().hash(text) : 0);
 
   // ---------- art: tiles and furniture, loaded on demand and shared by every world ----------

@@ -2,9 +2,7 @@
 // This decides where each one is, for 2D and 3D alike. They are drawn as loose pieces, from the same art as furniture.
 (() => {
   const MOVE_IN_MS = 400, TURN_MS = 160, MAX_PETS = 12;
-  const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-  const list = (v) => (v === undefined || v === null ? [] : [v].flat());
-  const num = (v, or, min, max) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : or);
+  const { isObject, list, num } = globalThis.FolkCommon;
   const range = (v, or, min, max) => { const [a = or[0], b = a] = list(v ?? or).map((n) => num(n, or[0], min, max)); return [Math.min(a, b), Math.max(a, b)]; };
   const within = ([a, b]) => a + (b - a) * Math.random();
   const any = (all) => all[Math.floor(Math.random() * all.length)];

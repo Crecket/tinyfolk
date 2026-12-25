@@ -5,10 +5,8 @@
   const MOVES = ['apart', 'pop', 'melt', 'spin']; // the first is what an unknown name falls back to
   const SECONDS = { apart: 3.4, pop: 1.8, melt: 3, spin: 1.2 }, LONGEST = 6;
 
-  const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-  const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+  const { isObject, clamp, chance } = globalThis.FolkCommon;
   const smooth = (v) => { const k = clamp(v); return k * k * (3 - 2 * k); };
-  const chance = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
   const usable = () => !globalThis.FolkEffects.calm() && FolkShow.on('acts');
 
   // Begins one: "apart", or { move, seconds }. Whoever does it stands still for as long as it takes.

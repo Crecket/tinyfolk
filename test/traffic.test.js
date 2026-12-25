@@ -6,6 +6,7 @@ import '../extension/sprite.js';
 let shown = true, calm = false;
 globalThis.FolkShow = { on: () => shown };
 globalThis.FolkEffects = { calm: () => calm };
+await import('../client/common.js');
 await import('../client/traffic.js');
 const { wayOf, farAt, spotAt, create, passing, slid, pieces } = globalThis.FolkTraffic;
 const near = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} is not ${b}`);

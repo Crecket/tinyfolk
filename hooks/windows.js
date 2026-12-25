@@ -11,7 +11,7 @@ const PORT = Number(process.env.TINYFOLK_PORT || 4747);
 const QUIET_MS = 15000; // after no answer, do not try again for this long: it would hold up every tool Claude uses
 const MARK = path.join(os.tmpdir(), `tinyfolk-no-windows-${PORT}-${os.userInfo().uid}`);
 
-export const canAskWindows = () => !!DISTRO && fs.existsSync(CURL);
+const canAskWindows = () => !!DISTRO && fs.existsSync(CURL);
 
 // A path as Windows knows it: a drive for what is under /mnt, and the rest under the name of this Linux.
 export function windowsPath(p, distro = DISTRO) {

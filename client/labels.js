@@ -393,5 +393,5 @@
     };
   }
 
-  globalThis.FolkLabels = { create, placer };
+  globalThis.FolkLabels = { create };
 })();

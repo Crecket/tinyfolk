@@ -3,7 +3,7 @@
 // Shapes are data: models/furniture.json and models/characters.json, by the same ids as the sprites. Colours, light and
 // ground come from the theme's `world3d`. A piece without a model shows its flat picture, standing up.
 import * as THREE from './vendor/three/three.module.js';
-import { join, rig, casterOf, joinLoose, blockGeometry, hullGeometry, rad, GRAINS, GROUPS, FAR, MIDDLE, CLOSE } from './shapes3d.js';
+import { clamp, join, rig, casterOf, joinLoose, blockGeometry, hullGeometry, rad, GRAINS, GROUPS, FAR, MIDDLE, CLOSE } from './shapes3d.js';
 import { createShapes, createPieces, levelFor, SHADOW_LAYER } from './pieces3d.js';
 import { createMaterials, createReflections, createShoreMaterial } from './materials3d.js';
 import { Face } from './face3d.js';
@@ -51,7 +51,6 @@ loadModels();
 const hash = (text) => globalThis.FolkSprite.hash(text);
 const chance = (text) => (hash(text) % 10000) / 10000;
 const spread = (i, k) => Math.abs(Math.sin(i * 127.1 + k * 311.7) * 43758.5453) % 1; // evener than chance() for a long row of numbers
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 const hexOf = (key, palette) => (/^#[0-9a-f]{6}$/i.test(key || '') ? key : palette[key] || '#9a8f80');
 // What a colour letter stands for: its colour, and the surface that a { wood: "wvu", stone: "st" } list gives it.

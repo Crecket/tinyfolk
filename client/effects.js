@@ -10,10 +10,7 @@
   // How a tool is used. rate: times a second.
   const MOVES = { swing: 1.25, hold: 1, look: 1, write: 1, talk: 1, drill: 0.5, cast: 0.5, jump: 0.8 };
 
-  const num = (v, or, lo = -Infinity, hi = Infinity) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or);
-  const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-  const list = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
-  const chance = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const { num, isObject, list, chance } = globalThis.FolkCommon;
   const range = (v, or, lo, hi) => { const [a, b] = Array.isArray(v) ? v : [v, v], from = num(a, or[0], lo, hi); return [from, Math.max(from, num(b, num(a, or[1], lo, hi), lo, hi))]; };
   const within = ([a, b], k) => a + (b - a) * k;
   const color = (v, or = '#ffffff') => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : or);

@@ -407,5 +407,5 @@
     ctx.restore();
   }
 
-  globalThis.FolkLook = { mood, ending, tiredness, urgency, haste, hop, paint, drawMark, MARK, describe, face, doing, station, title, cls, activity, kindIcon, stationInfo, crowd, arrange, scene, modes, sprite, handed, dressed, spriteState, role };
+  globalThis.FolkLook = { mood, ending, tiredness, urgency, haste, hop, paint, drawMark, MARK, describe, face, doing, station, title, cls, activity, stationInfo, crowd, arrange, scene, modes, sprite, handed, dressed, spriteState, role };
 })();

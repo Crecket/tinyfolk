@@ -10,8 +10,7 @@
   const LEAN = 0.45; // how far a cliff leans outwards, per tile it is high
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-  const num = (v, or, lo, hi) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : or);
-  const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const { num, isObject } = globalThis.FolkCommon;
   const isColor = (v) => /^#[0-9a-f]{6}$/i.test(v || '');
   const chance = (x, y, seed) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
 

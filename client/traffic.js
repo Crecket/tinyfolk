@@ -3,9 +3,7 @@
 // This decides where everything is, for 2D and 3D alike.
 (() => {
   const TURN_MS = 350, FADE = 1.5, SLOWEST = 0.15, MOST = 12, MOST_PASSING = 400; // FADE: tiles in which something comes into being at the end of its way
-  const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-  const list = (v) => (v === undefined || v === null ? [] : [v].flat());
-  const num = (v, or, min, max) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : or);
+  const { isObject, list, num } = globalThis.FolkCommon;
   const range = (v, or, min, max) => { const [a = or[0], b = a] = list(v ?? or).map((n) => num(n, or[0], min, max)); return [Math.min(a, b), Math.max(a, b)]; };
   const within = ([a, b], k = Math.random()) => a + (b - a) * k;
   const names = (v) => list(v).filter((p) => typeof p === 'string');
@@ -167,5 +165,5 @@
     return out;
   }
 
-  globalThis.FolkTraffic = { create, pieces, loose, routesOf, linesOf, passingOf, passing, slid, isRoute, choicesOf, journeyOf, wayOf, farAt, spotAt, WAYS: Object.keys(WAYS) };
+  globalThis.FolkTraffic = { create, pieces, loose, routesOf, passingOf, passing, slid, journeyOf, wayOf, farAt, spotAt };
 })();

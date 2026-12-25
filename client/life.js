@@ -9,9 +9,7 @@
   const MISSED_MS = 1500; // what happened longer ago was before this page looked
   const REPLY_MS = [500, 1100];
 
-  const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-  const list = (v) => (v === undefined || v === null ? [] : [v].flat());
-  const num = (v, or, min = 0, max = 1e9) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : or);
+  const { isObject, list, num } = globalThis.FolkCommon;
   const range = (v, or) => { const [a, b = a] = list(v).map((n) => num(n, or[0], 0.2, 36000)); return a === undefined ? or : [Math.min(a, b), Math.max(a, b)]; };
   const within = ([a, b]) => a + (b - a) * Math.random();
   const pick = (v) => { const all = list(v).filter((s) => typeof s === 'string' && s); return all[Math.floor(Math.random() * all.length)]; };
@@ -27,7 +25,7 @@
       const text = pick(rule.show), ms = num(rule.seconds, 1.8, 0.3, 20) * 1000;
       if (text) w.sign = { text, at: now + wait, until: now + wait + ms };
       if (rule.act) globalThis.FolkActs.start(w, rule.act, now);
-      if (num(rule.hop, 0)) w.joy = { at: now + wait, high: num(rule.hop, 0, 0, 3) };
+      if (num(rule.hop, 0, 0)) w.joy = { at: now + wait, high: num(rule.hop, 0, 0, 3) };
       if (rule.effect !== undefined && w.at && effects.allowed(theme, rule.effect)) effects.start(theme, rule.effect, { from: { x: w.at[0], y: w.at[1], up: 0.8 * (w.size || 1) }, now });
     }
 

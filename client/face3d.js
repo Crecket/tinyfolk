@@ -6,7 +6,7 @@ const NEUTRAL = { mouth: { curve: 0.5 } }, PLAIN = { out: 0, color: null, inside
 const MOUTH_Y = 0.1, CHEEK = 0.078, TEAR_MS = 900;
 const CHEEKS = [[0.018, 0.07], [0.055, 0.122], [0.115, 0.158], [0.195, 0.176], [0.275, 0.172]]; // how wide the head is at a height, as in body/base
 
-const num = (v, or, min, max) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : or);
+const { num } = globalThis.FolkCommon;
 const mix = (a, b, k) => `#${new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString()}`;
 
 // Where the skin is, straight ahead of a point on the face. out: how far a head sticks out past that of body/base.

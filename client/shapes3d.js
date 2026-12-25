@@ -10,7 +10,7 @@ const TOO_SMALL = 0.03; // tiles; from far away something this small is less tha
 const NO_SHADOW = 0.12; // and something this small does not show in a shadow
 
 export const rad = (deg) => ((+deg || 0) * Math.PI) / 180;
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const curve2 = (points) => new THREE.SplineCurve(points.map(([x, y]) => new THREE.Vector2(x, y)));
 
 // A box with its edges cut off once: cheap, and enough to catch the light.

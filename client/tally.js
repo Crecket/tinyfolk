@@ -3,8 +3,7 @@
 (() => {
   const MINUTES = 30, MISSED_MS = 1500; // what happened longer ago was before this page looked
   const TURNS = ['done', 'failed', 'stopped'], OUTCOMES = ['works', 'fails'];
-  const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-  const list = (v) => (v === undefined || v === null ? [] : [v].flat());
+  const { isObject, list } = globalThis.FolkCommon;
 
   const rulesOf = (theme) => list(theme?.tally).filter((r) => isObject(r) && isObject(r.turns)).map((r) => ({ ...r, turns: Object.fromEntries(Object.entries(r.turns).filter(([, to]) => typeof to === 'string')) }));
   // Every piece of art it may show, and whether this one may change.

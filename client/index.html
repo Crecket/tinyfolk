@@ -64,6 +64,7 @@ if (lastTheme) FolkLook.paint(document.documentElement, lastTheme);
 <div id="empty" class="sheet" hidden></div>
 <canvas id="sprites"></canvas>
 <script src="/sprites/sprite.js"></script>
+<script src="/client/common.js"></script>
 <script src="/client/auto-quality.js"></script>
 <script src="/client/show.js"></script>
 <script src="/client/notes.js"></script>
@@ -100,7 +101,7 @@ const openStack = new Set(); // stacked stations the user expanded
 let view = new URLSearchParams(location.search).get('view') || localStorage.getItem('tinyfolk-view') || 'scene';
 if (!['scene', 'list'].includes(view)) view = 'scene';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const { esc } = globalThis.FolkCommon;
 
 // size: full (default), compact (one line), mini (face and name) or dot (face only). Smaller sizes keep the rest in the tooltip.
 // inList adds the session's title (main agents) to the card; the scene keeps it in the tooltip.
