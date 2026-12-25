@@ -502,9 +502,9 @@
           { "id": "museum-ink-table", "x": 2, "y": 3, "base": 1 },
           { "id": "museum-ink-table", "x": 7, "y": 1, "base": 1 },
           { "id": "museum-ink-table", "x": 11, "y": 3, "base": 1 },
-          { "id": "museum-ink-garden", "x": 0, "y": 5, "base": 2 },
-          { "id": "museum-ink-pine", "x": 12, "y": 4, "base": 1 },
-          { "id": "museum-ink-lantern", "x": 9, "y": 6, "base": 1 },
+          { "id": "museum-ink-garden", "x": 0, "y": 5, "layer": "floor" },
+          { "id": "museum-ink-pine", "x": 8, "y": 4, "base": 1 },
+          { "id": "museum-ink-lantern", "x": 14, "y": 6, "base": 1 },
           { "id": "museum-ink-lantern", "x": 6, "y": 0, "base": 1 }
         ],
         "spots": [
@@ -603,7 +603,7 @@
           { "id": "museum-cube-easel", "x": 12, "y": 4, "base": 1 },
           { "id": "museum-cube-blocks", "x": 14, "y": 0, "base": 1 },
           { "id": "museum-cube-blocks", "x": 15, "y": 5, "base": 1 },
-          { "id": "museum-cube-still", "x": 6, "y": 3, "base": 2 }
+          { "id": "museum-cube-still", "x": 5, "y": 3, "base": 2 }
         ],
         "spots": [
           { "x": 1, "y": 3 },
@@ -897,16 +897,16 @@
           { "id": "museum-lily-seat", "x": 15, "y": 4 },
           { "id": "museum-lily", "x": 8, "y": 1 },
           { "id": "museum-lily", "x": 11, "y": 2 },
-          { "id": "museum-lily-arch", "x": 6, "y": 5, "base": 2 },
+          { "id": "museum-lily-arch", "x": 10, "y": 5, "base": 2 },
           { "id": "museum-lily-boat", "x": 1, "y": 7, "base": 1 },
           { "id": "museum-iris", "x": 0, "y": 6, "base": 1 },
           { "id": "museum-iris", "x": 4, "y": 7, "base": 1 },
-          { "id": "museum-iris", "x": 13, "y": 7, "base": 1 },
+          { "id": "museum-iris", "x": 9, "y": 7, "base": 1 },
           { "id": "museum-iris", "x": 17, "y": 6, "base": 1 },
           { "id": "museum-iris", "x": 11, "y": 0, "base": 1 },
-          { "id": "museum-lily", "x": 15, "y": 7 },
-          { "id": "museum-lily", "x": 16, "y": 8 },
-          { "id": "museum-lily", "x": 14, "y": 8 }
+          { "id": "museum-lily", "x": 6, "y": 7 },
+          { "id": "museum-lily", "x": 8, "y": 8 },
+          { "id": "museum-lily", "x": 5, "y": 8 }
         ],
         "spots": [
           { "x": 0, "y": 0, "pose": "lie", "wear": { "off": ["head"] } },
@@ -974,7 +974,7 @@
           { "x": 9, "y": 4 },
           { "x": 4, "y": 3, "face": "left" },
           { "x": 7, "y": 3, "face": "left" },
-          { "x": 5, "y": 5 },
+          { "x": 5, "y": 4 },
           { "x": 2, "y": 3 },
           { "x": 10, "y": 3, "face": "left" }
         ]
@@ -1156,8 +1156,8 @@
       { "id": "museum-case-shell", "x": 56, "y": 29, "base": 1, "layer": "stand" },
       { "id": "museum-armour", "x": 35, "y": 10, "base": 1, "layer": "stand" },
       { "id": "museum-armour", "x": 43, "y": 10, "base": 1, "layer": "stand" },
-      { "id": "museum-armour", "x": 18, "y": 35, "base": 1, "layer": "stand" },
-      { "id": "museum-armour", "x": 60, "y": 35, "base": 1, "layer": "stand" },
+      { "id": "museum-armour", "x": 18, "y": 34, "base": 1, "layer": "stand" },
+      { "id": "museum-armour", "x": 60, "y": 34, "base": 1, "layer": "stand" },
       { "id": "museum-globe", "x": 21, "y": 34, "base": 1, "layer": "stand" },
       { "id": "museum-globe", "x": 57, "y": 34, "base": 1, "layer": "stand" },
       { "id": "museum-column", "x": 30, "y": 28, "base": 1, "layer": "stand" },
