@@ -35,17 +35,24 @@ async function hidesTheRest({ browser, server }) {
   const page = await open(browser, server, 'demo&mode=2d&settings', () => folk.size > 3 && !!document.querySelector('.world-canvas') && !document.getElementById('loading'), 'the world');
   await page.size(1400, 800);
   const look = () => page.run(() => {
-    const shown = (id) => !!document.querySelector(id).getClientRects().length, { x, y, width, height } = document.getElementById('world').getBoundingClientRect();
+    const shown = (id) => getComputedStyle(document.querySelector(id)).visibility === 'visible', { x, y, width, height } = document.getElementById('world').getBoundingClientRect();
     return { world: [x, y, width, height], header: shown('header'), side: shown('#side'), zoom: shown('#zoom') };
   });
   const usual = { world: [300, 48, 1100, 752], header: true, side: true, zoom: true };
+  const still = () => page.until(() => !document.getAnimations().some((a) => a.transitionProperty), 5, 'the bar and the settings to stop moving');
+  await still();
   assert.deepEqual(await look(), usual);
   await page.press('u');
+  const [x] = (await look()).world;
+  assert(x > 0, 'the world glides to its new size');
+  await still();
   assert.deepEqual(await look(), { world: [0, 0, 1400, 800], header: false, side: false, zoom: false });
   await page.press('u');
+  await still();
   assert.deepEqual(await look(), usual);
   await page.press('u');
   await page.press(',');
+  await still();
   assert.deepEqual(await look(), usual);
   assert.deepEqual(page.errors, []);
   await page.leave();

@@ -257,7 +257,8 @@
     apply();
     toggle(query.has('settings') || localStorage.getItem(OPEN) === '1'); // ?settings opens it, for a bookmark or a screenshot
     started = true;
-    requestAnimationFrame(() => side.classList.add('slides')); // not while the page loads
+    requestAnimationFrame(() => document.body.classList.add('slides')); // not while the page loads
+    document.body.addEventListener('transitionend', (e) => { if (e.target === document.body && ['--bar', '--side'].includes(e.propertyName)) dispatchEvent(new Event('resize')); }); // the page has its new size
   }
 
   // ---------- quality ----------

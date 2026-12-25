@@ -9,12 +9,16 @@
 @property --text { syntax: '<color>'; inherits: true; initial-value: #dddddd; }
 @property --muted { syntax: '<color>'; inherits: true; initial-value: #999999; }
 @property --accent { syntax: '<color>'; inherits: true; initial-value: #f5a623; }
+/* The room that the top bar and the settings take. Known as lengths, so the world glides to its new size. */
+@property --bar { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --side { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.slides { --glide: .28s cubic-bezier(.3, 0, .2, 1); transition: --bar var(--glide), --side var(--glide); }
 :root.glides { transition: --bg .9s, --card .9s, --station .9s, --text .9s, --muted .9s, --accent .9s; }
 
 :root {
   --bg: #1b1b1f; --card: #2a2a30; --station: #232328; --text: #ddd; --muted: #999; --accent: #f5a623;
   --font: system-ui, sans-serif; --headings: var(--font); --round: 8px;
-  --bar: 48px; --side: 0px; --side-width: 300px;
+  --bar-height: 48px; --bar: var(--bar-height); --side: 0px; --side-width: 300px;
 }
 /* From here down only these, so a theme with six colours gets a whole interface. */
 body {
@@ -69,7 +73,7 @@ select {
 
 /* ---------- top bar ---------- */
 
-header { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 12px; height: var(--bar); box-sizing: border-box; padding: 0 16px 0 10px; background: var(--bg); white-space: nowrap; }
+header { position: sticky; top: calc(var(--bar) - var(--bar-height)); z-index: 6; display: flex; align-items: center; gap: 12px; height: var(--bar-height); margin-top: calc(var(--bar) - var(--bar-height)); box-sizing: border-box; padding: 0 16px 0 10px; background: var(--bg); white-space: nowrap; }
 header .brand { font: 600 16px var(--headings); }
 #status { display: flex; align-items: center; gap: 14px; min-width: 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 #status > span:not(#demo-label) { overflow: hidden; text-overflow: ellipsis; }
@@ -95,15 +99,19 @@ header .spacer { flex: 1; }
 /* ---------- settings: beside the page in a wide window, over it in a narrow one ---------- */
 
 #side { position: fixed; left: 0; top: 0; bottom: 0; z-index: 60; width: var(--side-width); box-sizing: border-box; display: flex; flex-direction: column; background: var(--card); font-size: 13.5px; transform: translateX(-101%); visibility: hidden; }
-#side.slides { transition: transform .2s ease-out, visibility .2s; }
+.slides #side { transition: transform var(--glide), visibility var(--glide); }
 .side-open #side { transform: none; visibility: visible; box-shadow: var(--shadow); }
 @media (min-width: 1300px) { .side-open { --side: var(--side-width); } .side-open #side { box-shadow: none; } }
-/* The U key: only the world, with a hint that fades. */
+/* The U key: the bar and the settings slide away until only the world is left, with a hint that fades. */
 .bare { --bar: 0px; --side: 0px; }
-.bare > header, .bare > #side, .bare > #zoom { display: none; }
+.slides > header { transition: visibility var(--glide); }
+.slides > #zoom { transition: opacity .15s, visibility .15s; }
+.bare > header, .bare > #side, .bare > #zoom { visibility: hidden; }
+.bare > #side { transform: translateX(-101%); }
+.bare > #zoom { opacity: 0; }
 #bare-hint { position: fixed; z-index: 7; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 8px 14px; border-radius: var(--round); background: var(--card); box-shadow: var(--shadow); pointer-events: none; animation: bare-hint 3s forwards; }
-@keyframes bare-hint { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
-#side > .top { display: flex; align-items: center; justify-content: space-between; height: var(--bar); box-sizing: border-box; padding: 0 10px 0 18px; }
+@keyframes bare-hint { 0% { opacity: 0; } 10%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+#side > .top { display: flex; align-items: center; justify-content: space-between; height: var(--bar-height); box-sizing: border-box; padding: 0 10px 0 18px; }
 #side h2 { margin: 0; font-size: 17px; }
 #side .scroll { overflow-y: auto; flex: 1; padding: 4px 18px 20px; }
 #side .block { padding: 4px 0 12px; }
@@ -355,4 +363,4 @@ header .spacer { flex: 1; }
 .hide-colors .person { border-left-color: var(--muted) !important; }
 @media (max-width: 760px) { #tokens { display: none; } }
 @media (max-width: 560px) { header { gap: 8px; } header .brand, #demo-label i { display: none; } #views button { padding: 0 8px; } #views button.on::after { left: 8px; right: 8px; } #view { padding-inline: 10px; } }
-@media (prefers-reduced-motion: reduce) { #side.slides, .toggle, .toggle::after, #side summary::after { transition: none; } #loading g, .new { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .slides, .slides #side, .slides > :is(header, #zoom), .toggle, .toggle::after, #side summary::after { transition: none; } #loading g, .new { animation: none; } }
