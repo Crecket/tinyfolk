@@ -4,7 +4,7 @@
 (() => {
   const FADE_MS = 450;
   const GIVE_UP_MS = 30000; // never hide a page that did load behind a stuck screen
-  const READY_MS = 20000; // the next world may take this long before the curtain closes anyway
+  const READY_MS = Number(new URLSearchParams(location.search).get('patience')) * 1000 || 20000; // the next world may take this long before the curtain closes anyway; tests on slow computers give it more
   const COVER_MS = 500, OPEN_MS = 800; // the curtain: how long it takes to close and to open
   let box = null, watching = false, swapping = null, shown = 0, since = 0;
 

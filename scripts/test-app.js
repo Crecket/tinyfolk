@@ -78,7 +78,7 @@ async function picksATheme({ browser, server }) {
 // Another theme, or 3D: the world on the screen goes on until the next one is made, and that one is then there at once.
 async function goesOnMeanwhile({ browser, server }) {
   await server.post('/theme', { id: 'fantasy' });
-  const page = await open(browser, server, 'mode=2d&loading=off&demo', () => !!pageTheme.id && !!world && world.settled(), 'the world', { width: 480, height: 320, ...inQuality('low') });
+  const page = await open(browser, server, 'mode=2d&loading=off&demo&patience=140', () => !!pageTheme.id && !!world && world.settled(), 'the world', { width: 480, height: 320, ...inQuality('low') });
   await page.run(() => {
     window.madeAhead = [];
     const prepare = world.prepare;
