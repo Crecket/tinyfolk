@@ -40,6 +40,13 @@
       if (opts.onZoom) opts.onZoom(world.zoom);
     }
 
+    // Once the view moves by hand it no longer follows the size of the window.
+    function leaveFit() {
+      if (world.zoom !== 'fit') return;
+      world.zoom = scaleNow();
+      if (opts.onZoom) opts.onZoom(world.zoom);
+    }
+
     // Keeps the view on one person until something else moves the view. null lets go.
     const FOLLOW_SCALE = 2.6; // comes at least this close
     function follow(id) {
@@ -68,7 +75,7 @@
     const scaleNow = () => (world.painter ? world.painter.scale() : world.scale);
     const headUp = (w) => T * (w.size || 1) * (world.painter ? world.painter.tall * (w.height || 1) : 1);
 
-    return { fit, setZoom, follow, followStep, toScreen, scaleNow, headUp };
+    return { fit, setZoom, leaveFit, follow, followStep, toScreen, scaleNow, headUp };
   }
 
   globalThis.FolkCamera = { create };

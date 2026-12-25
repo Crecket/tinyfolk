@@ -24,7 +24,7 @@
       for (const k of held) { right += KEYS[k][0]; ahead += KEYS[k][1]; }
       if (!right && !ahead) return;
       world.camera.follow(null);
-      if (world.zoom === 'fit') { world.zoom = world.camera.scaleNow(); if (opts.onZoom) opts.onZoom(world.zoom); }
+      world.camera.leaveFit();
       if (world.painter) { world.painter.walk(right, ahead, dt); return; }
       const far = container.clientHeight * 0.8 * dt;
       world.panX -= right * far; world.panY += ahead * far;
@@ -90,7 +90,7 @@
     const SLOP = 6; // pixels a finger may move and still be a tap
     const pairOf = () => { const [a, b] = [...fingers.values()]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, wide: Math.max(20, Math.hypot(b[0] - a[0], b[1] - a[1])), angle: Math.atan2(b[1] - a[1], b[0] - a[0]) }; };
     function moveView(x0, y0, x1, y1) {
-      if (world.zoom === 'fit') { world.zoom = world.camera.scaleNow(); if (opts.onZoom) opts.onZoom(world.zoom); }
+      world.camera.leaveFit();
       if (world.painter) world.painter.slide(x0, y0, x1, y1); else { world.panX += x1 - x0; world.panY += y1 - y0; }
     }
     // Both the same way is tilting; anything else is zooming and twisting.

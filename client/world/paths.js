@@ -7,8 +7,7 @@
     const key = (x, y) => y * map.W + x;
     const prev = new Map([[key(from[0], from[1]), null]]);
     const queue = [from];
-    while (queue.length) {
-      const [x, y] = queue.shift();
+    for (const [x, y] of queue) { // grows while it runs
       if (x === to[0] && y === to[1]) {
         const path = [];
         for (let k = key(x, y); k !== null; k = prev.get(k)) path.unshift([k % map.W, Math.floor(k / map.W)]);
