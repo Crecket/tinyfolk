@@ -88,7 +88,7 @@ After removing it you can delete the folder. Your own themes are in it, in `data
 
 In the settings, click **Make or add a theme** and paste the prompt you get into Claude Code. Claude tells you what it will cost, asks what you want, and makes it. You need no drawing or coding.
 
-Your themes are kept apart from Tinyfolk itself, so updates never touch them. To use a theme someone gave you, put its folder in the place that same window shows.
+Your themes are kept apart from Tinyfolk itself, so updates never touch them. To use a theme someone gave you, first ask Claude Code, in the folder of Tinyfolk, to review it: "Review the theme in <folder>". Then put its folder in the place that same window shows.
 
 ## Browser extension
 

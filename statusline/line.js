@@ -126,9 +126,11 @@ async function draw(input, { folk, current, settings }, { width, rows, now }) {
 async function main() {
   const input = process.stdin.isTTY ? '' : fs.readFileSync(0, 'utf8'), columns = Number(process.env.COLUMNS) || 80;
   const own = ownLine(input), said = await askServer(), size = { width: Math.max(1, columns - MARGIN), rows: Number(process.env.LINES) || 40, now: Date.now() };
+  const theirs = await own;
+  if (theirs) process.stdout.write(`${theirs}\n`); // first, so it shows also when drawing takes too long
   let lines = [];
-  try { lines = await draw(json(input) || {}, said, size); } catch (err) { if (process.env.TINYFOLK_LOG) console.error(err); } // their own line has to show, whatever happens here
-  process.stdout.write([await own, ...lines].filter(Boolean).map((l) => `${l}\n`).join(''));
+  try { lines = await draw(json(input) || {}, said, size); } catch (err) { if (process.env.TINYFOLK_LOG) console.error(err); }
+  process.stdout.write(lines.filter(Boolean).map((l) => `${l}\n`).join(''));
 }
 
 main().catch(() => {}).finally(() => { process.exitCode = 0; });

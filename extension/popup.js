@@ -57,7 +57,7 @@ const colorOf = (m) => (/^#[0-9a-f]{3,8}$/i.test(m.color || '') ? m.color : 'var
 
 function row(theme, m) {
   const what = L.ending(theme, m) || L.doing(theme, m);
-  return `<li class="${m.parent ? 'helper ' : ''}${esc(m.state)}" title="${esc([L.title(theme, m), m.title, what].filter(Boolean).join(' · '))}">`
+  return `<li class="${m.parent ? 'helper ' : ''}${esc(m.state)}" title="${esc([L.title(theme, m), what].filter(Boolean).join(' · '))}">`
     + `<span class="stripe" style="background:${colorOf(m)}"></span><span class="face" aria-hidden="true">${esc(L.face(theme, m))}</span>`
     + `<span class="who">${esc(m.name)}</span><span class="what">${esc(what)}</span></li>`;
 }

@@ -39,3 +39,10 @@ test('a stop is written down, so it does not look like a crash', { skip: process
   assert.match(read(data), /tinyfolk stopped: Ctrl\+C\n$/);
   fs.rmSync(data, { recursive: true });
 });
+
+test('a name in a message cannot change the terminal', async () => {
+  const data = folder(), use = `import { startLog, logFileIn } from './server/log.js'; startLog(logFileIn(process.env.WHERE));`;
+  await run(['--input-type=module', '-e', `${use} console.error('theme \\u001b]52;c;x\\u0007 is broken');`], { WHERE: data });
+  assert.match(read(data), /ERROR theme  ?\]52;c;x  ?is broken/);
+  fs.rmSync(data, { recursive: true });
+});

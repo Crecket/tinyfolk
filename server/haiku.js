@@ -12,6 +12,8 @@ export const CALL_DIR = '.haiku';
 const MODEL = 'haiku';
 const PARALLEL = 2;
 const TIMEOUT_MS = 45e3;
+const MAX_ANSWER = '1000'; // tokens; every answer we use is one line
+const GUESS_USD = 0.01; // for a call that may have cost something but did not say what, so it counts for the daily limit
 const MAX_WAITING = 40;
 const FAILS_BEFORE_PAUSE = 3;
 const PAUSE_MS = 10 * 60e3;
@@ -26,6 +28,7 @@ const callEnv = () => ({
   ...Object.fromEntries(ENV_KEEP.filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]])),
   DISABLE_PROMPT_CACHING: '1', // every prompt is different, so writing it to the cache only doubles the price
   MAX_THINKING_TOKENS: '0',
+  CLAUDE_CODE_MAX_OUTPUT_TOKENS: MAX_ANSWER,
 });
 
 const callArgs = (system) => ['-p', '--model', MODEL, '--output-format', 'json', '--no-session-persistence', '--tools', '', '--strict-mcp-config',
@@ -40,7 +43,7 @@ function call(cwd, system, prompt) {
     let out = '', done = false;
     const finish = (r) => { if (!done) { done = true; clearTimeout(timer); resolve({ text: null, usd: 0, input: 0, output: 0, error: null, ...r }); } };
     let child = null;
-    const timer = setTimeout(() => { child?.kill('SIGKILL'); finish({ error: 'no answer in time' }); }, TIMEOUT_MS);
+    const timer = setTimeout(() => { child?.kill('SIGKILL'); finish({ usd: GUESS_USD, error: 'no answer in time' }); }, TIMEOUT_MS);
     try { child = spawn(process.env.TINYFOLK_CLAUDE || 'claude', callArgs(system), { cwd, env: callEnv(), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true }); }
     catch (err) { finish({ error: err.message }); return; }
     child.on('error', (err) => finish({ error: err.code === 'ENOENT' ? 'the claude command was not found' : err.message }));
@@ -48,7 +51,7 @@ function call(cwd, system, prompt) {
     child.stdout.on('data', (d) => { out += d; });
     child.on('close', () => {
       let r;
-      try { r = JSON.parse(out); } catch { finish({ error: 'the claude command gave no readable answer' }); return; }
+      try { r = JSON.parse(out); } catch { finish({ usd: GUESS_USD, error: 'the claude command gave no readable answer' }); return; }
       const u = r.usage || {};
       const cost = {
         usd: Number(r.total_cost_usd) || 0,

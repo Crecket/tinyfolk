@@ -2,9 +2,11 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pipeline } from 'node:stream';
 import { ROOT } from './folders.js';
 import { fromHost } from './from-host.js';
 import { full } from './log.js';
+import { LIMITS } from './safe.js';
 import { PORT, STARTED_BY, VERSION } from './env.js';
 import { OWN_THEMES, themeFiles, THEMES, themeId, setTheme } from './config.js';
 import { settings, changeSettings } from './settings.js';
@@ -20,9 +22,14 @@ const fromHere = (origin) => !origin || origin === `http://localhost:${PORT}` ||
 // Also browser extensions. The server cannot tell ours from another one, so they only get what ours needs: the live connection and the theme.
 const fromHereOrExtension = (origin) => fromHere(origin) || /^(chrome|moz)-extension:\/\//.test(origin);
 
+// Whether a request may read what is only for our page: who is at work, the texts, the settings. A browser does not say which extension asks, or
+// that one does, but it does say that the request is not from our page. Programs on this computer say nothing, and a person may open the address.
+const fromPage = ({ origin, 'sec-fetch-site': site, 'sec-fetch-mode': mode }) => fromHere(origin) && (!site || site === 'same-origin' || (site === 'none' && mode === 'navigate'));
+
 // Refuses other host names, so a website that points its own name at 127.0.0.1 cannot read anything here.
 const allowedHost = (host) => [`localhost:${PORT}`, `127.0.0.1:${PORT}`].includes(String(host).toLowerCase());
 
+const PRIVATE = new Set(['/state', '/haiku', '/settings']);
 const MAX_EVENT = 16e6; // a Write event holds the whole file
 
 function readBody(req, max, done) {
@@ -34,7 +41,7 @@ function readBody(req, max, done) {
 
 function sendFile(res, file, headers) {
   const stream = fs.createReadStream(file);
-  stream.on('open', () => { res.writeHead(200, headers); stream.pipe(res); });
+  stream.on('open', () => { res.writeHead(200, headers); pipeline(stream, res, () => {}); }); // also closes the file when nobody waits for it any more
   stream.on('error', (err) => { if (err.code !== 'ENOENT') console.error(`could not send ${file}: ${err.message}`); if (res.headersSent) res.destroy(); else res.writeHead(404).end(); });
 }
 
@@ -54,7 +61,7 @@ function serveStatic(prefix, root, url, res) {
     try { top = fs.realpathSync(root); } catch {}
     if (err || !top || !real.startsWith(top + path.sep)) { res.writeHead(404).end(); return; }
     fs.stat(real, (err2, st) => {
-      if (err2 || !st.isFile()) { res.writeHead(404).end(); return; }
+      if (err2 || !st.isFile() || st.size > LIMITS.file) { res.writeHead(404).end(); return; }
       sendFile(res, real, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
     });
   });
@@ -69,6 +76,7 @@ const server = http.createServer((req, res) => {
 
 function answer(req, res) {
   if (!allowedHost(req.headers.host)) { res.writeHead(403).end(); return; }
+  if (req.method === 'GET' && PRIVATE.has(req.url.split('?')[0]) && !fromPage(req.headers)) { res.writeHead(403).end(); return; }
   // Other websites may not put the page in a frame and trick the user into clicking it.
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
@@ -104,7 +112,7 @@ function answer(req, res) {
   }
   if (req.method === 'GET' && req.url.startsWith('/sprites/')) {
     const { root, rel } = themeFiles.sprite(req.url.slice('/sprites/'.length).split('?')[0]);
-    serveStatic('/sprites/', root, `/sprites/${rel}`, res);
+    serveStatic('/', root, `/${rel}`, res);
     return;
   }
   const [, pictured] = /^\/previews\/([a-z0-9-]+)\.jpg$/i.exec(req.url) || [];
@@ -120,7 +128,7 @@ function answer(req, res) {
   if (req.method === 'GET' && req.url.startsWith('/client/')) { serveStatic('/client/', path.join(ROOT, 'client'), req.url, res); return; }
   if (req.method === 'GET' && req.url === '/themes') {
     const list = Object.entries(THEMES).map(([id, t]) => ({ id, name: t.name || id }));
-    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ current: themeId, themes: list, folder: OWN_THEMES }));
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ current: themeId, themes: list, ...(fromPage(req.headers) && { folder: OWN_THEMES }) }));
     return;
   }
   if (req.method === 'POST' && req.url === '/theme') {

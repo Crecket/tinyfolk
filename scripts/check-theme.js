@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createThemes, FORMAT } from '../server/themes.js';
+import { short } from '../server/safe.js';
 import { ownFolder } from './own-folder.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,7 +59,9 @@ function checkRoom(id, room, say, isRest) {
   const groups = [room, ...list(room.extra)], blockers = new Set(), pieces = [];
   for (const f of groups.flatMap((g) => list(g.furniture))) {
     if (!exists('furniture', f.id)) { say.problem(`room ${id}: no furniture file "${f.id}"`); continue; }
-    const piece = JSON.parse(fs.readFileSync(art('furniture', f.id), 'utf8')), w = Math.ceil(piece.size[0] / TILE), h = Math.ceil(piece.size[1] / TILE), layer = f.layer || piece.layer || 'stand';
+    let piece;
+    try { piece = files.readSprite(`furniture/${f.id}.json`); if (!Array.isArray(piece?.size)) throw new Error('it has no size'); } catch (err) { say.problem(`room ${id}: cannot use the furniture file "${f.id}": ${err.message}`); continue; }
+    const w = Math.ceil(piece.size[0] / TILE), h = Math.ceil(piece.size[1] / TILE), layer = f.layer || piece.layer || 'stand';
     pieces.push({ ...f, w, h, layer });
     if (layer === 'stand') for (let j = h - Math.min(h, f.base || piece.base || h); j < h; j++) for (let i = 0; i < w; i++) blockers.add(`${f.x + i},${f.y + j}`);
   }
@@ -111,6 +114,7 @@ function checkEffects(theme, stations, say) {
   for (const r of list(theme.reacts)) reacts(r, 'reacts', null);
   for (const [t, v] of Object.entries(isObject(theme.tools) ? theme.tools : {})) { use(v?.effect, `tool ${t}`); if (v?.move && !MOVES.includes(v.move)) say.problem(`tool ${t}: "move" is one of ${MOVES.join(', ')}`); }
   for (const a of [theme.depart, theme.depart?.session, theme.depart?.helper]) { use(a?.effect, 'depart'); if (a?.move && !EXITS.includes(a.move)) say.problem(`depart: "move" is one of ${EXITS.join(', ')}`); }
+  if (theme.ui?.closeUp !== undefined && !/^#[0-9a-f]{3,8}$/i.test(theme.ui.closeUp)) say.problem('ui: "closeUp" is a colour such as "#16241c"');
   if (theme.swap?.gradient && !(Array.isArray(theme.swap.gradient) && theme.swap.gradient.length === 3 && theme.swap.gradient.every((c) => /^#[0-9a-f]{3,8}$/i.test(c)))) say.problem('swap: "gradient" is three colours such as "#16241c"');
   for (const a of [theme.arrive, theme.arrive?.session, theme.arrive?.helper]) { use(a?.effect, 'arrive'); if (a?.move && !ENTRANCES.includes(a.move)) say.problem(`arrive: "move" is one of ${ENTRANCES.join(', ')}`); }
   for (const [a, v] of Object.entries(isObject(theme.activities) ? theme.activities : {})) if (v?.move && !MOVES.includes(v.move)) say.problem(`activity ${a}: "move" is one of ${MOVES.join(', ')}`);
@@ -327,12 +331,12 @@ function checkTheme(id) {
 }
 
 let bad = 0;
-for (const text of broken) console.log(text);
+for (const text of broken) console.log(short(text, 400));
 for (const id of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(themes)) {
   const { problems, hints } = checkTheme(id);
   bad += problems.length;
   console.log(`${id}: ${problems.length ? `${problems.length} problem(s)` : 'looks fine'}`);
-  const plain = (text) => text.replaceAll(`${id}--`, ''); // the private names of its own art, see server/themes.js
+  const plain = (text) => short(text.replaceAll(`${id}--`, ''), 400); // the private names of its own art, see server/themes.js
   for (const p of problems) console.log(`  problem: ${plain(p)}`);
   for (const h of hints) console.log(`  hint: ${plain(h)}`);
 }

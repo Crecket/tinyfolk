@@ -10,7 +10,7 @@ function connect() {
   const sayLooking = () => { if (ws.readyState === 1) ws.send(document.visibilityState); };
   document.addEventListener('visibilitychange', sayLooking);
   ws.onopen = () => { sayLooking(); connected = true; offline = false; status.classList.remove('off'); };
-  ws.onclose = () => { document.removeEventListener('visibilitychange', sayLooking); connected = false; offline = true; status.classList.add('off'); document.getElementById('status-text').textContent = 'Server not running, retrying'; render(); setTimeout(connect, 2000); };
+  ws.onclose = () => { document.removeEventListener('visibilitychange', sayLooking); connected = false; offline = true; status.classList.add('off'); document.getElementById('status-text').textContent = 'Server not running, retrying'; setTimeout(connect, 2000); render(); }; // the timer first, so a theme that cannot be drawn does not keep it from connecting
   ws.onmessage = (e) => {
     FolkDebug.received(e.data.length);
     receive(JSON.parse(e.data));

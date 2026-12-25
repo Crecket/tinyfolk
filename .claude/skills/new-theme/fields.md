@@ -118,6 +118,8 @@ Each station may have a `room`:
 
 In the world, a worker that starts something new shows a bubble with its activity line for `bubble.ms`; needs-you keeps its bubble until handled; sleepy workers show the floating z. Labels never cover each other. In order of importance (needs-you, the worker the view follows, room signs, session names, summaries and results, helper names, activity) each takes its place; one that does not fit moves a little, then shrinks (a name to a dot in the project colour, a sign or bubble to its emoji), then waits until there is room. So give every station an `emoji`: from far away it may be all there is of the sign. Zooming in brings everything back in full. Hovering a worker freezes it and shows its card (name, class, session title, parent, project, activity, time at it); it walks on `hover.linger` ms after the mouse leaves. A room's sign carries the info button. The zoom buttons zoom the world and dragging pans it.
 
+**How much there can be:** a world is at most 400 tiles wide and high, with at most 100 rooms and 100 kinds in `scatter`. A `shore` has at most 400 places in `land` and 100 lines of 100 points in `paths`. `traffic` has at most 100 kinds, each with 100 routes of 100 points and 40 in `behind`. The rest is left out.
+
 ### Moods
 
 A bubble shows at a glance whether someone is still at work or finished. Every mood has a default, so all of this is optional:

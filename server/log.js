@@ -7,6 +7,7 @@ const MAX = 1024 * 1024; // then the file starts over, and the one before stays 
 const REPEAT_MS = 60000; // the same error again within this time is left out, so one that comes with every event does not fill the file
 
 export const logFileIn = (folder) => path.join(folder, 'tmp', 'logs', 'server.log');
+const clean = (text) => text.replace(/[\p{Cc}\p{Bidi_Control}]/gu, (c) => (c === '\n' || c === '\t' ? c : ' ')); // a name in it could hold codes that change the terminal
 const two = (n) => String(n).padStart(2, '0');
 const clock = (d = new Date()) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
 
@@ -28,9 +29,9 @@ export function startLog(file) {
       size += Buffer.byteLength(line) + 1;
     } catch (err) { trouble(err); }
   }
-  console.log = (...words) => { const line = `${clock()} ${format(...words)}`; screen.log(line); write(line); };
+  console.log = (...words) => { const line = `${clock()} ${clean(format(...words))}`; screen.log(line); write(line); };
   console.error = (...words) => {
-    const text = format(...words), now = Date.now();
+    const text = clean(format(...words)), now = Date.now();
     if (now - (said.get(text) ?? -Infinity) < REPEAT_MS) return;
     if (said.size > 200) said.clear();
     said.set(text, now);

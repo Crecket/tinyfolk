@@ -135,6 +135,7 @@ data/my-themes/pirates/
 - The two model files look like the ones in `models/`, with only the theme's own pieces: `{ "anchor": { "shapes": [...] } }` for furniture and `{ "parts": { "head/tricorn": { "head": [...] } } }` for people. A piece drawn anew needs its own model as well, or 3D shows its picture.
 - **A small change to a theme we have**, such as other names or colours: add `--extends fantasy`. The file then holds only what is different, and improvements to Castle keep coming in. Objects are merged key by key, lists are replaced, and `null` takes something out: `"weather": null`.
 - `preview.jpg` is the picture in the window where people choose a theme, 480 by 244 pixels. Make it last, with `node scripts/site-picture.js <id>`: that needs a 3D mode. Without the file the window shows three of the theme's characters in front of its colours.
+- **Limits**, so that a theme from a stranger cannot freeze a computer: `theme.json` at most 2 MB and any other file 8 MB, a list 1000 entries, a text 2000 characters, 40 levels deep, a picture 1024 pixels wide and high, no links. What is more is left out, and the server log and `check-theme.js` say so. To check a theme of someone else there is the `review-theme` skill.
 - `format` is the version of this format, 1 now. Leave it as the script wrote it.
 - The page reloads by itself when a file changes. Pick the theme in the settings on the page.
 

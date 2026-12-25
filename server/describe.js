@@ -33,6 +33,7 @@ function describe(e) {
   let activity = META.tools?.[tool] || firstMatch(META.toolPatterns, tool || '', 'activity') || 'tool';
   let detail = null;
   let target = null;
+  let typed = false; // the detail is text that someone wrote, not a name, so it stays on the local page
   if (typeof input.command === 'string') {
     const cmd = input.command.trim().replace(/^cd\s+("[^"]*"|'[^']*'|\S+)\s*(&&|;)\s*/, ''); // what runs after going to a folder
     activity = firstMatch(META.commands, cmd, 'activity') || activity;
@@ -42,10 +43,10 @@ function describe(e) {
   if (typeof file === 'string') target = fileTarget(file, e.cwd);
   else if (typeof input.url === 'string') { try { detail = new URL(input.url).hostname; } catch {} }
   else if (tool === 'Agent' || tool === 'Task') detail = tagName(input.description) || input.subagent_type || null;
-  else if (typeof input.pattern === 'string' && !detail) detail = input.pattern.slice(0, 40);
-  return { activity, tool, target, detail };
+  else if (typeof input.pattern === 'string' && !detail) { detail = input.pattern.slice(0, 40); typed = true; }
+  return { activity, tool, target, detail, typed };
 }
 
-const IDLE = { activity: 'thinking', tool: null, target: null, detail: null };
+const IDLE = { activity: 'thinking', tool: null, target: null, detail: null, typed: false };
 
 export { describe, IDLE };

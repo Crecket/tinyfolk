@@ -10,7 +10,7 @@
 // painter of client/world3d.js under the same labels (client/labels.js), bubbles and cards.
 (() => {
   const L = globalThis.FolkLook;
-  const { T, art, early, get, want } = globalThis.FolkArt;
+  const { T, art, early, get, want, fits } = globalThis.FolkArt;
   const { askArt, scatterOf, settings, layout, spotTile, sameTile, crowdLevel } = globalThis.FolkLayout;
   const NEXT_ENTRANCE_MS = 450; // several at once come in one after another
   const SHRINK_MS = 20000; // a crowded room keeps its extra furniture and size this long after the crowd thins
@@ -21,7 +21,7 @@
     askArt(theme, settings(theme), (kind, id) => {
       const key = kind + '/' + id;
       if (!/^[\w-]+$/.test(id) || art.asked.has(key) || early.has(key)) return;
-      early.set(key, get(base, key).then((a) => { if (a?.frames?.default?.length && early.delete(key)) { art.asked.add(key); art[kind][id] = a; } return a; }));
+      early.set(key, get(base, key).then((a) => { if (fits(a) && early.delete(key)) { art.asked.add(key); art[kind][id] = a; } return a; }));
     });
     return Promise.allSettled(early.values());
   }

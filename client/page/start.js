@@ -10,8 +10,10 @@ if (globalThis.FolkSprite) {
   requestAnimationFrame(tick);
 }
 
-render();
-if (lastTheme && view === 'scene') { FolkWorld.preload(lastTheme); solid(lastTheme); } // its art and the 3D code are on their way before the server answers
+connect(); // before anything is drawn: another theme from the server has to get through when the last one cannot be drawn
+try {
+  render();
+  if (lastTheme && view === 'scene') { FolkWorld.preload(lastTheme); solid(lastTheme); } // its art and the 3D code are on their way before the server answers
+} catch (err) { console.error(err); localStorage.removeItem('tinyfolk-last-theme'); }
 setTimeout(() => { if (!connected && !offline) document.getElementById('status-text').textContent = 'Connecting'; }, 400);
-connect();
 if (new URLSearchParams(location.search).has('demo')) FolkDemo.start();

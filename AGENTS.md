@@ -15,7 +15,7 @@ The rules and the themes are plain data, and changes to them apply live. In `met
 - `hooks/`: how events leave Claude Code.
 - `server/`: keeps the state of every worker and pushes it to the pages. It also counts tokens and has Haiku write the Notes. `server.js` starts it; an event goes from `web.js` through `events.js` to `folk.js`, and `pages.js` sends the change to the pages.
 - `client/`: the page, with the 2D and the 3D world. Movement, timing and rules are shared by both. `page/` is the page around it: the views, projects, side by side panels and the connection. `world.js` is the world, with its parts in `world/`, and `world3d.js` draws it in 3D, with its parts in `world3d/`. The first lines of each say which file does what.
-- `themes/`, `sprites/`, `models/`: the themes, their pixel art and their 3D shapes. How they are made is in the `new-theme` skill (`SKILL.md` for the way of working, `fields.md` for every field, `3d.md` for 3D) and the `pixel-art` skill.
+- `themes/`, `sprites/`, `models/`: the themes, their pixel art and their 3D shapes. How they are made is in the `new-theme` skill (`SKILL.md` for the way of working, `fields.md` for every field, `3d.md` for 3D) and the `pixel-art` skill. The `review-theme` skill checks one from someone else before it is used.
 - `extension/`: the browser extension, always 2D. Browsers load it straight from this folder, and the page uses its code for looks and sprites too.
 - `statusline/`: the status line for Claude Code in a terminal, with everyone in their room. `places.js` decides who gets a room and has all the times, `art.js` draws with the looks of `extension/` and the rooms of `client/world/layout.js`.
 - `scripts/`: setup, and the tools to make, check and test things.
@@ -29,6 +29,8 @@ The rules and the themes are plain data, and changes to them apply live. In `met
 - A worker is `working`, `sleepy` (waits for the next prompt), `alert` (waits for an answer) or `done`. A session shows up at its first prompt, so new and cleared chats stay out of sight.
 - A subagent is named from a `[Name]` tag at the start of its Agent call's description; without one it gets a name from the theme's list.
 - Haiku is only asked while someone can see the page: not when it is closed, in a hidden tab or minimised. A test server uses it only after `POST /settings {"haiku":{"on":true}}`, and those calls are real: keep them few.
+- A theme can come from a stranger. `server/safe.js` reads its files: no links out of its folder, no endless files, and lists, texts and nesting cut at a limit. What the page draws has limits of its own where one number can cost a lot of time.
+- Only our page and programs on this computer can read `/state`, `/haiku` and `/settings`. Browser extensions get less over the live connection: no titles, no search patterns, no texts, no tokens.
 - A new activity needs a rule that points at it and a look in each of our themes.
 - A theme's characters show only in that theme, unless another theme links them on purpose.
 - The accent colour as a filled shape is only for what asks for a click.

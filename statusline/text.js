@@ -1,9 +1,10 @@
 // Text for a terminal, where every line has a fixed number of places.
+import { plain } from '../server/safe.js';
+
+export { plain };
 const WIDE = /\p{Emoji_Presentation}|[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6]/u, NONE = /\p{M}|[\u200b-\u200f]/u; // \p{M} has the variation selectors too
 const wide = (ch) => (NONE.test(ch) ? 0 : WIDE.test(ch) ? 2 : 1);
 
-// Names and files can hold anything: without control characters they cannot change the terminal.
-export const plain = (text) => String(text ?? '').replace(/[\p{Cc}\p{Bidi_Control}\u2028\u2029]+/gu, ' ').trim();
 export const widthOf = (text) => [...text].reduce((n, ch) => n + wide(ch), 0);
 
 export function cut(text, width) {

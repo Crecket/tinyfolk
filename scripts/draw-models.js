@@ -11,6 +11,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import * as THREE from '../client/vendor/three/three.module.js';
 import { join, CLOSE, GROUPS } from '../client/shapes3d.js';
+import { readJsonIn, short } from '../server/safe.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TILE = 16, FINE = 4; // pixels a tile, and how many times finer it looks before it picks each pixel's colour
@@ -21,7 +22,7 @@ const EDGE = '#1d1724', FIRST = 0x100; // colour keys from a part of the alphabe
 
 const args = process.argv.slice(2), option = (name) => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1]; };
 const folder = path.resolve(option('--folder') || ROOT), themeId = option('--theme'), preview = option('--preview');
-const readIf = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {});
+const readIf = (file) => (fs.existsSync(file) ? readJsonIn(file.startsWith(folder + path.sep) ? folder : ROOT, file) : {});
 const models = { ...readIf(path.join(ROOT, 'models/furniture.json')), ...readIf(path.join(folder, 'models/furniture.json')) };
 const theme = folder === ROOT ? readIf(path.join(ROOT, 'themes', `${themeId}.json`)) : readIf(path.join(folder, 'theme.json'));
 const palette = theme.world?.palette || {};
@@ -101,7 +102,9 @@ function save(id, frames) {
   const text = `{\n  "size": [${rows[0][0].length}, ${rows[0].length}],\n${Object.entries(rest).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},\n`).join('')}  "colors": ${JSON.stringify(Object.fromEntries([...keys].map(([c, k]) => [k, c])))},\n`
     + `  "frames": { "default": [\n${rows.map((f) => `    [\n${f.map((r) => `      ${JSON.stringify(r)}`).join(',\n')}\n    ]`).join(',\n')}\n  ] }\n}\n`;
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, text);
+  if (!fs.realpathSync(path.dirname(file)).startsWith(fs.realpathSync(folder) + path.sep)) throw new Error('the furniture folder is a link to a place outside the theme');
+  fs.writeFileSync(`${file}.new`, text, { flag: 'wx' });
+  fs.renameSync(`${file}.new`, file); // takes the place of a link, so it never writes to where that points
 }
 
 // All of them next to each other, three times as large, to look at.
@@ -121,7 +124,7 @@ const pictures = [];
 for (const arg of args) {
   const [, id, w, h, turn, more] = /^([\w-]+)=(\d+)x(\d+)(?:@(-?\d+))?((?:\+[\w-]+)*)$/.exec(arg) || [];
   if (!id) { console.error(`"${arg}" should look like anvil=1x1`); process.exitCode = 1; continue; }
-  try { const frames = [id, ...more.split('+').filter(Boolean)].map((m) => draw(m, +w, +h, +turn || 0)); save(id, frames); pictures.push(...frames); } catch (err) { console.error(`${id}: ${err.message}`); process.exitCode = 1; }
+  try { const frames = [id, ...more.split('+').filter(Boolean)].map((m) => draw(m, +w, +h, +turn || 0)); save(id, frames); pictures.push(...frames); } catch (err) { console.error(`${id}: ${short(err.message)}`); process.exitCode = 1; }
 }
 if (preview && pictures.length) savePreview(path.resolve(preview), pictures);
 console.log(`${pictures.length} picture(s) drawn${preview ? `, to look at in ${preview}` : ''}.`);

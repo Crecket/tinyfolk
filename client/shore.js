@@ -10,7 +10,7 @@
   const LEAN = 0.45; // how far a cliff leans outwards, per tile it is high
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-  const { num, isObject } = globalThis.FolkCommon;
+  const { num, isObject } = globalThis.FolkCommon, MOST_LAND = 400, MOST_LINES = 100; // each one costs time for every place in the world
   const isColor = (v) => /^#[0-9a-f]{6}$/i.test(v || '');
   const chance = (x, y, seed) => { const v = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -35,8 +35,8 @@
   // Paths over the land: { tile, lines: [{ points: [[x, y], ...], half }] }, or null. A line of one point is a round place.
   function pathsOf(own) {
     if (!isObject(own) || typeof own.tile !== 'string') return null;
-    const lines = (Array.isArray(own.lines) ? own.lines : []).map((l) => (Array.isArray(l) ? { points: l } : l)).filter((l) => isObject(l) && Array.isArray(l.points));
-    const good = lines.map((l) => ({ points: l.points.filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])), half: num(l.width, num(own.width, 1.6, 0.4, 12), 0.4, 12) / 2 })).filter((l) => l.points.length);
+    const lines = (Array.isArray(own.lines) ? own.lines : []).slice(0, MOST_LINES).map((l) => (Array.isArray(l) ? { points: l } : l)).filter((l) => isObject(l) && Array.isArray(l.points));
+    const good = lines.map((l) => ({ points: l.points.slice(0, MOST_LINES).filter((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])), half: num(l.width, num(own.width, 1.6, 0.4, 12), 0.4, 12) / 2 })).filter((l) => l.points.length);
     return good.length ? { tile: own.tile, lines: good } : null;
   }
   // The pieces of those lines, each with the box around it, so most of them can be passed over.
@@ -66,7 +66,7 @@
       tile: own.tile, width: num(own.width, SHORE.width, 0, 6), wobble: num(own.wobble, SHORE.wobble, 0, 4), size: num(own.size, SHORE.size, 1, 30), seed: num(own.seed, SHORE.seed, 0, 9999),
       wet: isColor(own.wet) ? own.wet : null, water, drop: num(own.drop, 0, 0, 4), billows: num(own.billows, 0, 0, 4), paths: pathsOf(own.paths), cliff: isColor(own.cliff) ? own.cliff : isColor(own.wet) ? own.wet : null, shine: num(own.shine, 1, 0, 1), foam: isColor(own.foam?.color) ? { color: own.foam.color, seconds: num(own.foam.seconds, 6, 1, 60) } : null,
       ripples: isColor(own.ripples?.color) ? { color: own.ripples.color, strength: num(own.ripples.strength, 0.5, 0, 1) } : null,
-      land: (Array.isArray(own.land) ? own.land : []).filter((l) => isObject(l) && Number.isFinite(l.x) && Number.isFinite(l.y)), reach: last,
+      land: (Array.isArray(own.land) ? own.land : []).slice(0, MOST_LAND).filter((l) => isObject(l) && Number.isFinite(l.x) && Number.isFinite(l.y)), reach: last,
     };
   }
 

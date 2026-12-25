@@ -42,10 +42,12 @@ function worldsOf(themes) {
 const light = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255; };
 const mix = (a, part, b) => `color-mix(in srgb, ${a} ${part}%, ${b})`;
 
+const hexOr = (v, or) => (/^#[0-9a-f]{3,8}$/i.test(v) ? v : or); // this goes into the page as it is
+
 // The page in the colours of a theme: its background behind characters is the sky, and the first colour of its gradient the ground.
 function look({ id, theme }) {
-  const c = theme.colors, dark = light(c.bg) < 0.5, ground = theme.swap?.gradient?.[0] || c.station, at = `:root[data-world="${id}"]`;
-  return `${at} { color-scheme: ${dark ? 'dark' : 'light'}; --sky: ${theme.ui?.closeUp || c.station}; --haze: ${c.bg}; --ink: ${c.text}; --soft: ${mix(c.muted, 65, c.text)}; --grass: ${ground}; --blade: ${mix(ground, 72, dark ? '#fff' : '#000')}; --soil: ${c.bg}; --card: ${c.card}; --line: ${mix(c.muted, 35, c.card)}; --go: ${c.accent}; --on-go: ${light(c.accent) > 0.55 ? '#1a1410' : '#fff'}; --star: ${dark ? '#fff6d6' : 'transparent'}; }
+  const c = theme.colors, dark = light(c.bg) < 0.5, ground = hexOr(theme.swap?.gradient?.[0], c.station), at = `:root[data-world="${id}"]`;
+  return `${at} { color-scheme: ${dark ? 'dark' : 'light'}; --sky: ${hexOr(theme.ui?.closeUp, c.station)}; --haze: ${c.bg}; --ink: ${c.text}; --soft: ${mix(c.muted, 65, c.text)}; --grass: ${ground}; --blade: ${mix(ground, 72, dark ? '#fff' : '#000')}; --soil: ${c.bg}; --card: ${c.card}; --line: ${mix(c.muted, 35, c.card)}; --go: ${c.accent}; --on-go: ${light(c.accent) > 0.55 ? '#1a1410' : '#fff'}; --star: ${dark ? '#fff6d6' : 'transparent'}; }
 ${at} .grass { background: linear-gradient(var(--blade) 0 4px, var(--grass) 4px); }`;
 }
 

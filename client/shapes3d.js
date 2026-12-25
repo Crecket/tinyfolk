@@ -167,6 +167,14 @@ function farGeometryOf(s, shade) {
   return null;
 }
 
+// A model may come from a stranger, and one number in it can ask for billions of points. Ours stay far below all of these.
+const MOST = { sides: 96, lathe: 200, tube: 200, plate: 400, bands: 50, each: 500, shapes: 1000, points: 6e5 };
+function limited(s) {
+  const out = { ...s, sides: s.sides > 0 ? clamp(Math.round(s.sides), 3, MOST.sides) : undefined };
+  for (const k of ['lathe', 'tube', 'plate', 'bands', 'each', 'r']) if (Array.isArray(s[k])) out[k] = s[k].slice(0, MOST[k] || MOST.tube);
+  return out;
+}
+
 // Returns { list: geometries, height }; height lifts a shape so `at` is its bottom, and is 0 for shapes drawn from their own zero.
 function geometryOf(s, detail) {
   if (detail <= FAR) return farGeometryOf(s, detail === SHADE);
@@ -226,8 +234,10 @@ const FLIP = new THREE.Matrix4().makeScale(-1, 1, 1);
 export function join(shapes, paint, { detail = CLOSE, flip = false } = {}) {
   const parts = Object.fromEntries(GROUPS.map((k) => [k, []]));
   const turn = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
-  for (const s of Array.isArray(shapes) ? shapes : []) {
-    if (!s || (s.fine && detail !== CLOSE)) continue;
+  let points = 0;
+  for (const given of Array.isArray(shapes) ? shapes.slice(0, MOST.shapes) : []) {
+    if (!given || (given.fine && detail !== CLOSE)) continue;
+    const s = limited(given);
     let made = null;
     try { made = geometryOf(s, detail); } catch (err) { console.warn('[shapes3d] left out a shape:', err.message); }
     if (!made) continue;
@@ -241,6 +251,8 @@ export function join(shapes, paint, { detail = CLOSE, flip = false } = {}) {
       g.computeBoundingBox();
       const { min, max } = g.boundingBox;
       if (detail <= FAR && Math.max(max.x - min.x, max.y - min.y, max.z - min.z) < (detail === SHADE ? NO_SHADOW : TOO_SMALL)) continue;
+      points += g.attributes.position.count * (Array.isArray(s.each) ? s.each.length : 1) * (s.mirror ? 2 : 1);
+      if (points > MOST.points) { console.warn('[shapes3d] left out the rest of a model with too many points'); return Object.fromEntries(GROUPS.map((k) => [k, merge(parts[k])])); }
       const shade = new Float32Array(g.attributes.position.count);
       for (let i = 0; i < shade.length; i++) shade[i] = 1 - (s.fade || 0) * clamp((max.y - g.attributes.position.getY(i)) / (max.y - min.y || 1), 0, 1);
       const places = grainPlaces(g), bands = bandsOf(s, g, paint);

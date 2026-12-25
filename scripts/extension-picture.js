@@ -38,7 +38,7 @@ async function fill(server) {
 
 // What the server tells the extension first, over its live connection.
 const snapshotOf = (server) => new Promise((yes, no) => {
-  const ws = new WebSocket(`${server.at.replace('http', 'ws')}/ws`);
+  const ws = new WebSocket(`${server.at.replace('http', 'ws')}/ws`, { headers: { Origin: 'chrome-extension://picture' } }); // so it gets what an extension gets
   ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === 'snapshot') { ws.close(); yes({ ...m, connected: true }); } };
   ws.onerror = () => no(new Error('no live connection'));
 });

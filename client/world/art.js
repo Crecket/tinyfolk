@@ -8,6 +8,10 @@
   const early = new Map(); // "tiles/floor" -> the promise of a file that is on its way for a world to come
   const get = (base, key) => fetch(`${base}${key}.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
 
+  // Art larger than this is left out: a file of a few megabytes could ask for a picture that no browser can make.
+  const MOST = 1024;
+  const fits = (a) => Array.isArray(a?.frames?.default) && a.frames.default.length > 0 && a.frames.default.every((rows) => Array.isArray(rows) && rows.length <= MOST && rows.every((row) => typeof row === 'string' && row.length <= MOST));
+
   function want(kind, id, base) {
     const key = kind + '/' + id;
     if (!/^[\w-]+$/.test(id) || art.asked.has(key)) return;
@@ -15,7 +19,7 @@
     art.pending++;
     (early.get(key) || get(base, key))
       .then((a) => {
-        if (!a || !a.frames || !Array.isArray(a.frames.default) || !a.frames.default.length) throw new Error('no default frame');
+        if (!fits(a)) throw new Error('no default frame, or one that is too large');
         art[kind][id] = a; art.version++;
       })
       .catch((err) => console.warn('[world]', key + ':', err.message))
@@ -58,5 +62,5 @@
     return c;
   }
 
-  globalThis.FolkArt = { T, PLAIN, art, early, get, want, sizeOf, picture, rgbOf, css };
+  globalThis.FolkArt = { T, PLAIN, art, early, get, want, fits, sizeOf, picture, rgbOf, css };
 })();

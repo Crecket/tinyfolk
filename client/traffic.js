@@ -2,7 +2,7 @@
 // `world.passing` is ground and scenery that slides past, so a world that stands still seems to travel.
 // This decides where everything is, for 2D and 3D alike.
 (() => {
-  const TURN_MS = 350, FADE = 1.5, SLOWEST = 0.15, MOST = 12, MOST_PASSING = 400; // FADE: tiles in which something comes into being at the end of its way
+  const TURN_MS = 350, FADE = 1.5, SLOWEST = 0.15, MOST = 12, MOST_PASSING = 400, MOST_KINDS = 100, MOST_BEHIND = 40; // FADE: tiles in which something comes into being at the end of its way
   const { isObject, list, num } = globalThis.FolkCommon;
   const range = (v, or, min, max) => { const [a = or[0], b = a] = list(v ?? or).map((n) => num(n, or[0], min, max)); return [Math.min(a, b), Math.max(a, b)]; };
   const within = ([a, b], k = Math.random()) => a + (b - a) * k;
@@ -13,14 +13,15 @@
   const isSpan = (v) => Number.isFinite(v) || (Array.isArray(v) && v.length === 2 && v.every(Number.isFinite));
   const pick = (v, dice) => (Array.isArray(v) ? v[0] + (v[1] - v[0]) * dice() : v);
   const pointOf = (p, dice = Math.random) => { const at = Array.isArray(p) ? p : p?.at; return Array.isArray(at) && isSpan(at[0]) && isSpan(at[1]) ? { x: pick(at[0], dice), y: pick(at[1], dice), up: isSpan(at[2]) ? num(pick(at[2], dice), 0, 0, 60) : 0, wait: isSpan(p.wait) ? num(pick(p.wait, dice), 0, 0, 600) : 0, speed: num(p.speed, null, 0, 60) } : null; };
-  const isRoute = (r) => Array.isArray(r) && r.length > 1 && r.every((p) => pointOf(p));
+  const isRoute = (r) => Array.isArray(r) && r.length > 1 && r.length <= MOST_KINDS && r.every((p) => pointOf(p));
   // The ways it can take: its `route`, or one of its `routes`, each with what is different on that one.
-  const choicesOf = (k) => list(Array.isArray(k.routes) ? k.routes.map((r) => (Array.isArray(r) ? { route: r } : r)) : { route: k.route }).filter((r) => isObject(r) && isRoute(r.route));
-  const routesOf = (theme) => Object.entries(isObject(theme?.traffic) ? theme.traffic : {}).filter(([, k]) => isObject(k) && names(k.piece).length && choicesOf(k).length);
+  const choicesOf = (k) => list(Array.isArray(k.routes) ? k.routes.slice(0, MOST_KINDS).map((r) => (Array.isArray(r) ? { route: r } : r)) : { route: k.route }).filter((r) => isObject(r) && isRoute(r.route));
+  const routesOf = (theme) => Object.entries(isObject(theme?.traffic) ? theme.traffic : {}).filter(([, k]) => isObject(k) && names(k.piece).length && choicesOf(k).length).slice(0, MOST_KINDS);
+  const behindOf = (k) => list(k.behind).slice(0, MOST_BEHIND);
   const linesOf = (theme) => (isObject(theme?.world?.passing) ? list(theme.world.passing.lines).filter((l) => isObject(l) && names(l.pieces).length) : []);
   const sidesOf = (k) => (isObject(k.views) ? names([k.views.up, k.views.down]) : []);
   // Every piece of art it takes, and which of it `traffic` shows one by one.
-  const loose = (theme) => routesOf(theme).flatMap(([, k]) => [...names(k.piece), ...names(k.poses), ...sidesOf(k), ...list(k.behind).flatMap((b) => [...names(b?.piece), ...names(b?.poses), ...sidesOf(b || {})])]);
+  const loose = (theme) => routesOf(theme).flatMap(([, k]) => [...names(k.piece), ...names(k.poses), ...sidesOf(k), ...behindOf(k).flatMap((b) => [...names(b?.piece), ...names(b?.poses), ...sidesOf(b || {})])]);
   const pieces = (theme) => [...new Set([...loose(theme), ...linesOf(theme).flatMap((l) => names(l.pieces))])];
 
   // ---------- a route ----------
@@ -35,7 +36,7 @@
     return { way: wayOf({ ...own, speed, points }, dice), size: within(range(own.size, [1, 1], 0.2, 6), dice()), art: own.mix === true ? art[Math.floor(dice() * art.length)] : null, ...companyOf(k, dice) };
   }
   // Who comes along this time, as places in `behind`, and a number that makes the way they stray differ each time.
-  const companyOf = (k, dice) => ({ along: new Set(list(k.behind).flatMap((b, i) => (isObject(b) && names(b.piece).length && dice() < num(b.chance, 1, 0, 1) ? [i] : []))), luck: Math.floor(dice() * 1e6) });
+  const companyOf = (k, dice) => ({ along: new Set(behindOf(k).flatMap((b, i) => (isObject(b) && names(b.piece).length && dice() < num(b.chance, 1, 0, 1) ? [i] : []))), luck: Math.floor(dice() * 1e6) });
   // One that follows moves like the first when it is the same piece, unless it has poses of its own.
   const posesOf = (part, first) => names(part.poses ?? (names(part.piece).join() === names(first.piece).join() ? first.poses : null));
   // How far one that follows is from its place in the line: to the side, along the way and in height. They take turns left and right, and drift slowly.
@@ -125,7 +126,7 @@
       drawnAt = now;
       for (const r of routes) for (const { slot, seconds, turns, way, size: large, art: chosen, along, luck } of running(r, now)) {
         const late = way.loop ? 0 : Math.max(0, seconds - way.time) * way.parts.at(-1).to, far = farAt(way, Math.min(seconds, way.time)) + late;
-        [{ ...r.k, by: 0 }, ...list(r.k.behind)].forEach((part, i) => {
+        [{ ...r.k, by: 0 }, ...behindOf(r.k)].forEach((part, i) => {
           if (i && !along.has(i - 1)) return;
           const who = `${r.id}|${slot}|${i}|${luck}`, stray = i ? strayOf(part, r.k, who, i, now) : { side: 0, on: 0, up: 1 }, mine = far - num(part.by, 0, 0, 100) + stray.on;
           if (!way.loop && (mine < 0 || mine > way.long)) return;

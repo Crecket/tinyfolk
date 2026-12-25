@@ -43,7 +43,7 @@ try {
   await page.run((closer, down) => { const { view } = world.painter().inside; world.setZoom?.(1.05); view.dist *= closer; view.target.z += down; }, closer, down);
   await page.run(() => { for (const canvas of document.querySelectorAll('#world canvas')) if (canvas.getContext('2d')) canvas.style.display = 'none'; }); // bubbles
   await wait(6);
-  const picture = await page.picture(null, 88), save = (file, data) => { fs.writeFileSync(file, data); console.log(file); };
+  const picture = await page.picture(null, 88), save = (file, data) => { fs.writeFileSync(`${file}.new`, data); fs.renameSync(`${file}.new`, file); console.log(file); }; // takes the place of a link, so it never writes to where that points
   const small = async () => Buffer.from(await page.run(async (data) => {
     const img = new Image(), canvas = document.createElement('canvas');
     img.src = `data:image/jpeg;base64,${data}`;

@@ -35,13 +35,13 @@
   function place() {
     const [v, h] = settings.corner;
     host.style.cssText = `all: initial; position: fixed; ${v === 't' ? 'top' : 'bottom'}: 12px; ${h === 'l' ? 'left' : 'right'}: 12px; z-index: 2147483647; pointer-events: none; --card: initial; --text: initial; --muted: initial;`; // the site may use the same names
-    for (const [k, v] of Object.entries(theme.colors || {})) host.style.setProperty(`--${k}`, v);
+    for (const [k, v] of Object.entries(theme.colors || {})) if (!/url|;/i.test(v)) host.style.setProperty(`--${k}`, v);
     wrap.style.alignItems = h === 'l' ? 'flex-start' : 'flex-end';
     wrap.style.fontSize = `${SIZES[settings.size] || SIZES.m}px`;
   }
   const root = host.attachShadow({ mode: 'closed' });
   root.innerHTML = `<style>
-    .wrap { font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .wrap { -webkit-user-modify: read-only; user-select: none; font-family: system-ui, sans-serif; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .person { background: var(--card, #1b1b1f); color: var(--text, #eee); opacity: .93; border-radius: 12px; padding: 3px 9px 3px 6px; border-left: 4px solid; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
     .kid { margin: 0 14px; font-size: .9em; }
     .alert { outline: 2px solid #f5a623; }
@@ -53,7 +53,7 @@
     @keyframes hurry { 0%, 24%, 100% { transform: none; } 6%, 18% { transform: translateY(-5px); } 12% { transform: none; } }
     @media (prefers-reduced-motion: reduce) { .person { animation: none; } }
     @media print { :host { display: none !important; } }
-  </style><div class="wrap"></div>`;
+  </style><div class="wrap" inert></div>`; // inert: a site could otherwise find these words with window.find(), also in here
   const wrap = root.querySelector('.wrap');
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -63,7 +63,7 @@
     const hurry = Number.isFinite(L.urgency(theme, m)?.hop) ? ' hurry' : '';
     const ending = L.ending(theme, m), color = ending && L.mood(theme, m).color;
     const doing = ` <span class="tool"${/^#[0-9a-f]{3,8}$/i.test(color || '') ? ` style="border-bottom:2px solid ${color}"` : ''}>${esc(ending || L.doing(theme, m))}</span>`;
-    return `<div class="person ${m.state}${kid ? ' kid' : ''}${fresh ? ' new' : hurry}" style="border-color:hsl(${m.hue} 60% 55%)" title="${esc(L.title(theme, m))}">${esc(L.face(theme, m))} ${esc(m.name)}${doing}</div>`;
+    return `<div class="person ${esc(m.state)}${kid ? ' kid' : ''}${fresh ? ' new' : hurry}" style="border-color:hsl(${Number(m.hue) || 0} 60% 55%)" title="${esc(L.title(theme, m))}">${esc(L.face(theme, m))} ${esc(m.name)}${doing}</div>`;
   }
 
   function render() {

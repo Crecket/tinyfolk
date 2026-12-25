@@ -1,7 +1,5 @@
 // Draws people in their room from the theme's own pixel art, without a browser, and turns the pixels into coloured terminal text.
 // The rooms, the looks and the characters come from the code of the page and the extension.
-import fs from 'node:fs';
-import path from 'node:path';
 
 // A picture, and the little of a canvas that sprite.js needs for people who look to the right.
 export class Picture {
@@ -26,17 +24,14 @@ for (const file of ['client/common.js', 'extension/sprite.js', 'extension/look.j
 const { FolkCommon, FolkSprite, FolkLook, FolkArt, FolkLayout } = globalThis, { T, art } = FolkArt;
 const { PAD, SIZE } = FolkSprite, WHOLE = SIZE + PAD * 2; // a person with room around it for a tool
 
-const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
-
 // themeFiles: from createThemes, for the art of people's own themes.
 export async function createArt(themeFiles) {
-  const fileOf = (rel) => { const { root, rel: at } = themeFiles.sprite(rel); return path.join(root, at); };
-  await FolkSprite.load('', async (rel) => (rel === 'parts/index.json' ? themeFiles.partsIndex() : readJson(fileOf(rel))));
+  await FolkSprite.load('', async (rel) => (rel === 'parts/index.json' ? themeFiles.partsIndex() : themeFiles.readSprite(rel)));
 
   function want(kind, id) {
     if (typeof id !== 'string' || !/^[\w-]+$/.test(id) || art.asked.has(`${kind}/${id}`)) return;
     art.asked.add(`${kind}/${id}`);
-    try { const a = readJson(fileOf(`${kind}/${id}.json`)); if (a?.frames?.default?.length) art[kind][id] = a; } catch {} // without it the plain colour shows
+    try { const a = themeFiles.readSprite(`${kind}/${id}.json`); if (FolkArt.fits(a)) art[kind][id] = a; } catch {} // without it the plain colour shows
   }
   const pictures = new Map();
   function picture(kind, id, frame, palette, key) {

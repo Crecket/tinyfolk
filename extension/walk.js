@@ -47,7 +47,7 @@
     root.innerHTML = `<style>
       canvas { position: absolute; inset: 0; pointer-events: none; }
       .hit { position: absolute; pointer-events: auto; } /* takes the mouse over a person, so the page under it is not clicked */
-      .card { position: absolute; font: 12.5px/1.35 system-ui, sans-serif; background: var(--card, #1b1b1f); color: var(--text, #eee);
+      .card { -webkit-user-modify: read-only; user-select: none; position: absolute; font: 12.5px/1.35 system-ui, sans-serif; background: var(--card, #1b1b1f); color: var(--text, #eee);
         border: 1px solid var(--muted, #777); border-radius: 8px; padding: 8px 12px; max-width: 300px; min-width: 180px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
       .card b { font-size: 14px; }
       .card .m { color: var(--muted, #999); }
@@ -55,7 +55,7 @@
       .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
       [hidden] { display: none !important; }
       @media print { :host { display: none !important; } }
-    </style><canvas></canvas><div class="hit" hidden></div><div class="card" hidden></div>`;
+    </style><canvas></canvas><div class="hit" hidden></div><div class="card" inert hidden></div>`; // inert: a site could otherwise find these words with window.find(), also in here
     const canvas = root.querySelector('canvas');
     const hit = root.querySelector('.hit');
     const card = root.querySelector('.card');
@@ -552,8 +552,7 @@
       const parent = m.parent && folk.get(m.parent);
       const lines = [
         `<b>${esc(m.name)}</b> <span class="m">${esc(L().title(theme, m))}</span>`,
-        m.title ? `<i>${esc(m.title)}</i>` : '',
-        [parent && `of ${esc(parent.name)}`, m.background && 'background', m.project && `<i class="swatch" style="background:${esc(m.color || '#888')}"></i>${esc(m.project)}`].filter(Boolean).join(' · '),
+        [parent && `of ${esc(parent.name)}`, m.background && 'background', m.project && `<i class="swatch" style="background:${/^#[0-9a-f]{3,8}$/i.test(m.color || '') ? m.color : '#888'}"></i>${esc(m.project)}`].filter(Boolean).join(' · '),
         `<div class="say">${esc(L().describe(meta, m) || L().doing(theme, m))}</div>`,
         `<span class="m">for ${since(now - w.since)}</span>`,
       ].filter(Boolean);

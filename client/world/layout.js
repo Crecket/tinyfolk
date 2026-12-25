@@ -1,7 +1,8 @@
 // Where everything in a world is: reads the theme's settings and lays out its rooms, doors, corridors, furniture and coast on a grid of tiles.
 // Nothing here knows a worker or draws. Theme fields: .claude/skills/new-theme/fields.md.
 (() => {
-  const { int, str } = globalThis.FolkCommon;
+  const { int, str, toNumber } = globalThis.FolkCommon;
+  const MOST = 400, MOST_ROOMS = 100, MOST_SCATTER = 100; // tiles wide and high, rooms, and kinds of scattered things: a theme may come from a stranger
   const { hash } = globalThis.FolkSprite;
   const { T, art, sizeOf } = globalThis.FolkArt;
 
@@ -58,12 +59,12 @@
     const palette = { ...PALETTE };
     for (const [ch, hex] of Object.entries(w.palette || {})) if (ch.length === 1 && /^#[0-9a-f]{6}$/i.test(hex)) palette[ch] = hex;
     const cell = Array.isArray(w.cell) ? w.cell : [];
-    const num = (v, d) => (Number.isFinite(+v) && +v >= 0 ? +v : d);
+    const num = (v, d) => (toNumber(v) >= 0 ? toNumber(v) : d);
     const b = theme.bubble || {}, hv = theme.hover || {};
     return {
       cell: [int(cell[0], WORLD.cell[0], 5, 40), int(cell[1], WORLD.cell[1], 5, 40)],
       outside: str([w.outside].flat()[0], WORLD.outside), outsides: [w.outside].flat().filter((id) => typeof id === 'string'),
-      paths: Array.isArray(w.paths) ? w.paths : [], size: Array.isArray(w.size) ? w.size : [], endless: w.endless === true, beyond: str(w.beyond, ''), scenery: Array.isArray(w.furniture) ? w.furniture : [], scatter: Array.isArray(w.scatter) ? w.scatter.filter((f) => typeof f?.id === 'string') : [], travel: w.travel && typeof w.travel === 'object' ? w.travel : null, handover: theme.handover && typeof theme.handover === 'object' ? theme.handover : null, corridor: str(w.corridor, WORLD.corridor), wall: str(w.wall, WORLD.wall),
+      paths: Array.isArray(w.paths) ? w.paths : [], size: Array.isArray(w.size) ? w.size : [], endless: w.endless === true, beyond: str(w.beyond, ''), scenery: Array.isArray(w.furniture) ? w.furniture : [], scatter: Array.isArray(w.scatter) ? w.scatter.filter((f) => typeof f?.id === 'string').slice(0, MOST_SCATTER) : [], travel: w.travel && typeof w.travel === 'object' ? w.travel : null, handover: theme.handover && typeof theme.handover === 'object' ? theme.handover : null, corridor: str(w.corridor, WORLD.corridor), wall: str(w.wall, WORLD.wall),
       door: str(w.door, WORLD.door), floor: str(w.floor, WORLD.floor), wallTop: str(w.wallTop, ''), palette,
       gate: str(w.gate && w.gate.tile, str(w.door, WORLD.door)),
       colWidths: sizes(w.colWidths), rowHeights: sizes(w.rowHeights),
@@ -87,7 +88,7 @@
 
   // The rooms to build: one per station, plus the gate when the theme's world has one.
   function roomDefs(theme) {
-    const defs = Object.entries(theme.stations || {}).map(([id, s]) => [id, s || {}]);
+    const defs = Object.entries(theme.stations || {}).filter(([id]) => id !== '__proto__').slice(0, MOST_ROOMS).map(([id, s]) => [id, s || {}]);
     const g = theme.world && theme.world.gate;
     if (g && typeof g === 'object') defs.push([GATE, { label: 'Gate', ...g }]);
     return defs;
@@ -103,7 +104,7 @@
     let aw = 0, ah = 0;
     for (let i = gx; i < gx + sw; i++) aw += colWidth(cfg, i);
     for (let i = gy; i < gy + sh; i++) ah += rowHeight(cfg, i);
-    return [aw, ah];
+    return [Math.min(aw, MOST), Math.min(ah, MOST)];
   }
 
   // Rooms from the theme's stations, doors and corridors between neighbours, and which tiles can be walked on.
@@ -130,7 +131,7 @@
         w: plan ? Math.max(...plan.map((row) => row.length)) : w + grow, h: plan ? plan.length : h + grow, ox: Math.floor((aw - w) / 2), oy: Math.floor((ah - h) / 2), grow, level,
         label: s.label || id, emoji: s.emoji || '',
         floor: str(r.floor, cfg.floor), wall: str(r.wall, cfg.wall), wallTop: str(r.wallTop, cfg.wallTop || str(r.wall, cfg.wall)),
-        areas: r.areas, walls: r.walls, wear: r.wear && typeof r.wear === 'object' && !Array.isArray(r.wear) ? r.wear : null, open: r.open === true, rise: Math.min(3, Math.max(0, +r.rise || 0)), square: r.corners === 'square', edge: edgeOf(theme, r),
+        areas: r.areas, walls: r.walls, wear: r.wear && typeof r.wear === 'object' && !Array.isArray(r.wear) ? r.wear : null, open: r.open === true, rise: Math.min(3, Math.max(0, toNumber(r.rise) || 0)), square: r.corners === 'square', edge: edgeOf(theme, r),
         furniture: [r.furniture, ...groups.map((g) => g.furniture)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((f) => f && typeof f.id === 'string'),
         spots: [r.spots, ...groups.map((g) => g.spots)].flatMap((l) => (Array.isArray(l) ? l : [])).filter((p) => p && Number.isFinite(+p.x) && Number.isFinite(+p.y)) };
       if (rooms[id].place) return; // stands where the theme says, outside the grid
@@ -147,11 +148,13 @@
     for (let i = 2; i <= cols + 1; i++) colX[i] = colX[i - 1] + colW[i - 1];
     for (let i = 2; i <= rows + 1; i++) rowY[i] = rowY[i - 1] + rowH[i - 1];
     for (const r of Object.values(rooms)) {
-      r.x0 = r.place ? int(r.place[0], 0, 0, 400) : colX[r.gx] + r.ox; r.y0 = r.place ? int(r.place[1], 0, 0, 400) : rowY[r.gy] + r.oy; r.x1 = r.x0 + r.w - 1; r.y1 = r.y0 + r.h - 1;
+      r.x0 = r.place ? int(r.place[0], 0, 0, 400) : colX[r.gx] + r.ox; r.y0 = r.place ? int(r.place[1], 0, 0, 400) : rowY[r.gy] + r.oy;
+      r.x0 = Math.max(0, Math.min(r.x0, MOST - r.w)); r.y0 = Math.max(0, Math.min(r.y0, MOST - r.h)); // nobody can go past the edge of the largest world
+      r.x1 = r.x0 + r.w - 1; r.y1 = r.y0 + r.h - 1;
     }
     const all = Object.values(rooms), loose = all.every((r) => r.place);
-    const W = int(cfg.size[0], 0, 0, 400) || Math.max(loose ? 0 : colX[cols + 1], ...all.map((r) => r.x1 + 1 + (r.place ? 1 : 0)));
-    const H = int(cfg.size[1], 0, 0, 400) || Math.max(loose ? 0 : rowY[rows + 1], ...all.map((r) => r.y1 + 1 + (r.place ? 1 : 0)));
+    const W = int(cfg.size[0], 0, 0, MOST) || Math.min(MOST, Math.max(loose ? 0 : colX[cols + 1], ...all.map((r) => r.x1 + 1 + (r.place ? 1 : 0))));
+    const H = int(cfg.size[1], 0, 0, MOST) || Math.min(MOST, Math.max(loose ? 0 : rowY[rows + 1], ...all.map((r) => r.y1 + 1 + (r.place ? 1 : 0))));
     const outside = (x, y) => (cfg.outsides.length > 1 ? { type: 'outside', art: cfg.outsides[hash(`${x},${y}`) % cfg.outsides.length] } : { type: 'outside' });
     const tiles = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => outside(x, y)));
     const at = (x, y) => (tiles[y] && tiles[y][x]) || null;
@@ -270,13 +273,13 @@
       for (const b of right.length ? nearest(right, (b) => b.gx) : []) {
         const [lo, hi] = overlap(a.gy, a.sh, b.gy, b.sh);
         const row = clampTo(mid(rowY, lo, hi), Math.max(a.y0, b.y0) + 1, Math.min(a.y1, b.y1) - 1);
-        for (let x = a.x1; x <= b.x0; x++) tiles[row][x] = { type: x === a.x1 || x === b.x0 ? 'door' : 'corridor', room: tiles[row][x].room };
+        for (let x = a.x1; x <= b.x0; x++) if (tiles[row]?.[x]) tiles[row][x] = { type: x === a.x1 || x === b.x0 ? 'door' : 'corridor', room: tiles[row][x].room };
       }
       const below = list.filter((b) => b.gy >= a.gy + a.sh && meets(a.gx, a.sw, b.gx, b.sw));
       for (const b of below.length ? nearest(below, (b) => b.gy) : []) {
         const [lo, hi] = overlap(a.gx, a.sw, b.gx, b.sw);
         const col = clampTo(mid(colX, lo, hi), Math.max(a.x0, b.x0) + 1, Math.min(a.x1, b.x1) - 1);
-        for (let y = a.y1; y <= b.y0; y++) tiles[y][col] = { type: y === a.y1 || y === b.y0 ? 'door' : 'corridor', room: tiles[y][col].room };
+        for (let y = a.y1; y <= b.y0; y++) if (tiles[y]?.[col]) tiles[y][col] = { type: y === a.y1 || y === b.y0 ? 'door' : 'corridor', room: tiles[y][col].room };
       }
     }
   }
@@ -289,6 +292,7 @@
     const [dx, dy] = SIDES[side];
     let x = dx > 0 ? room.x1 : dx < 0 ? room.x0 : Math.floor((room.x0 + room.x1) / 2);
     let y = dy > 0 ? room.y1 : dy < 0 ? room.y0 : Math.floor((room.y0 + room.y1) / 2);
+    if (!tiles[y]?.[x]) return null; // a `size` too small for its rooms
     tiles[y][x] = { type: 'gate', room: room.id };
     const opening = [x, y];
     while (x + dx >= 0 && y + dy >= 0 && x + dx < W && y + dy < H && tiles[y + dy][x + dx].type === 'outside') {

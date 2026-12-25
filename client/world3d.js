@@ -20,6 +20,7 @@ import { createCloseUp } from './world3d/close-up.js';
 import { createShaders } from './world3d/shaders.js';
 import { createAhead } from './world3d/ahead.js';
 
+const MOST_SPLIT = 10; // pieces a floor tile is split into, each way: a theme may come from a stranger
 const BUILD_WAIT_MS = 120; // art arrives file by file; wait for a pause before building again
 
 // art: { tileArt(tile), tileColors(artId, type), palette(), picture(furnitureId) } from the flat world. Throws when there is no WebGL.
@@ -101,6 +102,8 @@ function create(container, before, art) {
   function readLook() {
     const w3 = stage.theme.world3d && typeof stage.theme.world3d === 'object' ? stage.theme.world3d : {};
     stage.look = { ...DEFAULTS, ...w3, sun: { ...DEFAULTS.sun, ...w3.sun }, ambient: { ...DEFAULTS.ambient, ...w3.ambient }, hull: { ...DEFAULTS.hull, ...w3.hull }, stars: { ...DEFAULTS.stars, ...w3.stars } };
+    const pieces = (n) => (Number.isFinite(n) ? Math.min(MOST_SPLIT, Math.max(0, Math.round(n))) : 0);
+    stage.look.tiles = Object.fromEntries(Object.entries(stage.look.tiles || {}).filter(([, t]) => Array.isArray(t)).map(([id, [across, down, ...rest]]) => [id, [pieces(across), pieces(down), ...rest]]));
     const asked = new URLSearchParams(location.search).get('figures'); // ?figures=sprites compares the pixel folk
     if (asked) stage.look.figures = asked;
   }

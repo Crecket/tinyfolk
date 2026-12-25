@@ -27,7 +27,7 @@
         if (picture) picture.loading = 'eager';
         const ready = Promise.race([Promise.resolve(picture?.decode()).catch(() => {}), wait(3000)]);
         if (!curtain.isConnected) await Folk.leave();
-        curtain.style.background = `linear-gradient(160deg, ${(themes[next].swap?.gradient || ['#000']).concat('#000').slice(0, 3).join(', ')})`;
+        curtain.style.background = `linear-gradient(160deg, ${[themes[next].swap?.gradient || []].flat().filter((c) => /^#[0-9a-f]{3,8}$/i.test(c)).concat('#000', '#000').slice(0, 3).join(', ')})`;
         page.append(curtain);
         curtain.getBoundingClientRect(); // so it starts from nothing
         curtain.style.opacity = 1;

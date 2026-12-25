@@ -1,6 +1,7 @@
 // What the README promises: only names get out, and other websites get nothing.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
@@ -59,6 +60,34 @@ test('another extension gets no further than ours: it can listen and pick the th
   assert.deepEqual(await server.get('/settings'), settings);
   assert.equal(await server.worker('x'), undefined);
   assert.equal((await server.post('/theme', { id: 'fantasy' }, headers)).status, 204);
+});
+
+test('only our page and programs on this computer can read who is at work, the texts and the settings', async () => {
+  for (const route of ['/state', '/haiku', '/settings']) {
+    const ask = (headers) => new Promise((done) => { http.get(`${server.at}${route}`, { headers }, (res) => { res.resume(); done(res.statusCode); }); });
+    assert.equal(await ask({}), 200, route);
+    assert.equal(await ask({ 'Sec-Fetch-Site': 'same-origin', 'Sec-Fetch-Mode': 'cors' }), 200, route);
+    assert.equal(await ask({ 'Sec-Fetch-Site': 'none', 'Sec-Fetch-Mode': 'navigate' }), 200, `${route} in the address bar`);
+    for (const headers of [{ Origin: 'chrome-extension://another' }, { Origin: 'https://example.com' }, { 'Sec-Fetch-Site': 'none', 'Sec-Fetch-Mode': 'cors' }, { 'Sec-Fetch-Site': 'cross-site', 'Sec-Fetch-Mode': 'no-cors' }]) assert.equal(await ask(headers), 403, route);
+  }
+});
+
+test('what someone searches for and the title of a session stay on the page', async () => {
+  await server.event('search', 'UserPromptSubmit', { prompt: 'x', session_title: 'HIDDEN title' });
+  await server.event('search', ...tool('Grep', { pattern: 'HIDDEN words' }));
+  await sleep(50);
+  assert.match(page.heard(), /HIDDEN words/);
+  assert.doesNotMatch(extension.heard(), /HIDDEN/);
+});
+
+test('a call to Haiku that gives no answer still counts for the daily limit', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tinyfolk-haiku-'));
+  process.env.TINYFOLK_CLAUDE = process.execPath; // stops at once on options it does not know, without an answer
+  try {
+    const haiku = createHaiku({ dir, persist: false, config: () => ({ on: true, dailyLimit: 1 }), watched: () => true });
+    assert.equal(await haiku.ask('recap', 'x', 'x'), null);
+    assert(haiku.info().today > 0);
+  } finally { delete process.env.TINYFOLK_CLAUDE; fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 // The claude command reads a file that a text names with an @, also without tools. This stand-in for it answers with what it was sent.

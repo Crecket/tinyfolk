@@ -47,8 +47,8 @@ function* framesIn(data) {
 
 // Texts made from prompts and replies, and token counts, stay on the local page: the extension draws on other websites.
 // A list of what may pass, so a new field stays here until someone adds it.
-const WEBSITE_FIELDS = ['id', 'parent', 'role', 'name', 'title', 'type', 'background', 'project', 'color', 'state', 'activity', 'tool', 'target', 'detail', 'turn', 'asked', 'hue', 'born', 'last'];
-const forWebsites = (m) => Object.fromEntries(WEBSITE_FIELDS.map((k) => [k, m[k]]));
+const WEBSITE_FIELDS = ['id', 'parent', 'role', 'name', 'type', 'background', 'project', 'color', 'state', 'activity', 'tool', 'target', 'detail', 'turn', 'asked', 'hue', 'born', 'last'];
+const forWebsites = (m) => ({ ...Object.fromEntries(WEBSITE_FIELDS.map((k) => [k, m[k]])), ...(m.typed && { detail: null }) });
 function forExtension(msg) {
   if (msg.type === 'totals') return null;
   if (msg.type === 'person') return { ...msg, person: forWebsites(msg.person) };

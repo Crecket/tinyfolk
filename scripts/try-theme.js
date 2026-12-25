@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findBrowser, openBrowser } from './headless.js';
+import { short } from '../server/safe.js';
 import { ownFolder } from './own-folder.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -75,7 +76,7 @@ async function openPage(query = '', size = VIEW) {
   return page;
 }
 const pages = [];
-const tell = (name, seen) => report.push(`${name.padEnd(20)} ${Object.entries(seen).map(([k, v]) => (k === 'pieces' ? v : `${v} ${k}`)).join(', ') || 'NOTHING'}`);
+const tell = (name, seen) => report.push(`${short(name, 60).padEnd(20)} ${Object.entries(seen).map(([k, v]) => (k === 'pieces' ? v : `${v} ${k}`)).join(', ') || 'NOTHING'}`);
 
 async function snap(page, name, who, wait, hold, part) {
   await page.run(lookAt, who); await sleep(solid ? 1500 : 350);
@@ -251,16 +252,19 @@ async function takeRooms(theme) {
 }
 
 async function takeWeather(theme) {
-  const kinds = Object.keys(theme.weather?.kinds || {});
+  const kinds = Object.keys(theme.weather?.kinds || {}).slice(0, MOST_KINDS), todo = [...kinds];
   if (!kinds.length) { report.push('weather              not in this theme'); return; }
-  await Promise.all(kinds.map(async (kind) => {
+  const lane = async () => { for (let kind = todo.shift(); kind !== undefined; kind = todo.shift()) {
     const page = await openPage(`&weather=${encodeURIComponent(kind)}`, CELL_WIDE);
     await page.run(put, ['planning', 'reading', 'testing', 'web'].map((a) => ({ id: a, activity: a }))); // an empty page shows how to install instead
     await sleep(solid ? 3500 : 2000);
     cells.weather.push({ name: kind, png: await page.picture() });
     await page.leave();
-  }));
+  } };
+  await Promise.all(Array.from({ length: solid ? 2 : 4 }, lane));
+  cells.weather.sort((a, b) => kinds.indexOf(a.name) - kinds.indexOf(b.name));
 }
+const MOST_KINDS = 30;
 const CELL_WIDE = { width: 420, height: 300 };
 
 // Every class in every pose next to each other: standing, walking, working, sitting, in bed, waiting for you, travelling, and its stunts.
@@ -337,12 +341,12 @@ async function main() {
   // In 3D the parts go one after another: this browser draws without a graphics card.
   if (solid) for (const p of only) await jobs[p](theme); else await Promise.all(only.map((p) => jobs[p](theme)));
   for (const p of only) await sheet(p);
-  if (report.length) console.log(`\nWhat was seen:\n${report.sort((a, b) => known.indexOf(a.split(' ')[0]) - known.indexOf(b.split(' ')[0])).map((r) => `  ${r}`).join('\n')}`);
+  if (report.length) console.log(`\nWhat was seen:\n${report.sort((a, b) => known.indexOf(a.split(' ')[0]) - known.indexOf(b.split(' ')[0])).map((r) => `  ${short(r, 300)}`).join('\n')}`);
   const errors = [...new Set(pages.flatMap((p) => p.errors))];
-  if (errors.length) { console.log(`\nErrors in the page:\n${errors.map((e) => `  ${e}`).join('\n')}`); process.exitCode = 1; }
+  if (errors.length) { console.log(`\nErrors in the page:\n${errors.map((e) => `  ${short(e, 500)}`).join('\n')}`); process.exitCode = 1; }
 }
 
 const end = async () => { await browser?.close(); server?.kill(); };
 process.on('SIGINT', () => end().then(() => process.exit(130)));
 process.on('SIGTERM', () => end().then(() => process.exit(143)));
-main().catch((e) => { console.error(e.message); process.exitCode = 1; }).finally(end);
+main().catch((e) => { console.error(short(e.message, 500)); process.exitCode = 1; }).finally(end);

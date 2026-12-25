@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readJsonIn, short } from '../server/safe.js';
 
 const OURS = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = process.argv[2] ? path.resolve(process.argv[2]) : OURS;
@@ -12,10 +13,10 @@ const LAYERS = ['back', 'body', 'creature', 'hair', 'head', 'face', 'prop'];
 const BODY_STATES = { idle: 2, walk: 4, work: 2, sleep: 2, alert: 2, done: 2 };
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const problems = [];
-const problem = (where, what) => problems.push(`${where}: ${what}`);
+const problem = (where, what) => problems.push(short(`${where}: ${what}`, 400)); // a theme may come from a stranger, and Claude reads this
 
 function readJson(file) {
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (err) { problem(path.relative(ROOT, file), err.message); return null; }
+  try { return readJsonIn(ROOT, file); } catch (err) { problem(path.relative(ROOT, file), err.message); return null; }
 }
 
 const isPoint = p => Array.isArray(p) && p.length === 2 && p.every(Number.isInteger);
