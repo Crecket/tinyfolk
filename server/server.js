@@ -108,7 +108,7 @@ function pickTheme() {
 let reloadTimer = null;
 // Open pages reload themselves when the page's own files or the art change, so edits show up without a manual refresh.
 const PAGE_FILES = [
-  { dir: path.join(ROOT, 'client') },
+  { dir: path.join(ROOT, 'client'), recursive: true },
   { dir: path.join(ROOT, 'sprites'), recursive: true },
   { dir: path.join(ROOT, 'models') },
   { dir: path.join(ROOT, 'extension'), only: (f) => f === 'look.js' || f === 'sprite.js' },
