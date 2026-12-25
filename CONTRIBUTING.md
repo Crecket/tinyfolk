@@ -29,14 +29,15 @@ This is the point of the project: other people must be able to make their own th
 - Claude Code's own files (`~/.claude/sessions`, transcripts, subagent `meta.json`) are undocumented: use them as a first guess, keep a fallback, and say so in a comment.
 - Take ideas from other projects and pictures, never their art, names or code.
 
-## Use one copy, work in another
+## Branches from someone else
 
-The hooks, the status line, the naming skill and the browser extension run straight from the folder where you ran the setup. If you also work in that folder, every branch you check out runs on your computer at the next prompt, also one from a stranger. So keep two clones:
+The hooks, the status line, the naming skill and the browser extension run straight from the folder where you ran the setup. A branch you check out there runs on your computer at the next prompt. For your own branches that is fine. Never check out one from someone else in that folder: give it a folder of its own, and do not run the setup in it.
 
-- **The one you use**, such as `~/tinyfolk`: always on `master`, updated with `git pull`. Run `node scripts/setup.js` there and load the extension from there.
-- **The one you work in:** test it with `npm run dev` or a test server, and never run the setup in it.
+```bash
+git fetch origin pull/N/head && git worktree add --detach ../tinyfolk-review FETCH_HEAD
+```
 
-To move, clone the second one, stop the server, copy `data/` to it, run the setup there and load the extension again from its folder. The setup replaces the hooks of the old folder.
+`git worktree remove ../tinyfolk-review` takes it away again.
 
 **A pull request from someone else** is read before it is run. `npm test` and `npm run dev` run its code too, so look at the changes on GitHub first and let the checks there run the tests: those cannot reach your computer. For one with a theme, the `review-theme` skill says what to look for, and `node scripts/review-theme.js --ref <commit>` checks it without a checkout.
 
