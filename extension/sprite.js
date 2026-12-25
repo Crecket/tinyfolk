@@ -347,6 +347,6 @@
     ctx.drawImage(canvas, (opts.x || 0) - PAD * scale, (opts.y || 0) - PAD * scale, canvas.width * scale, canvas.height * scale);
   }
 
-  const api = { face, facePixels, SIZE, PAD, TIMING, load, add, setPalettes, partsIn, compose, inShades, frameCount, frameAt, draw, still, overlay, hash };
+  const api = { face, facePixels, SIZE, PAD, load, add, partsIn, compose, inShades, frameAt, draw, still, overlay, hash };
   globalThis.FolkSprite = api;
 })();

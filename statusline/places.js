@@ -10,7 +10,7 @@ export const TIMES = {
 const REAL_WORK = new Set(['writing', 'editing', 'running', 'testing', 'building', 'installing', 'git']); // these come first when not everyone fits
 
 const needsYou = (m) => m.state === 'alert';
-export const atWork = (m) => m.state === 'working' || needsYou(m);
+const atWork = (m) => m.state === 'working' || needsYou(m);
 const rank = (m) => (needsYou(m) ? 0 : REAL_WORK.has(m.activity) ? 1 : 2);
 
 // What someone is shown doing: a quick look in another room does not move them. roomOf(person) is the room for their work.
