@@ -45,9 +45,9 @@
         "icon": "💻",
         "sprite": {
           "parts": ["body/neon-jacket", "head/hood"],
-          "colors": { "C": "#2a3048", "A": "#35e8ff" },
+          "colors": { "C": "#46588a", "A": "#35e8ff" },
           "tools": { "running": "datapad", "testing": "datapad" },
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#2f6ad8", "a": "#2a2440", "c": "#35e8ff", "C": "#2a3048" } },
+          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#2f6ad8", "a": "#2a2440", "c": "#35e8ff", "C": "#46588a" } },
           "creatures": ["creature/mouse", "creature/cat", "creature/skull", "person"]
         }
       },
@@ -56,9 +56,9 @@
         "icon": "🕶",
         "sprite": {
           "parts": ["body/captain-coat", "face/visor"],
-          "colors": { "C": "#4a2458", "A": "#ffe04a" },
+          "colors": { "C": "#74398c", "A": "#ffe04a" },
           "hair": ["hair/swept", "hair/undercut", "hair/bob", "hair/pigtails"],
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#d8a82e", "a": "#2a2440", "c": "#ff3f9a", "C": "#4a2458" } },
+          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#d8a82e", "a": "#2a2440", "c": "#ff3f9a", "C": "#74398c" } },
           "creatures": ["person", "creature/raven", "creature/cat", "creature/mouse"]
         }
       },
@@ -67,10 +67,10 @@
         "icon": "⚔",
         "sprite": {
           "parts": ["body/neon-jacket", "head/neon-mohawk", "face/scar"],
-          "colors": { "C": "#3a2430", "A": "#ff3f9a" },
+          "colors": { "C": "#6a3a52", "A": "#ff3f9a" },
           "hair": ["hair/buzz"],
           "tools": { "testing": "sword" },
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#c42e78", "a": "#2a2440", "c": "#35e8ff", "C": "#3a2430" } },
+          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#c42e78", "a": "#2a2440", "c": "#35e8ff", "C": "#6a3a52" } },
           "creatures": ["person", "creature/skull", "creature/cat", "creature/lizard"]
         }
       },
@@ -79,9 +79,9 @@
         "icon": "🌐",
         "sprite": {
           "parts": ["body/neon-jacket", "face/goggles", "head/headset"],
-          "colors": { "C": "#1f5a6a", "A": "#5aff8a" },
+          "colors": { "C": "#2a7488", "A": "#5aff8a" },
           "hair": ["hair/swept", "hair/undercut", "hair/bob", "hair/pigtails"],
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#3aa66a", "a": "#2a2440", "c": "#5aff8a", "C": "#1f5a6a" } },
+          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#3aa66a", "a": "#2a2440", "c": "#5aff8a", "C": "#2a7488" } },
           "creatures": ["person", "creature/mouse", "creature/frog", "creature/raven"]
         }
       }
@@ -92,9 +92,9 @@
         "icon": "🛰",
         "sprite": {
           "parts": ["body/vest", "face/goggles", "head/cap"],
-          "colors": { "C": "#4a5a3a", "A": "#5aff8a" },
+          "colors": { "C": "#64804a", "A": "#5aff8a" },
           "tools": { "searching": "scanner" },
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#3aa66a", "a": "#2a2440", "c": "#ffe04a", "C": "#4a5a3a" } },
+          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#3aa66a", "a": "#2a2440", "c": "#ffe04a", "C": "#64804a" } },
           "creatures": ["creature/mouse", "creature/raven", "creature/cat", "person"]
         }
       }
@@ -105,9 +105,9 @@
         "icon": "🎲",
         "sprite": {
           "parts": ["body/suit", "face/glasses"],
-          "colors": { "C": "#3a3a6a", "A": "#a45aff" },
+          "colors": { "C": "#5656a6", "A": "#a45aff" },
           "hair": ["hair/swept", "hair/undercut", "hair/bob", "hair/pigtails"],
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#6a3ad8", "a": "#2a2440", "c": "#35e8ff", "C": "#3a3a6a" } },
+          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#6a3ad8", "a": "#2a2440", "c": "#35e8ff", "C": "#5656a6" } },
           "creatures": ["creature/raven", "creature/cat", "creature/owl", "creature/neko", "person"]
         }
       }
@@ -118,8 +118,8 @@
         "icon": "☔",
         "sprite": {
           "parts": ["body/raincoat", "head/headphones"],
-          "colors": { "C": "#1f3a5a", "A": "#35e8ff" },
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#1f8ac0", "a": "#2a2440", "c": "#ff3f9a", "C": "#1f3a5a" } }
+          "colors": { "C": "#32608e", "A": "#35e8ff" },
+          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#1f8ac0", "a": "#2a2440", "c": "#ff3f9a", "C": "#32608e" } }
         }
       },
       {
@@ -211,8 +211,8 @@
         "icon": "🌧",
         "sprite": {
           "parts": ["body/cloak", "head/hood"],
-          "colors": { "C": "#3a4058", "A": "#a45aff" },
-          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#434c62", "a": "#2a2440", "c": "#a45aff", "C": "#3a4058" } }
+          "colors": { "C": "#5c6896", "A": "#a45aff" },
+          "travel": { "move": "ride", "seat": 0.42, "speed": 2.2, "on": ["body/neon-bike"], "colors": { "A": "#434c62", "a": "#2a2440", "c": "#a45aff", "C": "#5c6896" } }
         }
       }
     ]
@@ -1561,7 +1561,7 @@
         "at": [70, 46],
         "corners": "square",
         "floor": "neon-lino",
-        "palette": { "1": "#7aaaa8", "2": "#648e90", "3": "#241f3e", "4": "#5aff8a", "+": "#b4d8d0", "=": "#a4c8c2", "#": "#c2e4dc" },
+        "palette": { "1": "#7aaaa8", "2": "#648e90", "3": "#241f3e", "4": "#5aff8a", "+": "#9ccac2", "=": "#8ebab4", "#": "#aad6ce" },
         "plan": [
           "##################",
           "#................#",
@@ -2053,7 +2053,7 @@
       "neon-road-2": [0, 0, "stone"]
     },
     "grain": { "wood": "uwvx", "stone": "qst" },
-    "night": { "sky": "#241a4c", "sun": { "color": "#a8a0ff", "strength": 1.5 }, "ambient": { "sky": "#8a7ce0", "ground": "#4a3a80", "strength": 1.5 }, "lamps": 2.4 },
+    "night": { "sky": "#241a4c", "sun": { "color": "#c4bcff", "strength": 1.9 }, "ambient": { "sky": "#a498ec", "ground": "#5a4a90", "strength": 1.75 }, "lamps": 2.4 },
     "dusk": { "sky": "#a8507c", "sun": "#ff9ab0" },
     "around": [
       { "model": "neon-skyline", "at": [48, 0], "side": "top" },
