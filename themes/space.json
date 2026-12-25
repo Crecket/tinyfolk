@@ -10,170 +10,1215 @@
     "height": [0.95, 1.05],
     "build": [0.96, 1.05],
     "parts": [
-      {"chance": 0.45, "of": ["body/vest", "body/uniform", "body/padded"]},
-      {"chance": 0.2, "of": ["face/moustache", "face/beard-short"]},
-      {"chance": 0.35, "of": ["face/freckles", "face/glasses", "face/scar", "face/eye-patch"]},
-      {"chance": 0.2, "of": ["face/earrings"]}
+      { "chance": 0.45, "of": ["body/vest", "body/uniform", "body/padded"] },
+      { "chance": 0.2, "of": ["face/moustache", "face/beard-short"] },
+      { "chance": 0.35, "of": ["face/freckles", "face/glasses", "face/scar", "face/eye-patch"] },
+      { "chance": 0.2, "of": ["face/earrings"] }
     ]
   },
-  "names": ["Ada", "Bix", "Cosmo", "Dax", "Echo", "Faye", "Gale", "Halley", "Io", "Juno", "Kepler", "Lumen", "Mira", "Nova", "Orion", "Pax", "Quill", "Rigel", "Sol", "Tycho", "Vega", "Wells", "Xen", "Yuri", "Zia"],
-  "creatures": ["person", "creature/grey", "creature/cyclops", "creature/squid", "creature/snail", "creature/bug", "creature/grey", "creature/cyclops", "creature/squid", "creature/snail", "creature/bug", "creature/cat"],
+  "names": [
+    "Ada",
+    "Bix",
+    "Cosmo",
+    "Dax",
+    "Echo",
+    "Faye",
+    "Gale",
+    "Halley",
+    "Io",
+    "Juno",
+    "Kepler",
+    "Lumen",
+    "Mira",
+    "Nova",
+    "Orion",
+    "Pax",
+    "Quill",
+    "Rigel",
+    "Sol",
+    "Tycho",
+    "Vega",
+    "Wells",
+    "Xen",
+    "Yuri",
+    "Zia"
+  ],
+  "creatures": [
+    "person",
+    "creature/grey",
+    "creature/cyclops",
+    "creature/squid",
+    "creature/snail",
+    "creature/bug",
+    "creature/grey",
+    "creature/cyclops",
+    "creature/squid",
+    "creature/snail",
+    "creature/bug",
+    "creature/cat"
+  ],
   "classes": {
     "main": [
-      {"title": "commander", "icon": "🧑‍🚀", "sprite": {"body": "body/suit", "parts": ["head/peaked-cap"], "colors": {"C": "#2f3d70", "A": "#e0b040"}, "prop": "comm"}},
-      {"title": "admiral", "icon": "🎖️", "sprite": {"body": "body/uniform", "parts": ["head/peaked-cap", "face/beard-short"], "colors": {"C": "#e8ecf4", "A": "#e0b040"}, "prop": "comm"}},
-      {"title": "captain", "icon": "🚀", "sprite": {"body": "body/uniform", "parts": ["head/headset"], "colors": {"C": "#8a2f3f", "A": "#e0b040"}, "prop": "comm"}},
-      {"title": "mission lead", "icon": "🛰️", "sprite": {"body": "body/suit", "parts": ["head/headphones"], "colors": {"C": "#2f6f6a", "A": "#f0c050"}, "prop": "comm"}}
+      { "title": "commander", "icon": "🧑‍🚀", "sprite": { "body": "body/suit", "parts": ["head/peaked-cap"], "colors": { "C": "#2f3d70", "A": "#e0b040" }, "prop": "comm" } },
+      {
+        "title": "admiral",
+        "icon": "🎖️",
+        "sprite": { "body": "body/uniform", "parts": ["head/peaked-cap", "face/beard-short"], "colors": { "C": "#e8ecf4", "A": "#e0b040" }, "prop": "comm" }
+      },
+      { "title": "captain", "icon": "🚀", "sprite": { "body": "body/uniform", "parts": ["head/headset"], "colors": { "C": "#8a2f3f", "A": "#e0b040" }, "prop": "comm" } },
+      { "title": "mission lead", "icon": "🛰️", "sprite": { "body": "body/suit", "parts": ["head/headphones"], "colors": { "C": "#2f6f6a", "A": "#f0c050" }, "prop": "comm" } }
     ],
     "Explore": [
-      {"title": "scout", "icon": "🔭", "sprite": {"parts": ["head/space-helmet", "back/oxygen-tank"], "colors": {"C": "#e07a2e", "A": "#3f7fd0"}, "prop": "scanner", "creatures": ["person", "creature/cat", "creature/frog", "creature/bug"]}},
-      {"title": "surveyor", "icon": "📡", "sprite": {"body": "body/suit", "parts": ["head/flight-helmet", "back/oxygen-tank"], "colors": {"C": "#c97a3a", "A": "#6ce6ee"}, "prop": "scanner", "creatures": ["person", "creature/cat", "creature/bug", "creature/squid"]}}
+      {
+        "title": "scout",
+        "icon": "🔭",
+        "sprite": {
+          "parts": ["head/space-helmet", "back/oxygen-tank"],
+          "colors": { "C": "#e07a2e", "A": "#3f7fd0" },
+          "prop": "scanner",
+          "creatures": ["person", "creature/cat", "creature/frog", "creature/bug"]
+        }
+      },
+      {
+        "title": "surveyor",
+        "icon": "📡",
+        "sprite": {
+          "body": "body/suit",
+          "parts": ["head/flight-helmet", "back/oxygen-tank"],
+          "colors": { "C": "#c97a3a", "A": "#6ce6ee" },
+          "prop": "scanner",
+          "creatures": ["person", "creature/cat", "creature/bug", "creature/squid"]
+        }
+      }
     ],
     "Plan": [
-      {"title": "navigator", "icon": "🧭", "sprite": {"parts": ["head/headset"], "colors": {"C": "#2a8a86", "A": "#6ce6ee"}, "prop": "datapad"}},
-      {"title": "astronomer", "icon": "🌌", "sprite": {"body": "body/uniform", "parts": ["face/glasses", "head/headset"], "colors": {"C": "#5a3a8e", "A": "#6ce6ee"}, "prop": "comm"}}
+      { "title": "navigator", "icon": "🧭", "sprite": { "parts": ["head/headset"], "colors": { "C": "#2a8a86", "A": "#6ce6ee" }, "prop": "datapad" } },
+      { "title": "astronomer", "icon": "🌌", "sprite": { "body": "body/uniform", "parts": ["face/glasses", "head/headset"], "colors": { "C": "#5a3a8e", "A": "#6ce6ee" }, "prop": "comm" } }
     ],
     "general-purpose": [
-      {"title": "tourist", "icon": "📸", "sprite": {"parts": ["body/hawaii", "head/propeller"], "colors": {"C": "#2f9ab0", "A": "#ff8ac0"}, "prop": "comm"}},
-      {"title": "officer of the day", "icon": "🎖️", "sprite": {"parts": ["body/armour", "head/headset"], "colors": {"C": "#3a4a7a", "A": "#6ce6ee"}, "prop": "datapad"}},{"title": "engineer", "icon": "🔧", "sprite": {"parts": ["head/hard-hat"], "colors": {"C": "#5a6a7e", "A": "#f2b33d"}, "prop": "wrench"}}, {"title": "pilot", "icon": "🛸", "sprite": {"parts": ["head/flight-helmet", "face/visor"], "colors": {"C": "#b8392e", "A": "#e8a83a"}, "prop": "blaster", "creatures": ["person", "creature/lizard", "creature/bug", "creature/cat"]}}, {"title": "medic", "icon": "🩺", "sprite": {"parts": ["head/medic-cap", "body/coat"], "colors": {"C": "#e4e9ee", "A": "#d23a3a"}, "prop": "medkit"}}, {"title": "scientist", "icon": "🧪", "sprite": {"parts": ["face/goggles", "body/coat"], "colors": {"C": "#bcd7e0", "A": "#5ccf7a"}, "prop": "flask"}}, {"title": "android", "icon": "🤖", "sprite": {"parts": ["body/suit"], "colors": {"S": "#b8c4d4", "C": "#4e5870", "A": "#6ce6ee"}, "prop": "scanner", "variety": {"parts": []}, "creatures": ["creature/tv", "creature/lens", "creature/neko"]}},
-      {"title": "gardener", "icon": "🌱", "sprite": {"body": "body/vest", "parts": ["head/straw-hat"], "colors": {"C": "#5f8a4e", "A": "#d8b25e"}, "prop": "scanner"}}, {"title": "radio operator", "icon": "🎧", "sprite": {"body": "body/vest", "parts": ["head/headphones"], "colors": {"C": "#3f4f8a", "A": "#e8689a"}, "prop": "comm"}}, {"title": "guard", "icon": "🚨", "sprite": {"body": "body/uniform", "parts": ["head/beanie"], "colors": {"C": "#3b4560", "A": "#d23a3a"}, "prop": "blaster"}}, {"title": "miner", "icon": "⛏️", "sprite": {"body": "body/padded", "parts": ["head/hard-hat", "face/beard-short"], "colors": {"C": "#c8622e", "A": "#f2b33d"}, "prop": "drill"}}, {"title": "robot", "icon": "⚙️", "sprite": {"parts": ["face/robot"], "hair": [], "colors": {"S": "#a8b2c0", "H": "#7f8798", "C": "#c86a3a", "A": "#ffb83a"}, "prop": "wrench", "variety": {"parts": []}, "creatures": ["person"]}}, {"title": "cook", "icon": "🍳", "sprite": {"body": "body/apron", "parts": ["head/chef"], "hair": ["hair/bun", "hair/bald", "hair/buzz"], "colors": {"C": "#8a4a5e", "A": "#eef1f4"}, "prop": "mug", "creatures": ["creature/squid", "creature/snail", "creature/cyclops"]}}, {"title": "quartermaster", "icon": "📋", "sprite": {"body": "body/uniform", "parts": ["face/glasses"], "colors": {"C": "#7a5a3a", "A": "#e0c060"}, "prop": "datapad"}}],
-    "default": [{"title": "cadet", "icon": "🎒", "sprite": {"parts": ["back/oxygen-tank"], "colors": {"C": "#3f6fc0"}, "prop": "datapad"}}, {"title": "engineer", "icon": "🔧", "sprite": {"parts": ["head/hard-hat"], "colors": {"C": "#5a6a7e", "A": "#f2b33d"}, "prop": "wrench"}}, {"title": "pilot", "icon": "🛸", "sprite": {"parts": ["head/flight-helmet", "face/visor"], "colors": {"C": "#b8392e", "A": "#e8a83a"}, "prop": "blaster", "creatures": ["person", "creature/lizard", "creature/bug", "creature/cat"]}}, {"title": "medic", "icon": "🩺", "sprite": {"parts": ["head/medic-cap", "body/coat"], "colors": {"C": "#e4e9ee", "A": "#d23a3a"}, "prop": "medkit"}}, {"title": "scientist", "icon": "🧪", "sprite": {"parts": ["face/goggles", "body/coat"], "colors": {"C": "#bcd7e0", "A": "#5ccf7a"}, "prop": "flask"}}, {"title": "android", "icon": "🤖", "sprite": {"parts": ["body/suit"], "colors": {"S": "#b8c4d4", "C": "#4e5870", "A": "#6ce6ee"}, "prop": "scanner", "variety": {"parts": []}, "creatures": ["creature/tv", "creature/lens", "creature/neko"]}},
-      {"title": "gardener", "icon": "🌱", "sprite": {"body": "body/vest", "parts": ["head/straw-hat"], "colors": {"C": "#5f8a4e", "A": "#d8b25e"}, "prop": "scanner"}}, {"title": "radio operator", "icon": "🎧", "sprite": {"body": "body/vest", "parts": ["head/headphones"], "colors": {"C": "#3f4f8a", "A": "#e8689a"}, "prop": "comm"}}, {"title": "guard", "icon": "🚨", "sprite": {"body": "body/uniform", "parts": ["head/beanie"], "colors": {"C": "#3b4560", "A": "#d23a3a"}, "prop": "blaster"}}, {"title": "miner", "icon": "⛏️", "sprite": {"body": "body/padded", "parts": ["head/hard-hat", "face/beard-short"], "colors": {"C": "#c8622e", "A": "#f2b33d"}, "prop": "drill"}}, {"title": "robot", "icon": "⚙️", "sprite": {"parts": ["face/robot"], "hair": [], "colors": {"S": "#a8b2c0", "H": "#7f8798", "C": "#c86a3a", "A": "#ffb83a"}, "prop": "wrench", "variety": {"parts": []}, "creatures": ["person"]}}, {"title": "cook", "icon": "🍳", "sprite": {"body": "body/apron", "parts": ["head/chef"], "hair": ["hair/bun", "hair/bald", "hair/buzz"], "colors": {"C": "#8a4a5e", "A": "#eef1f4"}, "prop": "mug", "creatures": ["creature/squid", "creature/snail", "creature/cyclops"]}}, {"title": "quartermaster", "icon": "📋", "sprite": {"body": "body/uniform", "parts": ["face/glasses"], "colors": {"C": "#7a5a3a", "A": "#e0c060"}, "prop": "datapad"}}]
+      { "title": "tourist", "icon": "📸", "sprite": { "parts": ["body/hawaii", "head/propeller"], "colors": { "C": "#2f9ab0", "A": "#ff8ac0" }, "prop": "comm" } },
+      { "title": "officer of the day", "icon": "🎖️", "sprite": { "parts": ["body/armour", "head/headset"], "colors": { "C": "#3a4a7a", "A": "#6ce6ee" }, "prop": "datapad" } },
+      { "title": "engineer", "icon": "🔧", "sprite": { "parts": ["head/hard-hat"], "colors": { "C": "#5a6a7e", "A": "#f2b33d" }, "prop": "wrench" } },
+      {
+        "title": "pilot",
+        "icon": "🛸",
+        "sprite": {
+          "parts": ["head/flight-helmet", "face/visor"],
+          "colors": { "C": "#b8392e", "A": "#e8a83a" },
+          "prop": "blaster",
+          "creatures": ["person", "creature/lizard", "creature/bug", "creature/cat"]
+        }
+      },
+      { "title": "medic", "icon": "🩺", "sprite": { "parts": ["head/medic-cap", "body/coat"], "colors": { "C": "#e4e9ee", "A": "#d23a3a" }, "prop": "medkit" } },
+      { "title": "scientist", "icon": "🧪", "sprite": { "parts": ["face/goggles", "body/coat"], "colors": { "C": "#bcd7e0", "A": "#5ccf7a" }, "prop": "flask" } },
+      {
+        "title": "android",
+        "icon": "🤖",
+        "sprite": {
+          "parts": ["body/suit"],
+          "colors": { "S": "#b8c4d4", "C": "#4e5870", "A": "#6ce6ee" },
+          "prop": "scanner",
+          "variety": { "parts": [] },
+          "creatures": ["creature/tv", "creature/lens", "creature/neko"]
+        }
+      },
+      { "title": "gardener", "icon": "🌱", "sprite": { "body": "body/vest", "parts": ["head/straw-hat"], "colors": { "C": "#5f8a4e", "A": "#d8b25e" }, "prop": "scanner" } },
+      { "title": "radio operator", "icon": "🎧", "sprite": { "body": "body/vest", "parts": ["head/headphones"], "colors": { "C": "#3f4f8a", "A": "#e8689a" }, "prop": "comm" } },
+      { "title": "guard", "icon": "🚨", "sprite": { "body": "body/uniform", "parts": ["head/beanie"], "colors": { "C": "#3b4560", "A": "#d23a3a" }, "prop": "blaster" } },
+      { "title": "miner", "icon": "⛏️", "sprite": { "body": "body/padded", "parts": ["head/hard-hat", "face/beard-short"], "colors": { "C": "#c8622e", "A": "#f2b33d" }, "prop": "drill" } },
+      {
+        "title": "robot",
+        "icon": "⚙️",
+        "sprite": {
+          "parts": ["face/robot"],
+          "hair": [],
+          "colors": { "S": "#a8b2c0", "H": "#7f8798", "C": "#c86a3a", "A": "#ffb83a" },
+          "prop": "wrench",
+          "variety": { "parts": [] },
+          "creatures": ["person"]
+        }
+      },
+      {
+        "title": "cook",
+        "icon": "🍳",
+        "sprite": {
+          "body": "body/apron",
+          "parts": ["head/chef"],
+          "hair": ["hair/bun", "hair/bald", "hair/buzz"],
+          "colors": { "C": "#8a4a5e", "A": "#eef1f4" },
+          "prop": "mug",
+          "creatures": ["creature/squid", "creature/snail", "creature/cyclops"]
+        }
+      },
+      { "title": "quartermaster", "icon": "📋", "sprite": { "body": "body/uniform", "parts": ["face/glasses"], "colors": { "C": "#7a5a3a", "A": "#e0c060" }, "prop": "datapad" } }
+    ],
+    "default": [
+      { "title": "cadet", "icon": "🎒", "sprite": { "parts": ["back/oxygen-tank"], "colors": { "C": "#3f6fc0" }, "prop": "datapad" } },
+      { "title": "engineer", "icon": "🔧", "sprite": { "parts": ["head/hard-hat"], "colors": { "C": "#5a6a7e", "A": "#f2b33d" }, "prop": "wrench" } },
+      {
+        "title": "pilot",
+        "icon": "🛸",
+        "sprite": {
+          "parts": ["head/flight-helmet", "face/visor"],
+          "colors": { "C": "#b8392e", "A": "#e8a83a" },
+          "prop": "blaster",
+          "creatures": ["person", "creature/lizard", "creature/bug", "creature/cat"]
+        }
+      },
+      { "title": "medic", "icon": "🩺", "sprite": { "parts": ["head/medic-cap", "body/coat"], "colors": { "C": "#e4e9ee", "A": "#d23a3a" }, "prop": "medkit" } },
+      { "title": "scientist", "icon": "🧪", "sprite": { "parts": ["face/goggles", "body/coat"], "colors": { "C": "#bcd7e0", "A": "#5ccf7a" }, "prop": "flask" } },
+      {
+        "title": "android",
+        "icon": "🤖",
+        "sprite": {
+          "parts": ["body/suit"],
+          "colors": { "S": "#b8c4d4", "C": "#4e5870", "A": "#6ce6ee" },
+          "prop": "scanner",
+          "variety": { "parts": [] },
+          "creatures": ["creature/tv", "creature/lens", "creature/neko"]
+        }
+      },
+      { "title": "gardener", "icon": "🌱", "sprite": { "body": "body/vest", "parts": ["head/straw-hat"], "colors": { "C": "#5f8a4e", "A": "#d8b25e" }, "prop": "scanner" } },
+      { "title": "radio operator", "icon": "🎧", "sprite": { "body": "body/vest", "parts": ["head/headphones"], "colors": { "C": "#3f4f8a", "A": "#e8689a" }, "prop": "comm" } },
+      { "title": "guard", "icon": "🚨", "sprite": { "body": "body/uniform", "parts": ["head/beanie"], "colors": { "C": "#3b4560", "A": "#d23a3a" }, "prop": "blaster" } },
+      { "title": "miner", "icon": "⛏️", "sprite": { "body": "body/padded", "parts": ["head/hard-hat", "face/beard-short"], "colors": { "C": "#c8622e", "A": "#f2b33d" }, "prop": "drill" } },
+      {
+        "title": "robot",
+        "icon": "⚙️",
+        "sprite": {
+          "parts": ["face/robot"],
+          "hair": [],
+          "colors": { "S": "#a8b2c0", "H": "#7f8798", "C": "#c86a3a", "A": "#ffb83a" },
+          "prop": "wrench",
+          "variety": { "parts": [] },
+          "creatures": ["person"]
+        }
+      },
+      {
+        "title": "cook",
+        "icon": "🍳",
+        "sprite": {
+          "body": "body/apron",
+          "parts": ["head/chef"],
+          "hair": ["hair/bun", "hair/bald", "hair/buzz"],
+          "colors": { "C": "#8a4a5e", "A": "#eef1f4" },
+          "prop": "mug",
+          "creatures": ["creature/squid", "creature/snail", "creature/cyclops"]
+        }
+      },
+      { "title": "quartermaster", "icon": "📋", "sprite": { "body": "body/uniform", "parts": ["face/glasses"], "colors": { "C": "#7a5a3a", "A": "#e0c060" }, "prop": "datapad" } }
+    ]
   },
-  "states": {"sleepy": "💤", "alert": "🚨", "done": "🏁"},
-  "layout": {"cols": 4, "rows": 3},
+  "states": { "sleepy": "💤", "alert": "🚨", "done": "🏁" },
+  "layout": { "cols": 4, "rows": 3 },
   "world": {
     "size": [68, 42],
     "endless": true,
     "outside": ["space-1", "space-1", "space-1", "space-2", "space-2", "space-3", "space-4"],
-    "clouds": {"colors": ["#0f7686", "#1d48b4", "#6a2fa6", "#b43a6e"], "size": 30, "amount": 0.58, "strength": 0.62, "seed": 2},
+    "clouds": { "colors": ["#0f7686", "#1d48b4", "#6a2fa6", "#b43a6e"], "size": 30, "amount": 0.58, "strength": 0.62, "seed": 2 },
     "wall": "ship-plate",
     "door": "ship-airlock",
     "floor": "ship-deck",
-    "passing": { "speed": 0.5, "toward": "left", "reach": 30, "lines": [{ "pieces": ["asteroid", "asteroid-small", "asteroid-small"], "at": [-16, -4], "gap": 9, "size": [0.6, 1.3], "turns": true }, { "pieces": ["asteroid-small", "asteroid"], "at": [46, 60], "gap": 8, "pace": 1.6, "size": [0.6, 1.4], "turns": true }] },
-    "travel": {"free": true, "move": "float", "speed": 1.5, "wear": {"off": ["head", "back", "face"], "on": ["head/space-helmet", "back/jetpack"], "colors": {"C": "#e8edf4", "A": "#e8883a"}}, "trail": {"color": "#8fe8ff", "length": 1.1}},
-    "furniture": [{"id": "moon", "x": 42, "y": 1}, {"id": "asteroid", "x": 17, "y": 27}, {"id": "asteroid-small", "x": 19, "y": 29}, {"id": "asteroid", "x": 43, "y": 35}, {"id": "asteroid-small", "x": 41, "y": 37}, {"id": "asteroid-small", "x": 44, "y": 16}, {"id": "asteroid", "x": 22, "y": 0}, {"id": "asteroid-small", "x": 21, "y": 5}, {"id": "planet-ringed", "x": 58, "y": 15}],
-    "gate": {"x": 1, "y": 1, "label": "Jump gate", "emoji": "🌀", "about": "New crew arrive through here, and finished ones leave.", "arrive": "middle", "room": {"at": [5, 16], "plan": ["  ##D##", " ##...##", "##.....##", "#.......#", "#.......D", "#.......#", "##.....##", " ##...##", "  ##D##"], "palette": {"q": "#bca6f2", "s": "#6a54ab", "t": "#3b2e70", "h": "#59468f"}, "wall": "ship-plate", "floor": "ship-deck", "furniture": [{"id": "portal", "x": 1, "y": 1}]}},
-    "palette": {"O": "#0a0c14", "Z": "#070912", "z": "#1a2040", "W": "#ffffff", "p": "#dfe6ef", "q": "#a3acbd", "s": "#7a8396", "t": "#535b6c", "k": "#343a48", "K": "#20242f", "m": "#c9d1dd", "y": "#f2c04a", "f": "#ff8a3a", "r": "#e5483c", "a": "#8a2a2a", "g": "#58d68a", "G": "#2e7a4e", "l": "#6ce6ee", "L": "#2a8a9a", "b": "#4a86d8", "B": "#2c4f86", "n": "#9a6ae0", "N": "#5a3a8e", "d": "#3a4a66", "e": "#2c3850", "j": "#2f5f66", "J": "#22464c", "x": "#3f5a50", "X": "#2e443c", "T": "#7a5636", "Y": "#5a3e27", "D": "#2f3a6c", "E": "#252e58", "P": "#523e78", "Q": "#3c2c5a", "U": "#9c8466", "V": "#7c674e", "c": "#d9b98a", "i": "#1d4652", "u": "#a88f70", "w": "#317a55", "v": "#3f8f63", "h": "#6c7587"}
+    "passing": {
+      "speed": 0.5,
+      "toward": "left",
+      "reach": 30,
+      "lines": [
+        { "pieces": ["asteroid", "asteroid-small", "asteroid-small"], "at": [-16, -4], "gap": 9, "size": [0.6, 1.3], "turns": true },
+        { "pieces": ["asteroid-small", "asteroid"], "at": [46, 60], "gap": 8, "pace": 1.6, "size": [0.6, 1.4], "turns": true }
+      ]
+    },
+    "travel": {
+      "free": true,
+      "move": "float",
+      "speed": 1.5,
+      "wear": { "off": ["head", "back", "face"], "on": ["head/space-helmet", "back/jetpack"], "colors": { "C": "#e8edf4", "A": "#e8883a" } },
+      "trail": { "color": "#8fe8ff", "length": 1.1 }
+    },
+    "furniture": [
+      { "id": "moon", "x": 42, "y": 1 },
+      { "id": "asteroid", "x": 17, "y": 27 },
+      { "id": "asteroid-small", "x": 19, "y": 29 },
+      { "id": "asteroid", "x": 22, "y": 0 },
+      { "id": "asteroid-small", "x": 21, "y": 5 },
+      { "id": "planet-ringed", "x": 58, "y": 15 },
+      { "id": "ship-ringport", "x": 47, "y": 14 },
+      { "id": "ship-planet", "x": 41, "y": 23 },
+      { "id": "ship-wreck", "x": 21, "y": 9 },
+      { "id": "asteroid-small", "x": 44, "y": 38 },
+      { "id": "asteroid", "x": 42, "y": 40 },
+      { "id": "asteroid-small", "x": 46, "y": 35 }
+    ],
+    "gate": {
+      "x": 1,
+      "y": 1,
+      "label": "Jump gate",
+      "emoji": "🌀",
+      "about": "New crew arrive through here, and finished ones leave.",
+      "arrive": "middle",
+      "room": {
+        "at": [5, 16],
+        "plan": ["  ##D##", " ##...##", "##.....##", "#.......#", "#.......D", "#.......#", "##.....##", " ##...##", "  ##D##"],
+        "palette": { "q": "#bca6f2", "s": "#6a54ab", "t": "#3b2e70", "h": "#59468f" },
+        "wall": "ship-plate",
+        "floor": "ship-deck",
+        "furniture": [{ "id": "ship-dress-gate", "x": -1, "y": -1, "layer": "wall" }, { "id": "ship-crest-gate", "x": -1, "y": -1, "layer": "wall" }, { "id": "portal", "x": 1, "y": 1 }]
+      }
+    },
+    "palette": {
+      "O": "#0a0c14",
+      "Z": "#070912",
+      "z": "#1a2040",
+      "W": "#ffffff",
+      "p": "#dfe6ef",
+      "q": "#a3acbd",
+      "s": "#7a8396",
+      "t": "#535b6c",
+      "k": "#343a48",
+      "K": "#20242f",
+      "m": "#c9d1dd",
+      "y": "#f2c04a",
+      "f": "#ff8a3a",
+      "r": "#e5483c",
+      "a": "#8a2a2a",
+      "g": "#58d68a",
+      "G": "#2e7a4e",
+      "l": "#6ce6ee",
+      "L": "#2a8a9a",
+      "b": "#4a86d8",
+      "B": "#2c4f86",
+      "n": "#9a6ae0",
+      "N": "#5a3a8e",
+      "d": "#3a4a66",
+      "e": "#2c3850",
+      "j": "#2f5f66",
+      "J": "#22464c",
+      "x": "#3f5a50",
+      "X": "#2e443c",
+      "T": "#7a5636",
+      "Y": "#5a3e27",
+      "D": "#2f3a6c",
+      "E": "#252e58",
+      "P": "#523e78",
+      "Q": "#3c2c5a",
+      "U": "#9c8466",
+      "V": "#7c674e",
+      "c": "#d9b98a",
+      "i": "#1d4652",
+      "u": "#a88f70",
+      "w": "#317a55",
+      "v": "#3f8f63",
+      "h": "#6c7587"
+    }
   },
   "world3d": {
-    "sky": "#060914", "wall": 1.0, "figures": "models", "ground": false, "door": "airlock",
-    "stars": {"amount": 2600, "size": 2, "colors": ["#ffffff", "#dfe8ff", "#9ec4ff", "#ffe0b8", "#c8b0ff"], "vary": 0.6, "always": true, "below": true},
-    "hull": {"keel": 1.0, "slope": 0.55, "under": "t", "inner": "h", "light": "l"},
-    "sun": {"color": "#fff0dc", "strength": 2.4, "from": [-0.5, 1, 0.45]},
-    "ambient": {"sky": "#b8c8ff", "ground": "#4a4a86", "strength": 0.85, "reflect": 0.5},
-    "tiles": {"ship-plate": [1, 1, "panel"], "ship-airlock": [0, 0, "plain"], "ship-deck": [0, 0, "panel"], "ship-lawn": [0, 0, "leaf"], "ship-paving": [0, 0, "stone"], "floor-bridge": [0, 0, "panel"], "floor-sensor": [0, 0, "panel"], "floor-console": [0, 0, "panel"], "floor-deckplate": [0, 0, "panel"], "floor-comms": [0, 0, "panel"], "floor-sim": [0, 0, "panel"]},
-    "grain": {"cloth": "J"}
+    "sky": "#060914",
+    "wall": 1,
+    "figures": "models",
+    "ground": false,
+    "door": "airlock",
+    "stars": { "amount": 2600, "size": 2, "colors": ["#ffffff", "#dfe8ff", "#9ec4ff", "#ffe0b8", "#c8b0ff"], "vary": 0.6, "always": true, "below": true },
+    "hull": { "keel": 1, "slope": 0.55, "under": "t", "inner": "h", "light": "l" },
+    "sun": { "color": "#fff0dc", "strength": 2.4, "from": [-0.5, 1, 0.45] },
+    "ambient": { "sky": "#b8c8ff", "ground": "#4a4a86", "strength": 0.85, "reflect": 0.5 },
+    "tiles": {
+      "ship-plate": [1, 1, "panel"],
+      "ship-airlock": [0, 0, "plain"],
+      "ship-deck": [0, 0, "panel"],
+      "ship-lawn": [0, 0, "leaf"],
+      "ship-paving": [0, 0, "stone"],
+      "floor-bridge": [0, 0, "panel"],
+      "floor-sensor": [0, 0, "panel"],
+      "floor-console": [0, 0, "panel"],
+      "floor-deckplate": [0, 0, "panel"],
+      "floor-comms": [0, 0, "panel"],
+      "floor-sim": [0, 0, "panel"]
+    },
+    "grain": { "cloth": "J" },
+    "around": [{ "model": "ship-giant", "at": [98, -22, -36] }]
   },
   "depart": { "seconds": 1.2, "move": "rise", "effect": "beam-in" },
   "swap": { "gradient": ["#060a18", "#2b3f86", "#14606e"] },
   "arrive": { "seconds": 1.8, "move": "fade", "helpers": "parent", "session": { "effect": "warp" }, "helper": { "effect": "beam-in" } },
   "handover": { "prop": "data-chip", "seconds": 1.6, "keep": 2.5, "effect": "transfer" },
   "tools": { "wrench": { "move": "swing", "rate": 1.1 }, "drill": { "move": "drill", "rate": 0.5, "effect": "filings", "every": 0.25 }, "blaster": { "move": "look" } },
-  "reacts": [{"when": "asking", "offset": [-0.4, 0, 0], "effect": "beacon"}],
+  "reacts": [{ "when": "asking", "offset": [-0.4, 0, 0], "effect": "beacon" }],
   "effects": {
-    "low-power": {"label": "Tired out", "seconds": 1.4, "particles": {"colors": ["#ff9a5a", "#ffd27a"], "count": 6, "speed": [0.3, 0.7], "spread": 60, "life": [0.5, 1], "gravity": 1, "size": 0.04, "glow": true}, "light": {"color": "#ff7a4a", "reach": 1.4}},
-    "distress": {"label": "Distress beacons", "seconds": 1.6, "ring": {"color": "#ff5a4a", "size": 3.6, "grow": true, "width": 0.08, "up": 0.06}, "beam": {"color": "#ff5a4a", "width": 0.4, "height": 3.5, "opacity": 0.3}, "light": {"color": "#ff4a3a", "reach": 3.5}},
-    "all-clear": {"label": "Finished work", "seconds": 1.8, "ring": {"color": "#7ff0a8", "size": 2.8, "grow": true, "width": 0.07, "up": 0.06}, "beam": {"color": "#7ff0a8", "width": 0.8, "height": 2.4, "opacity": 0.18}, "particles": {"colors": ["#7ff0a8", "#ffe08a", "#ffffff"], "count": 26, "speed": [0.6, 1.6], "spread": 35, "life": [0.8, 1.5], "gravity": 0, "size": 0.045, "glow": true}, "light": {"color": "#7ff0a8", "reach": 2.8}},
-    "datastream": {"label": "Data streams", "every": [0.7, 1.3], "particles": {"shape": "streak", "colors": ["#7ff0a8", "#6ce6ee"], "count": 8, "speed": [0.7, 1.5], "spread": 4, "life": [0.5, 1], "gravity": 0, "size": 0.03, "area": 0.3, "over": 0.5, "length": 0.14, "glow": true}},
-    "hologram": {"label": "Holograms", "every": [2, 3], "seconds": 1.8, "beam": {"color": "#6ce6ee", "width": 0.7, "height": 1.5, "opacity": 0.2}, "particles": {"colors": ["#6ce6ee", "#ffffff"], "count": 8, "speed": [0.3, 0.7], "spread": 10, "life": [0.6, 1.2], "gravity": 0, "size": 0.04, "area": 0.25, "over": 0.5, "glow": true}},
-    "pixels": {"label": "Edits", "every": [0.8, 1.5], "particles": {"colors": ["#ff8ad0", "#6ce6ee", "#ffe08a"], "count": 8, "speed": [0.5, 1.1], "spread": 60, "life": [0.4, 0.8], "gravity": 1.5, "size": 0.05, "glow": true}},
-    "upload": {"label": "Uploads", "every": [2, 3.4], "seconds": 1.3, "beam": {"color": "#7ff0a8", "width": 0.25, "height": 5, "opacity": 0.22}, "particles": {"shape": "streak", "colors": ["#7ff0a8", "#ffffff"], "count": 12, "speed": [2.4, 4.2], "spread": 3, "life": [0.5, 0.9], "gravity": 0, "size": 0.03, "area": 0.1, "over": 0.4, "length": 0.24, "glow": true}, "light": {"color": "#7ff0a8", "reach": 1.8}},
-    "musing": {"label": "Thoughts", "every": [1.4, 2.4], "seconds": 1.9, "particles": {"colors": ["#8fe8ff", "#c9a4ff", "#ffffff"], "count": 8, "speed": [0.15, 0.4], "spread": 60, "life": [0.9, 1.7], "gravity": -0.1, "size": 0.04, "area": 0.22, "over": 0.4, "swirl": 4, "glow": true}},
-    "starmap": {"label": "Star maps", "every": [1.8, 3], "seconds": 1.9, "ring": {"color": "#8fb4ff", "size": 2, "grow": true, "width": 0.04, "up": 0.95}, "particles": {"colors": ["#ffffff", "#8fe8ff", "#ffe08a"], "count": 16, "speed": [0.05, 0.25], "spread": 60, "life": [0.9, 1.7], "gravity": -0.1, "size": 0.035, "area": 0.7, "over": 0.3, "swirl": 1.2, "glow": true}, "light": {"color": "#6ca8ff", "reach": 2}},
-    "probes": {"label": "Probes sent out", "every": [3, 5], "seconds": 2.4, "show": {"piece": "probe", "to": [5, -2, 3], "arc": 0.4, "mirror": true}},
-    "beacon": {"label": "Questions", "every": [1.2, 1.8], "seconds": 1.2, "ring": {"color": "#ffb03a", "size": 2.2, "grow": true, "width": 0.06, "up": 0.06}, "light": {"color": "#ffb03a", "reach": 2.4}},
-    "broadcast": {"label": "Reports", "every": [1.6, 2.6], "particles": {"shape": "streak", "colors": ["#8fe8ff", "#ffffff", "#ffe08a"], "count": 14, "speed": [1.2, 2.2], "spread": 60, "life": [0.4, 0.8], "gravity": 0, "size": 0.03, "length": 0.16, "glow": true}},
-    "compress": {"label": "Memory clean-up", "every": [1.6, 2.6], "seconds": 1.6, "ring": {"color": "#c9a4ff", "size": 1.2, "width": 0.05, "up": 0.5}, "particles": {"colors": ["#c9a4ff", "#ffffff"], "count": 14, "speed": [0.1, 0.3], "spread": 40, "life": [0.6, 1.3], "gravity": 0.1, "size": 0.04, "area": 0.5, "over": 0.3, "swirl": 5, "glow": true}},
-    "tinker": {"label": "Odd jobs", "every": [1, 1.8], "particles": {"shape": "streak", "colors": ["#ffc060", "#8fe8ff"], "count": 6, "speed": [0.6, 1.3], "spread": 80, "life": [0.2, 0.45], "gravity": 4, "size": 0.025, "length": 0.09, "glow": true}},
-    "weld": { "label": "Welding", "every": "strike", "particles": { "shape": "streak", "colors": ["#bfefff", "#ffffff", "#7fd0ff"], "count": 14, "speed": [1.2, 3], "spread": 80, "life": [0.2, 0.5], "gravity": 5, "size": 0.03, "length": 0.14, "glow": true }, "light": { "color": "#8fdcff", "reach": 2 } },
-    "filings": { "label": "Drilling", "particles": { "shape": "streak", "colors": ["#ffc060", "#fff0c0"], "count": 5, "speed": [0.8, 1.8], "spread": 80, "life": [0.15, 0.35], "gravity": 6, "size": 0.025, "length": 0.09, "glow": true } },
+    "low-power": {
+      "label": "Tired out",
+      "seconds": 1.4,
+      "particles": { "colors": ["#ff9a5a", "#ffd27a"], "count": 6, "speed": [0.3, 0.7], "spread": 60, "life": [0.5, 1], "gravity": 1, "size": 0.04, "glow": true },
+      "light": { "color": "#ff7a4a", "reach": 1.4 }
+    },
+    "distress": {
+      "label": "Distress beacons",
+      "seconds": 1.6,
+      "ring": { "color": "#ff5a4a", "size": 3.6, "grow": true, "width": 0.08, "up": 0.06 },
+      "beam": { "color": "#ff5a4a", "width": 0.4, "height": 3.5, "opacity": 0.3 },
+      "light": { "color": "#ff4a3a", "reach": 3.5 }
+    },
+    "all-clear": {
+      "label": "Finished work",
+      "seconds": 1.8,
+      "ring": { "color": "#7ff0a8", "size": 2.8, "grow": true, "width": 0.07, "up": 0.06 },
+      "beam": { "color": "#7ff0a8", "width": 0.8, "height": 2.4, "opacity": 0.18 },
+      "particles": { "colors": ["#7ff0a8", "#ffe08a", "#ffffff"], "count": 26, "speed": [0.6, 1.6], "spread": 35, "life": [0.8, 1.5], "gravity": 0, "size": 0.045, "glow": true },
+      "light": { "color": "#7ff0a8", "reach": 2.8 }
+    },
+    "datastream": {
+      "label": "Data streams",
+      "every": [0.7, 1.3],
+      "particles": {
+        "shape": "streak",
+        "colors": ["#7ff0a8", "#6ce6ee"],
+        "count": 8,
+        "speed": [0.7, 1.5],
+        "spread": 4,
+        "life": [0.5, 1],
+        "gravity": 0,
+        "size": 0.03,
+        "area": 0.3,
+        "over": 0.5,
+        "length": 0.14,
+        "glow": true
+      }
+    },
+    "hologram": {
+      "label": "Holograms",
+      "every": [2, 3],
+      "seconds": 1.8,
+      "beam": { "color": "#6ce6ee", "width": 0.7, "height": 1.5, "opacity": 0.2 },
+      "particles": {
+        "colors": ["#6ce6ee", "#ffffff"],
+        "count": 8,
+        "speed": [0.3, 0.7],
+        "spread": 10,
+        "life": [0.6, 1.2],
+        "gravity": 0,
+        "size": 0.04,
+        "area": 0.25,
+        "over": 0.5,
+        "glow": true
+      }
+    },
+    "pixels": {
+      "label": "Edits",
+      "every": [0.8, 1.5],
+      "particles": { "colors": ["#ff8ad0", "#6ce6ee", "#ffe08a"], "count": 8, "speed": [0.5, 1.1], "spread": 60, "life": [0.4, 0.8], "gravity": 1.5, "size": 0.05, "glow": true }
+    },
+    "upload": {
+      "label": "Uploads",
+      "every": [2, 3.4],
+      "seconds": 1.3,
+      "beam": { "color": "#7ff0a8", "width": 0.25, "height": 5, "opacity": 0.22 },
+      "particles": {
+        "shape": "streak",
+        "colors": ["#7ff0a8", "#ffffff"],
+        "count": 12,
+        "speed": [2.4, 4.2],
+        "spread": 3,
+        "life": [0.5, 0.9],
+        "gravity": 0,
+        "size": 0.03,
+        "area": 0.1,
+        "over": 0.4,
+        "length": 0.24,
+        "glow": true
+      },
+      "light": { "color": "#7ff0a8", "reach": 1.8 }
+    },
+    "musing": {
+      "label": "Thoughts",
+      "every": [1.4, 2.4],
+      "seconds": 1.9,
+      "particles": {
+        "colors": ["#8fe8ff", "#c9a4ff", "#ffffff"],
+        "count": 8,
+        "speed": [0.15, 0.4],
+        "spread": 60,
+        "life": [0.9, 1.7],
+        "gravity": -0.1,
+        "size": 0.04,
+        "area": 0.22,
+        "over": 0.4,
+        "swirl": 4,
+        "glow": true
+      }
+    },
+    "starmap": {
+      "label": "Star maps",
+      "every": [1.8, 3],
+      "seconds": 1.9,
+      "ring": { "color": "#8fb4ff", "size": 2, "grow": true, "width": 0.04, "up": 0.95 },
+      "particles": {
+        "colors": ["#ffffff", "#8fe8ff", "#ffe08a"],
+        "count": 16,
+        "speed": [0.05, 0.25],
+        "spread": 60,
+        "life": [0.9, 1.7],
+        "gravity": -0.1,
+        "size": 0.035,
+        "area": 0.7,
+        "over": 0.3,
+        "swirl": 1.2,
+        "glow": true
+      },
+      "light": { "color": "#6ca8ff", "reach": 2 }
+    },
+    "probes": { "label": "Probes sent out", "every": [3, 5], "seconds": 2.4, "show": { "piece": "probe", "to": [5, -2, 3], "arc": 0.4, "mirror": true } },
+    "beacon": {
+      "label": "Questions",
+      "every": [1.2, 1.8],
+      "seconds": 1.2,
+      "ring": { "color": "#ffb03a", "size": 2.2, "grow": true, "width": 0.06, "up": 0.06 },
+      "light": { "color": "#ffb03a", "reach": 2.4 }
+    },
+    "broadcast": {
+      "label": "Reports",
+      "every": [1.6, 2.6],
+      "particles": {
+        "shape": "streak",
+        "colors": ["#8fe8ff", "#ffffff", "#ffe08a"],
+        "count": 14,
+        "speed": [1.2, 2.2],
+        "spread": 60,
+        "life": [0.4, 0.8],
+        "gravity": 0,
+        "size": 0.03,
+        "length": 0.16,
+        "glow": true
+      }
+    },
+    "compress": {
+      "label": "Memory clean-up",
+      "every": [1.6, 2.6],
+      "seconds": 1.6,
+      "ring": { "color": "#c9a4ff", "size": 1.2, "width": 0.05, "up": 0.5 },
+      "particles": {
+        "colors": ["#c9a4ff", "#ffffff"],
+        "count": 14,
+        "speed": [0.1, 0.3],
+        "spread": 40,
+        "life": [0.6, 1.3],
+        "gravity": 0.1,
+        "size": 0.04,
+        "area": 0.5,
+        "over": 0.3,
+        "swirl": 5,
+        "glow": true
+      }
+    },
+    "tinker": {
+      "label": "Odd jobs",
+      "every": [1, 1.8],
+      "particles": {
+        "shape": "streak",
+        "colors": ["#ffc060", "#8fe8ff"],
+        "count": 6,
+        "speed": [0.6, 1.3],
+        "spread": 80,
+        "life": [0.2, 0.45],
+        "gravity": 4,
+        "size": 0.025,
+        "length": 0.09,
+        "glow": true
+      }
+    },
+    "weld": {
+      "label": "Welding",
+      "every": "strike",
+      "particles": {
+        "shape": "streak",
+        "colors": ["#bfefff", "#ffffff", "#7fd0ff"],
+        "count": 14,
+        "speed": [1.2, 3],
+        "spread": 80,
+        "life": [0.2, 0.5],
+        "gravity": 5,
+        "size": 0.03,
+        "length": 0.14,
+        "glow": true
+      },
+      "light": { "color": "#8fdcff", "reach": 2 }
+    },
+    "filings": {
+      "label": "Drilling",
+      "particles": {
+        "shape": "streak",
+        "colors": ["#ffc060", "#fff0c0"],
+        "count": 5,
+        "speed": [0.8, 1.8],
+        "spread": 80,
+        "life": [0.15, 0.35],
+        "gravity": 6,
+        "size": 0.025,
+        "length": 0.09,
+        "glow": true
+      }
+    },
     "crates": { "label": "Supplies", "pile": { "piece": "supply-crate", "max": 4, "grow": 4, "keep": 25, "high": 0.37 } },
     "sweep": { "label": "Scans", "every": [2, 3.5], "seconds": 1.8, "ring": { "color": "#6ce6ee", "size": 5, "grow": true, "width": 0.05, "up": 0.08 } },
-    "signal": { "label": "Signals", "every": [1.4, 2.4], "seconds": 1.6, "ring": { "color": "#8fe8ff", "size": 3.4, "grow": true, "width": 0.05, "up": 1.6 }, "light": { "color": "#8fe8ff", "reach": 2 } },
-    "shot": { "label": "Target practice", "every": [1, 2], "seconds": 0.3, "show": { "piece": "laser-bolt", "from": "worker", "to": "target", "fade": false }, "shake": { "amount": 0.08, "speed": 50 }, "light": { "color": "#ff5a4a", "reach": 1.6 } },
-    "clear": { "label": "Tests that pass", "seconds": 1.6, "ring": { "color": "#7ff0a8", "size": 3, "grow": true, "up": 0.06 }, "particles": { "colors": ["#7ff0a8", "#d8ffe6"], "count": 22, "speed": [0.8, 2], "spread": 40, "life": [0.7, 1.4], "gravity": 0, "size": 0.05, "glow": true }, "light": { "color": "#7ff0a8", "reach": 3 } },
-    "short-circuit": { "label": "Work that fails", "seconds": 1.6, "particles": { "shape": "streak", "colors": ["#ff5a4a", "#ffb03a", "#ffffff"], "count": 20, "speed": [0.8, 2.4], "spread": 100, "life": [0.2, 0.6], "over": 0.8, "gravity": 3, "size": 0.03, "length": 0.16, "glow": true }, "light": { "color": "#ff4a3a", "reach": 3 } },
-    "warp": { "switch": false, "seconds": 1.8, "ring": { "color": "#8fe8ff", "fill": "#14305c", "size": 2.4, "width": 0.1, "upright": true }, "particles": { "shape": "streak", "colors": ["#ffffff", "#8fe8ff"], "count": 30, "speed": [1, 2.6], "spread": 120, "life": [0.3, 0.7], "over": 0.9, "gravity": 0, "size": 0.03, "length": 0.3, "glow": true }, "light": { "color": "#8fe8ff", "reach": 4, "strength": 1.5 } },
-    "beam-in": { "switch": false, "seconds": 1.8, "beam": { "color": "#8fe8ff", "width": 0.9, "height": 3.2, "opacity": 0.6 }, "particles": { "colors": ["#ffffff", "#8fe8ff"], "count": 26, "speed": [0.8, 1.8], "spread": 4, "life": [0.6, 1.2], "over": 0.8, "area": 0.4, "gravity": 0, "size": 0.045, "glow": true }, "light": { "color": "#8fe8ff", "reach": 2.5 } },
-    "transfer": { "switch": false, "seconds": 1.1, "particles": { "colors": ["#6ce6ee", "#ffffff"], "count": 14, "speed": [0.2, 0.7], "spread": 180, "life": [0.4, 0.9], "gravity": 0, "size": 0.04, "glow": true }, "light": { "color": "#6ce6ee", "reach": 1.6 } }
+    "signal": {
+      "label": "Signals",
+      "every": [1.4, 2.4],
+      "seconds": 1.6,
+      "ring": { "color": "#8fe8ff", "size": 3.4, "grow": true, "width": 0.05, "up": 1.6 },
+      "light": { "color": "#8fe8ff", "reach": 2 }
+    },
+    "shot": {
+      "label": "Target practice",
+      "every": [1, 2],
+      "seconds": 0.3,
+      "show": { "piece": "laser-bolt", "from": "worker", "to": "target", "fade": false },
+      "shake": { "amount": 0.08, "speed": 50 },
+      "light": { "color": "#ff5a4a", "reach": 1.6 }
+    },
+    "clear": {
+      "label": "Tests that pass",
+      "seconds": 1.6,
+      "ring": { "color": "#7ff0a8", "size": 3, "grow": true, "up": 0.06 },
+      "particles": { "colors": ["#7ff0a8", "#d8ffe6"], "count": 22, "speed": [0.8, 2], "spread": 40, "life": [0.7, 1.4], "gravity": 0, "size": 0.05, "glow": true },
+      "light": { "color": "#7ff0a8", "reach": 3 }
+    },
+    "short-circuit": {
+      "label": "Work that fails",
+      "seconds": 1.6,
+      "particles": {
+        "shape": "streak",
+        "colors": ["#ff5a4a", "#ffb03a", "#ffffff"],
+        "count": 20,
+        "speed": [0.8, 2.4],
+        "spread": 100,
+        "life": [0.2, 0.6],
+        "over": 0.8,
+        "gravity": 3,
+        "size": 0.03,
+        "length": 0.16,
+        "glow": true
+      },
+      "light": { "color": "#ff4a3a", "reach": 3 }
+    },
+    "warp": {
+      "switch": false,
+      "seconds": 1.8,
+      "ring": { "color": "#8fe8ff", "fill": "#14305c", "size": 2.4, "width": 0.1, "upright": true },
+      "particles": {
+        "shape": "streak",
+        "colors": ["#ffffff", "#8fe8ff"],
+        "count": 30,
+        "speed": [1, 2.6],
+        "spread": 120,
+        "life": [0.3, 0.7],
+        "over": 0.9,
+        "gravity": 0,
+        "size": 0.03,
+        "length": 0.3,
+        "glow": true
+      },
+      "light": { "color": "#8fe8ff", "reach": 4, "strength": 1.5 }
+    },
+    "beam-in": {
+      "switch": false,
+      "seconds": 1.8,
+      "beam": { "color": "#8fe8ff", "width": 0.9, "height": 3.2, "opacity": 0.6 },
+      "particles": {
+        "colors": ["#ffffff", "#8fe8ff"],
+        "count": 26,
+        "speed": [0.8, 1.8],
+        "spread": 4,
+        "life": [0.6, 1.2],
+        "over": 0.8,
+        "area": 0.4,
+        "gravity": 0,
+        "size": 0.045,
+        "glow": true
+      },
+      "light": { "color": "#8fe8ff", "reach": 2.5 }
+    },
+    "transfer": {
+      "switch": false,
+      "seconds": 1.1,
+      "particles": { "colors": ["#6ce6ee", "#ffffff"], "count": 14, "speed": [0.2, 0.7], "spread": 180, "life": [0.4, 0.9], "gravity": 0, "size": 0.04, "glow": true },
+      "light": { "color": "#6ce6ee", "reach": 1.6 }
+    }
   },
-  "bubble": {"ms": 6000, "fade": 900, "bg": "#e8f4ff", "text": "#0a0c14", "border": "#0a0c14"},
+  "bubble": { "ms": 6000, "fade": 900, "bg": "#e8f4ff", "text": "#0a0c14", "border": "#0a0c14" },
   "pets": {
     "count": [3, 4],
     "kinds": {
-      "bot": {"piece": "bot-ball", "asleep": "bot-ball-asleep", "max": 2, "floats": 0.35, "speed": 1.6, "roams": 0.35, "visits": 0.6, "naps": 0.15, "pleases": {"face": "smile", "hold": 5, "show": ["🤖", "👋"]}},
-      "blob": {"piece": "blob", "asleep": "blob-asleep", "max": 3, "speed": 0.8, "hop": 0.14, "roams": 0, "visits": 0.4, "naps": 0.3, "pleases": {"face": "joy", "hold": 5, "show": ["💚", "😊"]}}
+      "bot": {
+        "piece": "bot-ball",
+        "asleep": "bot-ball-asleep",
+        "max": 2,
+        "floats": 0.35,
+        "speed": 1.6,
+        "roams": 0.35,
+        "visits": 0.6,
+        "naps": 0.15,
+        "pleases": { "face": "smile", "hold": 5, "show": ["🤖", "👋"] }
+      },
+      "blob": {
+        "piece": "blob",
+        "asleep": "blob-asleep",
+        "max": 3,
+        "speed": 0.8,
+        "hop": 0.14,
+        "roams": 0,
+        "visits": 0.4,
+        "naps": 0.3,
+        "pleases": { "face": "joy", "hold": 5, "show": ["💚", "😊"] }
+      }
     }
   },
   "life": {
-    "meet": {"show": ["🖖", "👋", "🫡", "👽"], "chance": 0.7, "again": 90, "stop": 0.8},
-    "chat": {"show": ["☕", "🪐", "👾", "🤖", "🌍", "😂"], "reply": ["😂", "😮", "👍", "🙄", "🛸"], "every": [6, 16]},
+    "meet": { "show": ["🖖", "👋", "🫡", "👽"], "chance": 0.7, "again": 90, "stop": 0.8 },
+    "chat": { "show": ["☕", "🪐", "👾", "🤖", "🌍", "😂"], "reply": ["😂", "😮", "👍", "🙄", "🛸"], "every": [6, 16] },
     "faces": { "waiting": "worried", "resting": "content", "done": "smile", "asking": "worried" },
     "feelings": [
-      {"when": "works", "face": "joy", "hold": 5, "activity": ["testing", "building"], "show": ["😎", "👍", "✅"], "hop": 0.35},
-      {"when": "fails", "face": "cry", "hold": 6, "show": ["😬", "💥", "🔧"], "chance": 0.7},
-      {"when": "done", "face": "joy", "hold": 8, "show": ["🚀", "🎉", "🥳"], "hop": 0.7, "seconds": 2.4},
-      {"when": "failed", "face": "cry", "hold": 12, "show": ["🆘", "😱"], "seconds": 2.4},
-      {"when": "stopped", "face": "puzzled", "hold": 4, "show": ["🤷", "⏸️"]},
-      {"when": "working", "face": "puzzled", "hold": 4, "activity": "thinking", "show": ["💡", "🧮", "❓"], "every": [15, 40]},
-      {"when": "working", "face": "surprised", "hold": 4, "activity": ["reading", "searching"], "show": ["🤓", "👀", "📌"], "every": [30, 80]},
-      {"when": "working", "face": "smile", "hold": 4, "activity": ["writing", "editing", "running"], "show": ["🎵", "😌", "🎧"], "every": [40, 90]},
-      {"when": "resting", "pose": "lie", "show": ["💭", "🌌"], "every": [20, 60]},
-      {"when": "refreshed", "face": "joy", "hold": 4, "show": ["🔋", "✨"], "hop": 0.5, "seconds": 2.4}
+      { "when": "works", "face": "joy", "hold": 5, "activity": ["testing", "building"], "show": ["😎", "👍", "✅"], "hop": 0.35 },
+      { "when": "fails", "face": "cry", "hold": 6, "show": ["😬", "💥", "🔧"], "chance": 0.7 },
+      { "when": "done", "face": "joy", "hold": 8, "show": ["🚀", "🎉", "🥳"], "hop": 0.7, "seconds": 2.4 },
+      { "when": "failed", "face": "cry", "hold": 12, "show": ["🆘", "😱"], "seconds": 2.4 },
+      { "when": "stopped", "face": "puzzled", "hold": 4, "show": ["🤷", "⏸️"] },
+      { "when": "working", "face": "puzzled", "hold": 4, "activity": "thinking", "show": ["💡", "🧮", "❓"], "every": [15, 40] },
+      { "when": "working", "face": "surprised", "hold": 4, "activity": ["reading", "searching"], "show": ["🤓", "👀", "📌"], "every": [30, 80] },
+      { "when": "working", "face": "smile", "hold": 4, "activity": ["writing", "editing", "running"], "show": ["🎵", "😌", "🎧"], "every": [40, 90] },
+      { "when": "resting", "pose": "lie", "show": ["💭", "🌌"], "every": [20, 60] },
+      { "when": "refreshed", "face": "joy", "hold": 4, "show": ["🔋", "✨"], "hop": 0.5, "seconds": 2.4 }
     ],
     "tired": [
-      {"at": 0.7, "face": "sleepy", "show": ["🥱"], "every": [25, 50], "pace": 0.85, "droop": 0.35},
-      {"at": 0.88, "face": "sleepy", "show": ["🪫", "🥱", "😵‍💫"], "every": [10, 20], "pace": 0.65, "droop": 0.9, "effect": "low-power"}
+      { "at": 0.7, "face": "sleepy", "show": ["🥱"], "every": [25, 50], "pace": 0.85, "droop": 0.35 },
+      { "at": 0.88, "face": "sleepy", "show": ["🪫", "🥱", "😵‍💫"], "every": [10, 20], "pace": 0.65, "droop": 0.9, "effect": "low-power" }
     ]
   },
   "moods": {
-    "done": {"say": "Mission complete", "color": "#16855a", "bg": "#dcfff0", "effect": "all-clear"},
-    "failed": {"say": "System failure", "color": "#c23a2a", "bg": "#ffe4de", "effect": "short-circuit"},
-    "stopped": {"say": "Mission on hold", "color": "#5c6a88", "bg": "#dde5f2"},
-    "waiting": {"bg": "#ffeadf", "urgent": [
-      {"after": 30, "hop": 0.2, "haste": 1.3},
-      {"after": 120, "hop": 0.45, "haste": 1.6, "pulse": true, "effect": "distress", "every": [4, 6]},
-      {"after": 600, "hop": 0.7, "haste": 2, "pulse": true, "effect": "distress", "every": [2, 3]}
-    ]}
+    "done": { "say": "Mission complete", "color": "#16855a", "bg": "#dcfff0", "effect": "all-clear" },
+    "failed": { "say": "System failure", "color": "#c23a2a", "bg": "#ffe4de", "effect": "short-circuit" },
+    "stopped": { "say": "Mission on hold", "color": "#5c6a88", "bg": "#dde5f2" },
+    "waiting": {
+      "bg": "#ffeadf",
+      "urgent": [
+        { "after": 30, "hop": 0.2, "haste": 1.3 },
+        { "after": 120, "hop": 0.45, "haste": 1.6, "pulse": true, "effect": "distress", "every": [4, 6] },
+        { "after": 600, "hop": 0.7, "haste": 2, "pulse": true, "effect": "distress", "every": [2, 3] }
+      ]
+    }
   },
-  "hover": {"linger": 300},
-  "roles": {"session": {"size": 1, "parts": ["head/comm-light"], "glow": true, "banner": true}, "helper": {"size": 0.7}},
-  "crowd": {"capacity": 4, "overflow": "shrink", "compact": 8, "mini": 20},
+  "hover": { "linger": 300 },
+  "roles": { "session": { "size": 1, "parts": ["head/comm-light"], "glow": true, "banner": true }, "helper": { "size": 0.7 } },
+  "crowd": { "capacity": 4, "overflow": "shrink", "compact": 8, "mini": 20 },
   "stations": {
-    "flagship": {"label": "Flagship", "emoji": "🚀", "about": "Thinking between steps, planning, delegating to helpers, asking you questions and reporting back.", "crowd": {"stand": 14}, "reacts": [{"when": "thinking", "offset": [-0.4, 0, 0.75], "effect": "musing"}, {"when": "planning", "on": ["holo-table", "nav-console"], "effect": "starmap"}, {"when": "delegating", "effect": "probes"}, {"when": "reporting", "offset": [0, 0, 0.3], "effect": "broadcast"}, {"when": "tool", "effect": "tinker"}], "room": {"at": [19, 15], "plan": [" ", "        ####D####", "      ###.......###", "#######...........###", "#...................###", "#.....................###", "#.......................###", "#.....................###", "#...................###", "#######...........###", "      ###.......###", "        ####D####", " "], "palette": {"q": "#e2e8f2", "s": "#b4bfd0", "t": "#6d7a94", "h": "#97a0ae"}, "floor": "floor-bridge", "areas": [{"x": 0, "y": 2, "w": 6, "h": 6, "floor": "ship-deck"}], "wall": "ship-plate", "furniture": [{"id": "thruster", "x": -2, "y": 3, "layer": "wall", "phase": 0}, {"id": "thruster", "x": -2, "y": 5, "layer": "wall", "phase": 50}, {"id": "thruster", "x": -2, "y": 7, "layer": "wall", "phase": 90}, {"id": "bridge-carpet", "x": 7, "y": 3}, {"id": "holo-table", "x": 8, "y": 4}, {"id": "nav-console", "x": 17, "y": 3}, {"id": "nav-console", "x": 17, "y": 6, "phase": 200}, {"id": "glow-lamp", "x": 0, "y": 3}, {"id": "glow-lamp", "x": 0, "y": 6, "phase": 300}, {"id": "data-terminal", "x": 3, "y": 3}, {"id": "data-terminal", "x": 3, "y": 6, "phase": 400}, {"id": "cargo-crate", "x": 0, "y": 4}, {"id": "cargo-crate", "x": 0, "y": 5}], "spots": [{"x": 16, "y": 3}, {"x": 16, "y": 6}, {"x": 7, "y": 4}, {"x": 7, "y": 5}, {"x": 11, "y": 4, "face": "left"}, {"x": 11, "y": 5, "face": "left"}, {"x": 9, "y": 3}, {"x": 9, "y": 6}, {"x": 19, "y": 4, "face": "left"}, {"x": 19, "y": 5, "face": "left"}, {"x": 4, "y": 3, "face": "left"}, {"x": 4, "y": 6, "face": "left"}, {"x": 14, "y": 2}, {"x": 14, "y": 7}, {"x": 5, "y": 4}, {"x": 5, "y": 5}]}},
-    "scout": {"label": "Scout", "emoji": "🔭", "about": "Reading files and searching the project: Read, Grep, Glob and commands like ls or rg.", "crowd": {"overflow": "copies", "copies": 3, "copyLabel": "{label} {n}"}, "reacts": [{"when": "reading", "on": ["holo-desk", "data-stack", "radar-console"], "effect": "datastream"}, {"when": "compacting", "on": ["data-stack", "holo-desk", "radar-console"], "effect": "compress"}, { "when": "searching", "on": ["radar-console", "sensor-scope"], "effect": "sweep" }], "room": {"at": [3, 3], "plan": ["      ###D#####", "     ##......#", "    ##......##", "   ##.......#", " ###.......##", "##.........#", " ###.......##", "   ##.......#", "    ##......##", "     ##......#", "      ###D#####"], "palette": {"q": "#e2a274", "s": "#b8734a", "t": "#6e3f2c", "h": "#9a603e"}, "floor": "floor-sensor", "wall": "ship-plate", "furniture": [{"id": "thruster-right", "x": 13, "y": -1, "layer": "wall"}, {"id": "thruster-right", "x": 13, "y": 9, "layer": "wall", "phase": 60}, {"id": "radar-console", "x": 3, "y": 4}, {"id": "sensor-scope", "x": 1, "y": 4}, {"id": "data-stack", "x": 6, "y": 0}, {"id": "data-stack", "x": 10, "y": 0}, {"id": "data-stack", "x": 6, "y": 7}, {"id": "data-stack", "x": 10, "y": 7}, {"id": "holo-desk", "x": 7, "y": 4}], "spots": [{"x": 5, "y": 4, "face": "left"}, {"x": 6, "y": 4}, {"x": 9, "y": 4, "face": "left"}, {"x": 3, "y": 3}, {"x": 4, "y": 5}, {"x": 7, "y": 3}, {"x": 8, "y": 5}, {"x": 7, "y": 2, "face": "left"}, {"x": 9, "y": 7}, {"x": 9, "y": 2}]}},
-    "drafter": {"label": "Twin decks", "emoji": "✏️", "about": "Writing new files, editing existing ones, and git work.", "reacts": [{"when": "writing", "on": "code-terminal", "effect": "hologram"}, {"when": "editing", "on": "code-terminal", "effect": "pixels"}, {"when": "git", "on": "code-terminal", "effect": "upload"}], "room": {"at": [3, 28], "plan": [" ############", " #..........#", " #..........#", " #..........#", " ###.....####", "   #.....D", "   #.....D", " ###.....####", " #..........#", " #..........#", " #..........#", " ############"], "palette": {"q": "#a4d6cb", "s": "#5c998e", "t": "#305a57", "h": "#4d8077"}, "floor": "floor-console", "areas": [{"x": 3, "y": 3, "w": 5, "h": 4, "floor": "ship-deck"}], "wall": "ship-plate", "furniture": [{"id": "thruster", "x": -1, "y": 0, "layer": "wall", "phase": 0}, {"id": "thruster", "x": -1, "y": 2, "layer": "wall", "phase": 70}, {"id": "thruster", "x": -1, "y": 7, "layer": "wall", "phase": 40}, {"id": "thruster", "x": -1, "y": 9, "layer": "wall", "phase": 90}, {"id": "code-terminal", "x": 2, "y": 1}, {"id": "code-terminal", "x": 6, "y": 1, "phase": 400}, {"id": "code-terminal", "x": 9, "y": 1, "phase": 200}, {"id": "code-terminal", "x": 2, "y": 8, "phase": 700}, {"id": "code-terminal", "x": 6, "y": 8, "phase": 100}, {"id": "code-terminal", "x": 9, "y": 8, "phase": 300}], "spots": [{"x": 3, "y": 1, "face": "left"}, {"x": 7, "y": 1, "face": "left"}, {"x": 10, "y": 1, "face": "left"}, {"x": 3, "y": 8, "face": "left"}, {"x": 7, "y": 8, "face": "left"}, {"x": 10, "y": 8, "face": "left"}, {"x": 5, "y": 1}, {"x": 5, "y": 8}, {"x": 1, "y": 1}, {"x": 1, "y": 8}]}},
-    "foundry": {"label": "Foundry tug", "emoji": "⚙️", "about": "Running shell commands, builds and installs.", "crowd": {"overflow": "copies", "copies": 2}, "reacts": [{ "when": "running", "on": ["fabricator", "reactor"], "effect": "weld" }, { "when": "installing", "offset": [-1.5, 0.2, 0], "effect": "crates" }, { "result": "failed", "effect": "short-circuit" }], "room": {"at": [47, 2], "plan": ["         #######", "         #.....#", "#####D####.....#", "#...........####", "#...........#", "#...........#", "#...........#", "#...........#", "#...........####", "#####D####.....#", "         #.....#", "         #######"], "palette": {"q": "#edc873", "s": "#ba8d40", "t": "#6b4f26", "h": "#9c7635"}, "floor": "floor-deckplate", "wall": "ship-plate", "furniture": [{"id": "thruster", "x": -2, "y": 3, "layer": "wall", "phase": 0}, {"id": "thruster", "x": -2, "y": 5, "layer": "wall", "phase": 60}, {"id": "work-pad", "x": 4, "y": 2}, {"id": "reactor", "x": 0, "y": 2}, {"id": "fabricator", "x": 6, "y": 3}, {"id": "fabricator", "x": 6, "y": 6, "phase": 300}, {"id": "coolant-tank", "x": 1, "y": 6}, {"id": "fuel-cell", "x": 11, "y": 0}, {"id": "fuel-cell", "x": 12, "y": 0}, {"id": "fuel-cell", "x": 11, "y": 9}, {"id": "cargo-crate", "x": 12, "y": 9}], "spots": [{"x": 2, "y": 3, "face": "left", "for": ["building"]}, {"x": 5, "y": 3}, {"x": 7, "y": 3, "face": "left"}, {"x": 5, "y": 6}, {"x": 7, "y": 6, "face": "left"}, {"x": 3, "y": 6, "face": "left"}, {"x": 11, "y": 1}, {"x": 11, "y": 8}, {"x": 9, "y": 4}, {"x": 9, "y": 5}]}},
-    "relay": {"label": "Relay", "emoji": "📶", "about": "Web fetches and searches, and browser tools.", "reacts": [{ "when": "web", "on": ["transmitter", "comm-dish", "comm-dish-left"], "offset": [0, 0, 1.4], "effect": "signal" }], "room": {"at": [29, 3], "plan": ["  ##D##", " ##...##", "##.....##", "#.......#", "#.......#", "#.......#", "##.....##", " ##...##", "  ##D##"], "palette": {"q": "#dcd8f2", "s": "#a59cca", "t": "#625a90", "h": "#8a83a9"}, "floor": "floor-comms", "wall": "ship-plate", "furniture": [{"id": "solar-wing", "x": -4, "y": 3, "layer": "wall"}, {"id": "solar-wing", "x": -7, "y": 3, "layer": "wall"}, {"id": "solar-wing", "x": 8, "y": 3, "layer": "wall"}, {"id": "solar-wing", "x": 11, "y": 3, "layer": "wall"}, {"id": "transmitter", "x": 3, "y": 3}, {"id": "comm-dish", "x": 1, "y": 2}, {"id": "comm-dish-left", "x": 5, "y": 2}, {"id": "comm-dish", "x": 1, "y": 5}], "spots": [{"x": 2, "y": 3}, {"x": 4, "y": 3, "face": "left"}, {"x": 2, "y": 2, "face": "left"}, {"x": 4, "y": 2}, {"x": 2, "y": 5, "face": "left"}, {"x": 4, "y": 5}, {"x": 5, "y": 4, "face": "left"}]}},
-    "gunship": {"label": "Gunship", "emoji": "🎯", "about": "Running tests.", "reacts": [{ "when": "testing", "on": ["target-drone", "holo-target"], "effect": "shot" }, { "when": "testing", "result": "ok", "effect": "clear" }, { "when": "testing", "result": "failed", "effect": "short-circuit" }], "room": {"at": [20, 31], "plan": ["    ######D#########", "   ##..............#", "  ##.............###", " ##..............#", "##...............#", " ##..............#", "  ##.............###", "   ##..............#", "    ######D#########"], "palette": {"q": "#e08c7c", "s": "#a64a47", "t": "#5c282e", "h": "#8b3e3b"}, "floor": "floor-sim", "areas": [{"x": 10, "y": 0, "w": 8, "h": 7, "floor": "ship-deck"}], "wall": "ship-plate", "furniture": [{"id": "thruster-right", "x": 18, "y": 0, "layer": "wall"}, {"id": "thruster-right", "x": 18, "y": 6, "layer": "wall", "phase": 60}, {"id": "firing-line", "x": 9, "y": 0}, {"id": "target-drone", "x": 3, "y": 1}, {"id": "target-drone", "x": 2, "y": 3, "phase": 300}, {"id": "target-drone", "x": 3, "y": 5, "phase": 500}, {"id": "holo-target", "x": 7, "y": 2}, {"id": "holo-target", "x": 7, "y": 4, "phase": 200}, {"id": "sim-block", "x": 11, "y": 1}, {"id": "sim-block", "x": 11, "y": 5}, {"id": "sim-rack", "x": 13, "y": 3}], "spots": [{"x": 4, "y": 1, "face": "left"}, {"x": 3, "y": 3, "face": "left"}, {"x": 4, "y": 5, "face": "left"}, {"x": 8, "y": 2, "face": "left"}, {"x": 8, "y": 4, "face": "left"}, {"x": 12, "y": 1, "face": "left"}, {"x": 12, "y": 5, "face": "left"}, {"x": 6, "y": 3, "face": "left"}, {"x": 12, "y": 3}, {"x": 10, "y": 3, "face": "left"}]}},
-    "garden": {"label": "Garden dome", "emoji": "🌿", "about": "Resting: the agent finished its turn and is waiting for your next prompt. It floats home to sleep in a pod or sits down for a meal under the trees.", "crowd": {"overflow": "stack", "capacity": 4, "stand": 14}, "room": {"at": [48, 23], "plan": ["      ##D##", "    ###...###", "  ###.......###", "  #...........#", " ##...........##", " #.............#", "##.............##", "#...............#", "D...............#", "#...............#", "##.............##", " #.............#", " ##...........##", "  #...........#", "  ###.......###", "    ###...###", "      ##D##"], "palette": {"q": "#d6ecdf", "s": "#8db5a2", "t": "#47705f", "h": "#769888"}, "floor": "ship-lawn", "areas": [{"x": 7, "y": 0, "w": 1, "h": 15, "floor": "ship-paving"}, {"x": 0, "y": 7, "w": 5, "h": 1, "floor": "ship-paving"}, {"x": 5, "y": 4, "w": 5, "h": 7, "floor": "ship-paving"}], "wall": "ship-plate", "furniture": [{"id": "flower-patch", "x": 2, "y": 5}, {"id": "flower-patch", "x": 11, "y": 8}, {"id": "flower-patch", "x": 4, "y": 1}, {"id": "flower-patch", "x": 9, "y": 1}, {"id": "flower-patch", "x": 3, "y": 12}, {"id": "flower-patch", "x": 11, "y": 11}, {"id": "sleep-pod", "x": 3, "y": 2}, {"id": "sleep-pod", "x": 5, "y": 2}, {"id": "sleep-pod", "x": 8, "y": 2}, {"id": "sleep-pod", "x": 10, "y": 2}, {"id": "sleep-pod", "x": 1, "y": 8}, {"id": "sleep-pod", "x": 13, "y": 6}, {"id": "sleep-pod", "x": 3, "y": 10}, {"id": "sleep-pod", "x": 10, "y": 10}, {"id": "dome-tree", "x": 3, "y": 4}, {"id": "dome-tree", "x": 10, "y": 4}, {"id": "dome-tree", "x": 5, "y": 12}, {"id": "dome-tree", "x": 9, "y": 12}, {"id": "mess-table", "x": 6, "y": 5}, {"id": "mess-table", "x": 6, "y": 9}, {"id": "mess-seat", "x": 5, "y": 5}, {"id": "mess-seat", "x": 8, "y": 5}, {"id": "mess-seat", "x": 5, "y": 9}, {"id": "mess-seat", "x": 8, "y": 9}, {"id": "plant-pot", "x": 1, "y": 5}, {"id": "plant-pot", "x": 13, "y": 5}], "spots": [{"x": 3, "y": 2, "pose": "lie", "wear": {"off": ["head", "back"]}}, {"x": 5, "y": 2, "pose": "lie", "wear": {"off": ["head", "back"]}}, {"x": 8, "y": 2, "pose": "lie", "wear": {"off": ["head", "back"]}}, {"x": 10, "y": 2, "pose": "lie", "wear": {"off": ["head", "back"]}}, {"x": 1, "y": 8, "pose": "lie", "wear": {"off": ["head", "back"]}}, {"x": 13, "y": 6, "pose": "lie", "wear": {"off": ["head", "back"]}}, {"x": 3, "y": 10, "pose": "lie", "wear": {"off": ["head", "back"]}}, {"x": 10, "y": 10, "pose": "lie", "wear": {"off": ["head", "back"]}}, {"x": 5, "y": 5, "pose": "eat", "prop": "flask"}, {"x": 8, "y": 5, "face": "left", "pose": "eat", "prop": "flask"}, {"x": 5, "y": 9, "pose": "eat", "prop": "flask"}, {"x": 8, "y": 9, "face": "left", "pose": "eat", "prop": "flask"}]}}
+    "flagship": {
+      "label": "Flagship",
+      "emoji": "🚀",
+      "about": "Thinking between steps, planning, delegating to helpers, asking you questions and reporting back.",
+      "crowd": { "stand": 14 },
+      "reacts": [
+        { "when": "thinking", "offset": [-0.4, 0, 0.75], "effect": "musing" },
+        { "when": "planning", "on": ["ship-holo", "nav-console"], "effect": "starmap" },
+        { "when": "delegating", "effect": "probes" },
+        { "when": "reporting", "offset": [0, 0, 0.3], "effect": "broadcast" },
+        { "when": "tool", "effect": "tinker" }
+      ],
+      "room": {
+        "at": [19, 15],
+        "plan": [
+          " ",
+          "        ####D####",
+          "      ###.......###",
+          "#######...........###",
+          "#...................###",
+          "#.....................###",
+          "#.......................###",
+          "#.....................###",
+          "#...................###",
+          "#######...........###",
+          "      ###.......###",
+          "        ####D####",
+          " "
+        ],
+        "palette": { "q": "#e2e8f2", "s": "#b4bfd0", "t": "#6d7a94", "h": "#97a0ae" },
+        "floor": "floor-bridge",
+        "areas": [{ "x": 0, "y": 2, "w": 6, "h": 6, "floor": "ship-deck" }],
+        "wall": "ship-plate",
+        "furniture": [
+          { "id": "ship-dress-flagship", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "ship-crest-flagship", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "ship-engine", "x": -5, "y": 2 },
+          { "id": "ship-engine", "x": -5, "y": 6, "phase": 60 },
+          { "id": "ship-walk-blue", "x": 0, "y": 5 },
+          { "id": "ship-floor-star", "x": 8, "y": 2 },
+          { "id": "ship-pad-crate", "x": 0, "y": 3 },
+          { "id": "ship-holo", "x": 9, "y": 3 },
+          { "id": "ship-chair", "x": 17, "y": 4 },
+          { "id": "ship-console-2", "x": 15, "y": 2 },
+          { "id": "ship-console-2", "x": 15, "y": 6 },
+          { "id": "nav-console", "x": 17, "y": 3 },
+          { "id": "nav-console", "x": 17, "y": 7, "phase": 200 },
+          { "id": "ship-crates", "x": 0, "y": 3 },
+          { "id": "ship-tank", "x": 0, "y": 6 },
+          { "id": "ship-tank", "x": 1, "y": 6 },
+          { "id": "ship-console-2", "x": 3, "y": 3 },
+          { "id": "ship-console-2", "x": 3, "y": 6 },
+          { "id": "ship-rack", "x": 6, "y": 2 },
+          { "id": "glow-lamp", "x": 6, "y": 8 }
+        ],
+        "spots": [
+          { "x": 8, "y": 4 },
+          { "x": 8, "y": 5 },
+          { "x": 14, "y": 4, "face": "left" },
+          { "x": 14, "y": 5, "face": "left" },
+          { "x": 15, "y": 4 },
+          { "x": 16, "y": 4, "face": "left" },
+          { "x": 10, "y": 7 },
+          { "x": 12, "y": 7, "face": "left" },
+          { "x": 15, "y": 6 },
+          { "x": 16, "y": 6, "face": "left" },
+          { "x": 4, "y": 5 },
+          { "x": 3, "y": 5 },
+          { "x": 20, "y": 4, "face": "left" },
+          { "x": 20, "y": 5, "face": "left" },
+          { "x": 4, "y": 6 },
+          { "x": 7, "y": 4 }
+        ]
+      }
+    },
+    "scout": {
+      "label": "Scout",
+      "emoji": "🔭",
+      "about": "Reading files and searching the project: Read, Grep, Glob and commands like ls or rg.",
+      "crowd": { "overflow": "copies", "copies": 3, "copyLabel": "{label} {n}" },
+      "reacts": [
+        { "when": "reading", "on": ["holo-desk", "ship-memory", "ship-scanner"], "effect": "datastream" },
+        { "when": "compacting", "on": ["ship-memory", "holo-desk", "ship-scanner"], "effect": "compress" },
+        { "when": "searching", "on": ["ship-scanner", "sensor-scope"], "effect": "sweep" }
+      ],
+      "room": {
+        "at": [3, 3],
+        "plan": [
+          "      ###D#####",
+          "     ##......#",
+          "    ##......##",
+          "   ##.......#",
+          " ###.......##",
+          "##.........#",
+          " ###.......##",
+          "   ##.......#",
+          "    ##......##",
+          "     ##......#",
+          "      ###D#####"
+        ],
+        "palette": { "q": "#e2a274", "s": "#b8734a", "t": "#6e3f2c", "h": "#9a603e" },
+        "floor": "floor-sensor",
+        "wall": "ship-plate",
+        "furniture": [
+          { "id": "ship-dress-scout", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "ship-crest-scout", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "ship-engine-right", "x": 12, "y": -1 },
+          { "id": "ship-engine-right", "x": 12, "y": 8, "phase": 60 },
+          { "id": "ship-walk-teal", "x": 3, "y": 4 },
+          { "id": "ship-scanner", "x": 5, "y": 2 },
+          { "id": "sensor-scope", "x": 1, "y": 4 },
+          { "id": "ship-memory", "x": 6, "y": 0 },
+          { "id": "ship-memory", "x": 9, "y": 0 },
+          { "id": "ship-memory", "x": 6, "y": 7 },
+          { "id": "ship-memory", "x": 9, "y": 7 },
+          { "id": "holo-desk", "x": 3, "y": 3 }
+        ],
+        "spots": [
+          { "x": 4, "y": 4 },
+          { "x": 4, "y": 5 },
+          { "x": 9, "y": 4, "face": "left" },
+          { "x": 9, "y": 5, "face": "left" },
+          { "x": 6, "y": 6 },
+          { "x": 7, "y": 6, "face": "left" },
+          { "x": 4, "y": 2 },
+          { "x": 10, "y": 2, "face": "left" },
+          { "x": 2, "y": 4 },
+          { "x": 10, "y": 6, "face": "left" }
+        ]
+      }
+    },
+    "drafter": {
+      "label": "Twin decks",
+      "emoji": "✏️",
+      "about": "Writing new files, editing existing ones, and git work.",
+      "reacts": [
+        { "when": "writing", "on": ["ship-desk", "ship-blueprint"], "effect": "hologram" },
+        { "when": "editing", "on": ["ship-desk", "ship-blueprint"], "effect": "pixels" },
+        { "when": "git", "on": ["ship-desk", "ship-blueprint"], "effect": "upload" }
+      ],
+      "room": {
+        "at": [3, 28],
+        "plan": [
+          " ############",
+          " #..........#",
+          " #..........#",
+          " #..........#",
+          " ###.....####",
+          "   #.....D",
+          "   #.....D",
+          " ###.....####",
+          " #..........#",
+          " #..........#",
+          " #..........#",
+          " ############"
+        ],
+        "palette": { "q": "#a4d6cb", "s": "#5c998e", "t": "#305a57", "h": "#4d8077" },
+        "floor": "floor-console",
+        "areas": [{ "x": 3, "y": 3, "w": 5, "h": 4, "floor": "ship-deck" }],
+        "wall": "ship-plate",
+        "furniture": [
+          { "id": "ship-dress-drafter", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "ship-crest-drafter", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "ship-engine", "x": -4, "y": 0 },
+          { "id": "ship-engine", "x": -4, "y": 7, "phase": 50 },
+          { "id": "ship-walk-teal", "x": 2, "y": 2 },
+          { "id": "ship-walk-teal", "x": 2, "y": 9 },
+          { "id": "ship-blueprint", "x": 3, "y": 3 },
+          { "id": "ship-desk", "x": 1, "y": 0 },
+          { "id": "ship-desk", "x": 5, "y": 0 },
+          { "id": "ship-desk", "x": 8, "y": 0 },
+          { "id": "ship-desk", "x": 1, "y": 7 },
+          { "id": "ship-desk", "x": 5, "y": 7 },
+          { "id": "ship-desk", "x": 8, "y": 7 },
+          { "id": "code-terminal", "x": 4, "y": 0 }
+        ],
+        "spots": [
+          { "x": 2, "y": 2 },
+          { "x": 6, "y": 2 },
+          { "x": 9, "y": 2 },
+          { "x": 2, "y": 9 },
+          { "x": 6, "y": 9 },
+          { "x": 9, "y": 9 },
+          { "x": 7, "y": 4, "face": "left" },
+          { "x": 3, "y": 6 },
+          { "x": 6, "y": 6, "face": "left" },
+          { "x": 3, "y": 2, "face": "left" },
+          { "x": 7, "y": 2, "face": "left" },
+          { "x": 10, "y": 9, "face": "left" }
+        ]
+      }
+    },
+    "foundry": {
+      "label": "Foundry tug",
+      "emoji": "⚙️",
+      "about": "Running shell commands, builds and installs.",
+      "crowd": { "overflow": "copies", "copies": 2 },
+      "reacts": [
+        { "when": "running", "on": ["fabricator", "ship-arm"], "effect": "weld" },
+        { "when": "installing", "offset": [-1.5, 0.2, 0], "effect": "crates" },
+        { "result": "failed", "effect": "short-circuit" }
+      ],
+      "room": {
+        "at": [47, 2],
+        "plan": [
+          "         #######",
+          "         #.....#",
+          "#####D####.....#",
+          "#...........####",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........#",
+          "#...........####",
+          "#####D####.....#",
+          "         #.....#",
+          "         #######"
+        ],
+        "palette": { "q": "#edc873", "s": "#ba8d40", "t": "#6b4f26", "h": "#9c7635" },
+        "floor": "floor-deckplate",
+        "wall": "ship-plate",
+        "furniture": [
+          { "id": "ship-dress-foundry", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "ship-crest-foundry", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "ship-engine", "x": -5, "y": 2 },
+          { "id": "ship-engine", "x": -5, "y": 6, "phase": 70 },
+          { "id": "ship-pad-hazard", "x": 5, "y": 3 },
+          { "id": "ship-pad-crate", "x": 10, "y": 0 },
+          { "id": "ship-pad-crate", "x": 10, "y": 8 },
+          { "id": "ship-furnace", "x": 0, "y": 2 },
+          { "id": "ship-arm", "x": 6, "y": 2 },
+          { "id": "fabricator", "x": 6, "y": 6 },
+          { "id": "fabricator", "x": 8, "y": 6, "phase": 300 },
+          { "id": "ship-tank", "x": 0, "y": 6 },
+          { "id": "ship-tank", "x": 1, "y": 6 },
+          { "id": "coolant-tank", "x": 2, "y": 7 },
+          { "id": "ship-crates", "x": 11, "y": 0 },
+          { "id": "fuel-cell", "x": 13, "y": 1 },
+          { "id": "fuel-cell", "x": 9, "y": 9 },
+          { "id": "ship-crates", "x": 12, "y": 8 },
+          { "id": "fuel-cell", "x": 10, "y": 9 }
+        ],
+        "spots": [
+          { "x": 4, "y": 3, "face": "left", "for": ["building"] },
+          { "x": 4, "y": 4, "face": "left" },
+          { "x": 4, "y": 5, "face": "left" },
+          { "x": 5, "y": 5 },
+          { "x": 7, "y": 5 },
+          { "x": 9, "y": 4, "face": "left" },
+          { "x": 9, "y": 5, "face": "left" },
+          { "x": 6, "y": 7 },
+          { "x": 8, "y": 7, "face": "left" },
+          { "x": 10, "y": 0, "face": "left" },
+          { "x": 11, "y": 8 }
+        ]
+      }
+    },
+    "relay": {
+      "label": "Relay",
+      "emoji": "📶",
+      "about": "Web fetches and searches, and browser tools.",
+      "reacts": [{ "when": "web", "on": ["transmitter", "ship-dish", "comm-dish-left"], "offset": [0, 0, 1.4], "effect": "signal" }],
+      "room": {
+        "at": [29, 3],
+        "plan": ["  ##D##", " ##...##", "##.....##", "#.......#", "#.......#", "#.......#", "##.....##", " ##...##", "  ##D##"],
+        "palette": { "q": "#dcd8f2", "s": "#a59cca", "t": "#625a90", "h": "#8a83a9" },
+        "floor": "floor-comms",
+        "wall": "ship-plate",
+        "furniture": [
+          { "id": "ship-dress-relay", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "ship-crest-relay", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "solar-wing", "x": -4, "y": 3 },
+          { "id": "solar-wing", "x": -7, "y": 3 },
+          { "id": "solar-wing", "x": 8, "y": 3 },
+          { "id": "solar-wing", "x": 11, "y": 3 },
+          { "id": "ship-ring-violet", "x": 1, "y": 1 },
+          { "id": "ship-dish", "x": 2, "y": 1 },
+          { "id": "transmitter", "x": 0, "y": 2 },
+          { "id": "comm-dish-left", "x": 5, "y": 1 }
+        ],
+        "spots": [
+          { "x": 1, "y": 3 },
+          { "x": 1, "y": 4 },
+          { "x": 6, "y": 3, "face": "left" },
+          { "x": 6, "y": 4, "face": "left" },
+          { "x": 2, "y": 5 },
+          { "x": 4, "y": 5, "face": "left" },
+          { "x": 3, "y": 5 },
+          { "x": 0, "y": 3 }
+        ]
+      }
+    },
+    "gunship": {
+      "label": "Gunship",
+      "emoji": "🎯",
+      "about": "Running tests.",
+      "reacts": [
+        { "when": "testing", "on": ["target-drone", "holo-target"], "effect": "shot" },
+        { "when": "testing", "result": "ok", "effect": "clear" },
+        { "when": "testing", "result": "failed", "effect": "short-circuit" }
+      ],
+      "room": {
+        "at": [20, 31],
+        "plan": [
+          "    ######D#########",
+          "   ##..............#",
+          "  ##.............###",
+          " ##..............#",
+          "##...............#",
+          " ##..............#",
+          "  ##.............###",
+          "   ##..............#",
+          "    ######D#########"
+        ],
+        "palette": { "q": "#e08c7c", "s": "#a64a47", "t": "#5c282e", "h": "#8b3e3b" },
+        "floor": "floor-sim",
+        "areas": [{ "x": 10, "y": 0, "w": 8, "h": 7, "floor": "ship-deck" }],
+        "wall": "ship-plate",
+        "furniture": [
+          { "id": "ship-dress-gunship", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "ship-crest-gunship", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "ship-engine-right", "x": 18, "y": -1 },
+          { "id": "ship-engine-right", "x": 18, "y": 6, "phase": 60 },
+          { "id": "ship-range", "x": 3, "y": 2 },
+          { "id": "firing-line", "x": 8, "y": 0 },
+          { "id": "ship-bullseye", "x": 3, "y": 1 },
+          { "id": "ship-gun", "x": 9, "y": 2 },
+          { "id": "target-drone", "x": 5, "y": 0 },
+          { "id": "target-drone", "x": 5, "y": 6, "phase": 300 },
+          { "id": "holo-target", "x": 7, "y": 1 },
+          { "id": "holo-target", "x": 7, "y": 5, "phase": 200 },
+          { "id": "ship-console-red", "x": 13, "y": 0 },
+          { "id": "ship-console-red", "x": 13, "y": 5 },
+          { "id": "ship-rack", "x": 14, "y": 2 },
+          { "id": "sim-block", "x": 16, "y": 0 },
+          { "id": "sim-block", "x": 16, "y": 6 },
+          { "id": "sim-block", "x": 17, "y": 0 }
+        ],
+        "spots": [
+          { "x": 8, "y": 2, "face": "left" },
+          { "x": 8, "y": 4, "face": "left" },
+          { "x": 6, "y": 3, "face": "left" },
+          { "x": 6, "y": 1, "face": "left" },
+          { "x": 6, "y": 5, "face": "left" },
+          { "x": 13, "y": 2, "face": "left" },
+          { "x": 12, "y": 5, "face": "left" },
+          { "x": 13, "y": 4, "face": "left" },
+          { "x": 11, "y": 5, "face": "left" },
+          { "x": 12, "y": 1, "face": "left" }
+        ]
+      }
+    },
+    "garden": {
+      "label": "Garden dome",
+      "emoji": "🌿",
+      "about": "Resting: the agent finished its turn and is waiting for your next prompt. It floats home to sleep in a pod or sits down for a meal under the trees.",
+      "crowd": { "overflow": "stack", "capacity": 4, "stand": 14 },
+      "room": {
+        "at": [48, 23],
+        "plan": [
+          "      ##D##",
+          "    ###...###",
+          "  ###.......###",
+          "  #...........#",
+          " ##...........##",
+          " #.............#",
+          "##.............##",
+          "#...............#",
+          "D...............#",
+          "#...............#",
+          "##.............##",
+          " #.............#",
+          " ##...........##",
+          "  #...........#",
+          "  ###.......###",
+          "    ###...###",
+          "      ##D##"
+        ],
+        "palette": { "q": "#d6ecdf", "s": "#8db5a2", "t": "#47705f", "h": "#769888" },
+        "floor": "ship-lawn",
+        "areas": [
+          { "x": 7, "y": 0, "w": 1, "h": 15, "floor": "ship-paving" },
+          { "x": 0, "y": 7, "w": 5, "h": 1, "floor": "ship-paving" },
+          { "x": 4, "y": 5, "w": 7, "h": 6, "floor": "ship-paving" }
+        ],
+        "wall": "ship-plate",
+        "furniture": [
+          { "id": "ship-dress-garden", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "ship-crest-garden", "x": -1, "y": -1, "layer": "wall" },
+          { "id": "flower-patch", "x": 4, "y": 3 },
+          { "id": "flower-patch", "x": 9, "y": 3 },
+          { "id": "flower-patch", "x": 1, "y": 9 },
+          { "id": "flower-patch", "x": 9, "y": 12 },
+          { "id": "flower-patch", "x": 4, "y": 12 },
+          { "id": "ship-pond", "x": 5, "y": 5 },
+          { "id": "sleep-pod", "x": 3, "y": 2 },
+          { "id": "sleep-pod", "x": 5, "y": 2 },
+          { "id": "sleep-pod", "x": 9, "y": 2 },
+          { "id": "sleep-pod", "x": 11, "y": 2 },
+          { "id": "sleep-pod", "x": 1, "y": 8 },
+          { "id": "sleep-pod", "x": 13, "y": 8 },
+          { "id": "sleep-pod", "x": 3, "y": 9 },
+          { "id": "sleep-pod", "x": 11, "y": 9 },
+          { "id": "dome-tree", "x": 1, "y": 4 },
+          { "id": "dome-tree", "x": 10, "y": 4 },
+          { "id": "dome-tree", "x": 2, "y": 11 },
+          { "id": "dome-tree", "x": 11, "y": 11 },
+          { "id": "mess-table", "x": 1, "y": 6 },
+          { "id": "mess-table", "x": 6, "y": 11 },
+          { "id": "mess-table", "x": 11, "y": 7 },
+          { "id": "mess-seat", "x": 0, "y": 6 },
+          { "id": "mess-seat", "x": 3, "y": 6 },
+          { "id": "mess-seat", "x": 5, "y": 11 },
+          { "id": "mess-seat", "x": 8, "y": 11 },
+          { "id": "mess-seat", "x": 10, "y": 7 },
+          { "id": "mess-seat", "x": 13, "y": 7 },
+          { "id": "ship-bed", "x": 4, "y": 1 },
+          { "id": "ship-bed", "x": 8, "y": 1 },
+          { "id": "ship-bed", "x": 4, "y": 13 },
+          { "id": "ship-bed", "x": 8, "y": 13 },
+          { "id": "ship-lamppost", "x": 4, "y": 10 },
+          { "id": "ship-lamppost", "x": 10, "y": 8 },
+          { "id": "plant-pot", "x": 13, "y": 5 }
+        ],
+        "spots": [
+          { "x": 3, "y": 2, "pose": "lie" },
+          { "x": 5, "y": 2, "pose": "lie" },
+          { "x": 9, "y": 2, "pose": "lie" },
+          { "x": 11, "y": 2, "pose": "lie" },
+          { "x": 1, "y": 8, "pose": "lie" },
+          { "x": 13, "y": 8, "pose": "lie" },
+          { "x": 3, "y": 9, "pose": "lie" },
+          { "x": 11, "y": 9, "pose": "lie" },
+          { "x": 0, "y": 6, "pose": "eat" },
+          { "x": 5, "y": 11, "pose": "eat" },
+          { "x": 10, "y": 7, "pose": "eat" },
+          { "x": 3, "y": 6, "face": "left", "pose": "eat" },
+          { "x": 8, "y": 11, "face": "left", "pose": "eat" },
+          { "x": 13, "y": 7, "face": "left", "pose": "eat" }
+        ]
+      }
+    }
   },
   "rest": "garden",
   "activities": {
-    "thinking": {"verb": "running numbers", "emoji": "🤔", "station": "flagship"},
-    "reading": {"verb": "reading the logs", "emoji": "📖", "station": "scout", "prop": "datapad"},
-    "searching": {"verb": "scanning", "emoji": "📡", "station": "scout", "prop": "scanner"},
-    "writing": {"verb": "coding", "emoji": "⌨️", "station": "drafter", "prop": "stylus"},
-    "editing": {"verb": "patching", "emoji": "✏️", "station": "drafter", "prop": "stylus"},
-    "running": {"verb": "running systems", "emoji": "⚙️", "station": "foundry", "prop": "wrench"},
-    "building": {"verb": "assembling", "emoji": "🔩", "station": "foundry", "prop": "drill"},
-    "installing": {"verb": "loading supplies", "emoji": "📦", "station": "foundry", "prop": "wrench"},
-    "testing": {"verb": "running drills", "emoji": "🎯", "station": "gunship", "prop": "blaster"},
-    "git": {"verb": "filing the log", "emoji": "📜", "station": "drafter", "prop": "stylus"},
-    "web": {"verb": "hailing a relay", "emoji": "📶", "station": "relay", "prop": "comm"},
-    "delegating": {"verb": "assigning crew", "emoji": "📣", "station": "flagship"},
-    "planning": {"verb": "plotting a course", "emoji": "🧭", "station": "flagship"},
-    "asking": {"verb": "calling the captain", "emoji": "🙋", "station": "flagship"},
-    "reporting": {"verb": "reporting in", "emoji": "🫡", "station": "flagship"},
-    "compacting": {"verb": "packing the archive", "emoji": "🧹", "station": "scout", "prop": "datapad"},
-    "default": {"verb": "on duty", "emoji": "✨", "station": "flagship"}
+    "thinking": { "verb": "running numbers", "emoji": "🤔", "station": "flagship" },
+    "reading": { "verb": "reading the logs", "emoji": "📖", "station": "scout", "prop": "datapad" },
+    "searching": { "verb": "scanning", "emoji": "📡", "station": "scout", "prop": "scanner" },
+    "writing": { "verb": "coding", "emoji": "⌨️", "station": "drafter", "prop": "stylus" },
+    "editing": { "verb": "patching", "emoji": "✏️", "station": "drafter", "prop": "stylus" },
+    "running": { "verb": "running systems", "emoji": "⚙️", "station": "foundry", "prop": "wrench" },
+    "building": { "verb": "assembling", "emoji": "🔩", "station": "foundry", "prop": "drill" },
+    "installing": { "verb": "loading supplies", "emoji": "📦", "station": "foundry", "prop": "wrench" },
+    "testing": { "verb": "running drills", "emoji": "🎯", "station": "gunship", "prop": "blaster" },
+    "git": { "verb": "filing the log", "emoji": "📜", "station": "drafter", "prop": "stylus" },
+    "web": { "verb": "hailing a relay", "emoji": "📶", "station": "relay", "prop": "comm" },
+    "delegating": { "verb": "assigning crew", "emoji": "📣", "station": "flagship" },
+    "planning": { "verb": "plotting a course", "emoji": "🧭", "station": "flagship" },
+    "asking": { "verb": "calling the captain", "emoji": "🙋", "station": "flagship" },
+    "reporting": { "verb": "reporting in", "emoji": "🫡", "station": "flagship" },
+    "compacting": { "verb": "packing the archive", "emoji": "🧹", "station": "scout", "prop": "datapad" },
+    "default": { "verb": "on duty", "emoji": "✨", "station": "flagship" }
   },
-  "kinds": {"code": "💾", "test": "🎯", "docs": "📜", "config": "🔧", "style": "🎨", "markup": "🧩", "data": "📊", "image": "🖼️", "default": "📦"},
-  "colors": {"bg": "#0b0f1c", "card": "#18203a", "station": "#121a30", "text": "#e3ebf7", "muted": "#8f9bb8", "accent": "#6ce6ee"},
+  "kinds": { "code": "💾", "test": "🎯", "docs": "📜", "config": "🔧", "style": "🎨", "markup": "🧩", "data": "📊", "image": "🖼️", "default": "📦" },
+  "colors": { "bg": "#0b0f1c", "card": "#18203a", "station": "#121a30", "text": "#e3ebf7", "muted": "#8f9bb8", "accent": "#6ce6ee" },
   "ui": { "font": "narrow", "headings": "narrow", "corners": 3 },
   "day": false,
   "weather": {
-    "kinds": {"calm": {"chance": 6, "minutes": [8, 25]}, "solar-wind": {"chance": 2, "minutes": [3, 8], "fade": 20, "fog": 0.12, "color": "#3a2f7a", "particles": {"shape": "dot", "color": "#9ad8ff", "opacity": 0.85, "amount": 0.35, "fall": 0, "life": 5, "drift": [4, 0.8], "height": 0.5, "size": 0.09}}, "meteors": {"chance": 1, "minutes": [2, 5], "particles": {"shape": "streak", "color": "#ffd9a0", "opacity": 0.95, "amount": 0.0028, "fall": 5, "drift": [15, 6], "height": 7, "length": 4.5, "size": 0.08}}}
+    "kinds": {
+      "calm": { "chance": 6, "minutes": [8, 25] },
+      "solar-wind": {
+        "chance": 2,
+        "minutes": [3, 8],
+        "fade": 20,
+        "fog": 0.12,
+        "color": "#3a2f7a",
+        "particles": { "shape": "dot", "color": "#9ad8ff", "opacity": 0.85, "amount": 0.35, "fall": 0, "life": 5, "drift": [4, 0.8], "height": 0.5, "size": 0.09 }
+      },
+      "meteors": {
+        "chance": 1,
+        "minutes": [2, 5],
+        "particles": { "shape": "streak", "color": "#ffd9a0", "opacity": 0.95, "amount": 0.0028, "fall": 5, "drift": [15, 6], "height": 7, "length": 4.5, "size": 0.08 }
+      }
+    }
+  },
+  "traffic": {
+    "comet": {
+      "label": "A comet",
+      "piece": "ship-comet",
+      "routes": [[[-16, -4, 0], [86, 24, 0]], [[84, -6, 0], [-18, 30, 0]], [[-16, 44, 0], [84, 18, 0]]],
+      "speed": [3, 4.5],
+      "every": [50, 120],
+      "first": [4, 20],
+      "size": [0.8, 1.2],
+      "shadow": false
+    },
+    "shuttle": {
+      "label": "A shuttle",
+      "piece": "ship-shuttle",
+      "routes": [
+        [[52, 18, 0], [48, 24, 0], [17, 28.5, 0], [-12, 27, 0]],
+        [[80, 21.5, 0], [52, 18, 0]],
+        [[52, 18, 0], [45.5, 12.5, 0], [24, -8, 0]],
+        [[-12, 14.5, 0], [16, 14, 0], [27, 13.6, 0], [52, 18, 0]]
+      ],
+      "smooth": true,
+      "speed": 2.6,
+      "every": [25, 60],
+      "first": [1, 8],
+      "bob": 0.15,
+      "shadow": false
+    }
   }
 }
