@@ -18,7 +18,7 @@
       }
     },
     {
-      "files": ["client/list.js", "client/demo.js", "scripts/try-theme.js", "scripts/measure-3d.js", "scripts/site-picture.js", "scripts/test-app.js"],
+      "files": ["client/list.js", "client/demo.js", "scripts/headless.js", "scripts/try-theme.js", "scripts/measure-3d.js", "scripts/site-picture.js", "scripts/test-app.js"],
       "globals": {
         "L": "readonly", "SPRITE_SCALE": "readonly", "esc": "readonly", "faceOf": "readonly", "focusId": "writable", "folderName": "readonly", "forget": "readonly", "known": "readonly",
         "lastBusy": "readonly", "folk": "writable", "meta": "readonly", "pageTheme": "readonly", "panels": "readonly", "realFolk": "readonly", "render": "readonly", "saysOf": "readonly",

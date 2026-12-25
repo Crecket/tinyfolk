@@ -137,6 +137,14 @@ function create(container, before, art) {
     return stage.pieces.update({ camera, pixels: looking.pixels(), inSun: shade.inSun, toSun: sky.light.from, sunKey: shade.aimed.key, detail: FolkShow.detail(), shadows: FolkShow.shadowSize() > 0, making: !stage.wanted });
   }
 
+  // After sleep, or a restart of the driver, the browser gives the graphics card back empty. Three.js sends the shapes again; what was
+  // drawn on the card itself, the reflections and the shadows, is made again here.
+  canvas.addEventListener('webglcontextrestored', () => {
+    stage.skyKey = stage.shadowKey = '';
+    sun.shadow.map?.dispose(); sun.shadow.map = null;
+    if (stage.built) sky.setLight();
+  });
+
   // ---- every frame ----
 
   function draw(list, now, dt, fx, looks) {

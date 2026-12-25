@@ -145,6 +145,21 @@ async function takesFingers({ browser, server }, mode) {
   await page.leave();
 }
 
+// After sleep or a restart of the driver the graphics card is empty: the world comes back, with new reflections and shadows.
+async function comesBack({ browser, server }) {
+  await server.post('/theme', { id: 'fridge' });
+  const page = await open(browser, server, 'demo&mode=3d&loading=off', () => !!pageTheme.id && !!world?.painter() && world.ready() && world.settled(), 'the 3D world', { width: 480, height: 320, ...inQuality('low') });
+  const lost = () => page.run(() => world.painter().gl.isContextLost());
+  await page.run(() => { window.before = world.painter().inside.scene.environment.uuid; window.card = world.painter().gl.getExtension('WEBGL_lose_context'); window.card.loseContext(); });
+  assert.equal(await lost(), true);
+  await sleep(300);
+  await page.run(() => window.card.restoreContext());
+  await page.until(() => !world.painter().gl.isContextLost() && world.painter().inside.scene.environment.uuid !== window.before, 30, 'the reflections to be made again');
+  await sleep(1000);
+  assert.deepEqual(page.errors, []);
+  await page.leave();
+}
+
 async function runsNoCode({ browser, server }) {
   const attack = '<img src=x onerror="window.hacked=1">';
   fs.mkdirSync(path.join(server.themes, 'hostile'));
@@ -173,7 +188,7 @@ async function main() {
   const file = findBrowser();
   assert(file, 'No browser found. Install Chrome, Edge or Chromium, or set TINYFOLK_BROWSER to the path of one.');
   const themes = fs.readdirSync(path.join(ROOT, 'themes')).filter((f) => f.endsWith('.json')).map((f) => path.basename(f, '.json'));
-  const only = process.argv[2] || '', tests = [['a hostile theme or file name runs no code', runsNoCode], ['the U key hides everything but the world', hidesTheRest], ['the window with every theme changes the theme', picksATheme], ['a world goes on until the next one is made', goesOnMeanwhile], ...['2d', '3d'].map((mode) => [`fingers move the world in ${mode.toUpperCase()}`, (on) => takesFingers(on, mode)]), ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, (on) => opens(on, id, mode)])), ['the highest quality opens in 3D', (on) => opens(on, 'fantasy', '3d', 'high')]].filter(([name]) => name.includes(only));
+  const only = process.argv[2] || '', tests = [['a hostile theme or file name runs no code', runsNoCode], ['the U key hides everything but the world', hidesTheRest], ['the window with every theme changes the theme', picksATheme], ['a world goes on until the next one is made', goesOnMeanwhile], ['the 3D world comes back after the graphics were lost', comesBack], ...['2d', '3d'].map((mode) => [`fingers move the world in ${mode.toUpperCase()}`, (on) => takesFingers(on, mode)]), ...themes.flatMap((id) => ['2d', '3d'].map((mode) => [`${id} opens in ${mode.toUpperCase()}`, (on) => opens(on, id, mode)])), ['the highest quality opens in 3D', (on) => opens(on, 'fantasy', '3d', 'high')]].filter(([name]) => name.includes(only));
   const one = async () => {
     for (let next = tests.shift(); next; next = tests.shift()) {
       const [name, run] = next;
