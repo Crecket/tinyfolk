@@ -66,7 +66,7 @@ async function main() {
     const c = claude({ version: 'v18.1.0' });
     await c.event('SessionStart', { source: 'startup' });
     await until('the message', async () => c.toasts.length);
-    assert.match(c.toasts[0], /20 or newer.*v18\.1\.0/);
+    assert.match(c.toasts[0], /24 or newer.*v18\.1\.0/);
   });
   await check('a server that breaks off says why', async () => {
     const c = claude({ extra: { TINYFOLK_HOST: '203.0.113.1' } }); // an address this computer does not have

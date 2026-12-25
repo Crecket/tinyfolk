@@ -656,8 +656,7 @@ function emptyNote(all, visible, anyShown) {
   const code = (c) => `<code>${esc(c)}</code>`;
   if (!connected) return `<h2>Tinyfolk is not running</h2>
     <p>This page gets its workers from a small program on this computer, and it cannot reach it right now. It will connect again by itself once that program runs.</p>
-    <p>If you installed the Tinyfolk plugin, it starts when a Claude Code session starts, so start or continue one.</p>
-    <p>If you use it from its folder instead, start it there with ${code('npm start')}</p>`;
+    <p>It starts by itself with a new Claude Code session. You can also start it in the Tinyfolk folder, with ${code('npm start')} or, with Docker, ${code('docker compose up -d')}</p>`;
   if (visible.length) return '';
   if (usingWorld() && world?.anyLeaving()) return ''; // the last ones are still walking out
   if (all.length && anyShown) return ''; // the focused project just went quiet; others still run
@@ -665,8 +664,7 @@ function emptyNote(all, visible, anyShown) {
     <p>${all.length} ${all.length === 1 ? 'worker is' : 'workers are'} running, but only in projects you chose to hide.</p>
     <p>Open the settings at the top left, click <b>Projects</b> and switch a project on to show it again.</p>`;
   const now = `<p>Start or continue a Claude Code session and it shows up here within a moment.</p>`;
-  const install = `<p>Install the plugin by typing this in Claude Code: ${code('/plugin install tinyfolk --marketplace Crecket/tinyfolk')}</p>
-    <p>Or, from the Tinyfolk folder, run ${code('node scripts/setup.js')}</p>`;
+  const install = `<p>In the Tinyfolk folder, run ${code('node scripts/setup.js')} or, with Docker, ${code('docker compose run --rm setup')}</p>`;
   if (stats && !stats.events && !sawEvent) return `<h2>No word from Claude Code yet</h2>
     <p>Tinyfolk is running, but Claude Code has not told it about anything since it started. Most likely the Tinyfolk hooks are not installed yet, so Claude Code does not know to report here.</p>
     ${install}

@@ -1,4 +1,4 @@
-# Runs on every push and pull request: the tests, the linter, the official checks of the plugin and the extension, every theme in a browser, and Docker.
+# Runs on every push and pull request: the tests, the linter, the official checks, every theme in a browser, and Docker.
 name: Tests
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 24] # the oldest one that works, and the one in the Dockerfile
+        node: [24, 26] # the oldest one that works, which is also in the Dockerfile, and the newest one with long support
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -61,6 +61,7 @@ jobs:
       - run: mkdir -p ~/.claude/projects && chmod 777 data # a runner has no Claude, and another user id than the container
       - run: docker compose up -d --build --wait --wait-timeout 60
       - run: curl -fsS http://localhost:4747/version && curl -fsS -o /dev/null http://localhost:4747/
+      - run: chmod 777 ~/.claude && docker compose run --rm setup && grep -q 127.0.0.1:4747/event ~/.claude/settings.json && docker compose run --rm setup --uninstall && ! grep -q 4747 ~/.claude/settings.json
       - if: failure()
         run: docker compose logs
 

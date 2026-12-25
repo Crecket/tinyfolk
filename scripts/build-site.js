@@ -9,7 +9,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createThemes, DEFAULT_THEME as FIRST } from '../server/themes.js';
 
-const RELEASED = true; // true once anyone can install Tinyfolk: takes the "not out yet" line off the landing page
 
 const SITE = (process.env.SITE_URL || 'https://tinyfolk.dev').replace(/\/+$/, '');
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = path.join(ROOT, 'dist');
@@ -101,7 +100,6 @@ function build() {
   const placed = (text) => text.replace(/(["'`(])\/(client|sprites|models|icons|files|previews|look\.js)(?=[/"'`)])/g, `$1/${version}/$2`);
   const pages = {
     'index.html': withWorlds(read('site/index.html'), worlds).replace('<!-- LOGO -->', () => logo('tinyfolk'))
-      .replace('<!-- NOTE -->', RELEASED ? '' : '<p class="note">Not out yet. These will be the three steps.</p>')
       .replace('<!-- SHARE -->', `<link rel="canonical" href="${SITE}/">\n<meta property="og:url" content="${SITE}/">\n<meta property="og:image" content="${SITE}/${version}/files/world-${FIRST}.jpg">`),
     'demo.html': read('client/index.html').replace('<title>Tinyfolk</title>', '<title>Tinyfolk demo: a little world of Claude Code agents</title>\n<meta name="description" content="Watch made-up Claude Code agents work, rest and ask for help in a tiny 2D or 3D world. Nothing to install.">' + `\n<link rel="canonical" href="${SITE}/demo">`)
       .replace('<script src="/sprites/sprite.js">', '<script src="/files/server.js"></script>\n$&'),

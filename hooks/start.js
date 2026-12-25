@@ -155,8 +155,8 @@ async function runsOnWindows() {
 }
 
 async function main() {
-  if (Number(process.versions.node.split('.')[0]) < 20) {
-    say(`Tinyfolk needs Node.js 20 or newer (found ${process.version}): https://nodejs.org`, true);
+  if (Number(process.versions.node.split('.')[0]) < 24) {
+    say(`Tinyfolk needs Node.js 24 or newer (found ${process.version}): https://nodejs.org`, true);
     return;
   }
   const event = readStdin();

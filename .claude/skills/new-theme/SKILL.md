@@ -130,7 +130,7 @@ data/my-themes/pirates/
   preview.jpg
 ```
 
-- **Never put someone's own theme or art in `themes/`, `sprites/` or `models/`.** An update would clash with it or, with the plugin, leave it behind. Do not edit Tinyfolk's own files for it either.
+- **Never put someone's own theme or art in `themes/`, `sprites/` or `models/`.** An update would clash with it. Do not edit Tinyfolk's own files for it either.
 - In `theme.json` use the plain names, such as `"id": "anvil"`. A file in the theme's folder comes before ours of the same name, only in this theme. Everything else in Tinyfolk can be used too. There is no list of parts to keep up to date.
 - The two model files look like the ones in `models/`, with only the theme's own pieces: `{ "anchor": { "shapes": [...] } }` for furniture and `{ "parts": { "head/tricorn": { "head": [...] } } }` for people. A piece drawn anew needs its own model as well, or 3D shows its picture.
 - **A small change to a theme we have**, such as other names or colours: add `--extends fantasy`. The file then holds only what is different, and improvements to Castle keep coming in. Objects are merged key by key, lists are replaced, and `null` takes something out: `"weather": null`.

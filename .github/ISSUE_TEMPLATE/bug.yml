@@ -13,7 +13,7 @@ body:
     id: how
     attributes:
       label: How did you install Tinyfolk?
-      options: [The plugin, Without the plugin, Docker, Only the website or the demo]
+      options: [Node.js, Docker, Only the website or the demo]
     validations:
       required: true
   - type: input

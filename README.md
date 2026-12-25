@@ -22,81 +22,56 @@ It runs on your own computer, and it never slows Claude down.
 
 ## Getting started
 
-1. **Install [Node.js](https://nodejs.org)**, version 20 or newer. Skip this if you have it.
-2. **Add Tinyfolk to Claude.** In the Code tab of the Claude app: **+** next to the message box > **Plugins** > **Add marketplace**, type `Crecket/tinyfolk`, and add the plugin.
-3. **Start a new session and send a message.** Tinyfolk opens in your browser and your first character walks in.
-4. **Turn on automatic updates.** Claude leaves them off for plugins like this one, so without this step you stay on the version you installed. Paste this into Claude:
+Pick one of these three. All of them work on Windows, Mac and Linux.
 
-   ```
-   Turn on auto-update for the tinyfolk marketplace: set "autoUpdate": true on its entry under extraKnownMarketplaces in my Claude Code user settings.json, and change nothing else.
-   ```
+### Let Claude do it
 
-That is all, on Windows, Mac and Linux. The page opens by itself only the first time; after that it is at http://localhost:4747.
+Paste this into Claude Code:
 
-Other ways to install it:
-
-<details>
-<summary>In a terminal</summary>
-
-Inside Claude Code, step 2 is:
-
-```
-/plugin marketplace add Crecket/tinyfolk
-/plugin install tinyfolk@tinyfolk
+```text
+Help me install Tinyfolk, which shows my Claude Code agents as little characters: https://github.com/Crecket/tinyfolk
+Follow "Helping someone install it" in its AGENTS.md. First find out what I have, recommend one way, and ask me before you install or change anything.
 ```
 
-For step 4 you can also run `/plugin`, open **Marketplaces**, select `tinyfolk` and turn on auto-update.
+### With Node.js
 
-</details>
-
-<details>
-<summary>Without the plugin</summary>
-
-Download this project and run this in its folder:
+You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 24 or newer.
 
 ```bash
+git clone https://github.com/Crecket/tinyfolk.git
+cd tinyfolk
 node scripts/setup.js
 ```
 
-It connects Tinyfolk to Claude Code and lets you pick a theme. From then on Tinyfolk starts by itself with your next session, at http://localhost:4747. Use this or the plugin, not both, or everything happens twice. `node scripts/setup.js --uninstall` takes it out again.
+The setup connects Tinyfolk to Claude Code and lets you pick a theme. Then start a new Claude Code session, send a message, and open http://localhost:4747: your first character walks in. From now on Tinyfolk starts by itself with your sessions. To start it without one, run `npm start`.
 
-This way does not update by itself. To update, run `git pull` in the folder, or download the project again into the same place.
+Do you use Claude Code inside WSL? Then do this inside WSL. If you also use it on Windows, do it there too, in a folder on Windows: everyone still shows up on one page.
 
-</details>
+### With Docker
 
-<details>
-<summary>With Docker, instead of Node.js</summary>
-
-If you have Docker Desktop, you can skip Node.js. Add the plugin as in step 2, download this project, and run this in its folder:
+You need [Git](https://git-scm.com) and [Docker](https://www.docker.com/products/docker-desktop/), and no Node.js.
 
 ```bash
+git clone https://github.com/Crecket/tinyfolk.git
+cd tinyfolk
 docker compose up -d
+docker compose run --rm setup
 ```
 
-Then open http://localhost:4747. It starts again together with Docker. To update, download the new version and run `docker compose up -d --build`.
+The last line connects it to Claude Code, and you only run it once. Then start a new session, send a message, and open http://localhost:4747. Tinyfolk starts again together with Docker. While it is off Claude keeps working, but can show a line that it could not connect.
 
-This is for the computer you use Claude Code on, not for a server: it shows what Claude does there, and only that computer can open the page. It can read your Claude chats, but not change them, to count tokens. **Notes** do not work this way, because Claude itself is not in the container.
+Run it on the computer you use Claude Code on, not on a server: only that computer can open the page. It can read your Claude chats to count tokens, but not change them. **Notes** do not work this way, because Claude itself is not in the container.
 
-</details>
+### Update or remove it
 
-<details>
-<summary>Not sure? Let Claude help you</summary>
+Run these in the `tinyfolk` folder. Your settings and themes stay when you update.
 
-Paste this into Claude, in the app, a terminal or your editor:
+| | Update | Remove |
+|---|---|---|
+| **Node.js** | `git pull`, and the next session you start uses the new version | `node scripts/setup.js --uninstall` |
+| **Docker** | `git pull`, then `docker compose up -d --build` | `docker compose run --rm setup --uninstall`, then `docker compose down` |
 
-```
-Help me install Tinyfolk, which shows my Claude Code agents as little characters: https://github.com/Crecket/tinyfolk
-
-Read "Getting started" in its README and "Helping someone install it" in its AGENTS.md first, with the warning about Windows and WSL. Then find out what I have: my system, how I use Claude Code (desktop app, terminal or editor), and whether I have Node.js 20 or newer, or Docker. Check it yourself if you can run commands here, and ask me if you can't.
-
-On Windows, also find out whether my projects are in Windows folders, in WSL, or both, before you recommend anything. The plugin only starts Tinyfolk from a session in a Windows folder. In a WSL folder it does nothing and gives no message, so sessions there need the setup without the plugin, inside WSL.
-
-Recommend the one way that fits my setup best and say why in a sentence or two.
-
-Then take me through it one step at a time, in plain words. Ask me before you install or change anything. At the end, check that http://localhost:4747 opens and that a character walks in after I send a message in a new session, in the kind of folder you set it up for. Then help me turn on automatic updates, or tell me how to update if my way of installing has none.
-```
-
-</details>
+After removing it you can delete the folder. Your own themes are in it, in `data/my-themes`.
 
 ## Looking around
 
@@ -114,15 +89,17 @@ Your themes are kept apart from Tinyfolk itself, so updates never touch them. To
 
 ## Browser extension
 
+![The extension at work: a robot, a street cat and other characters walk along the bottom of a web page, with the window of the extension open](site/extension.jpg)
+
 For Chrome, Edge and Firefox. It is not in their stores yet, so you load it yourself. It takes about two minutes, and Tinyfolk has to be running.
 
-First get the files: on [the project's page](https://github.com/Crecket/tinyfolk), click **Code** > **Download ZIP**, and unpack it somewhere it can stay.
+The files are in the `extension` folder of the project you cloned.
 
 **Chrome or Edge**
 
 1. Type `chrome://extensions` in the address bar (`edge://extensions` in Edge) and press Enter.
 2. Turn on **Developer mode**.
-3. Click **Load unpacked** and pick the `extension` folder inside the folder you unpacked.
+3. Click **Load unpacked** and pick the `extension` folder.
 4. Click the puzzle piece next to the address bar and pin **Tinyfolk**.
 
 **Firefox**
@@ -140,7 +117,7 @@ Open the website, or reload it if it was already open. Click the Tinyfolk icon a
 
 - **Nobody shows up:** check that http://localhost:4747 opens and that someone is there, then reload the website. Browsers do not allow extensions on their own pages, such as settings and new tabs.
 - **Still nobody in Firefox:** open `about:addons`, click **Tinyfolk** > **Permissions** and allow access to websites.
-- **Update:** download the project again into the same folder. Then click the reload arrow on Tinyfolk's card in `chrome://extensions`, or **Reload** in Firefox, and reload the website.
+- **Update:** run `git pull` in the `tinyfolk` folder. Then click the reload arrow on Tinyfolk's card in `chrome://extensions`, or **Reload** in Firefox, and reload the website.
 - **"Read and change all your data on all websites":** it needs this to draw on the websites you turn on. It never reads what is on the page.
 
 </details>
@@ -169,8 +146,8 @@ Tinyfolk only answers to your own computer. It shows names, such as a file, a pr
 
 ## Questions
 
-- **Nothing happens?** Start a new session and send a message; a chat only shows up after its first one. When Tinyfolk cannot start, for example without Node.js, Claude says why.
-- **How do I update?** With automatic updates on (step 4 of [Getting started](#getting-started)), the plugin updates by itself, and a new version loads in the next session you start. To do it by hand, run `claude plugin update tinyfolk@tinyfolk` in a terminal. Your settings and themes stay.
+- **Nothing happens?** Start a new session and send a message; a chat only shows up after its first one. Still nothing? Open http://localhost:4747: the page says what is missing.
+- **How do I update?** See [Update or remove it](#update-or-remove-it).
 - **What are the numbers under the characters?** The tokens each one used. The settings can show dollars or how full its memory is instead. Dollars are API prices, not what you pay on a subscription.
 - **It feels slow.** Lower **Quality** in the settings, or use 2D.
 

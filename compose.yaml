@@ -1,4 +1,5 @@
 # Runs Tinyfolk on your own computer, at http://localhost:4747: docker compose up -d
+# Connects Claude Code to it, once: docker compose run --rm setup   And to undo that: docker compose run --rm setup --uninstall
 services:
   tinyfolk:
     build: .
@@ -13,3 +14,13 @@ services:
     volumes:
       - ./data:/app/data # settings and your own themes
       - ~/.claude/projects:/claude/projects:ro # Claude's chats, only to read: for the token counts and how full a chat is
+  setup:
+    build: .
+    image: tinyfolk
+    profiles: [setup] # only when asked for
+    entrypoint: [node, scripts/setup.js, --docker]
+    environment:
+      TINYFOLK_PORT: ${TINYFOLK_PORT:-4747}
+      CLAUDE_CONFIG_DIR: /claude
+    volumes:
+      - ~/.claude:/claude # to add the hooks to settings.json

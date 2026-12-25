@@ -2,7 +2,7 @@
 // Claude Code runs this file itself, without Node.js, so it can also say so when Node.js is missing. Only what it offers on $
 // works here: no imports from Node, no process, no fs. Nothing here may slow Claude down: events are sent on the side, in order.
 // scripts/setup.js installs start.js and send.js as normal hooks instead, for people who run a copy of the repo.
-const OLDEST_NODE = 20;
+const OLDEST_NODE = 24;
 // After 'node' itself: where its installer and Homebrew put it. Apps on a Mac do not always see what a terminal sees.
 const NODE_PLACES = ['node', '/usr/local/bin/node', '/opt/homebrew/bin/node', 'C:\\Program Files\\nodejs\\node.exe'];
 const GET_NODE = 'Install it from https://nodejs.org, then restart Claude.';

@@ -1,20 +1,20 @@
 #!/usr/bin/env node
-// Setup from a copy of the repo: Claude Code hooks and theme. The plugin is the easier way:
-//   /plugin marketplace add Crecket/tinyfolk, then /plugin install tinyfolk@tinyfolk   (inside Claude Code)
-// Use this setup in WSL, where Claude Code does not load plugins.
+// Connects Claude Code to this copy of the repo: adds the hooks, picks a theme and links the naming skill.
 //   node scripts/setup.js              ask each step (Enter accepts the default)
 //   node scripts/setup.js --yes        accept every default
-//   node scripts/setup.js --uninstall  remove the hooks and the skill link again
+//   node scripts/setup.js --uninstall  remove the hooks and the skill link again, and stop the server they started
+//   node scripts/setup.js --docker     only the hooks, which send events without Node.js; compose.yaml runs this in the container
 //   node scripts/setup.js --print-hooks  print a settings block with the hooks, for claude --settings <file>
-//   node scripts/setup.js --force-hooks  add the hooks even when the tinyfolk plugin is installed
+//   node scripts/setup.js --force-hooks  add the hooks even when an old install as a plugin sends the events too
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import { createThemes, DEFAULT_THEME, OWN_FOLDER } from '../server/themes.js';
 import { ROOT, DATA_FOLDER, bringOldFiles } from '../server/folders.js';
 
-// The same events as the plugin sends (hooks/plugin.js), each through send.js with an absolute path: exec form runs node with no shell.
+// The same events as in hooks/plugin.js, each through send.js with an absolute path: exec form runs node with no shell.
 // A session that starts goes through start.js, which also starts the server when it does not run yet.
 const SEND = path.join(ROOT, 'hooks', 'send.js'), START = path.join(ROOT, 'hooks', 'start.js');
 const TINYFOLK_SETTINGS = path.resolve(process.env.TINYFOLK_SETTINGS || path.join(DATA_FOLDER, 'settings.json'));
@@ -26,10 +26,11 @@ const SKILL_LINK = path.join(CONFIG, 'skills', 'folk-naming');
 const EVENTS = ['SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest', 'PermissionDenied', 'Notification', 'Stop', 'StopFailure', 'Interrupt', 'SubagentStart', 'SubagentStop', 'PreCompact'];
 const TOOL_EVENTS = ['PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest', 'PermissionDenied'];
 const args = process.argv.slice(2);
-const yes = args.includes('--yes');
+const docker = args.includes('--docker'), yes = args.includes('--yes') || docker;
+const PORT = process.env.TINYFOLK_PORT || 4747;
 
-if (Number(process.versions.node.split('.')[0]) < 20) {
-  console.log(`tinyfolk needs Node.js 20 or newer (found ${process.version}).`);
+if (Number(process.versions.node.split('.')[0]) < 24) {
+  console.log(`tinyfolk needs Node.js 24 or newer (found ${process.version}).`);
   process.exit(1);
 }
 
@@ -62,6 +63,10 @@ function saveSettings(settings) {
   fs.mkdirSync(path.dirname(SETTINGS), { recursive: true });
   const backup = `${SETTINGS}.tinyfolk-backup`;
   const exists = fs.existsSync(SETTINGS);
+  if (!exists && fs.lstatSync(SETTINGS, { throwIfNoEntry: false })) { // writing here would replace the link itself
+    console.log(`${SETTINGS} is a link to a file that cannot be reached from here${docker ? ', because only the .claude folder is in the container' : ''}. Nothing was changed.`);
+    process.exit(1);
+  }
   if (exists && !fs.existsSync(backup)) fs.copyFileSync(SETTINGS, backup);
   // Write to the real file when settings.json is a link, and keep its permissions: it can hold keys.
   writeWhole(exists ? fs.realpathSync(SETTINGS) : SETTINGS, settings);
@@ -77,14 +82,17 @@ function writeWhole(file, value) {
   fs.renameSync(tmp, file);
 }
 
+// Claude Code itself posts these to the server, so the computer needs no Node.js. The header is how we know them again.
+const POSTED = { type: 'http', url: `http://127.0.0.1:${PORT}/event`, headers: { 'X-Sent-By': 'tinyfolk' }, timeout: 3 };
 const hookEntry = (event, starts = true) => {
-  const hook = starts && event === 'SessionStart' ? { type: 'command', command: 'node', args: [START], timeout: 10 } : { type: 'command', command: 'node', args: [SEND], timeout: 3 };
+  const hook = docker ? POSTED : starts && event === 'SessionStart' ? { type: 'command', command: 'node', args: [START], timeout: 10 } : { type: 'command', command: 'node', args: [SEND], timeout: 3 };
   return TOOL_EVENTS.includes(event) ? { matcher: '*', hooks: [hook] } : { hooks: [hook] };
 };
 
 // Our hooks, also older ones: hook.sh from any copy named tinyfolk, and send.js and start.js from any such copy.
 const mine = (text) => typeof text === 'string' && text.includes('tinyfolk');
 const oursHook = (h) => {
+  if (h?.type === 'http' && h.headers?.['X-Sent-By'] === 'tinyfolk') return true;
   const command = h?.command, script = h?.args?.[0];
   if (script === SEND || script === START) return true;
   if (mine(command) && command.endsWith('hook.sh')) return true;
@@ -113,10 +121,11 @@ function installHooks() {
   const before = JSON.stringify(settings.hooks || {});
   const removed = removeOurs(settings);
   settings.hooks ||= {};
-  for (const event of EVENTS) (settings.hooks[event] ||= []).push(hookEntry(event));
+  const events = docker ? EVENTS.filter((event) => event !== 'SessionStart') : EVENTS; // Claude Code cannot post that one; a session shows up at its first prompt anyway
+  for (const event of events) (settings.hooks[event] ||= []).push(hookEntry(event));
   if (JSON.stringify(settings.hooks) === before) { console.log('  Hooks already installed.'); return; }
   saveSettings(settings);
-  console.log(removed ? `  Replaced the tinyfolk hooks in ${SETTINGS}` : `  Added hooks for ${EVENTS.length} events to ${SETTINGS}`);
+  console.log(removed ? `  Replaced the tinyfolk hooks in ${SETTINGS}` : `  Added hooks for ${events.length} events to ${SETTINGS}`);
 }
 
 function uninstallHooks() {
@@ -148,9 +157,9 @@ function unlinkSkill() {
   try { if (samePath(fs.readlinkSync(SKILL_LINK), SKILL)) { fs.unlinkSync(SKILL_LINK); console.log('Removed the folk-naming skill link.'); } } catch {}
 }
 
-// ---------- the plugin ----------
+// ---------- an old install as a plugin ----------
 
-// The tinyfolk plugin ids that are installed, and not turned off in user settings. Both the plugin and
+// The tinyfolk plugin ids that are installed, and not turned off in user settings. Both that and
 // these hooks would send every event, so the server would see it twice. installed_plugins.json is
 // Claude Code's own file and undocumented in detail; when it cannot be read we assume no plugin.
 function installedPlugin() {
@@ -188,9 +197,33 @@ if (args.includes('--print-hooks')) {
   process.exit(0);
 }
 
+// Stops the server when our own hooks started it. One that was started by hand stays.
+async function stopServer() {
+  const ask = (method, route) => new Promise((done) => {
+    const req = http.request({ host: '127.0.0.1', port: PORT, method, path: route, timeout: 1000, agent: false }, (res) => { let text = ''; res.on('data', (c) => { text += c; }).on('end', () => done(text)); });
+    req.on('timeout', () => req.destroy()).on('error', () => done('')).end();
+  });
+  let info = {};
+  try { info = JSON.parse(await ask('GET', '/version')); } catch {}
+  if (info.name !== 'tinyfolk' || info.root !== ROOT || info.startedBy !== 'plugin') return; // 'plugin' is what every server says that a session started
+  await ask('POST', '/shutdown');
+  console.log('Stopped the server.');
+}
+
 if (args.includes('--uninstall')) {
   uninstallHooks();
-  unlinkSkill();
+  if (!docker) { unlinkSkill(); await stopServer(); }
+  rl.close();
+  process.exit(0);
+}
+
+if (docker) {
+  if (installedPlugin().length && !args.includes('--force-hooks')) {
+    console.log('Tinyfolk is also installed as a plugin, the old way, and every event would arrive twice. Take that out first with: claude plugin uninstall tinyfolk   Then run this again.');
+    process.exit(1);
+  }
+  installHooks();
+  console.log(`Done. Start a new Claude Code session and send a message, then look at http://localhost:${PORT}`);
   rl.close();
   process.exit(0);
 }
@@ -201,19 +234,14 @@ if (!yes && !process.stdin.isTTY) {
 }
 
 console.log('tinyfolk setup\n');
-console.log('The easy way is the Claude Code plugin, which also starts the server for you. Inside Claude Code run:');
-console.log('  /plugin marketplace add Crecket/tinyfolk');
-console.log('  /plugin install tinyfolk@tinyfolk');
-console.log('This setup is for running tinyfolk from this folder instead.\n');
-
 const plugin = installedPlugin();
 if (plugin.length) {
-  console.log(`The tinyfolk plugin is installed (${plugin.join(', ')}). With these hooks as well, every event would arrive twice.`);
-  console.log('Use one of them: keep the plugin and skip step 1, or remove the plugin with: claude plugin uninstall tinyfolk\n');
+  console.log(`Tinyfolk is also installed as a plugin (${plugin.join(', ')}), the old way. With these hooks as well, every event would arrive twice.`);
+  console.log('Take that out first with: claude plugin uninstall tinyfolk   Then run this setup again.\n');
 }
 
 // 1. Hooks
-if (plugin.length && !args.includes('--force-hooks')) console.log('1. Hooks: skipped, the plugin sends the events. Run with --force-hooks to add them anyway.');
+if (plugin.length && !args.includes('--force-hooks')) console.log('1. Hooks: skipped because of the old install. Run with --force-hooks to add them anyway.');
 else if (await yesNo(`1. Show folk for all your Claude Code sessions? (adds hooks to ${SETTINGS})`)) installHooks();
 else console.log('  Skipped. Run setup again any time.');
 
@@ -237,7 +265,7 @@ if (saved === undefined) console.log(`  ${TINYFOLK_SETTINGS} is not valid JSON, 
 else writeWhole(TINYFOLK_SETTINGS, { layout: 'together', projects: {}, ...saved, theme: chosen.id });
 
 // 3. Naming skill
-if (plugin.length) console.log('\n3. Naming skill: skipped, the plugin brings it.');
+if (plugin.length) console.log('\n3. Naming skill: skipped, the old install brings it.');
 else if (await yesNo('\n3. Let your agents name their subagents? (links the folk-naming skill into your Claude skills)')) linkSkill();
 else console.log('  Skipped.');
 
@@ -247,7 +275,7 @@ const ext = path.join(ROOT, 'extension');
 console.log(`
 Done. Next:
   The server starts with your next Claude Code session. To start it now: npm start
-  Open:               http://localhost:${process.env.TINYFOLK_PORT || 4747}
+  Open:               http://localhost:${PORT}
   Chrome extension:   chrome://extensions > Developer mode > Load unpacked > ${shown(ext)}
   Firefox extension:  about:debugging#/runtime/this-firefox > Load Temporary Add-on > ${shown(path.join(ext, 'manifest.json'))}
 New Claude Code sessions will show up as folk.`);

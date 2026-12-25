@@ -8,6 +8,7 @@ COPY extension ./extension
 COPY themes ./themes
 COPY sprites ./sprites
 COPY models ./models
+COPY scripts/setup.js ./scripts/
 RUN mkdir data && chown node data
 # Inside a container it has to listen to more than itself. compose.yaml only opens the port to this computer.
 ENV TINYFOLK_HOST=0.0.0.0 TINYFOLK_TRANSCRIPTS=/claude/projects
