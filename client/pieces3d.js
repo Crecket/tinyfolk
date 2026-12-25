@@ -1,7 +1,7 @@
 // The furniture, fences, trees and doors of a 3D world. Every single piece is drawn with the detail that its size on the screen
 // asks for, pieces out of view are left out, and pieces of a kind go to the graphics card together.
 import * as THREE from './vendor/three/three.module.js';
-import { casterOf, GROUPS, FAR, MIDDLE, CLOSE } from './shapes3d.js';
+import { casterOf, GROUPS, SHADE, FAR, MIDDLE, CLOSE } from './shapes3d.js';
 
 export const SHADOW_LAYER = 1; // what the sun sees; the camera only sees layer 0
 const LEVELS = [FAR, MIDDLE, CLOSE];
@@ -17,8 +17,9 @@ export function levelFor(pixels, before = -1, detail = 1) {
   return FAR;
 }
 
-// The joined shapes of every model at every level. join(id, level) makes them, as geometries by group.
-export function createShapes(join) {
+// The joined shapes of every model at every level. join(id, level) makes them, as geometries by group. rough(id): it has leaves or stones,
+// which can throw a coarser shadow than what is drawn.
+export function createShapes(join, rough = () => false) {
   const made = LEVELS.map(() => new Map());
   const has = (id, level) => made[level].has(id);
   function make(id, level) {
@@ -26,7 +27,12 @@ export function createShapes(join) {
     const shapes = join(id, level);
     let round = null;
     for (const k of GROUPS) if (shapes[k]) { shapes[k].computeBoundingSphere(); const { center, radius } = shapes[k].boundingSphere; round = Math.max(round || 0, center.length() + radius); }
-    made[level].set(id, { shapes, caster: casterOf(shapes), radius: round || 0.5 });
+    made[level].set(id, { shapes, caster: level === FAR && rough(id) ? shadeOf(id) : casterOf(shapes), radius: round || 0.5 });
+  }
+  function shadeOf(id) {
+    const shapes = join(id, SHADE), caster = casterOf(shapes);
+    for (const g of Object.values(shapes)) if (g !== caster) g?.dispose();
+    return caster;
   }
   // The level asked for, or the nearest one there is: a coarser one before a finer one.
   const best = (id, level) => [level, level - 1, level - 2, level + 1, level + 2].find((l) => made[l]?.has(id));

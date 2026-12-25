@@ -197,7 +197,7 @@ class Figure {
   // One body for all joints together: every point follows its own joint, so a person is a few draw calls at most.
   bodyOf(level) {
     const skeleton = this.skeleton ||= new THREE.Skeleton(this.worn.map((w) => w.joint), this.worn.map(() => new THREE.Matrix4()));
-    const made = rig(this.worn.map((w) => join(w.shapes, this.paint, { detail: level, flip: w.flip }))), caster = casterOf(level === FAR ? made : rig(this.worn.map((w) => join(w.shapes, this.paint, { detail: level - 1, flip: w.flip })))); // a shadow has no small details
+    const made = rig(this.worn.map((w) => join(w.shapes, this.paint, { detail: level, flip: w.flip }))), caster = casterOf(rig(this.worn.map((w) => join(w.shapes, this.paint, { detail: level - 1, flip: w.flip })))); // a shadow has no small details
     const list = GROUPS.filter((k) => made[k]).map((k) => { const mesh = new THREE.SkinnedMesh(made[k], this.materials[k]); mesh.receiveShadow = k === 'solid' || k === 'metal'; return mesh; });
     if (caster) { const mesh = new THREE.SkinnedMesh(caster, this.materials.solid); mesh.castShadow = true; mesh.layers.set(SHADOW_LAYER); list.push(mesh); }
     for (const mesh of list) { mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.6, 0), 1.3); this.root.add(mesh); mesh.bind(skeleton, new THREE.Matrix4()); }
@@ -449,7 +449,7 @@ function create(container, before, art) {
       keptFor = now; queue = null;
       if (oldShapes) shapes?.dispose(); else oldShapes = shapes; // the world on the screen still draws the old ones
       const paint = painter({ ...palette }, grain);
-      shapes = createShapes((id, level) => join(models.furniture[id].shapes, paint, { detail: level, flip: models.furniture[id].flip === true }));
+      shapes = createShapes((id, level) => join(models.furniture[id].shapes, paint, { detail: level, flip: models.furniture[id].flip === true }), (id) => models.furniture[id].shapes?.some?.((s) => s?.rough));
     }
     if (!queue) {
       const scattered = scatterList().map((s) => s.id), level = levelFor(pixels() / view.dist, -1, FolkShow.detail());

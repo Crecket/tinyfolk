@@ -5,7 +5,9 @@ export const GRAINS = { plain: 0, wood: 1, stone: 2, cloth: 3, hair: 4, leaf: 5,
 export const GROUPS = ['solid', 'metal', 'glow', 'glass'];
 // How much detail shapes are made with: for a piece of a few dozen pixels, for the middle distance, and for close by.
 export const FAR = 0, MIDDLE = 1, CLOSE = 2;
+export const SHADE = -1; // only for the shadow of something far away: leaves and stones are rough lumps there, and small things are left out
 const TOO_SMALL = 0.03; // tiles; from far away something this small is less than a pixel or so
+const NO_SHADOW = 0.12; // and something this small does not show in a shadow
 
 export const rad = (deg) => ((+deg || 0) * Math.PI) / 180;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -145,7 +147,7 @@ function roughen(g, amount) {
 }
 
 // The same shapes with as few faces as they can do with from far away. Folds, rounded edges and cut edges are finer than a pixel there.
-function farGeometryOf(s) {
+function farGeometryOf(s, shade) {
   const around = (r) => Math.min(s.sides || 99, r < 0.03 ? 4 : r < 0.12 ? 6 : r < 0.6 ? 10 : 18);
   if (s.box) {
     const [w, h, d] = s.box, small = Math.min(w, h, d), big = Math.max(w, h, d);
@@ -154,7 +156,7 @@ function farGeometryOf(s) {
   if (s.cyl) { const [top, bottom, h] = s.cyl; return { list: [new THREE.CylinderGeometry(top < 0.08 && top < bottom / 4 ? 0 : top, bottom, h, around(Math.max(top, bottom)))], height: h }; } // a point has no lid
   if (s.ball) {
     const [x, y, z] = s.ball, r = Math.max(x, y, z);
-    const g = s.rough ? roughen(new THREE.IcosahedronGeometry(1, r < 0.9 ? 1 : 2), s.rough) : r < 0.05 ? new THREE.SphereGeometry(1, 5, 3) : r < 0.25 ? new THREE.SphereGeometry(1, Math.min(7, s.sides || 7), 5) : new THREE.SphereGeometry(1, around(r), 7);
+    const g = s.rough ? roughen(new THREE.IcosahedronGeometry(1, (r < 0.6 ? 0 : r < 0.9 ? 1 : 2) - (shade && r >= 0.6 ? 1 : 0)), s.rough) : r < 0.05 ? new THREE.SphereGeometry(1, 5, 3) : r < 0.25 ? new THREE.SphereGeometry(1, Math.min(7, s.sides || 7), 5) : new THREE.SphereGeometry(1, around(r), 7);
     return { list: [g.scale(x, y, z)], height: y * 2 };
   }
   if (s.ring) { const [r, thick] = s.ring; return { list: [new THREE.TorusGeometry(r, thick, 4, 9)], height: (r + thick) * 2 }; }
@@ -167,7 +169,7 @@ function farGeometryOf(s) {
 
 // Returns { list: geometries, height }; height lifts a shape so `at` is its bottom, and is 0 for shapes drawn from their own zero.
 function geometryOf(s, detail) {
-  if (detail === FAR) return farGeometryOf(s);
+  if (detail <= FAR) return farGeometryOf(s, detail === SHADE);
   const fine = detail === CLOSE;
   const around = (r) => s.sides || (r < 0.03 ? (fine ? 8 : 5) : r < 0.12 ? (fine ? 12 : 8) : fine ? (r < 0.25 ? 22 : 32) : r < 0.25 ? 12 : 14); // a head is some 50 pixels wide when this level starts
   if (s.box) {
@@ -219,7 +221,7 @@ function bandsOf(s, g, paint) {
 const FLIP = new THREE.Matrix4().makeScale(-1, 1, 1);
 
 // Joins shapes into at most one geometry per group. paint(letter) gives { color, grain } for a letter.
-// detail: FAR, MIDDLE or CLOSE; shapes marked `fine` are only made for close by. flip: the other side's arm or leg.
+// detail: SHADE, FAR, MIDDLE or CLOSE; shapes marked `fine` are only made for close by. flip: the other side's arm or leg.
 // A shape that makes no sense is left out.
 export function join(shapes, paint, { detail = CLOSE, flip = false } = {}) {
   const parts = Object.fromEntries(GROUPS.map((k) => [k, []]));
@@ -238,7 +240,7 @@ export function join(shapes, paint, { detail = CLOSE, flip = false } = {}) {
       if (s.flat) { g.deleteAttribute('normal'); g.computeVertexNormals(); }
       g.computeBoundingBox();
       const { min, max } = g.boundingBox;
-      if (detail === FAR && Math.max(max.x - min.x, max.y - min.y, max.z - min.z) < TOO_SMALL) continue;
+      if (detail <= FAR && Math.max(max.x - min.x, max.y - min.y, max.z - min.z) < (detail === SHADE ? NO_SHADOW : TOO_SMALL)) continue;
       const shade = new Float32Array(g.attributes.position.count);
       for (let i = 0; i < shade.length; i++) shade[i] = 1 - (s.fade || 0) * clamp((max.y - g.attributes.position.getY(i)) / (max.y - min.y || 1), 0, 1);
       const places = grainPlaces(g), bands = bandsOf(s, g, paint);
