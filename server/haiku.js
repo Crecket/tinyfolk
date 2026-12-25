@@ -31,6 +31,9 @@ const callEnv = () => ({
 const callArgs = (system) => ['-p', '--model', MODEL, '--output-format', 'json', '--no-session-persistence', '--tools', '', '--strict-mcp-config',
   '--setting-sources', '', '--settings', '{"disableAllHooks":true}', '--system-prompt', system];
 
+// The command reads every file that a text names with an @, also without any tools. The full-width one looks the same and names no file.
+const withoutFiles = (text) => text.replaceAll('@', '\uff20');
+
 // One call. Resolves to { text, usd, input, output, error }; the prompt goes in on stdin, so it is not in the process list.
 function call(cwd, system, prompt) {
   return new Promise((resolve) => {
@@ -56,7 +59,7 @@ function call(cwd, system, prompt) {
       else finish({ ...cost, text: r.result.trim() });
     });
     child.stdin.on('error', () => {});
-    child.stdin.end(prompt);
+    child.stdin.end(withoutFiles(prompt));
   });
 }
 

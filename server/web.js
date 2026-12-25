@@ -15,11 +15,10 @@ import { handle } from './events.js';
 import { logEvent } from './event-log.js';
 import { stats, clients } from './pages.js';
 
-function allowedOrigin(origin) {
-  if (!origin) return true;
-  if (origin === `http://localhost:${PORT}` || origin === `http://127.0.0.1:${PORT}`) return true;
-  return /^(chrome|moz)-extension:\/\//.test(origin);
-}
+// Our own page, and programs on this computer: those send no Origin, and a browser always does with a POST.
+const fromHere = (origin) => !origin || origin === `http://localhost:${PORT}` || origin === `http://127.0.0.1:${PORT}`;
+// Also browser extensions. The server cannot tell ours from another one, so they only get what ours needs: the live connection and the theme.
+const fromHereOrExtension = (origin) => fromHere(origin) || /^(chrome|moz)-extension:\/\//.test(origin);
 
 // Refuses other host names, so a website that points its own name at 127.0.0.1 cannot read anything here.
 const allowedHost = (host) => [`localhost:${PORT}`, `127.0.0.1:${PORT}`].includes(String(host).toLowerCase());
@@ -74,7 +73,7 @@ function answer(req, res) {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
   if (req.method === 'POST' && req.url === '/event') {
-    if (!allowedOrigin(req.headers.origin)) { res.writeHead(403).end(); return; }
+    if (!fromHere(req.headers.origin)) { res.writeHead(403).end(); return; }
     readBody(req, MAX_EVENT, (body) => {
       res.writeHead(204).end();
       let e;
@@ -125,7 +124,7 @@ function answer(req, res) {
     return;
   }
   if (req.method === 'POST' && req.url === '/theme') {
-    if (!allowedOrigin(req.headers.origin)) { res.writeHead(403).end(); return; }
+    if (!fromHereOrExtension(req.headers.origin)) { res.writeHead(403).end(); return; }
     readBody(req, 1e4, (body) => {
       let id = null;
       try { id = JSON.parse(body).id; } catch {}
@@ -139,7 +138,7 @@ function answer(req, res) {
   }
   // A partial change: { theme?, layout?, haiku?: { on?, dailyLimit? }, order?: ["<folder>", ...], snaps?: { "<folder>": "<place>" }, projects?: { "<folder>": { name?, color?, theme?, hidden? } | null } }.
   if (req.method === 'POST' && req.url === '/settings') {
-    if (!allowedOrigin(req.headers.origin)) { res.writeHead(403).end(); return; }
+    if (!fromHere(req.headers.origin)) { res.writeHead(403).end(); return; }
     readBody(req, 1e5, (body) => {
       let change = null;
       try { change = JSON.parse(body); } catch {}
@@ -177,4 +176,4 @@ function answer(req, res) {
   res.writeHead(404).end();
 }
 
-export { server, allowedOrigin, allowedHost };
+export { server, fromHereOrExtension, allowedHost };

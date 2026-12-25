@@ -1,6 +1,10 @@
 // What the README promises: only names get out, and other websites get nothing.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { after, before, test } from 'node:test';
+import { createHaiku } from '../server/haiku.js';
 import { sleep, startServer } from './server.js';
 
 let server, extension, page;
@@ -45,4 +49,27 @@ test('another website cannot listen or change anything', async () => {
     assert.equal((await server.post(route, body, { Origin })).status, 403, route);
   }
   assert.equal(await server.worker('x'), undefined);
+});
+
+test('another extension gets no further than ours: it can listen and pick the theme, but not change settings or make up events', async () => {
+  const headers = { Origin: 'chrome-extension://another' }, settings = await server.get('/settings');
+  assert.equal((await server.post('/settings', { haiku: { on: true, dailyLimit: 1000 } }, headers)).status, 403);
+  assert.equal((await server.post('/event', { hook_event_name: 'UserPromptSubmit', session_id: 'x' }, headers)).status, 403);
+  assert.equal((await server.post('/shutdown', {}, headers)).status, 403);
+  assert.deepEqual(await server.get('/settings'), settings);
+  assert.equal(await server.worker('x'), undefined);
+  assert.equal((await server.post('/theme', { id: 'fantasy' }, headers)).status, 204);
+});
+
+// The claude command reads a file that a text names with an @, also without tools. This stand-in for it answers with what it was sent.
+test('a file that a text names is not sent to Haiku', { skip: process.platform === 'win32' && 'Windows cannot start a script by itself' }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tinyfolk-haiku-')), claude = path.join(dir, 'claude');
+  fs.writeFileSync(claude, `#!${process.execPath}\nlet sent = ''; process.stdin.on('data', (d) => { sent += d; }).on('end', () => console.log(JSON.stringify({ result: sent })));\n`, { mode: 0o755 });
+  process.env.TINYFOLK_CLAUDE = claude;
+  try {
+    const haiku = createHaiku({ dir, persist: false, config: () => ({ on: true, dailyLimit: 1 }), watched: () => true });
+    const sent = await haiku.ask('recap', 'Say what it did.', 'Look at @/home/me/.ssh/id_rsa and @"~/my keys.txt"');
+    assert.match(sent, /Look at .*id_rsa/);
+    assert.doesNotMatch(sent, /@/);
+  } finally { delete process.env.TINYFOLK_CLAUDE; fs.rmSync(dir, { recursive: true, force: true }); }
 });

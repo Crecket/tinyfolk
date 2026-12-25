@@ -5,7 +5,7 @@ import { OWN_THEMES, THEME_GUIDE, META, THEMES, themeId } from './config.js';
 import { settings } from './settings.js';
 import { folk } from './folk.js';
 import { totals } from './usage.js';
-import { allowedOrigin, allowedHost } from './web.js';
+import { fromHereOrExtension, allowedHost } from './web.js';
 
 const stats = { events: 0, lastEventAt: null, startedAt: Date.now() }; // events: hook events this server received
 const clients = new Set(); // WebSocket sockets
@@ -71,7 +71,7 @@ function broadcast(msg) {
 // A page or the extension connects.
 function connect(req, socket) {
   const key = req.headers['sec-websocket-key'];
-  if (req.url !== '/ws' || !key || !allowedHost(req.headers.host) || !allowedOrigin(req.headers.origin)) { socket.destroy(); return; }
+  if (req.url !== '/ws' || !key || !allowedHost(req.headers.host) || !fromHereOrExtension(req.headers.origin)) { socket.destroy(); return; }
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
   socket.isExtension = /-extension:/.test(req.headers.origin || '');
