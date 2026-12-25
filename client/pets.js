@@ -10,7 +10,7 @@
   // Every piece of art the pets need.
   const pieces = (theme) => [...new Set(kindsOf(theme).flatMap(([, k]) => [...list(k.piece), k.asleep]).filter((p) => typeof p === 'string'))];
 
-  // findPath: from world.js. life: for how someone feels about a visit.
+  // findPath: from client/world/paths.js. life: for how someone feels about a visit.
   function create({ findPath, life }) {
     let pets = [], key = '', map = null, floors = {};
 

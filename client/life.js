@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const T = 16; // tile size in pixels, as in world.js
+  const T = 16; // tile size in pixels, as in world/art.js
   const LOOK_MS = 200; // how often it looks who is near whom
   const MISSED_MS = 1500; // what happened longer ago was before this page looked
   const REPLY_MS = [500, 1100];

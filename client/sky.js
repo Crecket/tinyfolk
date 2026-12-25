@@ -1,5 +1,5 @@
 // The time of day and the weather. Both come from the theme and are the same in 2D and 3D: this file decides what
-// happens when, and where every drop is. world.js and world3d.js only draw it.
+// happens when, and where every drop is. client/world/flat-sky.js and client/world3d.js only draw it.
 (() => {
   const DAY = { minutes: 10, night: '#46569c', dusk: '#ffbe94' };
   const FADE_S = 12; // how long a kind of weather takes to come and go

@@ -1,6 +1,6 @@
 // Stunts with someone's own body, from the `act` of a feeling in the theme: falling to pieces and getting back together, losing his
-// head, melting to a puddle, spinning round. This file decides where every piece is at a moment, the same for 2D and 3D; world.js
-// and world3d.js only draw it. client/life.js starts them.
+// head, melting to a puddle, spinning round. This file decides where every piece is at a moment, the same for 2D and 3D; client/world/people.js
+// and client/world3d.js only draw it. client/life.js starts them.
 (() => {
   const MOVES = ['apart', 'pop', 'melt', 'spin']; // the first is what an unknown name falls back to
   const SECONDS = { apart: 3.4, pop: 1.8, melt: 3, spin: 1.2 }, LONGEST = 6;

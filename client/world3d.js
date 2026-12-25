@@ -9,7 +9,7 @@ import { createMaterials, createReflections, createShoreMaterial } from './mater
 import { Face } from './face3d.js';
 
 const T = 16; // art pixels in a tile; one tile is one unit here
-const FEET = 5 / T; // feet() in world.js puts a person this far below the middle of its tile
+const FEET = 5 / T; // feet() in world/paths.js puts a person this far below the middle of its tile
 const FOV = 30;
 const TILT = { start: 0.86, min: 0.12, max: 1.35 }; // camera angle from straight down, in radians
 const NEAREST = 4.5; // tiles between the camera and what it looks at when zoomed in all the way: one person fills the view

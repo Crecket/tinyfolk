@@ -1,6 +1,6 @@
 // What happens in the world because of the work: sparks at an anvil, a bird that leaves, books that pile up, a portal for
 // someone new. The theme says what, when and how often. This file decides where every part of it is at a moment, the same
-// for 2D and 3D; world.js and world3d.js only draw it. Places are in tiles: x and y on the floor, up above it.
+// for 2D and 3D; client/world/flat.js and client/world3d.js only draw it. Places are in tiles: x and y on the floor, up above it.
 (() => {
   const PARTICLES = { shape: 'dot', count: 10, size: 0.06, length: 0.2, speed: [0.8, 1.8], spread: 60, life: [0.4, 0.8], gravity: 4, area: 0, over: 0, swirl: 0, opacity: 1 };
   const EVERY = [1.2, 2.4]; // seconds between two times an effect plays, when the theme does not say

@@ -6,7 +6,7 @@
   'use strict';
 
   const L = () => globalThis.FolkLook;
-  const T = 16; // tile size in pixels, as in world.js
+  const T = 16; // tile size in pixels, as in world/art.js
 
   // ---------- placing ----------
 
