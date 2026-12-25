@@ -43,7 +43,8 @@
     if (wanted !== page.dataset.world) swap(); // chosen while the curtain went up
   }
   const worlds = [...choose.querySelectorAll('[data-id]')].map((name) => themes[name.dataset.id]); // in the order of the build
-  choose.addEventListener('click', () => FolkThemePicker.open(worlds, wanted, (id) => { wanted = id; try { localStorage.setItem('tinyfolk-world', wanted); } catch {} swap(); }));
+  choose.addEventListener('click', () => FolkThemePicker.open(worlds, wanted, (id) => { FolkSync.choose(id); wanted = id; swap(); }));
+  FolkSync.follow(worlds.map((t) => t.id), (id) => { if (id !== wanted) { wanted = id; swap(); } });
 
   // ---------- the extension ----------
 

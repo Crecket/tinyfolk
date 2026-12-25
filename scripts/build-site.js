@@ -73,7 +73,7 @@ function build() {
   const meta = json('server/meta.json');
   files['files/themes.json'] = JSON.stringify({ themes: Object.fromEntries(Object.entries(themes).map(([id, t]) => [id, { id, ...t }])), meta: { tools: meta.tools || {}, activities: meta.activities || [], describe: meta.describe || {} } });
   for (const dir of ['sprites', 'models']) files[`files/${dir}.json`] = JSON.stringify(bundle(dir));
-  for (const f of ['server.js', 'folk.js', 'home.js']) files[`files/${f}`] = read(`site/${f}`);
+  for (const f of ['server.js', 'sync.js', 'folk.js', 'home.js']) files[`files/${f}`] = read(`site/${f}`);
   for (const f of fs.readdirSync(path.join(ROOT, 'site')).filter((f) => f.endsWith('.jpg'))) files[`files/${f}`] = fs.readFileSync(path.join(ROOT, 'site', f));
   for (const f of fs.readdirSync(path.join(ROOT, 'themes/previews')).filter((f) => f.endsWith('.jpg'))) files[`previews/${f}`] = fs.readFileSync(path.join(ROOT, 'themes/previews', f));
   const worlds = worldsOf(themes);
@@ -92,7 +92,7 @@ function build() {
     'index.html': withWorlds(read('site/index.html'), worlds).replace('<!-- LOGO -->', () => logo('tinyfolk'))
       .replace('<!-- SHARE -->', `<link rel="canonical" href="${SITE}/">\n<meta property="og:url" content="${SITE}/">\n<meta property="og:image" content="${SITE}/${version}/files/share.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Tinyfolk: little pixel characters at work, one of them waving because it needs you">`),
     'demo.html': read('client/index.html').replace('<title>Tinyfolk</title>', '<title>Tinyfolk demo: a little world of Claude Code agents</title>\n<meta name="description" content="Watch made-up Claude Code agents and subagents work, rest and ask for help in a tiny 2D or 3D world. Nothing to install.">' + `\n<link rel="canonical" href="${SITE}/demo">`)
-      .replace('<script src="/sprites/sprite.js">', '<script src="/files/server.js"></script>\n$&'),
+      .replace('<script src="/sprites/sprite.js">', '<script src="/files/sync.js"></script>\n<script src="/files/server.js"></script>\n$&'),
   };
 
   fs.rmSync(OUT, { recursive: true, force: true });

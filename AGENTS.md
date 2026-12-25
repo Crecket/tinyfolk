@@ -31,6 +31,7 @@ The rules and the themes are plain data, and changes to them apply live. In `met
 - A new activity needs a rule that points at it and a look in each of our themes.
 - A theme's characters show only in that theme, unless another theme links them on purpose.
 - The accent colour as a filled shape is only for what asks for a click.
+- There is one theme for everything: the server keeps it, and the page and the extension follow. `extension/site.js` runs only on tinyfolk.dev and passes the id of the theme between the server and the website (`site/sync.js`), in both directions. The website gets nothing else, and never the id of someone's own theme.
 - The demo on the website is the real page with a stand-in for the server, so a new request from the page to the server needs an answer in `site/server.js` too.
 - `TINYFOLK_PORT` sets another port than 4747. `TINYFOLK_DATA`, `TINYFOLK_SETTINGS` and `TINYFOLK_THEMES` set other places to save. `TINYFOLK_TEST=1` leaves real sessions and settings alone, and `TINYFOLK_LOG=1` keeps the raw events.
 - `Dockerfile` and `compose.yaml` run only the server, next to a Claude Code outside the container. `server/from-host.js` turns the paths in its events into ones that work inside. A new folder the server needs has to be copied in the `Dockerfile`.

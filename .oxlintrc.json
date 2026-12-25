@@ -14,7 +14,7 @@
       "files": ["client/**", "extension/**", "site/**"],
       "globals": {
         "Folk": "readonly", "FolkActs": "readonly", "FolkDebug": "readonly", "FolkDemo": "readonly", "FolkEffects": "readonly", "FolkLook": "readonly", "FolkNotes": "readonly",
-        "FolkPets": "readonly", "FolkShow": "readonly", "FolkSky": "readonly", "FolkSprite": "readonly", "FolkTally": "readonly", "FolkThemePicker": "readonly", "FolkTraffic": "readonly", "FolkWalk": "readonly"
+        "FolkPets": "readonly", "FolkShow": "readonly", "FolkSky": "readonly", "FolkSprite": "readonly", "FolkSync": "readonly", "FolkTally": "readonly", "FolkThemePicker": "readonly", "FolkTraffic": "readonly", "FolkWalk": "readonly"
       }
     },
     {

@@ -1,10 +1,10 @@
 // Holds the one WebSocket to the local tinyfolk server and relays person state to every tab.
-const WS_URL = 'ws://127.0.0.1:4747/ws';
-const ART = 'http://127.0.0.1:4747/sprites/';
+const SERVER = '127.0.0.1:4747', WS_URL = `ws://${SERVER}/ws`, ART = `http://${SERVER}/sprites/`;
 const folk = new Map();
 let theme = {};
 let meta = {}; // meta.json phrases, for the plain sentence in the hover card
 const ports = new Set();
+const themePorts = new Set(); // tabs with tinyfolk.dev, which only hear which theme it is (site.js)
 let ws = null;
 let connected = false; // the server answered and its folk are here
 let offline = false;   // the last try to reach the server failed, and the tabs know
@@ -16,7 +16,10 @@ function settled() { for (const done of waiting) done(); waiting.clear(); }
 
 function send(port, msg) { try { port.postMessage(msg); } catch {} }
 function snapshot() { return { type: 'snapshot', connected, theme, meta, folk: [...folk.values()] }; }
-function relay(msg) { for (const p of ports) send(p, msg); }
+function relay(msg) {
+  for (const p of ports) send(p, msg);
+  if (msg.type === 'snapshot' && connected) for (const p of themePorts) send(p, { theme: theme.id });
+}
 
 function connect() {
   if (ws && ws.readyState <= 1) return;
@@ -42,6 +45,17 @@ function connect() {
 }
 
 chrome.runtime.onConnect.addListener((port) => {
+  if (port.name === 'theme') {
+    themePorts.add(port);
+    connect();
+    if (connected) send(port, { theme: theme.id });
+    port.onMessage.addListener((msg) => {
+      if (typeof msg?.choose !== 'string') return;
+      fetch(`http://${SERVER}/theme`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: msg.choose }) }).catch(() => {}); // not running: the choice stays on the website
+    });
+    port.onDisconnect.addListener(() => themePorts.delete(port));
+    return;
+  }
   if (port.name !== 'folk') return;
   ports.add(port);
   connect();
